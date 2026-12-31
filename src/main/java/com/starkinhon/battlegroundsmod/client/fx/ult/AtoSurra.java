@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 // Everything is drawn in the preview's own space (z the way he hits, y 0 the ground he stands on), so the numbers are its own.
 final class AtoSurra extends UltAto {
     private static final int GOLPES = SurraLugares.HORA.length, UP = 10, CHUTE = 11, NB = 20, FIOS = 34, SUGA = 46, SOLTAS = 80;
-    private static final float TC = SurraLugares.CHUTE, CAI = SurraLugares.CAI, SEG = 1 / 20f;
+    private static final float TC = SurraLugares.CHUTE, SEG = 1 / 20f;
 
     private final SurraFx.Luta luta;
     // the preview's stage in this place, and the camera seen from it

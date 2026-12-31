@@ -14,13 +14,10 @@ public final class OpmShape {
     public static final double T_FACE = 0.4, T_WIND = 1.0, T_P = 2.1, HSTOP = 0.24;
 
     // ---------- Saltos Laterais Serios ----------
-    public static final double SL0 = 1.15, SLH = 0.13, SLF = SL0 + 15 * SLH + 0.08;
-    public static final int SLN = 15;
-    public static final double SL_STOP = 0.34;
     // The bigger Saltos (Stark 2026-11-20, forja/saitama-epico): the ground sinks in a ring round the target (radius 6 to 20,
     // up to 2.4 deep as the hops go on), the final punch opens a crater 25 across (7 deep) and a dome of air runs 62 out in
     // 0.9 s, felling the trees it reaches.
-    public static final double SINK_R0 = 6, SINK_R1 = 20, SINK_D = 2.4, CRATER_R = 12.5, CRATER_D = 7, DOME_R = 62, DOME_T = 0.9;
+    public static final double DOME_R = 62, DOME_T = 0.9;
     // The serious mode turning on: the ground cracks this far round his feet.
     public static final double WAKE_R = 8;
 
@@ -82,17 +79,6 @@ public final class OpmShape {
 
     // ---------- Saltos, the bigger ground ----------
 
-    // How big a landing's dent is: hop i of 15 (5 to 6 across).
-    public static double dentW(int i) {
-        return 1.2 + 0.55 * (i / (double) SLN);
-    }
-
-    // The ring sunk round the target at the point k (0..1) of the hops: {radius, depth}.
-    public static double[] sink(double k) {
-        double s = smooth(k);
-        return new double[] {SINK_R0 + (SINK_R1 - SINK_R0) * s, SINK_D * s};
-    }
-
     // How deep the ring is sunk at distance r from the target (radius R, depth D), with the radial cracks (13 of them, one
     // block wide wherever they are) a block deeper.
     public static double sinkDepth(double dx, double dz, double R, double D) {
@@ -153,59 +139,6 @@ public final class OpmShape {
             return new Vec3(Math.signum(look.x), 0, 0);
         }
         return new Vec3(0, 0, look.z < 0 ? -1 : 1);
-    }
-
-    // ---------- Saltos: the hops ----------
-
-    // The 15 landing spots round the target and the last one (behind it, from where he started), in the frame of the move
-    // (its origin at the target's feet), from the seed both sides know: a new side each hop (~137 degrees on), never the same
-    // twice. Index 0 is where he stood.
-    public static double[][] hops(double startX, double startZ, long seed) {
-        java.util.Random r = new java.util.Random(seed);
-        double[][] out = new double[SLN + 2][];
-        out[0] = new double[] {startX, startZ};
-        for (int i = 0; i < SLN; i++) {
-            double a = Math.PI + i * 2.4 + (r.nextDouble() - 0.5) * 0.4, rr = 2.6 + r.nextDouble() * 1.1;
-            out[i + 1] = new double[] {Math.sin(a) * rr, Math.cos(a) * rr};
-        }
-        out[SLN + 1] = new double[] {0, -1.6};
-        return out;
-    }
-
-    // Where he is at t (seconds into the move), in the hop frame: {x, z, lift, landed (1/0), hop index}.
-    public static double[] hopAt(double[][] hops, double t) {
-        if (t < SL0) {
-            return new double[] {hops[0][0], hops[0][1], 0, 1, -1};
-        }
-        if (t >= SLF) {
-            double[] e = hops[hops.length - 1];
-            return new double[] {e[0], e[1], 0, 1, SLN};
-        }
-        double fi = (t - SL0) / SLH;
-        int i = Math.min(SLN, (int) Math.floor(fi));
-        double k = fi - i;
-        double kk = 1 - Math.pow(1 - clamp(k / 0.72, 0, 1), 2);
-        double[] a = hops[i], b = hops[Math.min(i + 1, hops.length - 1)];
-        return new double[] {a[0] + (b[0] - a[0]) * kk, a[1] + (b[1] - a[1]) * kk, Math.sin(Math.PI * kk) * 0.5, kk >= 1 ? 1 : 0, i};
-    }
-
-    // The ground the hops tear up at tick age of the move (kf: how far along the hops, 0..1), in the frame round the target:
-    // {x, z, size, rise speed, deep (1/0), orbit speed, bob frequency, bob phase, plate (1/0: a flat slab of ground)}. More and bigger as he goes on. The server
-    // takes those blocks out of the ground; the client lifts them and turns them round the target.
-    public static java.util.List<double[]> levSpawns(int seed, int age, double kf) {
-        java.util.Random r = new java.util.Random(seed * 31L + age * 7919L);
-        int n = (int) Math.floor(3 * (10 + 90 * kf) / 20.0 + r.nextDouble());
-        java.util.List<double[]> out = new java.util.ArrayList<>(n);
-        for (int q = 0; q < n; q++) {
-            double g = r.nextDouble() * Math.PI * 2, rr = 3.4 + Math.pow(r.nextDouble(), 0.7) * (6 + 14 * kf);
-            boolean plate = r.nextDouble() < 0.2;
-            double size = (0.35 + Math.pow(r.nextDouble(), 1.8) * (0.8 + 1.8 * kf)) * (plate ? 2.4 : 1);
-            double vy = (1.6 + r.nextDouble() * (3 + 5 * kf)) * (plate ? 1.4 : 1);
-            double deep = r.nextDouble() < 0.3 ? 1 : 0;
-            double w = (0.25 + r.nextDouble() * 0.5) / Math.sqrt(rr / 4);
-            out.add(new double[] {Math.cos(g) * rr, Math.sin(g) * rr, size, vy, deep, w, 1 + r.nextDouble() * 2, r.nextDouble() * 6, plate ? 1 : 0});
-        }
-        return out;
     }
 
     // ---------- Mesa: the slab on the block grid ----------

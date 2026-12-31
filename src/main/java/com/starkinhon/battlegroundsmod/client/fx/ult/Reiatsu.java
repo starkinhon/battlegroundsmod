@@ -440,10 +440,6 @@ final class Reiatsu {
         return grade(ns, nc, Math.PI * 2);
     }
 
-    static Mesh chapa(int ns, int nc) {
-        return grade(ns, nc, 1);
-    }
-
     // Several sheets in one mesh, each as fine as it needs: z = which one it is.
     static Mesh folhas(int[] ns, int[] nc, float[] qual) {
         int v = 0, k = 0, o = 0, q = 0;

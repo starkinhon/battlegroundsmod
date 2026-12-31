@@ -168,7 +168,6 @@ public final class SukunaDomainScene {
 
     private static final List<Dom> DOMS = new ArrayList<>();
     private static final List<Glass> GLASS = new ArrayList<>();
-    private static double frameNow = -1;
 
     private SukunaDomainScene() {
     }

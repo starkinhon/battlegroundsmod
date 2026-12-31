@@ -1091,7 +1091,6 @@ public final class ShigPele {
     private static final Map<Integer, Guardado> GUARDADOS = new HashMap<>();
     private static final Vals PODER = new Vals();
     private static Raios faisca;
-    private static long quadroFaisca = -1;
 
     public static void rouba(int id, Vec3 rumo, int a, float b, float c) {
         double t = Tinta.agora();

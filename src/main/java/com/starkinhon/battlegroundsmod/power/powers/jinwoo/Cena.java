@@ -14,7 +14,6 @@ import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Defense;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Glide;
-import com.starkinhon.battlegroundsmod.combat.Hurl;
 import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
@@ -778,11 +777,5 @@ final class Cena {
             out.add(best);
         }
         return out;
-    }
-
-    static void own(LivingEntity e) {
-        if (e instanceof net.minecraft.server.level.ServerPlayer) {
-            Hurl.own(e);
-        }
     }
 }

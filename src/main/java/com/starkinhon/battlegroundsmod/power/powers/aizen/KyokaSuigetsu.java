@@ -142,12 +142,6 @@ public final class KyokaSuigetsu {
         return state != null && !state.breaking;
     }
 
-    // Where the clone stands, or null.
-    public static Vec3 clonePos(LivingEntity caster) {
-        State state = ACTIVE.get(caster);
-        return state == null || state.clone == null ? null : state.clone.position();
-    }
-
     // The clone is up and can still be broken by X (the HUD's "press again", PressAgain).
     public static boolean canBreak(LivingEntity caster) {
         State state = ACTIVE.get(caster);
@@ -214,10 +208,6 @@ public final class KyokaSuigetsu {
             }
             return true;
         }, () -> drop(caster, state));
-    }
-
-    public static boolean active(LivingEntity caster) {
-        return ACTIVE.containsKey(caster);
     }
 
     // Not drawn at all (ticks 0 = drawn again): body, armor, what he holds, every layer. For himself too, in third person

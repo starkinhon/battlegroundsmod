@@ -634,7 +634,7 @@ final class PiccoloPecas {
 
     // Solid, with the folds of cloth; they fly off, fall and stay there.
     static final class Roupa {
-        static final int CAPA = 0, OMBREIRA = 1, TURBANTE = 2;
+        static final int CAPA = 0, OMBREIRA = 1;
         private static final float[] BRANCO = {.93f, .93f, .97f}, ROXO = {.40f, .24f, .58f};
         private static final float[][][] CAIXAS = {{{.62f, 1.05f, .05f, 0, -.525f, 0, 0}},
                 {{.60f, .13f, .42f, -.36f, 0, 0, 0}, {.60f, .13f, .42f, .36f, 0, 0, 0}, {.44f, .10f, .10f, -.46f, -.08f, .14f, 0}, {.44f, .10f, .10f, .46f, -.08f, .14f, 0}},

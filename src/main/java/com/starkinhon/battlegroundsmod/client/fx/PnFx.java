@@ -89,7 +89,6 @@ public final class PnFx {
         final List<Piece> toBake = new ArrayList<>();
         final List<BakedBlocks> baked = new ArrayList<>();
         double lastR;
-        Vec3 ringAt;
         double born;
         int max;
 

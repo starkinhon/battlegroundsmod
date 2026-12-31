@@ -80,11 +80,6 @@ abstract class AtoRukia extends AtoShika {
         return t > quando ? forca * exp(-(t - quando) * morre) : 0;
     }
 
-    // Did this moment just come?
-    boolean passou(float quando) {
-        return t >= quando && t - dt < quando;
-    }
-
     void treme(Vector3f p, float k, float solta) {
         Tinta.treme(mundo(e.fora(p.x, p.y, p.z)), k, solta);
     }

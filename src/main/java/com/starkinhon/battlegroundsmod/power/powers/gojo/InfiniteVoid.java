@@ -564,11 +564,6 @@ public final class InfiniteVoid {
         return out;
     }
 
-    public static int shatterDelay(LivingEntity caster) {
-        Active active = of(caster);
-        return active == null ? 0 : active.spec.shatterDelay();
-    }
-
     // Gojo won the duel: the one who fought him is caught like everyone (paralyzed, the information, the sure hit).
     public static void seize(LivingEntity caster, LivingEntity victim) {
         Active active = of(caster);

@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 // Xeque-mate (V): the sea of shadow runs out in points and opens his shogi board inside, whose lines are gaps where the ground shows.
 // The house of each one it caught lights up as a paper climbs their body, and they go off in order (AtoEstouro).
 final class AtoXeque extends AtoShika {
-    private static final float RAIO = 16, CASA = 3.56f, AJOELHA = 1;
+    private static final float CASA = 3.56f, AJOELHA = 1;
 
     private static final class Preso {
         int id, i;

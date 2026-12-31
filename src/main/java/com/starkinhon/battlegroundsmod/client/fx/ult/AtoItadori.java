@@ -109,12 +109,6 @@ abstract class AtoItadori extends AtoGoku {
         return Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(id);
     }
 
-    // The feet of somebody, or this when they are gone.
-    Vector3f pesDe(int id, Vector3f senao) {
-        Entity e = quem(id);
-        return e == null ? senao : rel(e.getPosition(UltCena.parcial()));
-    }
-
     // His hand where the model really has it, that many pixels down the arm. null = his body is not drawn
     Vector3f mao(boolean direita, float desce) {
         Matrix4f m = entidade() instanceof LivingEntity e && !olhos ? HandTrack.held(e, direita, UltCena.parcial()) : null;

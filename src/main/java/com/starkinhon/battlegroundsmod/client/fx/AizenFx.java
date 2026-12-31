@@ -41,20 +41,6 @@ public final class AizenFx {
 
     // ---------- state ----------
 
-    private static final class Pressure {
-        Vec3 feet;
-        float radius;
-        float power;
-        int mode;
-        final double born;
-        double updated;
-        double burstAt = -1;
-
-        Pressure(double now) {
-            this.born = now;
-        }
-    }
-
     private static final class Evolution {
         double start;
         double total;
@@ -62,19 +48,10 @@ public final class AizenFx {
         Vec3 feet;
     }
 
-    private record Cut(Vec3 center, Vector3f dir, double born, float len, float big) {
-    }
-
-    private record Slash(Vec3 center, Vector3f dir, double born, float reach, float sweep) {
-    }
-
     private record Mirror(Vec3 feet, double crackAt, float crackTicks, double[] breakAt, Vector3f[] frame) {
     }
 
-    private static final Map<Integer, Pressure> PRESSURE = new HashMap<>();
     private static final Map<Integer, Evolution> EVOLVED = new HashMap<>();
-    private static final List<Cut> CUTS = new ArrayList<>();
-    private static final List<Slash> SLASHES = new ArrayList<>();
     private static final Map<Integer, Mirror> MIRRORS = new HashMap<>();
 
     private AizenFx() {
@@ -88,34 +65,6 @@ public final class AizenFx {
         }
         double now = ScreenFx.now();
         switch (kind) {
-            case AizenNet.REIATSU_HELD, AizenNet.REIATSU_CLICK -> {
-                Pressure p = PRESSURE.get(entityId);
-                if (p == null || p.burstAt >= 0) {
-                    p = new Pressure(now);
-                    PRESSURE.put(entityId, p);
-                }
-                p.feet = pos;
-                p.radius = a;
-                p.power = b;
-                p.mode = kind;
-                p.updated = now;
-                if (kind == AizenNet.REIATSU_CLICK) {
-                    p.burstAt = now;
-                }
-            }
-            case AizenNet.REIATSU_BURST -> {
-                Pressure p = PRESSURE.get(entityId);
-                if (p != null && p.burstAt < 0) {
-                    p.burstAt = now;
-                    if (a > 0) {
-                        p.radius = a;
-                        p.power = 1;
-                    } else {
-                        // Cut short: it just fades.
-                        p.mode = -1;
-                    }
-                }
-            }
             case AizenNet.HOGYOKU -> {
                 Evolution e = EVOLVED.computeIfAbsent(entityId, k -> new Evolution());
                 e.start = now - a;
@@ -129,8 +78,6 @@ public final class AizenFx {
                     e.endAt = now;
                 }
             }
-            case AizenNet.CUT -> CUTS.add(new Cut(pos, dir.toVector3f().normalize(), now, a, b));
-            case AizenNet.SLASH -> SLASHES.add(new Slash(pos, dir.toVector3f().normalize(), now, a, Math.max(1, b)));
             case AizenNet.MIRROR_CRACK -> {
                 com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.aizen(kind, entityId, pos, dir, a, b);
                 MIRRORS.put(entityId, new Mirror(pos, now, Math.max(1, a), new double[] {-1}, new Vector3f[2]));
@@ -146,14 +93,11 @@ public final class AizenFx {
     }
 
     public static boolean active() {
-        return !PRESSURE.isEmpty() || !EVOLVED.isEmpty() || !CUTS.isEmpty() || !SLASHES.isEmpty() || !MIRRORS.isEmpty();
+        return !EVOLVED.isEmpty() || !MIRRORS.isEmpty();
     }
 
     public static void clear() {
-        PRESSURE.clear();
         EVOLVED.clear();
-        CUTS.clear();
-        SLASHES.clear();
         MIRRORS.clear();
         AizenKit.clear();
     }
@@ -174,32 +118,16 @@ public final class AizenFx {
     }
 
     private static void prune(double now) {
-        PRESSURE.values().removeIf(p -> p.burstAt >= 0 ? now - p.burstAt > 40 : now - p.updated > 8);
         EVOLVED.entrySet().removeIf(en -> {
             Evolution e = en.getValue();
             return e.endAt >= 0 ? now - e.endAt > 12 : now - e.start > e.total + 40;
         });
-        CUTS.removeIf(c -> now - c.born() > 14);
-        SLASHES.removeIf(c -> now - c.born() > c.sweep() + 14);
         MIRRORS.values().removeIf(m -> m.breakAt()[0] >= 0 ? now - m.breakAt()[0] > 32 : now - m.crackAt() > 60);
     }
 
     private static void draw(Vec3 camera, double now, float partial, boolean glow) {
-        for (Map.Entry<Integer, Pressure> en : PRESSURE.entrySet()) {
-            drawPressure(en.getKey(), en.getValue(), camera, now, partial, glow);
-        }
         for (Map.Entry<Integer, Evolution> en : EVOLVED.entrySet()) {
             drawEvolution(en.getKey(), en.getValue(), camera, now, partial, glow);
-        }
-        for (Cut c : CUTS) {
-            float age = (float) (now - c.born());
-            if (c.big() > 1.2f) {
-                age *= 0.7f;
-            }
-            spaceCut(rel(c.center(), camera), c.dir(), age, c.len(), c.big(), glow);
-        }
-        for (Slash sl : SLASHES) {
-            drawSlash(sl, camera, (float) (now - sl.born()), glow);
         }
         for (Map.Entry<Integer, Mirror> en : MIRRORS.entrySet()) {
             if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.cobre("aizen.kyoka")) {
@@ -209,145 +137,7 @@ public final class AizenFx {
         }
     }
 
-    // A heavy sword crescent: it sweeps slowly from high on one side down across the front, a black edge inside violet
-    // light, and lingers a moment before fading.
-    private static void drawSlash(Slash sl, Vec3 camera, float age, boolean glow) {
-        if (age < 0) {
-            return;
-        }
-        Vector3f center = rel(sl.center(), camera);
-        Vector3f f = new Vector3f(sl.dir().x, sl.dir().y * 0.3f, sl.dir().z);
-        if (f.lengthSquared() < 1.0E-4f) {
-            f.set(0, 0, 1);
-        }
-        f.normalize();
-        Vector3f side = new Vector3f(f).cross(0, 1, 0);
-        if (side.lengthSquared() < 1.0E-4f) {
-            side.set(1, 0, 0);
-        }
-        side.normalize();
-        Vector3f diag = new Vector3f(side).add(0, 0.9f, 0).normalize();
-        float from = 1.35f;
-        float to = -1.35f;
-        float head = Mth.lerp(smooth(age / sl.sweep()), from, to);
-        float fade = 1 - smooth((age - sl.sweep()) / 12);
-        if (fade <= 0) {
-            return;
-        }
-        int steps = 28;
-        Vector3f last = null;
-        for (int i = 0; i <= steps; i++) {
-            float th = Mth.lerp(i / (float) steps, from, head);
-            float r = sl.reach() * (0.92f + 0.08f * Mth.cos(th));
-            Vector3f p = new Vector3f(center).add(new Vector3f(f).mul(Mth.cos(th) * r)).add(new Vector3f(diag).mul(Mth.sin(th) * r));
-            if (last != null) {
-                float k = i / (float) steps;
-                // Thicker and brighter toward the blade.
-                float w = (0.25f + 0.85f * k) * fade;
-                if (glow) {
-                    FxDraw.ribbon(last, p, 1.1f * w, FxDraw.BEAM, 0.1f, VIOLET, 0.6f * fade * (0.4f + 0.6f * k), true);
-                    FxDraw.ribbon(last, p, 0.4f * w, FxDraw.BEAM, 0.6f, LILAC, 0.85f * fade * (0.3f + 0.7f * k), true);
-                } else {
-                    FxDraw.ribbon(last, p, 0.11f * w, FxDraw.BEAM, 0.5f, DARK, fade, false);
-                }
-            }
-            last = p;
-        }
-        if (glow && age < sl.sweep() + 2) {
-            FxDraw.billboard(last, 1.4f, age * 0.3f, FxDraw.FLARE, 8 / 32f, PALE, 0.8f * fade, true);
-        }
-    }
-
     // ---------- Reiatsu ----------
-
-    // Held: grows with the charge. Let go: the aura blows up into a round burst of its own black-violet that spreads
-    // out and fades. The flame stands behind him (seen from the camera), so his body stays in front of it.
-    private static void drawPressure(int id, Pressure p, Vec3 camera, double now, float partial, boolean glow) {
-        Entity owner = FxAnchor.entity(id);
-        Vec3 feetWorld = owner != null ? owner.getPosition(partial) : p.feet;
-        Vector3f feet = rel(feetWorld, camera);
-        float t = (float) now;
-        boolean self = FxAnchor.firstPersonSelf(id);
-        int seed = 41 + id * 7;
-        if (p.burstAt < 0) {
-            float vis = smooth((float) (now - p.born) / 4);
-            drawReiatsu(feet, Math.max(0.3f, p.radius), p.power, t, seed, vis, 1, glow, self);
-            return;
-        }
-        float s = (float) (now - p.burstAt);
-        if (p.mode < 0) {
-            // Cut short: it just fades.
-            drawReiatsu(feet, p.radius, p.power, t, seed, 1 - smooth(s / 6), 1, glow, self);
-            return;
-        }
-        // The aura swells for a moment and dies out...
-        drawReiatsu(feet, p.radius * (1 + 0.2f * easeOut(s / 8)), p.power, t, seed, 1 - smooth(s / 10), 1 + 0.8f * easeOut(s / 5), glow, self);
-        // ...as it blows up into a round burst of itself.
-        float size = (3 + p.radius * 0.6f) * easeOut(s / 7);
-        float fade = 1 - smooth((s - 8) / 22);
-        if (fade > 0 && size > 0.1f) {
-            Vector3f middle = new Vector3f(feet).add(0, Math.min(size * 0.3f, 2.5f), 0);
-            FxDraw.billboard(middle, size * 2, s * 0.01f, FxDraw.AURA, glow ? 0.85f : 0.3f, glow ? VIOLET : DARK, fade, glow);
-            if (glow) {
-                FxDraw.billboard(middle, size * 2.8f, 0, FxDraw.SOFT, 0, DEEP, 0.5f * fade, true);
-                FxDraw.disk(new Vector3f(feet).add(0, 0.08f, 0), new Vector3f(0, 1, 0), p.radius * 2.4f * easeOut(s / 10), FxDraw.RING, 0.06f, LILAC,
-                        0.8f * fade, true);
-            }
-        }
-    }
-
-    private static void drawReiatsu(Vector3f feet, float radius, float power, float t, int seed, float vis, float swell, boolean glow,
-            boolean self) {
-        if (vis <= 0.01f) {
-            return;
-        }
-        if (!self) {
-            aura(feet, (2.4f + 2.6f * power) * swell, (3.4f + 4.6f * power) * swell, vis, glow);
-        }
-        if (glow) {
-            // The dome of pressure: faint rings of latitude and the ring on the ground.
-            for (int k = 1; k <= 5; k++) {
-                float lat = k / 6f * Mth.HALF_PI;
-                float r = radius * Mth.cos(lat);
-                float y = radius * Mth.sin(lat) * 0.6f;
-                FxDraw.disk(new Vector3f(feet).add(0, y, 0), new Vector3f(0, 1, 0), r * 2, FxDraw.RING,
-                        Mth.clamp(0.06f / Math.max(0.5f, r), 0.01f, 0.2f), VIOLET, 0.08f * vis * (1 - k / 7f), true);
-            }
-            FxDraw.disk(new Vector3f(feet).add(0, 0.06f, 0), new Vector3f(0, 1, 0), radius * 2, FxDraw.RING,
-                    Mth.clamp(0.5f / (radius * 2), 0.02f, 0.4f), VIOLET, 0.4f * vis, true);
-            // Lines of pressure falling: the air turning heavy.
-            int lines = (int) (16 + 50 * power);
-            for (int k = 0; k < lines; k++) {
-                float period = 6 + 4 * FxWorld.hash(seed, k, 11);
-                float ph = (t + FxWorld.hash(seed, k, 12) * period) / period;
-                float life = ph % 1;
-                int cycle = (int) Math.floor(ph);
-                float a = FxWorld.hash(seed + cycle, k, 13) * TWO_PI;
-                float r = radius * Mth.sqrt(FxWorld.hash(seed + cycle, k, 14));
-                float y = Mth.lerp(life, radius * 0.5f + 1, 0);
-                Vector3f at = new Vector3f(feet).add(Mth.cos(a) * r, y, Mth.sin(a) * r);
-                FxDraw.ribbon(at, new Vector3f(at).add(0, 1.2f + power, 0), 0.05f + 0.03f * power, FxDraw.STREAK, 0.6f, LILAC,
-                        0.35f * vis * Mth.sin(life * Mth.PI), true);
-            }
-            // Sparks of reiatsu rising off him.
-            if (!self) {
-                int sparks = (int) (8 + 16 * power);
-                for (int k = 0; k < sparks; k++) {
-                    float period = 14 + 10 * FxWorld.hash(seed, k, 21);
-                    float ph = (t + FxWorld.hash(seed, k, 22) * period) / period;
-                    float life = ph % 1;
-                    int cycle = (int) Math.floor(ph);
-                    float a = FxWorld.hash(seed + cycle, k, 23) * TWO_PI;
-                    float r = (0.4f + 1.4f * FxWorld.hash(seed + cycle, k, 24)) * (0.6f + power);
-                    Vector3f at = new Vector3f(feet).add(Mth.cos(a) * r, 0.2f + life * (3 + 4 * power), Mth.sin(a) * r);
-                    FxDraw.billboard(at, 0.25f + 0.2f * FxWorld.hash(seed, k, 25), t * 0.05f, FxDraw.FLARE, 4 / 32f, PALE,
-                            0.8f * vis * Mth.sin(life * Mth.PI), true);
-                }
-            }
-        } else {
-            FxDraw.disk(new Vector3f(feet).add(0, 0.04f, 0), new Vector3f(0, 1, 0), radius * 2, FxDraw.DISC, 0.5f, DARK, 0.18f * vis, false);
-        }
-    }
 
     // The cartoon aura (shader shape 17): an upright flame standing a little behind him as seen from the camera, its
     // black-violet body in the dark pass and its rim and spilling glow in the glow pass.
@@ -661,30 +451,6 @@ public final class AizenFx {
                     FxDraw.quad(a, bb, c, d, WING, 0.1f + 0.15f * p, DARK, unfold, false);
                 }
             }
-        }
-    }
-
-    // ---------- cuts ----------
-
-    // A straight cut in space: violet light around it and a black slit down the middle.
-    private static void spaceCut(Vector3f center, Vector3f dir, float age, float len, float big, boolean glow) {
-        if (age < 0 || age > 8) {
-            return;
-        }
-        float grow = easeOut(age / 1.5f);
-        float fade = age < 2 ? 1 : 1 - (age - 2) / 6;
-        Vector3f a = new Vector3f(center).add(new Vector3f(dir).mul(-len * grow));
-        Vector3f b = new Vector3f(center).add(new Vector3f(dir).mul(len * grow));
-        // Space torn open: a black rift with ragged violet lips and flakes, a violet haze round it (Stark 2026-11-20: it
-        // was glowing straight BEAM wires).
-        if (glow) {
-            int n = Math.max(2, (int) (len * grow * 2 / 0.8f));
-            for (int i = 0; i <= n; i++) {
-                FxDraw.billboard(new Vector3f(a).lerp(b, i / (float) n), 1.4f * big, i, FxDraw.SOFT, 0.05f, VIOLET, 0.3f * fade, true);
-            }
-        } else {
-            FxDraw.band(a, b, 1.1f * big, len * grow * 0.4f, FxDraw.ENERGIA, FxDraw.styled(FxDraw.ENERGIA_FENDA, (int) (len * 97 + dir.x * 31 + dir.z * 17)), LILAC,
-                    fade, false, false);
         }
     }
 

@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 // there 3 s more (the window to punish him) and glides down. Not blockable.
 public final class ShinraVila {
     static final double H = 40, RMAX = 92, CRATER = 84, DEPTH = 24;
-    static final int RISE = 38, RELEASE = 58, SHELL = 54, HANG = 64;
+    static final int RELEASE = 58, SHELL = 54, HANG = 64;
 
     private ShinraVila() {
     }

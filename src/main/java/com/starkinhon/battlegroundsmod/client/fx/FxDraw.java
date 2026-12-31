@@ -112,20 +112,6 @@ final class FxDraw {
         vertex(out, d, u0, 1, shape, p, rgb, o);
     }
 
-    // Same, with its own opacity at each corner (a curtain that fades where it turns edge-on to the camera).
-    static void quadFade(Vector3f a, Vector3f b, Vector3f c, Vector3f d, int shape, float param, float[] rgb, float oa, float ob, float oc,
-            float od, boolean glow) {
-        if (Math.max(Math.max(oa, ob), Math.max(oc, od)) <= 0.002f) {
-            return;
-        }
-        VertexConsumer out = glow ? additive : alpha;
-        int p = Math.round(Math.max(0, Math.min(1, param)) * 255);
-        vertex(out, a, 0, 0, shape, p, rgb, Math.min(1, oa));
-        vertex(out, b, 1, 0, shape, p, rgb, Math.min(1, ob));
-        vertex(out, c, 1, 1, shape, p, rgb, Math.min(1, oc));
-        vertex(out, d, 0, 1, shape, p, rgb, Math.min(1, od));
-    }
-
     // A quad with its own u and opacity on each side: a and d at ua with opacity oa, b and c at ub with ob; v is 0 along
     // a-b and 1 along d-c (a strip of a swept surface, u = age).
     static void quadAt(Vector3f a, Vector3f b, Vector3f c, Vector3f d, float ua, float ub, int shape, float param, float[] rgb, float oa, float ob,

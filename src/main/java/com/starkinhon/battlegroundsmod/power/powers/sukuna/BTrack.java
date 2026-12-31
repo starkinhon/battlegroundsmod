@@ -9,10 +9,8 @@ public final class BTrack {
     // it goes over his shoulder; he lets go; it hits the
     // ground; he lands on it (the stomp: the first web); the second and third webs; the whole web cuts the ground; the ground
     // blows up.
-    public static final int HIT = 1, LAUNCH = 2, CATCH = 17, WIND = 26, RELEASE = 30, IMPACT = 36,
+    public static final int HIT = 1, LAUNCH = 2, CATCH = 17, RELEASE = 30, IMPACT = 36,
             LAND = 48, WEB2 = 62, WEB3 = 76, BOOM = 90, BURST = 97;
-    // Where the target stood at the start, and where it comes to rest on its back (the web's centre).
-    public static final double TARGET_Z = 8, CHEST_X = 0, CHEST_Z = 27.519;
     // Sukuna's feet.
     public static final double[][] SUKUNA = {
             {0.464, 0, 5.705},

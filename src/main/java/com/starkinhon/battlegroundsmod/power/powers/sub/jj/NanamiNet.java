@@ -28,7 +28,6 @@ public final class NanamiNet {
     public static final int HORA = 39;
 
     // (a moment 0 for a ruler that is up comes to it as this one)
-    public static final int DE_NOVO = 2;
     public static final int AVANCA = 1, ACERTOU = 3, SAIU = 4, MARCOU = 5, SALTOU = 6, CAIU = 7;
     public static final int APAROU = 1, RESPONDEU = 3, BAIXOU = 4;
     public static final int SOCOU = 1;

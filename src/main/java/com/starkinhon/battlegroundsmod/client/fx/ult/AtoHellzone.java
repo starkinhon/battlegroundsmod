@@ -25,7 +25,6 @@ final class AtoHellzone extends AtoPiccolo {
         final int id;
         final float nasceu, fq, ph;
         final Vector3f p = new Vector3f(), vel = new Vector3f();
-        boolean some;
 
         Uma(int id, int i, Vector3f onde, float t) {
             this.id = id;

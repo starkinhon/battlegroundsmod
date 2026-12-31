@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.joml.Matrix4f;
-import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
@@ -45,14 +44,8 @@ import net.minecraft.world.phys.Vec3;
 final class JjFx {
     private static final float[] CE_INK = FxDraw.rgb(0x2CC8F2);
     // Itadori's cursed energy in the shell aura (the Visualizador's IT_CE).
-    private static final float[] IT_CE = FxDraw.rgb(0x3D86FF);
     private static final float[] CE = FxDraw.rgb(0x4AA8FF);
-    private static final float[] CE_W = FxDraw.rgb(0xDCEFFF);
-    private static final float[] DIV_CYAN = FxDraw.rgb(0x5AD8FF);
-    private static final float[] DIV_MID = FxDraw.rgb(0x2AA8FF);
-    private static final float[] DIV_HOT = FxDraw.rgb(0xBFF4FF);
     private static final float[] INK = {0.06f, 0.06f, 0.07f};
-    private static final float[] BLACK = {0, 0, 0};
     private static final float[] WHITE = {1, 1, 1};
     private static final float[] RED = FxDraw.rgb(0xFF1A2A);
     private static final float[] GOLD = FxDraw.rgb(0xFFB43A);
@@ -61,20 +54,12 @@ final class JjFx {
     private static final float[] BLOOD_D = {0.22f, 0, 0.02f};
     private static final float[] GLOSS = {1, 0.5f, 0.48f};
     private static final float[] STEAM_RED = {0.5f, 0.12f, 0.13f};
-    private static final float[] VIOLET = FxDraw.rgb(0xA070FF);
     private static final float[] LILAC = FxDraw.rgb(0xE2D4FF);
-    private static final float[] STEEL = {0.82f, 0.86f, 0.9f};
-    private static final float[] STEEL_D = {0.6f, 0.62f, 0.66f};
     private static final float[] CRACK = {0.04f, 0.035f, 0.03f};
-    private static final float[] MIWA = FxDraw.rgb(0x8FD0FF);
     private static final float[] MW_GLINT_C = FxDraw.rgb(0xC8E4FF);
     private static final float[] MW_SPARK_B = {0.25f, 0.6f, 1f};
     private static final float[] AIR = FxDraw.rgb(0xE8F4FF);
     private static final float[] DUST = {0.42f, 0.4f, 0.38f};
-    private static final float[] SMOKE_COL = {0.45f, 0.41f, 0.36f};
-    private static final float[] SMOKE_D = {0.38f, 0.34f, 0.3f};
-    private static final float[] RING_DIRT = {0.55f, 0.48f, 0.38f};
-    private static final float[] DIRT = FxDraw.rgb(0x5A4632);
     private static final float[] STRAW = FxDraw.rgb(0xC8A860);
     private static final float[] STRAW_D = FxDraw.rgb(0x8A6A34);
     private static final Vector3f UP = new Vector3f(0, 1, 0);
@@ -118,16 +103,9 @@ final class JjFx {
         return ((long) kind << 32) | (id & 0xFFFFFFFFL);
     }
 
-    // Itadori's zone aura (both fists, DIV_AURA b = 1) and his Divergent aura (b = 0 / 2) are two streams on the same
-    // body: sharing one key they took turns every tick (the left fist and the body shell blinking) and the Divergent's
-    // end cut the zone's flames, which then popped back from zero.
-    private static long streamKey(int kind, int id, float b) {
-        return kind == SubNet.DIV_AURA && b == 1 ? key(kind | 0x4000, id) : key(kind, id);
-    }
-
     private static boolean stream(int kind) {
         return switch (kind) {
-            case SubNet.DIV_AURA, SubNet.DIV_MARK, SubNet.CUT_LOOP, SubNet.BLOOD_SWEEP, SubNet.MAX_CHARGE, SubNet.METEOR, SubNet.BF_RING, SubNet.GUARD, SubNet.DASH_TRAIL, SubNet.BLOOD_BALL, SubNet.BLOOD_ORBS, SubNet.ROPE,
+            case SubNet.CUT_LOOP, SubNet.BLOOD_SWEEP, SubNet.MAX_CHARGE, SubNet.METEOR, SubNet.GUARD, SubNet.DASH_TRAIL, SubNet.BLOOD_BALL, SubNet.BLOOD_ORBS, SubNet.ROPE,
                     SubNet.GROUND_MARK, SubNet.NAIL, SubNet.DOLL, SubNet.SIMPLE_DOMAIN, SubNet.MW_RING, SubNet.TODO_FLAME, SubNet.MEGAPHONE, SubNet.NB_LINK, SubNet.HAMMER,
                     SubNet.PALM_NAIL, SubNet.MW_MARK -> true;
             default -> false;
@@ -137,7 +115,7 @@ final class JjFx {
     // Kinds that last a while on one message, following an entity (a = ticks, 0 stops).
     private static boolean timed(int kind) {
         return switch (kind) {
-            case SubNet.SOUL, SubNet.BLOOD_POOL, SubNet.SCALE, SubNet.RATIO, SubNet.GOLD_AURA, SubNet.SEAL_MARKS, SubNet.HOLD_RINGS, SubNet.COUGH, SubNet.SLEEP -> true;
+            case SubNet.BLOOD_POOL, SubNet.SCALE, SubNet.SEAL_MARKS, SubNet.HOLD_RINGS, SubNet.COUGH, SubNet.SLEEP -> true;
             default -> false;
         };
     }
@@ -158,7 +136,7 @@ final class JjFx {
             return;
         }
         if (stream(kind)) {
-            long k = streamKey(kind, id, b);
+            long k = key(kind, id);
             Fx f = TRACKED.get(k);
             if (f == null || f.endAt >= 0) {
                 f = new Fx(kind, id, pos, dir, a, b, c, now);
@@ -209,32 +187,18 @@ final class JjFx {
 
     private static double life(Fx f) {
         return switch (f.kind) {
-            case SubNet.DIVERGENT -> f.a + 42;
-            case SubNet.INK_BURST -> 20;
-            case SubNet.CUT_SNAP -> 21;
             case SubNet.GROUND_SPIKES -> 41;
             case SubNet.ARC -> 8;
             case SubNet.CRACKS -> 70;
-            case SubNet.BLOOD_BEAM -> 30;
             case SubNet.ORB_POP -> 16;
             case SubNet.SUPERNOVA_BURST -> 30;
             case SubNet.BLOOD_SPLASH -> 28;
-            case SubNet.RATIO_CRIT -> 16;
-            case SubNet.SLAM -> 82;
-            case SubNet.RESONANCE -> 32;
             case SubNet.NB_BURST -> f.b * 20 + 2;
             case SubNet.THORNS -> (1 + 0.3 * f.a) * 20 + 4;
-            case SubNet.RESO_LINE -> 9;
-            case SubNet.CLAP -> 13;
-            case SubNet.SWAP -> 11;
             case SubNet.VOICE -> 44;
             case SubNet.INU_RIPPLE -> (0.05 * f.a + 0.55) * 20 + 2;
             case SubNet.INU_STAR -> 50;
             case SubNet.CRUSH -> 62;
-            case SubNet.MIWA_LINE -> 9;
-            case SubNet.MIWA_ARC -> 4;
-            case SubNet.DASH_LINE -> 9;
-            case SubNet.DOMAIN_POP -> 15;
             case SubNet.MW_SLASH -> f.id == 1 ? 24 : 18;
             case SubNet.MW_CUT -> f.b * 20 + 2;
             case SubNet.MW_STREAK -> (0.08 + f.b) * 20 + 2;
@@ -246,14 +210,12 @@ final class JjFx {
 
     private static float fadeOut(Fx f) {
         return switch (f.kind) {
-            case SubNet.DIV_AURA -> 10;
-            case SubNet.DIV_MARK, SubNet.GUARD -> 5;
+            case SubNet.GUARD -> 5;
             case SubNet.CUT_LOOP -> 3;
             case SubNet.BLOOD_SWEEP -> 6;
             case SubNet.MAX_CHARGE, SubNet.METEOR -> 3;
             case SubNet.TODO_FLAME -> 5;
             case SubNet.BLOOD_POOL -> 12;
-            case SubNet.BF_RING -> 2;
             case SubNet.ROPE -> 6;
             case SubNet.SIMPLE_DOMAIN -> 10;
             case SubNet.MW_RING -> 3;
@@ -293,14 +255,7 @@ final class JjFx {
                 continue;
             }
             switch (f.kind) {
-                case SubNet.DIVERGENT -> divergent(f, age, partial);
-                case SubNet.INK_BURST -> {
-                    float[] col = f.b == 1 ? GOLD : CE_INK;
-                    ceInkBurst(rel(f.pos), age, f.a, f.id + 3, vec(f.dir), col);
-                    DbFx.nrHit(rel(f.pos), age, col, f.a, f.id + 5, 12);
-                }
                 case SubNet.ARC -> arc(f, age);
-                case SubNet.CUT_SNAP -> cutSnap(f, age);
                 case SubNet.GROUND_SPIKES -> groundSpikes(f, age);
                 case SubNet.CRACKS -> {
                     Vector3f c = rel(f.pos);
@@ -314,7 +269,6 @@ final class JjFx {
                         DbFx.nrDust(c, age, 31 + (int) f.b, 12, f.a / 2.2f, DUST, 44);
                     }
                 }
-                case SubNet.BLOOD_BEAM -> bloodBeam(f, age);
                 case SubNet.ORB_POP -> {
                     bloodSplash(rel(f.pos), age, 5, 10, 0.8f, v(0, 0.3f, 1));
                     DbFx.nrHit(rel(f.pos), age, WHITE, 0.5f, 4, 8);
@@ -324,27 +278,12 @@ final class JjFx {
                     // Blood gives off no light: drops only, no glowing ring (Stark, 2026-11-14).
                     bloodSplash(rel(f.pos), age, 11, 16, f.a, vec(f.dir).normalize());
                 }
-                case SubNet.RATIO_CRIT -> ratioCrit(f, age);
-                case SubNet.SLAM -> slam(f, age);
-                case SubNet.RESONANCE -> resonance(rel(f.pos), age, f.a, 3, safe(vec(f.dir)));
-                case SubNet.RESO_LINE -> {
-                    float k = 1 - age / 8;
-                    if (k > 0) {
-                        Vector3f p = rel(f.pos);
-                        rib(p, at(p, vec(f.dir), 1), 0.03f, FxDraw.BEAM, 0.9f, CE, 0.35f * k, true);
-                    }
-                }
-                case SubNet.CLAP -> clapFx(rel(f.pos), age, f.a == 1);
-                case SubNet.SWAP -> swapFlash(rel(f.pos), age);
                 case SubNet.VOICE -> voice(f, age);
                 case SubNet.INU_RIPPLE -> ripples(f, age);
                 case SubNet.INU_STAR -> inuStar(f, age);
                 case SubNet.NB_BURST -> nbBurst(f, age);
                 case SubNet.THORNS -> thorns(f, age);
                 case SubNet.CRUSH -> crush(f, age);
-                case SubNet.MIWA_LINE -> miwaLine(rel(f.pos), vec(f.dir), f.a, age, 6, f.b > 0 ? f.b : 0.06f);
-                case SubNet.MIWA_ARC -> miwaArc(f, age);
-                case SubNet.DASH_LINE -> dashLine(f, age);
                 case SubNet.MW_SLASH -> mwSlash(f, age);
                 case SubNet.MW_CUT -> mwCut(f, age, partial);
                 case SubNet.MW_STREAK -> mwStreak(f, age);
@@ -355,13 +294,6 @@ final class JjFx {
                         float op = Mth.sin(k * Mth.PI) * 1.3f;
                         bb(rel(f.pos), f.a, 0, FxDraw.FLARE, 4 / 32f, MW_GLINT_C, Math.min(1, op), false);
                         bb(rel(f.pos), f.a * 1.4f, 0, FxDraw.FLARE, 4 / 32f, MW_GLINT_C, 0.6f * Math.min(1, op), true);
-                    }
-                }
-                case SubNet.DOMAIN_POP -> {
-                    Vector3f c = rel(f.pos);
-                    for (int i = 0; i < 12; i++) {
-                        float ang = i / 12f * Mth.TWO_PI;
-                        bb(add(c, Mth.cos(ang) * f.a, 0.1f + age * 0.05f, Mth.sin(ang) * f.a), 0.15f, 0, FxDraw.SOFT, 0.8f, MIWA, 1 - age / 14, true);
                     }
                 }
                 default -> {
@@ -375,26 +307,20 @@ final class JjFx {
                 continue;
             }
             switch (f.kind) {
-                case SubNet.DIV_AURA -> divAuraOf(f, age, partial, out);
-                case SubNet.DIV_MARK -> divMark(f, age, partial, out);
                 case SubNet.CUT_LOOP -> cutLoop(f, age, partial, out);
-                case SubNet.SOUL -> soul(f, age, partial, out);
                 case SubNet.BLOOD_POOL -> bloodPool(f, age, out);
                 case SubNet.BLOOD_SWEEP -> bloodSweep(f, age, out);
                 case SubNet.MAX_CHARGE -> maxCharge(f, age, partial, out);
                 case SubNet.METEOR -> meteor(f, age, out);
                 case SubNet.TODO_FLAME -> todoFlame(f, age, partial, out);
                 case SubNet.MEGAPHONE -> megaphone(f, age, partial, out);
-                case SubNet.BF_RING -> bfRing(f, age, out);
                 case SubNet.GUARD -> guard(f, partial, out);
                 case SubNet.DASH_TRAIL -> dashTrail(f, partial, out);
                 case SubNet.BLOOD_BALL -> bloodBallFx(f, age, out);
                 case SubNet.BLOOD_ORBS -> supernova(f, age, out);
                 case SubNet.ROPE -> rope(f, now, age, out);
                 case SubNet.SCALE -> scale(f, age, partial, out);
-                case SubNet.RATIO -> ratio(f, age, partial, out);
                 case SubNet.GROUND_MARK -> groundMark(f, age, partial, out);
-                case SubNet.GOLD_AURA -> goldAura(f, age, partial, out);
                 case SubNet.NAIL -> nailFx(f, age, out);
                 case SubNet.DOLL -> doll(f, now, partial, out);
                 case SubNet.NB_LINK -> link(f, now, age, out);
@@ -468,11 +394,6 @@ final class JjFx {
         return new Body(e.getPosition(partial), fwd, right, e.getBbHeight() / 1.8);
     }
 
-    // The fists held up in front (a guard, a punch): right (side 1) or left (side -1).
-    private static Vec3 fist(Body b, int side) {
-        return b.point(0.5, -0.3 * side, 1.28);
-    }
-
     private static Vec3 shoulder(Body b, int side) {
         return b.point(0, -0.37 * side, 1.4);
     }
@@ -492,204 +413,7 @@ final class JjFx {
         return rel(e.getEyePosition(partial).add(look.scale(0.28)).add(0, -0.17 * e.getBbHeight() / 1.8, 0));
     }
 
-    // From the camera toward q (the Visualizador's camLook).
-    private static Vector3f look(Vector3f q) {
-        return safe(q);
-    }
-
-    // ---------- Itadori: cursed energy in ink, and the Divergent Fist's aura ----------
-
-    // A flame tongue in flat ink (shape CEINK on a ribbon).
-    static void ceTongue(Vector3f from, Vector3f dir, float len, float w, int seed, float k, float[] col) {
-        if (k <= 0.02f || len <= 0.02f) {
-            return;
-        }
-        rib(from, at(from, dir, len * k), w * (0.6f + 0.4f * k), DbFx.CEINK, hash(seed, 1, 77) * 0.499f, col, 1, false);
-    }
-
-    // Burst of cursed energy at the blow: ink tongues opening out and fading, a blob in the middle, sparks.
-    static void ceInkBurst(Vector3f at, float age, float s, int seed, Vector3f dir, float[] col) {
-        if (age < 0 || age > 18) {
-            return;
-        }
-        float g = easeOut(Math.min(1, age / 5));
-        float f = age < 8 ? 1 : 1 - smooth((age - 8) / 10);
-        bb(at, 3 * s * g, 0, FxDraw.SOFT, 0.15f, col, 0.35f * f, true);
-        Vector3f dd = safe(dir);
-        for (int i = 0; i < 12; i++) {
-            Vector3f d = sphere(seed, i).add(new Vector3f(dd).mul(0.7f)).add(0, 0.25f, 0).normalize();
-            ceTongue(at(at, d, 0.1f * s), d, (0.9f + 0.8f * hash(seed, i, 5)) * s * g, 0.6f * s, seed * 17 + i, f, col);
-        }
-        if (age < 10) {
-            bb(at, 0.9f * s * (0.5f + g) * (1 - age / 14), age * 0.05f, DbFx.CEINK, 0.5f + hash(seed, 2, 77) * 0.499f, col, 1, false);
-        }
-        for (int i = 0; i < 10; i++) {
-            Vector3f p = at(at, sphere(seed + 4, i), (0.4f + 2.2f * hash(seed, i, 6)) * s * g);
-            bb(p, 0.16f * s * f, age * 0.3f, FxDraw.FLARE, 4 / 32f, CE_W, f, true);
-        }
-    }
-
-    // Itadori's cursed energy as the approved shell aura (Stark, 2026-11-11: the brush style is out for good): one 3D
-    // shell bent by noise into tongues, the same shader as the Visualizador's makeAura, in blue. c = the shell's middle,
-    // up = where its tongues point, stretch = how long it is along up.
-    static void ceShell(Vector3f c, Vector3f up, float stretch, float sx, float sy, float sz, float t, float growth, float alpha, float flash,
-            float seed, float tongue, float upAmt, float crown, float spike) {
-        if (!DbFx.pass || growth <= 0.001f || alpha <= 0.001f) {
-            return;
-        }
-        if (!KiMesh.ready()) {
-            bb(c, 1.4f * sy * stretch, 0, FxDraw.SOFT, 0.2f, IT_CE, 0.4f * alpha * growth, true);
-            return;
-        }
-        KiMesh.P p = KiMesh.p(KiMesh.SHELL);
-        p.phase = t / 20f * 1.5f;
-        p.time = t / 20f * 1.6f;
-        p.growth = Math.min(1, growth);
-        p.flashAmt = flash;
-        p.alpha = Math.min(1, alpha);
-        p.color = IT_CE;
-        p.seed = seed;
-        p.tongue = tongue;
-        p.up = upAmt;
-        p.crown = crown;
-        p.spike = spike;
-        p.thresh = 0.6f;
-        p.size = new float[] {sx, sy, sz};
-        Quaternionf q = new Quaternionf().rotationTo(0, 1, 0, up.x, up.y, up.z);
-        Matrix4f m = new Matrix4f().translation(c).rotate(q).scale(1, stretch, 1);
-        KiMesh.queue(KiMesh.Mesh.AURA, m, p, KiMesh.BOTH, 10);
-    }
-
-    static void fistShell(Vector3f fist, float t, float growth, float alpha, float flash, float seed) {
-        ceShell(add(fist, 0, 0.1f, 0), UP, 1, 0.2f, 0.34f, 0.2f, t, growth, alpha, flash, seed, 0.5f, 0.75f, 0.9f, 0.12f);
-    }
-
-    // The cursed energy on Itadori: on the fist that strikes (b = 0), both fists in the zone (b = 1), or the fist and
-    // the whole body while the Divergent delay holds (b = 2). In first person the body shell would wrap the camera.
-    private static void divAuraOf(Fx f, float age, float partial, float out) {
-        LivingEntity e = living(f.id);
-        if (e == null) {
-            return;
-        }
-        Body b = body(e, partial);
-        // Fading out (Stark 2026-11-26: the zone's hand flames vanished at once): the flames shrink only halfway and
-        // the rest goes in opacity, over fadeOut's 10 ticks; the zone's flames also grow in over 4 ticks.
-        float in = f.b == 1 ? smooth(age / 4) : 1;
-        float g = f.a * in * (0.5f + 0.5f * out);
-        float op = out * in;
-        boolean self = FxAnchor.firstPersonSelf(f.id);
-        fistShell(rel(realFist(e, b, 1, self, partial)), age, g, op, f.b == 2 ? 0.6f : 0, 1.3f);
-        if (f.b == 1) {
-            fistShell(rel(realFist(e, b, -1, self, partial)), age, g, op, 0, 2.9f);
-        }
-        if (f.b == 2 && !self) {
-            float s = (float) b.s();
-            ceShell(rel(b.point(0, 0, 1.0)), UP, 1, 0.66f * s, 1.16f * s, 0.54f * s, age, g, 0.9f * op, 0, 4.1f, 0.42f, 0.75f, 0.7f, 0.12f);
-        }
-    }
-
-    // Where the fist really is (right: side 1, left: side -1), so the flame rides the punch (test with friends 2026-11-25:
-    // it floated at a fixed spot in front of the chest, on the wrong hand, and looked bugged). The arm as last drawn
-    // (HandTrack); in first person with no move playing, where the vanilla hand shows; else a guess in front of him.
-    private static Vec3 realFist(LivingEntity e, Body b, int side, boolean self, float partial) {
-        Vec3 p = HandTrack.fist(e, side == 1, partial);
-        if (p != null) {
-            return p;
-        }
-        if (self) {
-            Vec3 look = e.getViewVector(partial);
-            Vec3 right = look.cross(new Vec3(0, 1, 0));
-            right = right.lengthSqr() < 1.0E-4 ? b.right() : right.normalize();
-            return e.getEyePosition(partial).add(look.scale(0.6)).add(right.scale(0.34 * side)).add(0, -0.36, 0);
-        }
-        return b.point(0.5, 0.3 * side, 1.28);
-    }
-
-    // The delay stored on someone (holding Z): a small blue flame on the chest, pulsing.
-    private static void divMark(Fx f, float age, float partial, float out) {
-        LivingEntity e = living(f.id);
-        if (e == null) {
-            return;
-        }
-        Body b = body(e, partial);
-        float pulse = 0.75f + 0.25f * Mth.sin(age * 0.45f);
-        float s = (float) b.s();
-        ceShell(rel(b.point(0.22, 0, 1.2)), UP, 1, 0.13f * s, 0.2f * s, 0.13f * s, age, smooth(age / 4) * pulse * out, 1, 0, 6.7f, 0.5f, 0.75f, 0.7f,
-                0.12f);
-    }
-
-    // The Divergent Fist (preview v2): a dry white first impact, the energy late (the fist and body auras come from
-    // DIV_AURA), then the second impact goes through the body and out of the back as a jet of the shell aura, with rings
-    // and white streaks. b = 1: the stored delay going off (only the second impact).
-    private static void divergent(Fx f, float age, float partial) {
-        float delay = f.a;
-        float p1 = f.b == 1 ? -1 : age;
-        float a = age - delay;
-        Vector3f c = rel(f.pos);
-        Vector3f dir = safe(vec(f.dir));
-        Vector3f[] bs = basis(dir);
-        if (p1 >= 0 && p1 < 8) {
-            float k = p1 / 8;
-            bb(c, 1.4f * (1 - k * 0.5f), 0.3f, FxDraw.FLARE, 6 / 32f, WHITE, 1 - k, true);
-            dsk(c, dir, (0.25f + 0.7f * easeOut(k)) * 2, FxDraw.RING, 0.12f, WHITE, 1 - k, false);
-            for (int i = 0; i < 10; i++) {
-                float ang = i / 10f * Mth.TWO_PI + hash(31, i, 1);
-                Vector3f d = at(new Vector3f(bs[0]).mul(Mth.cos(ang)), bs[1], Mth.sin(ang));
-                Vector3f p = at(c, d, 0.25f + 0.8f * easeOut(k));
-                rib(at(p, d, -0.3f), p, 0.025f, FxDraw.SOLID, 0, WHITE, 1 - k, false);
-            }
-        }
-        if (p1 >= 0 && a < 2) {
-            // The energy late: a small flame swelling on the chest where it will come out.
-            float sw = smooth(p1 / Math.max(1, delay));
-            ceShell(at(c, dir, 0.05f), UP, 1, 0.13f, 0.2f, 0.13f, age, sw, 1, 0, 6.7f, 0.5f, 0.75f, 0.7f, 0.12f);
-            warp(c, 1.2f + sw, 0.6f * sw, 2, p1, null);
-        }
-        if (a >= 0) {
-            float fo = a < 5 ? 1 : 1 - smooth((a - 5) / 9);
-            float s = easeOut(Math.min(1, a / 5));
-            // The jet of cursed energy out of the back (the preview's burstA).
-            if (a < 14) {
-                Vector3f jet = at(c, dir, 0.9f + 1.2f * s);
-                ceShell(jet, dir, 0.7f + 1.5f * s, 0.42f, 1.0f, 0.42f, a, Math.min(1, a / 2), fo, a < 3 ? 1 : 0, 8.3f, 0.55f, 0.95f, 1, 0.2f);
-            }
-            Vector3f back = at(c, dir, 0.35f);
-            if (a < 6) {
-                bb(c, 5 * (1 - a / 7), 0, FxDraw.SOFT, 0.4f, CE_W, 0.8f * (1 - a / 6), true);
-                bb(c, 3, 0.2f, FxDraw.FLARE, 12 / 32f, IT_CE, 1 - a / 6, true);
-            }
-            for (int r = 0; r < 4; r++) {
-                float ar = a - r * 1.5f;
-                if (ar < 0 || ar > 16) {
-                    continue;
-                }
-                float k = ar / 16;
-                Vector3f p = at(back, dir, 0.3f + r * 0.9f + ar * 0.28f);
-                float rad = (0.5f + 0.35f * r) * (0.6f + 1.2f * easeOut(k));
-                dsk(p, dir, rad * 2, FxDraw.RING, 0.07f, IT_CE, (1 - k) * 0.9f, true);
-            }
-            if (a < 14) {
-                dsk(c, new Vector3f(c).negate(), (0.6f + 3.2f * easeOut(a / 14)) * 2, FxDraw.RING, 0.06f, CE_W, 0.8f * (1 - a / 14), true);
-            }
-            if (a < 16) {
-                Vector3f gr = add(c, 0, -f.c + 0.05f, 0);
-                dsk(at(gr, dir, 0.3f), UP, (0.6f + 4.5f * easeOut(a / 16)) * 2, FxDraw.RING, 0.08f, IT_CE, 0.6f * (1 - a / 16), true);
-                warp(c, 3.5f, 1.0f * (1 - a / 16), 0, a, null);
-            }
-            if (a <= 14) {
-                for (int i = 0; i < 14; i++) {
-                    Vector3f d = sphere(97, i).mul(0.7f).add(new Vector3f(dir)).add(0, 0.15f, 0).normalize();
-                    Vector3f p = at(back, d, 0.6f + 5 * easeOut(a / 14));
-                    rib(at(p, d, -1.2f * (1 - a / 14)), p, 0.035f, FxDraw.STREAK, 0.9f, CE_W, 1 - a / 14, true);
-                }
-            }
-            DbFx.nrDust(add(at(c, dir, 1.6f), 0, -f.c, 0), a - 3, 27, 14, 1.5f, new float[] {0.4f, 0.42f, 0.46f}, 40);
-        }
-    }
-
     // ---------- Itadori: Corte de Tesoura and Golpe na Alma ----------
-
-    private static final float[] GHOST = {0.78f, 0.9f, 1f};
 
     // A "cut here" loop (manga style): a dashed black line round the thing, each dash its own length, and white
     // scissors with a black outline waiting on it, each pair its own size and snip. When it closes (a = 0..1) every
@@ -781,86 +505,6 @@ final class JjFx {
         bb(at(p, toCam, 0.02f), 0.05f * s / 0.25f, 0, FxDraw.SOFT, 0.9f, INK, op, false);
     }
 
-    // The scissors met: a white cut line across, a thin flash ring, and on a block the stone giving way.
-    private static void cutSnap(Fx f, float age) {
-        if (age > 20) {
-            return;
-        }
-        Vector3f c = rel(f.pos);
-        float r = f.a;
-        float k = age / 10;
-        Vector3f side = safe(FxDraw.left());
-        if (age < 10) {
-            rib(at(c, side, -r * 1.7f), at(c, side, r * 1.7f), 0.12f * (1 - k), FxDraw.SOLID, 0, INK, 1 - k, false);
-            rib(at(c, side, -r * 1.9f), at(c, side, r * 1.9f), 0.06f * (1 - k), FxDraw.STREAK, 0.9f, WHITE, 1 - k, true);
-            dsk(c, UP, r * 2 * (1 + easeOut(k) * 1.4f), FxDraw.RING, 0.05f, WHITE, 0.9f * (1 - k), true);
-        }
-        if (age < 4) {
-            bb(c, 1.2f + r, age * 0.2f, FxDraw.FLARE, 6 / 32f, WHITE, 1 - age / 4, true);
-        }
-        if (f.b == 0) {
-            DbFx.nrDust(add(c, 0, -0.4f, 0), age, f.id + 3, 10, r, DUST, 30);
-        }
-    }
-
-    // One limb of the knocked-out soul: puffs of pale mist along it (alpha layer) with a faint light inside.
-    private static void ghostLimb(Vector3f a, Vector3f b, float w, float op, float age, int seed) {
-        int n = Math.max(3, (int) Math.ceil(a.distance(b) / (w * 0.45f)));
-        for (int i = 0; i <= n; i++) {
-            float u = i / (float) n;
-            Vector3f p = new Vector3f(a).lerp(b, u).add((hash(i, seed, 71) - 0.5f) * w * 0.3f, age * 0.01f * hash(i, seed, 72), (hash(i, seed, 73) - 0.5f) * w * 0.3f);
-            float s = w * (0.9f + 0.4f * hash(i, seed, 74));
-            bb(p, s, i + age * 0.03f, FxDraw.SMOKE, 0.25f + 0.2f * hash(i, seed, 75), GHOST, op * 0.6f, false);
-            if (i % 2 == 0) {
-                bb(p, s * 0.8f, 0, FxDraw.SOFT, 0.1f, GHOST, op * 0.25f, true);
-            }
-        }
-    }
-
-    // Golpe na Alma: the soul knocked out of the body (a pale see-through copy thrown back, then snapping in), and while
-    // the power is sealed, a dashed black band round the chest and pale wisps.
-    private static void soul(Fx f, float age, float partial, float out) {
-        LivingEntity e = living(f.id);
-        if (e == null) {
-            return;
-        }
-        Body b = body(e, partial);
-        Vector3f back = safe(vec(f.dir));
-        if (age < 18) {
-            float push = age < 8 ? easeOut(age / 8) : 1 - smooth((age - 8) / 10);
-            float op = 0.6f * (age < 12 ? 1 : 1 - smooth((age - 12) / 6));
-            Vector3f off = new Vector3f(back).mul(1.1f * push).add(0, 0.25f * push, 0);
-            Vector3f head = rel(b.point(0, 0, 1.62)).add(off);
-            Vector3f neck = rel(b.point(0, 0, 1.42)).add(off);
-            Vector3f hip = rel(b.point(0, 0, 0.82)).add(off);
-            bb(head, 0.55f, 0, FxDraw.SOFT, 0.5f, GHOST, op, true);
-            // The soul is a body of pale mist (Stark 2026-11-20: it was made of glowing ribbons that read as wires).
-            ghostLimb(head, neck, 0.42f, op, age, 0);
-            ghostLimb(neck, hip, 0.55f, op, age, 1);
-            for (int side = -1; side <= 1; side += 2) {
-                Vector3f sh = rel(shoulder(b, side)).add(off);
-                Vector3f hand = rel(b.point(-0.05, -0.42 * side, 0.85)).add(off).add(new Vector3f(back).mul(0.25f * push));
-                ghostLimb(sh, hand, 0.3f, op * 0.85f, age, 3 + side);
-                Vector3f foot = rel(b.point(0, -0.13 * side, 0.05)).add(off).add(new Vector3f(back).mul(0.35f * push));
-                ghostLimb(hip, foot, 0.32f, op * 0.85f, age, 6 + side);
-            }
-        }
-        float on = smooth(age / 4) * out;
-        Vector3f chest = rel(b.point(0, 0, 1.15));
-        float r = (float) (0.42 * b.s());
-        for (int i = 0; i < 16; i++) {
-            float a0 = i / 16f * Mth.TWO_PI + age * 0.03f;
-            float a1 = a0 + (0.5f + 0.2f * hash(f.id, i, 3)) * Mth.TWO_PI / 16;
-            rib(add(chest, Mth.cos(a0) * r, 0, Mth.sin(a0) * r), add(chest, Mth.cos(a1) * r, 0, Mth.sin(a1) * r), 0.04f, FxDraw.SOLID, 0, INK, on,
-                    false);
-        }
-        for (int i = 0; i < 5; i++) {
-            float ph = DbFx.fract(age * (0.03f + 0.02f * hash(f.id, i, 4)) + hash(f.id, i, 5));
-            Vector3f p = add(chest, (hash(f.id, i, 6) - 0.5f) * 0.6f, 0.2f + ph * 0.9f, (hash(f.id, i, 7) - 0.5f) * 0.6f);
-            bb(p, 0.12f + 0.08f * hash(f.id, i, 8), 0, FxDraw.SOFT, 0.6f, GHOST, 0.5f * on * Mth.sin(ph * Mth.PI), true);
-        }
-    }
-
     private static final float[] TD_CYAN = FxDraw.rgb(0x5BF2FF);
     private static final float[] TD_TEAL = FxDraw.rgb(0x0B7A8C);
     private static final float[] TD_FIRE = FxDraw.rgb(0xFF7A14);
@@ -908,20 +552,6 @@ final class JjFx {
             bb(c, 3.4f * k, age * 0.01f, FxDraw.SOFT, 0.2f, TD_EMBER, 0.35f * k, true);
             bb(add(c, 0, -0.5f, 0), 2.2f * k, -age * 0.013f, FxDraw.SOFT, 0.35f, TD_FIRE, 0.4f * k, true);
         }
-    }
-
-    // The Black Flash's ring: it closes round the fist; press when it touches. The fist crackles with black lightning.
-    private static void bfRing(Fx f, float age, float out) {
-        Vector3f p = rel(f.pos);
-        float ring = f.a;
-        Vector3f n = new Vector3f(p).negate();
-        dsk(p, n, Mth.lerp(ring, 2.6f, 0.5f), FxDraw.RING, 0.05f, WHITE, (0.4f + 0.6f * ring) * out, true);
-        // b = the window in ring units: once the closing ring is inside it, the target ring lights up and stays lit
-        // (press now). It turns on once, no blinking.
-        float hot = ring + 1.0E-4f >= 1 - f.b ? 1 : 0;
-        dsk(p, n, 0.5f + 0.06f * hot, FxDraw.RING, 0.03f + 0.025f * hot, RED, (0.5f + 0.5f * hot) * out, true);
-        // the crackle: the Black Flash's own little bolts (client/fx/BlackFlashRenderer), as on Gojo's fist
-        BlackFlashRenderer.charge(f.pos, 0.55f * ring * ring * out, age);
     }
 
     // The Manji Kick's guard: a thin ring in front of him.
@@ -1299,40 +929,6 @@ final class JjFx {
         bloodBall(hm, f.a, age * (1 + 3 * k), smooth(age / 6) * out, 3);
     }
 
-    // The Piercing Blood: too fast to see travelling, a thin round thread of blood that thins and breaks into beads as it
-    // fades, drops falling off it.
-    private static void bloodBeam(Fx f, float age) {
-        if (age >= 14) {
-            return;
-        }
-        float fo = 1 - age / 14;
-        Vector3f from = rel(f.pos);
-        Vector3f d = vec(f.dir);
-        float len = d.length();
-        if (len < 0.1f) {
-            return;
-        }
-        Vector3f dir = new Vector3f(d).div(len);
-        int n = 40;
-        Vector3f[] pts = new Vector3f[n + 1];
-        float[] rad = new float[n + 1];
-        float[] cl = new float[n + 1];
-        for (int i = 0; i <= n; i++) {
-            float u = i / (float) n, s = u * len;
-            pts[i] = add(at(from, dir, s), 0, -0.004f * age * age * u, 0);
-            float beads = fo > 0.5f ? 1 : 0.55f + 0.45f * (float) Math.pow(Math.abs(Mth.sin(s * 3.1f + age * 0.4f)), 0.6f * (1 - fo) + 0.01f);
-            rad[i] = (0.075f * fo + 0.018f) * beads * smooth((s + 0.1f) / 0.4f);
-            cl[i] = vn(s * 2, 51);
-        }
-        bloodTube(pts, rad, cl, 8, 1, 0, true, true);
-        Vector3f to = at(from, dir, len);
-        for (int i = 0; i < 18; i++) {
-            float u = hash(i, 4, 1);
-            Vector3f p = add(lerp(from, to, u * 0.6f), 0, -0.01f * age * age * hash(i, 4, 2), 0);
-            bloodDrop(p, v(0, -1, 0), 0.06f + 0.01f * age, 0.03f * (0.5f + fo), 1);
-        }
-    }
-
     private static Vector3f orb(Vector3f c, int i, float phase, float grow, float age) {
         float a = phase + i / 5f * Mth.TWO_PI;
         float r = 1.3f * grow;
@@ -1658,106 +1254,6 @@ final class JjFx {
 
     // ---------- Nanami ----------
 
-    // The 7:3 ruler over the target (same as the preview): a white ruler across the chest on a dark backing, ten
-    // marks (the 0, 5 and 10 taller), drawn out from the left; then the gold ring, cross and dot at 70% and "7:3"
-    // above it in the Minecraft font (5x7 pixels, shadow one pixel down-right, the 3 in gold).
-    private static final String[][] GLYPH = {
-            {"#####", "....#", "...#.", "..#..", "..#..", "..#..", "..#.."},
-            {".", "#", ".", ".", ".", "#", "."},
-            {".###.", "#...#", "....#", "..##.", "....#", "#...#", ".###."}};
-    private static final int[] GLYPH_X = {1, 7, 9};
-    private static final float[] RULER_INK = FxDraw.rgb(0x14141A);
-    private static final float[] SHADOW = FxDraw.rgb(0x3F3F3F);
-    private static final float[] SHADOW_3 = FxDraw.rgb(0x3F3315);
-    private static final float[] LABEL_3 = FxDraw.rgb(0xFFCF4A);
-
-    private static void ratio(Fx f, float age, float partial, float out) {
-        LivingEntity e = living(f.id);
-        if (e == null) {
-            return;
-        }
-        float a = smooth(age / 3) * out;
-        float s = clamp(e.getBbHeight() / 1.8f, 1, 2.5f);
-        Vector3f feet = rel(e.getPosition(partial));
-        Vector3f toCam = safe(v(-feet.x, 0, -feet.z));
-        Vector3f right = safe(new Vector3f(UP).cross(toCam));
-        Vector3f c = add(at(feet, toCam, e.getBbWidth() * 0.5f + 0.15f), 0, e.getBbHeight() * 0.66f, 0);
-        float k = age / 12;
-        float len = Math.min(1, k * 1.6f);
-        float w = 1.15f * s;
-        Vector3f left = at(c, right, -w / 2);
-        if (!DbFx.pass) {
-            panel(left, right, toCam, 0, -0.05f * s, (w + 0.05f * s) * len, 0.1f * s, 0, RULER_INK, 0.85f * a);
-            panel(left, right, toCam, 0, -0.025f * s, w * len, 0.05f * s, 0.01f, WHITE, a);
-            for (int i = 0; i <= 10; i++) {
-                float g = clamp((len - i / 10f) * 8, 0, 1);
-                if (g <= 0) {
-                    continue;
-                }
-                float h = (i % 5 == 0 ? 0.24f : 0.12f) * (0.85f + 0.3f * hash(i, f.id, 2)) * 1.3f * s * g;
-                float y = (hash(i, f.id, 5) - 0.5f) * 0.02f * s;
-                panel(left, right, toCam, w * i / 10 - 0.015f * s, y - h / 2, 0.03f * s, h, 0.012f, WHITE, a);
-            }
-        }
-        float pk = clamp((k - 0.55f) * 3, 0, 1);
-        if (pk <= 0) {
-            return;
-        }
-        Vector3f pt = at(at(c, right, w * 0.2f), toCam, 0.02f);
-        float ps = pk * (1 + 0.12f * Mth.sin(age * 0.9f)) * s;
-        dsk(pt, toCam, 0.2f * ps, FxDraw.RING, 0.3f, GOLD, a, false);
-        dsk(pt, toCam, 0.09f * ps, FxDraw.DISC, 0.9f, WHITE, a, false);
-        bb(pt, 0.45f * ps, 0, FxDraw.SOFT, 0.6f, GOLD, 0.6f * a, true);
-        if (!DbFx.pass) {
-            panel(pt, right, toCam, -0.21f * ps, -0.006f * ps, 0.42f * ps, 0.012f * ps, 0.004f, GOLD, a);
-            panel(pt, right, toCam, -0.006f * ps, -0.21f * ps, 0.012f * ps, 0.42f * ps, 0.004f, GOLD, a);
-            // the label: 16x9 pixels over 0.4x0.225, centred 0.3 above the point
-            float u = 0.025f * s * pk * (1 + 0.15f * Math.max(0, 1 - pk * 1.5f));
-            Vector3f lc = add(pt, 0, (0.3f + 0.03f * Mth.sin(age * 0.15f)) * s, 0);
-            for (int pass = 0; pass < 2; pass++) {
-                for (int gi = 0; gi < 3; gi++) {
-                    float[] col = pass == 0 ? (gi == 2 ? SHADOW_3 : SHADOW) : (gi == 2 ? LABEL_3 : WHITE);
-                    String[] rows = GLYPH[gi];
-                    for (int j = 0; j < rows.length; j++) {
-                        for (int i = 0; i < rows[j].length(); i++) {
-                            if (rows[j].charAt(i) != '#') {
-                                continue;
-                            }
-                            float cx = GLYPH_X[gi] + i + (pass == 0 ? 1 : 0);
-                            float cy = j + (pass == 0 ? 2 : 1);
-                            panel(lc, right, toCam, (cx - 8) * u, (4.5f - cy - 1) * u, u, u, 0.03f + pass * 0.006f, col, a);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // A flat rectangle facing the camera: x along right, y up, from (x, y) with size (w, h), pushed toward the camera.
-    private static void panel(Vector3f o, Vector3f right, Vector3f toCam, float x, float y, float w, float h, float lift, float[] col, float op) {
-        if (op <= 0.002f || w <= 0 || h <= 0) {
-            return;
-        }
-        Vector3f b = at(at(o, right, x), toCam, lift).add(0, y, 0);
-        Vector3f r = new Vector3f(right).mul(w);
-        Vector3f p1 = new Vector3f(b).add(r);
-        FxDraw.quad(b, p1, add(p1, 0, h, 0), add(b, 0, h, 0), FxDraw.SOLID, 0, col, op, false);
-    }
-
-    private static void ratioCrit(Fx f, float a) {
-        Vector3f at = rel(f.pos);
-        Vector3f dir = safe(vec(f.dir));
-        DbFx.nrHit(at, a, GOLD, 1.6f, 9, 14);
-        if (a < 14) {
-            for (int i = 0; i < 10; i++) {
-                Vector3f d = sphere(91, i);
-                d.add(new Vector3f(dir).mul(Math.abs(d.dot(dir)) + 0.6f)).normalize();
-                rib(at, at(at, d, 0.6f + a * 0.2f), 0.08f * (1 - a / 14), FxDraw.STREAK, 0.9f, GOLD_W, 1 - a / 14, true);
-            }
-            warp(at, 1.6f, 0.8f * (1 - a / 14), 0, a, null);
-        }
-    }
-
     // A small flame of energy (Nanami's gold).
     static void ceFlame(Vector3f at, float s, float a, float t, int seed, float[] col) {
         if (a <= 0) {
@@ -1792,78 +1288,7 @@ final class JjFx {
         }
     }
 
-    // The fist in the ground: flash, shockwave rings, a column and a ring of smoke running out, cracks, rubble and dust.
-    private static void slam(Fx f, float a) {
-        Vector3f c = rel(f.pos);
-        Vector3f cc = add(c, 0, 0.2f, 0);
-        float reach = f.a;
-        if (a < 10) {
-            bb(cc, 6 * easeOut(a / 6), 0, FxDraw.SOFT, 0.4f, GOLD_W, 1 - a / 10, true);
-            bb(cc, 3.5f, a * 0.1f, FxDraw.FLARE, 12 / 32f, GOLD, 1 - a / 10, true);
-            warp(cc, 5, 1.2f * (1 - a / 10), 2, a, null);
-        }
-        for (int r = 0; r < 2; r++) {
-            float ar = a - r * 4;
-            if (ar < 0 || ar > 22) {
-                continue;
-            }
-            float rad = (2 + (reach - 2) * easeOut(ar / 22)) * (1 - r * 0.2f);
-            dsk(add(c, 0, 0.06f, 0), UP, rad * 2, FxDraw.RING, 0.05f, GOLD_W, 0.9f * (1 - ar / 22), true);
-            dsk(add(c, 0, 0.05f, 0), UP, rad * 2.05f, FxDraw.RING, 0.18f, RING_DIRT, 0.6f * (1 - ar / 22), false);
-        }
-        if (a < 60) {
-            for (int i = 0; i < 16; i++) {
-                float ang = i / 16f * Mth.TWO_PI + hash(i, 1, 81);
-                float rr = (1.5f + (reach - 1) * easeOut(Math.min(1, a / 26))) * (0.8f + 0.3f * hash(i, 2, 81));
-                Vector3f p = add(c, Mth.cos(ang) * rr, 0.5f + 0.6f * hash(i, 3, 81) + a * 0.01f, Mth.sin(ang) * rr);
-                bb(p, (1.6f + 0.07f * a) * (0.8f + 0.4f * hash(i, 4, 81)), a * 0.02f + i, FxDraw.SMOKE, 0.3f, SMOKE_COL, 0.75f * (1 - smooth((a - 20) / 40)),
-                        false);
-            }
-            for (int i = 0; i < 8; i++) {
-                Vector3f p = add(c, (hash(i, 5, 81) - 0.5f) * 2, 0.8f + a * 0.06f * (0.5f + hash(i, 6, 81)) + i * 0.3f, (hash(i, 7, 81) - 0.5f) * 2);
-                bb(p, (2 + 0.08f * a) * (0.8f + 0.4f * hash(i, 8, 81)), a * 0.015f + i, FxDraw.SMOKE, 0.3f, SMOKE_D, 0.7f * (1 - smooth((a - 16) / 44)), false);
-            }
-        }
-        crackRing(c, a - 2, reach, 11, 14, 0.9f * (1 - smooth((a - 60) / 20)));
-        DbFx.nrDust(c, a - 4, 43, 18, 2.2f, SMOKE_COL, 50);
-    }
-
-    // Overtime: gold energy rising off him, on his fist, his eyes lit.
-    private static void goldAura(Fx f, float age, float partial, float out) {
-        LivingEntity e = living(f.id);
-        if (e == null) {
-            return;
-        }
-        float k = smooth(age / 10) * out;
-        Body b = body(e, partial);
-        ceFlame(rel(b.point(0, 0, 0.2)), 2.2f, 0.55f * k, age, 8, GOLD);
-        ceFlame(rel(b.point(0.35, -0.35, 1.0)), 0.8f, k, age, 4, GOLD);
-        for (Vector3f eye : eyesOf(e, partial)) {
-            bb(eye, 0.12f, 0, FxDraw.SOFT, 0.8f, GOLD_W, 0.8f * k, true);
-        }
-    }
-
     // ---------- Nobara ----------
-
-    // Resonance: a spike of blue energy through the point, both ways along axis.
-    static void resonance(Vector3f at, float age, float s, int seed, Vector3f axis) {
-        if (age < 0 || age > 22) {
-            return;
-        }
-        float k = age / 22;
-        float fo = 1 - k;
-        bb(at, 2.4f * s * (1 - k * 0.4f), 0.785f, FxDraw.FLARE, 6 / 32f, CE, fo, true);
-        bb(at, 0.8f * s, 0, FxDraw.SOFT, 0.9f, CE_W, fo, true);
-        for (int sg = -1; sg <= 1; sg += 2) {
-            Vector3f tip = at(at, axis, sg * (0.4f + 1.6f * easeOut(Math.min(1, age / 4))) * s);
-            rib(at, tip, 0.22f * s * fo, FxDraw.STREAK, 0.3f, CE, fo, true);
-            rib(at, tip, 0.07f * s * fo, FxDraw.STREAK, 0.9f, CE_W, fo, true);
-        }
-        for (int i = 0; i < 8; i++) {
-            Vector3f d = sphere(seed + 7, i);
-            rib(at(at, d, 0.15f), at(at, d, (0.3f + 0.7f * easeOut(k)) * s), 0.03f, FxDraw.STREAK, 0.9f, CE_W, fo, true);
-        }
-    }
 
     private static final float[] NB_INK = FxDraw.rgb(0x04050B);
     private static final float[] NB_RIM = FxDraw.rgb(0x3D8BFF);
@@ -2208,30 +1633,6 @@ final class JjFx {
         }
     }
 
-    // ---------- Todo ----------
-
-    private static void clapFx(Vector3f c, float age, boolean real) {
-        if (age < 0 || age > 12) {
-            return;
-        }
-        float fo = 1 - age / 12;
-        dsk(c, new Vector3f(c).negate(), 0.3f + age * 0.25f, FxDraw.RING, 0.08f, real ? CE_W : WHITE, fo, true);
-        for (int i = 0; i < 6; i++) {
-            Vector3f d = sphere(13, i);
-            rib(at(c, d, 0.2f + age * 0.05f), at(c, d, 0.4f + age * 0.08f), 0.03f, FxDraw.STREAK, 0.9f, WHITE, fo, true);
-        }
-    }
-
-    private static void swapFlash(Vector3f at, float age) {
-        if (age < 0 || age > 10) {
-            return;
-        }
-        float fo = 1 - age / 10;
-        rib(add(at, 0, -0.2f, 0), add(at, 0, 2.2f, 0), 0.5f * fo, FxDraw.BEAM, 0.8f, CE_W, fo, true);
-        warp(add(at, 0, 1, 0), 1.3f, 0.7f * fo, 0, age, null);
-        bb(add(at, 0, 1, 0), 1.6f * fo, 0, FxDraw.SOFT, 0.5f, CE, 0.6f * fo, true);
-    }
-
     // ---------- Inumaki ----------
 
     // The voice (forja/inumaki-kit VOICE_F): ONE open cone from the mouth, its ink rings born as the front passes and
@@ -2529,53 +1930,6 @@ final class JjFx {
     }
 
     // ---------- Miwa ----------
-
-    static void miwaLine(Vector3f c, Vector3f dir, float len, float age, float life, float w) {
-        if (age < 0 || age > life) {
-            return;
-        }
-        float fo = 1 - age / life;
-        Vector3f d = safe(dir);
-        float ext = len * (0.5f + 0.5f * easeOut(Math.min(1, age / 2)));
-        rib(at(c, d, -ext), at(c, d, ext), w * fo + 0.01f, FxDraw.STREAK, 0.9f, MIWA, fo, true);
-        rib(at(c, d, -ext * 0.7f), at(c, d, ext * 0.7f), w * 0.4f * fo, FxDraw.STREAK, 0.95f, WHITE, fo, true);
-    }
-
-    private static void miwaArc(Fx f, float age) {
-        if (age > 3) {
-            return;
-        }
-        Vector3f c = rel(f.pos);
-        Vector3f fwd = safe(vec(f.dir));
-        Vector3f side = safe(new Vector3f(fwd).cross(UP));
-        float r = f.a;
-        for (int i = 0; i < 8; i++) {
-            float u0 = i / 8f;
-            float u1 = (i + 1) / 8f;
-            float b0 = -1.2f + u0 * 2.4f;
-            float b1 = -1.2f + u1 * 2.4f;
-            rib(at(at(c, side, Mth.sin(b0) * r), fwd, Mth.cos(b0) * r), at(at(c, side, Mth.sin(b1) * r), fwd, Mth.cos(b1) * r), 0.12f * u1,
-                    FxDraw.STREAK, 0.6f, MIWA, 0.8f * (1 - age / 4), true);
-        }
-    }
-
-    private static void dashLine(Fx f, float age) {
-        if (age > 8) {
-            return;
-        }
-        float fo = 1 - age / 8;
-        Vector3f a = rel(f.pos);
-        Vector3f d = vec(f.dir);
-        Vector3f b = at(a, d, 1);
-        rib(a, b, 0.5f * fo, FxDraw.STREAK, 0.5f, MIWA, 0.6f * fo, true);
-        rib(a, b, 0.08f * fo, FxDraw.STREAK, 0.9f, WHITE, fo, true);
-        Vector3f side = safe(new Vector3f(d).cross(UP));
-        Vector3f dn = safe(d);
-        for (int i = 0; i < 4; i++) {
-            Vector3f p = add(at(b, side, (i - 1.5f) * 0.25f), 0, -0.6f + i * 0.3f, 0);
-            rib(at(p, dn, -0.6f), at(p, dn, -Math.min(3, d.length())), 0.06f, FxDraw.STREAK, 0.6f, AIR, 0.5f * fo, true);
-        }
-    }
 
     // Simple Domain: a thin circle on the ground, a faint fill, an inner white line and ticks round the edge.
     // ---------- Miwa, remade (forja/miwa-kit, Realista+Anime; souls_ki kinds 23-27, the page's shaders line by line) ----------

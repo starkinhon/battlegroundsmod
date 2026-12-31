@@ -103,12 +103,6 @@ public final class Surra {
         return luta != null && luta.foge(player);
     }
 
-    // Whether Ctrl 2x would get this player out right now.
-    public static boolean podeFugir(ServerPlayer player) {
-        Luta luta = APANHANDO.get(player);
-        return luta != null && luta.aberta();
-    }
-
     public static void clear() {
         APANHANDO.clear();
     }

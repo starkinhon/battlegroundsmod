@@ -14,7 +14,6 @@ import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.skill.ComboSpec;
 import com.starkinhon.battlegroundsmod.combat.Defense;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
-import com.starkinhon.battlegroundsmod.combat.Glide;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.SwordArts;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
@@ -293,9 +292,5 @@ public final class Adagas {
             }
             return b > 27;
         });
-    }
-
-    static void push(LivingEntity e, Vec3 v) {
-        Glide.push(e, v);
     }
 }

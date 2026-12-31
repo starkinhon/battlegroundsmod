@@ -140,7 +140,7 @@ public final class ClashFx {
         public final List<Onda> ondas = new ArrayList<>();
         float agora, tremor, zoom, golpeou = -99;
         private double ultimo = -1;
-        private boolean abriu, sumiu, clareou, bateu;
+        private boolean abriu, sumiu, clareou;
         private Vec3 caiu;
         double piso;
         AtoClash ato;
