@@ -430,12 +430,6 @@
       "soulsbattlegrounds:tecnicas/bills_hakai_bola_uso"
     ]
   },
-  "tec_bills_esfera_carga": {
-    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_esfera_carga",
-    "sounds": [
-      "soulsbattlegrounds:tecnicas/bills_esfera_carga"
-    ]
-  },
   "tec_bills_esfera_tp": {
     "subtitle": "subtitles.soulsbattlegrounds.tec_bills_esfera_tp",
     "sounds": [

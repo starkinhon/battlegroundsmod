@@ -1,5 +1,5 @@
 {
-    "vertex": "soulsbattlegrounds:souls_sd_pano",
+    "vertex": "soulsbattlegrounds:souls_sd_floor",
     "fragment": "soulsbattlegrounds:souls_sd_pano",
     "samplers": [
         {
