@@ -39,22 +39,22 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // The combat flight (forja db-voo-mobs/combate.html, prévia v2 approved by Stark 2026-11-13: "insanamente perfeito"),
 // server side. Attack mode (K) on while flying with the Dragon Ball flight: the player stands up in a fighting stance,
 // locked on whoever fights them (the client picks it, client/AirFightClient, and tells the server here), and the base
-// attacks turn into their air versions:
+// attacks turn into their air versions (the blows themselves: combat/AirDuel, remade 2026-12-31):
+// - the combo: jab, cross, belly, spinning kick and the end the keys ask for (the long kick, Space up, Shift down);
 // - Dash Attack: a long homing ki dash (62 b/s) at the locked target; the client flies it (FlightClient moves the
-//   player), the server lands the hit when they meet. Two dashes into each other (the soul's Investida too): the
-//   punch exchange across the sky (Goku x Vegeta training);
-// - Forte: gone, and back behind the target with a kick; with the target stunned in the middle of a combo (2+ hits),
-//   the Martelo instead: over it, both fists down, slammed into the ground from any height (crater);
+//   player), its last blocks are AirDuel's cross. Two dashes into each other (the soul's Investida too): the punch
+//   exchange across the sky (Goku x Vegeta training);
+// - Forte: round the target's back and the long kick, through the guard; in the middle of a combo (2+ hits), the
+//   Martelo instead: both fists down, slammed into the ground from any height (crater);
 // - Barragem: homing ki balls from both hands while the key is held;
-// - the combo's chase is a lunge in the air.
+// - guard + click: the grab.
+// All of it goes through terrain and buildings, breaking them (Hurl.tunnel, Hurl.bore).
 // Guard (held F) against a soul's Investida or Martelo leaves the soul open; ki balls on the guard fly up, and a guard
 // raised just in time (the parry window) sends them back homing on the thrower. Ctrl dodges (iframes, see dodge).
 public final class AirFight {
     private static final double DT = 0.05;
     // the client tells who it locks on (AirLock); kept while valid
     private static final Map<UUID, Integer> LOCK = new HashMap<>();
-    // hits of the air combo in a row on the locked target, and when the last one landed
-    private static final Map<UUID, int[]> COMBO = new HashMap<>();
     // dashing right now (the soul's Investida reads it for the exchange)
     private static final Map<UUID, Long> DASHING = new HashMap<>();
     // who is in a punch exchange right now (until the game time)
@@ -85,9 +85,9 @@ public final class AirFight {
         });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             LOCK.clear();
-            COMBO.clear();
             DASHING.clear();
             EXCHANGE.clear();
+            AirDuel.clear();
         });
     }
 
@@ -184,6 +184,10 @@ public final class AirFight {
     // The client already threw the player aside (0.22 s at 38 b/s); here the 0.34 s with nothing landing on them (the
     // soul's beam passes through too, see AirCombat).
     public static void dodge(ServerPlayer player) {
+        // in the middle of someone's combo it is the burst (or catching itself while thrown)
+        if (Flight.flying(player) && !Freeze.isFrozen(player) && AirDuel.burst(player)) {
+            return;
+        }
         if (!Flight.flying(player) || Stun.is(player) || Freeze.isFrozen(player)) {
             return;
         }
@@ -225,7 +229,7 @@ public final class AirFight {
         data.busyTicks = ticks + 1;
         DASHING.put(player.getUUID(), level.getGameTime() + ticks);
         move(player, MOVE_DASH, target.getId(), ticks);
-        SubCommon.pose(player, "voo.arrancada");
+        SubCommon.pose(player, "ar.arrancada");
         Fx.sound(level, player.position(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.2f, 0.6f);
         DbCommon.screen(level, center(player), 4);
         // The soul rolls its Zanzoken once, the first time the dash gets within 5 blocks. It used to be one flag for
@@ -265,10 +269,10 @@ public final class AirFight {
                     return true;
                 }
             }
-            double hitRadius = 2.6 + Math.min(3.0, closing * 0.65);
-            if (segDist <= hitRadius && !dodging(target) && !Intangible.untouchableBy(target, player)) {
+            // its last blocks are the cross itself, along AirDuel's path until the fist touches
+            if (dist < 6.5 || segDist <= 2.6 + Math.min(3.0, closing * 0.65)) {
                 end(player, data);
-                dashHit(level, player, target);
+                AirDuel.opener(player, target, 0, 1);
                 return true;
             }
             if (age >= ticks) {
@@ -294,141 +298,20 @@ public final class AirFight {
         move(player, MOVE_STOP, -1, 0);
     }
 
-    private static void dashHit(ServerLevel level, ServerPlayer player, LivingEntity target) {
-        if (guardPunish(level, target, player, "investida")) {
-            return;
-        }
-        DashAtaqueSpec spec = DashAtaqueSpec.get();
-        ComboSpec combo = ComboSpec.get();
-        float damage = (float) (combo.golpe(Math.floorMod(spec.golpeDoCombo(), combo.golpes().size())).dano() * spec.golpe().multiplicadorDano())
-                * Melee.multiplier(player);
-        SubCommon.pose(player, "voo.soco1");
-        if (!Combat.hurtBasic(player, target, damage)) {
-            return;
-        }
-        Vec3 dir = center(target).subtract(center(player)).normalize();
-        Melee.hitFx(player, target, "final");
-        Fx.sound(level, center(target), SoundEvents.PLAYER_ATTACK_STRONG, 1.3f, 0.8f);
-        throwAway(target, dir.scale(6), 6);
-        Stun.apply(target, 18);
-        combo(player, target, 1);
-        Stamina.gain(player, StaminaSpec.get().ganhoAcertoPct());
-    }
-
     // ------------------------------------------------------------------ Forte: behind, or the Martelo
 
     public static boolean strong(LivingEntity attacker, ServerLevel level) {
         LivingEntity target = target(attacker);
-        if (!(attacker instanceof ServerPlayer player) || target == null || player.distanceTo(target) > 12) {
+        if (!(attacker instanceof ServerPlayer player) || target == null || player.distanceTo(target) > 14) {
             return false;
         }
         if (UltPrep.blocks(player, target)) {
             return false;
         }
-        PowerData data = player.getData(ModAttachments.POWER);
-        int interrupts = data.interrupts;
-        boolean hammer = Stun.is(target) && comboCount(player, target) >= 2;
-        int appearTick = 3;
-        int hitTick = appearTick + (hammer ? 5 : 2);
-        data.busyTicks = hitTick + 3;
-        Vec3 from = player.position();
-        SubNet.send(level, SubNet.VANISH, 0, from.add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
-        Fx.sound(level, from, SoundEvents.ENDERMAN_TELEPORT, 0.6f, 1.8f);
-        player.setInvisible(true);
-        // A moment hold so the client does not fly off meanwhile.
-        AirCombat.knock(player, Vec3.ZERO, appearTick + 1, false);
-        Vec3[] tPrev = {target.position()};
-        Vec3[] tVel = {Vec3.ZERO};
-        Vec3[] fdRef = {Combat.flatLook(player)};
-        Tasks.add(age -> {
-            if (!player.isAlive() || data.interrupts != interrupts || !target.isAlive()) {
-                player.setInvisible(false);
-                data.busyTicks = 0;
-                return true;
-            }
-            Vec3 tNow = target.position();
-            Vec3 seen = tNow.subtract(tPrev[0]).scale(20);
-            if (seen.lengthSqr() < 150 * 150) {
-                tVel[0] = tVel[0].lerp(seen, 0.7);
-            }
-            tPrev[0] = tNow;
-            if (age < appearTick) {
-                return false;
-            }
-            if (age == appearTick) {
-                player.setInvisible(false);
-                Vec3 fd = tNow.subtract(from);
-                fd = fd.lengthSqr() < 1.0E-4 ? Combat.flatLook(player) : fd.normalize();
-                fdRef[0] = fd;
-                Vec3 spot = strongSpot(level, player, target, fd, hammer);
-                teleportFacing(player, spot, target);
-                SubNet.send(level, SubNet.VANISH, 0, spot.add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
-                SubCommon.pose(player, hammer ? "voo.martelo" : "voo.chute_atras");
-                AirCombat.knock(player, tVel[0], (hitTick - appearTick) + 1, false);
-                return false;
-            }
-            if (age < hitTick) {
-                // Keep tracking a moving target during the short wind-up (like AirCombat.hammer / vanishKick).
-                if (player.distanceTo(target) > 3.6 && player.distanceTo(target) < 14) {
-                    Vec3 spot = strongSpot(level, player, target, fdRef[0], hammer);
-                    teleportFacing(player, spot, target);
-                }
-                AirCombat.knock(player, tVel[0], 2, false);
-                return false;
-            }
-            if (player.distanceTo(target) > 5.5 && player.distanceTo(target) < 12) {
-                Vec3 spot = strongSpot(level, player, target, fdRef[0], hammer);
-                teleportFacing(player, spot, target);
-            }
-            if (player.distanceTo(target) > 5.5 || dodging(target) || Intangible.untouchableBy(target, player)) {
-                return true;
-            }
-            if (guardPunish(level, target, player, hammer ? "martelo" : "forte")) {
-                return true;
-            }
-            Defense.breakGuard(target, player);
-            float damage = 25f * Melee.multiplier(player) * (hammer ? 1.1f : 0.9f);
-            Combat.hurtBasic(player, target, damage);
-            Melee.hitFx(player, target, "final", PunchFx.FORTE, hammer ? 1 : 0.5f);
-            Vec3 c = center(target);
-            DbCommon.screen(level, c, 1);
-            Fx.sound(level, c, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.5f, 0.6f);
-            Fx.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 0.7f, 1.5f);
-            if (hammer) {
-                slam(level, player, target);
-            } else {
-                Vec3 away = target.position().subtract(player.position());
-                throwAway(target, (away.lengthSqr() < 1.0E-4 ? fdOf(player) : away.normalize()).scale(22), 12);
-                Stun.apply(target, 16);
-                combo(player, target, 1);
-            }
-            Stamina.gain(player, StaminaSpec.get().ganhoAcertoPct());
-            return true;
-        });
-        return true;
-    }
-
-    private static Vec3 strongSpot(ServerLevel level, ServerPlayer player, LivingEntity target, Vec3 fd, boolean hammer) {
-        Vec3 spot = hammer ? target.position().add(0, 1.7, 0) : target.position().add(fd.scale(1.5));
-        if (level.noCollision(player, player.getBoundingBox().move(spot.subtract(player.position())))) {
-            return spot;
+        if (AirDuel.hitsTaken(target) >= 2 && !AirDuel.thrown(target)) {
+            return AirDuel.attack(player, target, AirPath.Move.MARTELO, new AirDuel.How(true, false, true, false, 0, 0, 1.4f));
         }
-        Vec3 alt = target.position().add(fd.scale(-1.6));
-        if (level.noCollision(player, player.getBoundingBox().move(alt.subtract(player.position())))) {
-            return alt;
-        }
-        return target.position().add(0, 1.0, 0);
-    }
-
-    private static void teleportFacing(ServerPlayer player, Vec3 spot, LivingEntity target) {
-        Vec3 look = center(target).subtract(spot.add(0, player.getEyeHeight(), 0));
-        float yRot = (float) (Mth.atan2(-look.x, look.z) * Mth.RAD_TO_DEG);
-        float xRot = (float) (-Mth.atan2(look.y, Math.sqrt(look.x * look.x + look.z * look.z)) * Mth.RAD_TO_DEG);
-        player.connection.teleport(spot.x, spot.y, spot.z, yRot, xRot);
-    }
-
-    private static Vec3 fdOf(LivingEntity e) {
-        return Combat.flatLook(e);
+        return AirDuel.around(player, target, 0, 1.2f);
     }
 
     // A grab that throws to the ground, used in the air: true when the caster flies and the target is off the ground.
@@ -522,6 +405,9 @@ public final class AirFight {
         return true;
     }
 
+    // blocks of wall a ki ball goes through before it blows up
+    private static final double KI_DEPTH = 10;
+
     // One homing ki ball, flown by the server tick by tick (drawn as the trailed KI_BALL stream). On a guard it flies
     // up; on a guard raised in time (the parry) it turns round, homing on its owner, faster and harder.
     public static void kiBall(ServerLevel level, LivingEntity owner, Vec3 from, Vec3 dir, LivingEntity target, int color, double speed,
@@ -530,6 +416,7 @@ public final class AirFight {
         Vec3[] pos = {from};
         Vec3[] vel = {dir.normalize().scale(speed)};
         boolean[] deflected = {false};
+        double[] depth = {0};
         SubCommon.sound(level, from, SoundEvents.FIRECHARGE_USE, 0.5f, 1.8f);
         Tasks.add(age -> {
             if (!owner.isAlive() && !reflected) {
@@ -555,6 +442,14 @@ public final class AirFight {
             Vec3 b = a.add(vel[0].scale(DT));
             var block = level.clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
             boolean wall = block.getType() != HitResult.Type.MISS;
+            if (wall && depth[0] < KI_DEPTH && Hurl.bore(level, owner, block.getLocation(), b)) {
+                // it bores a tunnel through what it can break, up to its depth
+                depth[0] += Math.max(0.5, block.getLocation().distanceTo(b));
+                if (age % 2 == 0) {
+                    DbCommon.hit(level, block.getLocation(), 0.35f, color);
+                }
+                wall = false;
+            }
             Vec3 end = wall ? block.getLocation() : b;
             pos[0] = end;
             if (age > 60 || wall) {
@@ -621,35 +516,6 @@ public final class AirFight {
         return true;
     }
 
-    // A combo hit landed in the air: counts for the Martelo (the Forte on a stunned target after 2+ hits).
-    public static void onMeleeHit(LivingEntity attacker, LivingEntity target) {
-        if (attacker instanceof ServerPlayer player && active(player)) {
-            combo(player, target, -1);
-        }
-    }
-
-    private static void combo(ServerPlayer player, LivingEntity target, int set) {
-        long now = player.level().getGameTime();
-        int[] c = COMBO.computeIfAbsent(player.getUUID(), k -> new int[3]);
-        if (c[2] != target.getId() || now - c[1] > 30) {
-            c[0] = 0;
-        }
-        c[0] = set >= 0 ? set : c[0] + 1;
-        c[1] = (int) now;
-        c[2] = target.getId();
-        if (target instanceof SoulBoss boss && boss.air() != null) {
-            boss.air().comboTaken(c[0]);
-        }
-    }
-
-    private static int comboCount(ServerPlayer player, LivingEntity target) {
-        int[] c = COMBO.get(player.getUUID());
-        if (c == null || c[2] != target.getId() || player.level().getGameTime() - c[1] > 30) {
-            return 0;
-        }
-        return c[0];
-    }
-
     // ------------------------------------------------------------------ the guard against the soul's big blows
 
     // A blow (Investida, Martelo) landing on a raised guard: chip damage only and the attacker is left open (stunned,
@@ -676,111 +542,35 @@ public final class AirFight {
 
     // ------------------------------------------------------------------ the punch exchange
 
-    // Both gone, and 6-7 clashes at points across the sky around where they met, then the last big one throws both back.
     public static void exchange(ServerLevel level, LivingEntity a, LivingEntity b) {
-        if (exchanging(a) || exchanging(b)) {
-            return;
-        }
-        int hits = 6 + level.random.nextInt(2);
-        int every = 6;
-        int total = hits * every + 6;
-        long until = level.getGameTime() + total;
+        AirDuel.exchange(level, a, b);
+    }
+
+    // AirDuel flies the two from clash to clash: the players in it see it from the page's exchange camera.
+    static void exchangeStarted(LivingEntity a, LivingEntity b, int ticks) {
+        long until = a.level().getGameTime() + ticks;
         EXCHANGE.put(a, until);
         EXCHANGE.put(b, until);
-        Vec3 mid = center(a).add(center(b)).scale(0.5);
-        double ground = DbCommon.groundY(level, mid);
-        Vec3 c0 = new Vec3(mid.x, Math.max(mid.y, ground + 6), mid.z);
-        hold(a, total);
-        hold(b, total);
-        // the players in it see it from the page's exchange camera (low, from the side)
         if (a instanceof ServerPlayer pa) {
-            move(pa, MOVE_EXCHANGE, b.getId(), total);
+            move(pa, MOVE_EXCHANGE, b.getId(), ticks);
         }
         if (b instanceof ServerPlayer pb) {
-            move(pb, MOVE_EXCHANGE, a.getId(), total);
-        }
-        int ca = colorOf(a), cb = colorOf(b);
-        for (int i = 0; i <= hits; i++) {
-            int k = i;
-            Tasks.later(i * every + 1, () -> {
-                if (!a.isAlive() || !b.isAlive()) {
-                    EXCHANGE.remove(a);
-                    EXCHANGE.remove(b);
-                    a.setInvisible(false);
-                    b.setInvisible(false);
-                    return;
-                }
-                boolean last = k == hits;
-                Vec3 p;
-                if (last) {
-                    p = c0;
-                } else {
-                    double ang = level.random.nextDouble() * Math.PI * 2;
-                    double r = 3 + level.random.nextDouble() * 6;
-                    p = c0.add(Math.cos(ang) * r, (level.random.nextDouble() * 2 - 1) * 3.5, Math.sin(ang) * r);
-                    p = new Vec3(p.x, Math.max(p.y, ground + 3), p.z);
-                }
-                double ang2 = level.random.nextDouble() * Math.PI * 2;
-                Vec3 d = new Vec3(Math.cos(ang2), 0, Math.sin(ang2));
-                place(level, a, p.subtract(d.scale(0.75)), p);
-                place(level, b, p.add(d.scale(0.75)), p);
-                a.setInvisible(false);
-                b.setInvisible(false);
-                SubCommon.pose(a, k % 2 == 0 ? "voo.soco1" : "voo.soco2");
-                SubCommon.pose(b, k % 2 == 0 ? "voo.soco2" : "voo.soco1");
-                Vec3 hit = p.add(0, 1.0, 0);
-                DbCommon.hit(level, hit, last ? 2.2f : 1.3f, Db.WHITE);
-                DbCommon.hit(level, hit, last ? 1.3f : 0.7f, k % 2 == 0 ? ca : cb);
-                DbCommon.screen(level, hit, last ? 1 : 4);
-                SubCommon.sound(level, hit, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.4f, 0.6f + level.random.nextFloat() * 0.3f);
-                SubCommon.sound(level, hit, SoundEvents.GENERIC_EXPLODE.value(), last ? 1.3f : 0.6f, last ? 1.1f : 1.7f);
-                if (last) {
-                    EXCHANGE.remove(a);
-                    EXCHANGE.remove(b);
-                    throwAway(a, d.scale(-17).add(0, 2, 0), 8);
-                    throwAway(b, d.scale(17).add(0, 2, 0), 8);
-                    return;
-                }
-                Tasks.later(3, () -> {
-                    // gone between the clashes: only a flicker where they were
-                    SubNet.send(level, SubNet.VANISH, 0, a.position().add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
-                    SubNet.send(level, SubNet.VANISH, 0, b.position().add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
-                    a.setInvisible(true);
-                    b.setInvisible(true);
-                });
-            });
-        }
-        Tasks.later(total + 2, () -> {
-            a.setInvisible(false);
-            b.setInvisible(false);
-        });
-    }
-
-    private static void hold(LivingEntity e, int ticks) {
-        if (e instanceof SoulBoss boss && boss.air() != null) {
-            boss.air().hold(ticks);
-        } else if (e instanceof ServerPlayer p && Flight.flying(p)) {
-            AirCombat.knock(p, Vec3.ZERO, ticks, false);
+            move(pb, MOVE_EXCHANGE, a.getId(), ticks);
         }
     }
 
-    private static void place(ServerLevel level, LivingEntity e, Vec3 at, Vec3 face) {
-        Vec3 look = face.subtract(at);
-        float yRot = (float) (Mth.atan2(-look.x, look.z) * Mth.RAD_TO_DEG);
-        if (!level.noCollision(e, e.getBoundingBox().move(at.subtract(e.position())))) {
-            return;
+    static void exchangeEnded(LivingEntity a, LivingEntity b) {
+        EXCHANGE.remove(a);
+        EXCHANGE.remove(b);
+        if (a instanceof ServerPlayer pa) {
+            move(pa, MOVE_EXCHANGE, -1, 0);
         }
-        if (e instanceof ServerPlayer p) {
-            p.connection.teleport(at.x, at.y, at.z, yRot, 0);
-        } else {
-            e.teleportTo(at.x, at.y, at.z);
-            e.setYRot(yRot);
-            e.setYHeadRot(yRot);
-            e.yBodyRot = yRot;
+        if (b instanceof ServerPlayer pb) {
+            move(pb, MOVE_EXCHANGE, -1, 0);
         }
     }
 
-    private static int colorOf(LivingEntity e) {
+    static int colorOf(LivingEntity e) {
         if (e instanceof SoulBoss boss && boss.air() != null) {
             return boss.air().kiColor();
         }
@@ -796,18 +586,23 @@ public final class AirFight {
     // Throws anyone at `velocity` (blocks per second): a flying player through their client, a flying soul through its
     // AirCombat, anyone else pushed.
     public static void throwAway(LivingEntity target, Vec3 velocity, int ticks, boolean slam) {
+        throwAway(target, velocity, ticks, slam, AirCombat.DRAG);
+    }
+
+    // drag: how fast the throw dies out (per second).
+    public static void throwAway(LivingEntity target, Vec3 velocity, int ticks, boolean slam, float drag) {
         if (target instanceof SoulBoss boss && boss.air() != null && AirCombat.flying(boss)) {
-            boss.air().thrown(velocity, ticks);
+            boss.air().thrown(velocity, ticks, drag);
             return;
         }
-        AirCombat.knock(target, velocity, ticks, slam);
+        AirCombat.knock(target, velocity, ticks, slam, drag);
     }
 
     public static void clear(ServerPlayer player) {
         LOCK.remove(player.getUUID());
-        COMBO.remove(player.getUUID());
         DASHING.remove(player.getUUID());
         EXCHANGE.remove(player);
+        AirDuel.forget(player);
         if (player.isInvisible()) {
             player.setInvisible(false);
         }
@@ -817,13 +612,12 @@ public final class AirFight {
     public static void prune() {
         EXCHANGE.keySet().removeIf(e -> e.isRemoved() || !e.isAlive() || !exchanging(e));
         DASHING.entrySet().removeIf(e -> e.getValue() < 0);
-        COMBO.entrySet().removeIf(e -> e.getValue()[1] < 0);
     }
 
     public static void resetStatics() {
         LOCK.clear();
-        COMBO.clear();
         DASHING.clear();
         EXCHANGE.clear();
+        AirDuel.clear();
     }
 }

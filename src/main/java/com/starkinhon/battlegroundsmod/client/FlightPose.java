@@ -165,9 +165,20 @@ public final class FlightPose {
             s.vs += ((float) s.vel.dot(side) - s.vs) * damp(6, dt);
             s.vu += ((float) s.vel.y - s.vu) * damp(6, dt);
         }
+        // a blow of the air fight (combat/AirDuel): the body turned to the other one, quickly, and leaning up or down at
+        // them; in the spin of the grab the clips turn the two by themselves, from the heading it started at
+        boolean duel = flying && AirDuelClient.posed(player);
+        float spin = duel ? AirDuelClient.spinStart(player) : Float.NaN;
+        LivingEntity foe = duel ? AirDuelClient.foe(player) : null;
         float yawT = (float) Math.atan2(dir.x, dir.z);
+        Vec3 toFoe = foe == null ? null : foe.getPosition(partial).subtract(player.getPosition(partial));
+        if (!Float.isNaN(spin)) {
+            yawT = spin;
+        } else if (toFoe != null && toFoe.horizontalDistanceSqr() > 0.04) {
+            yawT = (float) Math.atan2(toFoe.x, toFoe.z);
+        }
         float dy = Mth.wrapDegrees((float) Math.toDegrees(yawT - s.yaw)) * Mth.DEG_TO_RAD;
-        s.yaw += dy * damp(flying ? 5 : 10, dt);
+        s.yaw += dy * (Float.isNaN(spin) ? damp(duel ? 25 : flying ? 5 : 10, dt) : 1);
         // leaning by the real turn: how far the flight's heading turned this frame
         double head = Math.atan2(s.vel.x, s.vel.z);
         double dh = Double.isNaN(s.lastHead) ? 0 : Mth.wrapDegrees(Math.toDegrees(head - s.lastHead)) * Mth.DEG_TO_RAD;
@@ -188,7 +199,12 @@ public final class FlightPose {
             pitchT = Mth.lerp(s.cw, pitchT, -s.lean * ((float) Math.PI / 2 - 0.12f) - tF);
             s.bank += (Mth.lerp(s.cw, bankT, -tS) - bankT) * damp(4, dt);
         }
-        s.pitch += (pitchT - s.pitch) * damp(5, dt);
+        if (duel) {
+            pitchT = toFoe == null || !Float.isNaN(spin) || !AirDuelClient.leaning(player) ? 0
+                    : (float) Math.atan2(toFoe.y, Math.max(0.6, toFoe.horizontalDistance())) * 0.7f;
+            s.bank -= s.bank * damp(20, dt);
+        }
+        s.pitch += (pitchT - s.pitch) * damp(duel ? 25 : 5, dt);
         if (!Float.isFinite(s.yaw + s.pitch + s.bank + s.yawRate)) {
             s.yaw = s.pitch = s.bank = s.yawRate = 0;
         }

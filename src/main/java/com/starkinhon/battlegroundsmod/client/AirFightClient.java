@@ -239,6 +239,50 @@ public final class AirFightClient {
         }
     }
 
+    // The player faces the target (the aim of every skill goes there too, and the guard covers that side); aiming a throw,
+    // the view the mouse turns.
+    private static void look(LocalPlayer player, LivingEntity t, float partial) {
+        float yaw, pitch;
+        if (AirDuelClient.aiming()) {
+            if (!wasAiming) {
+                wasAiming = true;
+                ShoulderSurfingUlt.pitch(player.getXRot());
+                ShoulderSurfingUlt.yaw(player.getYRot());
+            }
+            float[] view = ShoulderSurfingUlt.view();
+            if (view == null) {
+                return;     // the mouse turns the player itself
+            }
+            yaw = view[1];
+            pitch = view[0];
+        } else {
+            wasAiming = false;
+            Vec3 dv = t.getPosition(partial).add(0, t.getBbHeight() * 0.55, 0).subtract(player.getPosition(partial).add(0, 1.6, 0));
+            if (dv.lengthSqr() < 0.04) {
+                return;
+            }
+            yaw = (float) (Mth.atan2(-dv.x, dv.z) * Mth.RAD_TO_DEG);
+            pitch = Mth.clamp((float) (-Mth.atan2(dv.y, dv.horizontalDistance()) * Mth.RAD_TO_DEG), -80, 80);
+        }
+        player.setYRot(yaw);
+        player.setXRot(pitch);
+        player.yRotO = yaw;
+        player.xRotO = pitch;
+        player.setYHeadRot(yaw);
+        player.yHeadRotO = yaw;
+    }
+
+    private static boolean wasAiming;
+
+    // Right before the player's place and look go to the server (LocalPlayerMixin). Shoulder Surfing puts its own look back
+    // every tick, so the server never knew who the player was facing and the guard only held blows from one side.
+    public static void beforeSend(LocalPlayer player) {
+        LivingEntity t = active() && !cutscene(Minecraft.getInstance()) ? target() : null;
+        if (t != null) {
+            look(player, t, 1);
+        }
+    }
+
     public static void onFrame(RenderFrameEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
@@ -259,19 +303,14 @@ public final class AirFightClient {
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         Vec3 head = player.getPosition(partial).add(0, 1.6, 0);
         Vec3 mc = t.getPosition(partial).add(0, t.getBbHeight() * 0.55, 0);
+        // someone by the ankles: the view is free, the throw goes where it points
+        boolean aiming = AirDuelClient.aiming();
+        look(player, t, partial);
+        if (aiming) {
+            mc = head.add(player.getViewVector(partial).scale(9));
+        }
         Vec3 dv = mc.subtract(head);
         double dl = dv.length(), hz = Math.sqrt(dv.x * dv.x + dv.z * dv.z);
-        // the player faces the target (the aim of every skill goes there too)
-        if (dl > 0.2) {
-            float yaw = (float) (Mth.atan2(-dv.x, dv.z) * Mth.RAD_TO_DEG);
-            float pitch = Mth.clamp((float) (-Mth.atan2(dv.y, hz) * Mth.RAD_TO_DEG), -80, 80);
-            player.setYRot(yaw);
-            player.setXRot(pitch);
-            player.yRotO = yaw;
-            player.xRotO = pitch;
-            player.setYHeadRot(yaw);
-            player.yHeadRotO = yaw;
-        }
         Vec3 want, at;
         LivingEntity other = exTicks > 0 ? entity(exOther) : null;
         if (other != null) {
@@ -302,7 +341,10 @@ public final class AirFightClient {
             camPos = want;
             camLook = at;
         }
-        camPos = camPos.lerp(want, 1 - Math.exp(-(other != null ? 4 : 12) * dt));
+        // eased in and never faster than 72 b/s: a blow flying round someone's back doesn't whip the view about
+        Vec3 pan = camPos.lerp(want, 1 - Math.exp(-(other != null ? 4 : 9) * dt)).subtract(camPos);
+        double most = Math.max(72, camPos.distanceTo(want) * 6) * dt;
+        camPos = camPos.add(pan.length() > most ? pan.scale(most / pan.length()) : pan);
         camLook = camLook.lerp(at, 1 - Math.exp(-14 * dt));
         // never inside a block: pulled in towards the player's head
         if (minecraft.level != null) {

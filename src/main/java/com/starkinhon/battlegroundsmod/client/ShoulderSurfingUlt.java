@@ -105,6 +105,7 @@ public final class ShoulderSurfingUlt {
     private static Method getPitch;
     private static Method setPitch;
     private static Method getYaw;
+    private static Method setYaw;
 
     // Where its camera looks (pitch, yaw), or null when it is not the one on.
     public static float[] view() {
@@ -130,6 +131,17 @@ public final class ShoulderSurfingUlt {
         }
     }
 
+    public static void yaw(float y) {
+        Object cam = cameraOf();
+        if (cam != null) {
+            try {
+                setYaw.invoke(cam, y);
+            } catch (Throwable e) {
+                // another version: its view stays where the mouse left it
+            }
+        }
+    }
+
     private static Object cameraOf() {
         if (!ShoulderCam.shoulderSurfingLoaded() || Minecraft.getInstance().options.getCameraType() != CameraType.THIRD_PERSON_BACK || crosshair() == null) {
             return null;
@@ -142,6 +154,7 @@ public final class ShoulderSurfingUlt {
                 getPitch = type.getMethod("getXRot");
                 setPitch = type.getMethod("setXRot", float.class);
                 getYaw = type.getMethod("getYRot");
+                setYaw = type.getMethod("setYRot", float.class);
                 camera = get;
             } catch (Throwable e) {
                 LogUtils.getLogger().warn("Souls: Shoulder Surfing's view can't be turned ({})", e.toString());

@@ -136,6 +136,8 @@ public final class DevCliente {
                             p.yRotO = yaw;
                             p.xRotO = pitch;
                             p.setYHeadRot(yaw);
+                            com.starkinhon.battlegroundsmod.client.ShoulderSurfingUlt.yaw(yaw);
+                            com.starkinhon.battlegroundsmod.client.ShoulderSurfingUlt.pitch(pitch);
                             return ok(c, "olhar " + yaw + " " + pitch);
                         }))));
         root.then(Commands.literal("mirar")

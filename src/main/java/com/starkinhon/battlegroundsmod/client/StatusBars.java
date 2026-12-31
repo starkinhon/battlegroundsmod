@@ -54,7 +54,7 @@ public final class StatusBars {
             }
             return;
         }
-        if (name.equals(VanillaGuiLayers.CROSSHAIR) && AirFightClient.active()) {
+        if (name.equals(VanillaGuiLayers.CROSSHAIR) && AirFightClient.active() && !AirDuelClient.aiming()) {
             // The combat flight locked on someone: its own camera looks between the two, the crosshair only got in the
             // way of the view (Stark 2026-12-02).
             event.setCanceled(true);

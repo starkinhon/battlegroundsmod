@@ -1,0 +1,104 @@
+# Combate aéreo refeito: combo parte 3: agarrão e túneis.
+# Mundo SoulsAereo (técnica voo aprendida). gradlew runClient -Pmundo=SoulsAereo -Proteiro=combate-aereo-v2-tuneis
+/devc fechar
+/dev soltar
+/kill @e[type=!player]
+/time set day
+/weather clear
+/gamemode survival
+/effect give @s resistance 99999 3 true
+/effect give @s saturation 99999 0 true
+/soul escolher goku
+/soul tier 6
+/soul semcooldown
+/dev tecnica voo
+/gamerule sendCommandFeedback false
+/gamerule soulsDesativarCombateAereo false
+/tp @s 2600 -50 -1400 0 0
+/devc vista terceira
+/devc janela 854 480
+/devc chat off
+espera 60
+/devc tecla espaco 2
+espera 4
+/devc tecla espaco 2
+espera 4
+/devc tecla espaco 30
+espera 32
+/execute at @s run summon soulsbattlegrounds:vegeta ~ ~ ~8
+/dev imortal @e[type=soulsbattlegrounds:vegeta]
+espera 6
+/soul aereo parado
+espera 30
+/devc tecla k
+espera 10
+
+# Agarrão: F e clique, gira, solta
+/devc gravar v2/04-agarrao 4
+/devc tecla frente 40
+espera 34
+/devc tecla f 12
+espera 4
+/devc tecla ataque
+espera 24
+/devc tecla ataque
+espera 50
+/devc gravar parar
+
+# Túneis: paredão entre os dois e a arrancada (G). Tier 6 passa pedra e para na obsidian; tier 2 passa obsidian; bedrock segura o tier 0
+/soul tier 6
+espera 30
+/execute at @s facing entity @e[type=soulsbattlegrounds:vegeta,limit=1] feet run fill ^-4 ^-4 ^3 ^4 ^4 ^6 stone
+espera 4
+/devc marca stone-tier-6
+/devc gravar v2/10-stone-6 4
+/devc tecla g
+espera 46
+/devc gravar parar
+/execute at @s run fill ~-14 ~-9 ~-14 ~14 ~9 ~14 air replace stone
+/soul aereo parado
+/soul tier 6
+espera 30
+/execute at @s facing entity @e[type=soulsbattlegrounds:vegeta,limit=1] feet run fill ^-4 ^-4 ^3 ^4 ^4 ^6 obsidian
+espera 4
+/devc marca obsidian-tier-6
+/devc gravar v2/11-obsidian-6 4
+/devc tecla g
+espera 46
+/devc gravar parar
+/execute at @s run fill ~-14 ~-9 ~-14 ~14 ~9 ~14 air replace obsidian
+/soul aereo parado
+/soul tier 2
+espera 30
+/execute at @s facing entity @e[type=soulsbattlegrounds:vegeta,limit=1] feet run fill ^-4 ^-4 ^3 ^4 ^4 ^6 obsidian
+espera 4
+/devc marca obsidian-tier-2
+/devc gravar v2/12-obsidian-2 4
+/devc tecla g
+espera 46
+/devc gravar parar
+/execute at @s run fill ~-14 ~-9 ~-14 ~14 ~9 ~14 air replace obsidian
+/soul aereo parado
+/soul tier 0
+espera 30
+/execute at @s facing entity @e[type=soulsbattlegrounds:vegeta,limit=1] feet run fill ^-4 ^-4 ^3 ^4 ^4 ^6 bedrock
+espera 4
+/devc marca bedrock-tier-0
+/devc gravar v2/13-bedrock-0 4
+/devc tecla g
+espera 46
+/devc gravar parar
+/execute at @s run fill ~-14 ~-9 ~-14 ~14 ~9 ~14 air replace bedrock
+/soul aereo parado
+# Ki na parede: a rajada abre um furo até o alvo
+/soul tier 6
+espera 30
+/execute at @s facing entity @e[type=soulsbattlegrounds:vegeta,limit=1] feet run fill ^-4 ^-4 ^4 ^4 ^4 ^5 stone
+/devc gravar v2/14-ki 4
+/devc tecla 3 40
+espera 50
+/devc gravar parar
+/dev soltar
+/kill @e[type=soulsbattlegrounds:vegeta]
+espera 10
+sair

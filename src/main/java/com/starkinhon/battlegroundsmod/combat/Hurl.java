@@ -123,6 +123,9 @@ public final class Hurl {
         // what the server sent last (a new speed that is not this is someone else's blow)
         Vec3 sent;
         boolean flying;
+        // fliers: how fast the throw dies out (per second, FlightClient's own sum) and the hardest block it goes through
+        double keep = 0.896;
+        float hardest = Float.MAX_VALUE;
         int age;
         int budget;
         // the hitstop: ticks left and the speed it gives back
@@ -172,6 +175,8 @@ public final class Hurl {
     public static void clear() {
         HITS.clear();
         ACTIVE.clear();
+        TUNNELS.clear();
+        TUNNEL_AT.clear();
         worldLeft = WORLD_PER_TICK;
     }
 
@@ -278,8 +283,11 @@ public final class Hurl {
             if (tier == null) {
                 return;
             }
-            HITS.remove(e);
+            LivingEntity by = HITS.remove(e).attacker;
             t = new Throw(tier, e.position(), v, false);
+            if (com.starkinhon.battlegroundsmod.boss.AirCombat.flying(e)) {
+                t.hardest = hardest(by);
+            }
             ACTIVE.put(e, t);
         }
         if (!e.isAlive() || Freeze.isFrozen(e) || !allowed(level)) {
@@ -344,10 +352,17 @@ public final class Hurl {
         start(player, level, v, false, t);
     }
 
-    // A flying player thrown by AirCombat.knock (velocity in blocks per tick).
-    public static void onFlightKnock(ServerPlayer player, Vec3 velocity) {
+    // A flying player thrown by AirCombat.knock (velocity in blocks per tick; drag: how fast it dies out, per second).
+    public static void onFlightKnock(ServerPlayer player, Vec3 velocity, float drag) {
         if (player.level() instanceof ServerLevel level) {
-            start(player, level, velocity, true, ACTIVE.get(player));
+            Hit hit = HITS.get(player);
+            Throw before = ACTIVE.get(player);
+            start(player, level, velocity, true, before);
+            Throw now = ACTIVE.get(player);
+            if (now != null && now != before) {
+                now.keep = Math.exp(-drag * 0.05);
+                now.hardest = hit == null ? SOFT : hardest(hit.attacker);
+            }
         }
     }
 
@@ -446,7 +461,7 @@ public final class Hurl {
         // one tick of Minecraft's player physics (LivingEntity.travel), or the flight's knock (FlightClient)
         t.pos = t.pos.add(t.v);
         if (t.flying) {
-            t.v = t.v.scale(0.896);
+            t.v = t.v.scale(t.keep);
         } else {
             t.v = new Vec3(t.v.x * 0.91, (t.v.y - 0.08) * 0.98, t.v.z * 0.91);
             if (t.v.y < 0 && SubCommon.solid(level, t.pos.add(0, -0.05, 0))) {
@@ -478,7 +493,7 @@ public final class Hurl {
         Vec3 p = step;
         Vec3 v = t.v;
         for (int i = 0; i < lead && t.budget > 0 && t.left > 0; i++) {
-            v = t.flying ? v.scale(0.896) : new Vec3(v.x * 0.91, (v.y - 0.08) * 0.98, v.z * 0.91);
+            v = t.flying ? v.scale(t.keep) : new Vec3(v.x * 0.91, (v.y - 0.08) * 0.98, v.z * 0.91);
             if (!keeps(v)) {
                 break;
             }
@@ -496,7 +511,7 @@ public final class Hurl {
 
     private static void send(ServerPlayer player, Throw t, Vec3 v) {
         if (t.flying) {
-            PacketDistributor.sendToPlayer(player, new ModPayloads.FlightKnock(v.scale(20), 4, false));
+            PacketDistributor.sendToPlayer(player, new ModPayloads.FlightKnock(v.scale(20), -4, false, (float) (-Math.log(t.keep) * 20)));
             return;
         }
         t.sent = v;
@@ -551,7 +566,7 @@ public final class Hurl {
                         boolean solid = !state.getCollisionShape(level, bp).isEmpty();
                         // a wall is what stands ahead of the body, not beside it
                         boolean front = c.subtract(p).dot(unit) > 0.3;
-                        if (BlockRules.keeps(state) || state.getDestroySpeed(level, bp) < 0) {
+                        if (BlockRules.keeps(state) || state.getDestroySpeed(level, bp) < 0 || state.getDestroySpeed(level, bp) > t.hardest) {
                             if (solid && front) {
                                 walls++;
                             }
@@ -677,5 +692,90 @@ public final class Hurl {
         if (wall || t.touching) {
             splash(e, t, t.way);
         }
+    }
+
+    // ---------- the tunnels of the air fight ----------
+
+    // Stark 2026-12-31: whoever fights in the air goes through the terrain and the buildings breaking them open, a tunnel
+    // behind them, and so do their ki balls. A hard block (obsidian and the like) stops them; from HIGH_TIER up they go
+    // through those too, only what can't be broken at all (bedrock) holds.
+    private static final float SOFT = 25;
+    private static final int HIGH_TIER = 3;
+    // a body's tunnel, and a ki ball's
+    private static final double TUNNEL = 1.5;
+    private static final double KI_TUNNEL = 1.0;
+    private static final Map<LivingEntity, Throw> TUNNELS = new WeakHashMap<>();
+    private static final Map<LivingEntity, Long> TUNNEL_AT = new WeakHashMap<>();
+
+    private static float hardest(LivingEntity by) {
+        return com.starkinhon.battlegroundsmod.power.Tiers.of(by) <= HIGH_TIER ? Float.MAX_VALUE : SOFT;
+    }
+
+    // e is flying at `v` (blocks per tick): what stands in the way of its next `lead` ticks is broken. dig: the ground under
+    // the feet too (a dive), else it skims over it.
+    public static void tunnel(ServerLevel level, LivingEntity e, Vec3 v, int lead, boolean dig) {
+        double speed = v.length();
+        if (speed < 0.05 || !Double.isFinite(speed) || !allowed(level)) {
+            return;
+        }
+        Vec3 dir = v.scale(1 / speed);
+        double mid = e.getBbHeight() * 0.5;
+        Vec3 a = e.position().add(0, mid, 0);
+        tunnel(level, e, a, a.add(dir.scale(Math.min(14, speed * lead + 1.2))), dir, dig);
+    }
+
+    // The same along a known way (the points a body is going to pass, its feet).
+    public static void tunnel(ServerLevel level, LivingEntity e, Vec3 from, Vec3 to) {
+        Vec3 d = to.subtract(from);
+        if (d.lengthSqr() < 1.0E-4 || !allowed(level)) {
+            return;
+        }
+        double mid = e.getBbHeight() * 0.5;
+        tunnel(level, e, from.add(0, mid, 0), to.add(0, mid, 0), d.normalize(), true);
+    }
+
+    private static void tunnel(ServerLevel level, LivingEntity e, Vec3 a, Vec3 b, Vec3 dir, boolean dig) {
+        long now = level.getGameTime();
+        Throw t = TUNNELS.computeIfAbsent(e, k -> new Throw(Tier.SUB, e.position(), Vec3.ZERO, true));
+        if (TUNNEL_AT.getOrDefault(e, -1L) != now) {
+            TUNNEL_AT.put(e, now);
+            t.left = 110;
+            t.age++;
+            if (now - t.splashed > 6) {
+                t.touching = false;
+            }
+        }
+        t.budget = 1000;
+        t.hardest = hardest(e);
+        double r = Math.min(4, TUNNEL * Math.max(1, e.getBbHeight() / 1.8));
+        int n = plow(level, a, b, r, e.getY(), dig, t)[0];
+        if (n < 2) {
+            return;
+        }
+        t.splashed = (int) now;
+        Vec3 at = a.add(dir.scale(Math.min(2, a.distanceTo(b))));
+        int color = Smoke.groundColor(level, at.add(0, 0.5, 0));
+        if (!t.touching) {
+            // bursting into the wall
+            t.touching = true;
+            Smoke.crash(level, at, dir, color, 0.8);
+            DbCommon.screen(level, at, 4);
+            SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.4f);
+        } else if (t.age % 3 == 0) {
+            Smoke.kick(level, e.position(), dir, color, 0.8, 0.8, 0.6, 3);
+            SubCommon.sound(level, at, SoundEvents.STONE_BREAK, 1f, 0.6f);
+        }
+    }
+
+    // A ki ball of `owner` meets a block on its way from a to b: true when it bores through it.
+    public static boolean bore(ServerLevel level, LivingEntity owner, Vec3 a, Vec3 b) {
+        if (a.distanceToSqr(b) < 1.0E-4 || !allowed(level)) {
+            return false;
+        }
+        Throw t = new Throw(Tier.SUB, a, Vec3.ZERO, true);
+        t.left = 30;
+        t.hardest = hardest(owner);
+        int[] out = plow(level, a, b.add(b.subtract(a).normalize().scale(0.6)), KI_TUNNEL, 0, true, t);
+        return out[0] > 0 && out[1] == 0;
     }
 }
