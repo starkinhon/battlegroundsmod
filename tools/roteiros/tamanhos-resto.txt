@@ -1,0 +1,137 @@
+# O resto das telas em vários tamanhos: a HUD com os nomes abertos e os desejos do Shenlong.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=tamanhos-resto
+espera 40
+devc chat off
+gamemode survival
+gamerule sendCommandFeedback false
+clear @s
+effect clear @s
+give @s diamond_sword
+item replace entity @s armor.chest with iron_chestplate
+effect give @s speed 600 1
+effect give @s slowness 600 1
+devc vista terceira
+soul escolher strongest
+dev combate
+dev preparar
+espera 20
+devc janela 925 530
+espera 3
+devc interface 0
+espera 10
+devc tecla shift 14
+espera 10
+devc print tam/ya-nomes-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 10
+devc tecla shift 14
+espera 10
+devc print tam/ya-nomes-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 10
+devc tecla shift 14
+espera 10
+devc print tam/ya-nomes-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 10
+devc tecla shift 14
+espera 10
+devc print tam/ya-nomes-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 10
+devc tecla shift 14
+espera 10
+devc print tam/ya-nomes-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 10
+devc tecla shift 14
+espera 10
+devc print tam/ya-nomes-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 10
+devc tecla shift 14
+espera 10
+devc print tam/ya-nomes-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 10
+devc tecla shift 14
+espera 10
+devc print tam/ya-nomes-7
+devc janela 925 530
+espera 3
+devc interface 0
+espera 6
+clear @s
+time set noon
+tp @s ~ ~ ~ 0 0
+give @s soulsbattlegrounds:esfera_dragao_1
+give @s soulsbattlegrounds:esfera_dragao_2
+give @s soulsbattlegrounds:esfera_dragao_3
+give @s soulsbattlegrounds:esfera_dragao_4
+give @s soulsbattlegrounds:esfera_dragao_5
+give @s soulsbattlegrounds:esfera_dragao_6
+give @s soulsbattlegrounds:esfera_dragao_7
+espera 10
+devc tecla usar
+espera 480
+devc alvo w reviver
+espera 20
+devc janela 925 530
+espera 3
+devc interface 0
+espera 14
+devc print tam/yb-shenlong-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 14
+devc print tam/yb-shenlong-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 14
+devc print tam/yb-shenlong-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 14
+devc print tam/yb-shenlong-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 14
+devc print tam/yb-shenlong-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 14
+devc print tam/yb-shenlong-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 14
+devc print tam/yb-shenlong-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 14
+devc print tam/yb-shenlong-7
+devc janela 925 530
+espera 3
+devc interface 0
+espera 6
+sair

@@ -15,6 +15,8 @@ uniform mat4 ProjMat;
 out vec2 uv;
 out vec4 color;
 flat out int shape;
+// whose it is (client/fx/Mescla): above the shape's seven bits
+flat out int brmS;
 out float param;
 out float viewDist;
 
@@ -23,7 +25,8 @@ void main() {
     gl_Position = ProjMat * view;
     uv = UV0;
     color = Color;
-    shape = UV2.x;
+    shape = UV2.x & 127;
+    brmS = UV2.x >> 7;
     param = float(UV2.y) / 255.0;
     viewDist = -view.z;
 }

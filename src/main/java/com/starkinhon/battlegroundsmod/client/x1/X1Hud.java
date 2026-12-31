@@ -33,7 +33,7 @@ public final class X1Hud {
     private static X1Arte arte;
     private static int somFase, somRound, som;
     private static float bateu;
-    private static final float[] ANTES = {1, 1, 1, 1, 1, 1, 1};
+    private static final float[] ANTES = {1, 1, 1, 1, 1, 1};
 
     private X1Hud() {
     }
@@ -57,9 +57,23 @@ public final class X1Hud {
             return;
         }
         g.flush();
-        double gs = Minecraft.getInstance().getWindow().getGuiScale();
-        g.enableScissor(0, (int) Math.ceil((arte.OY + arte.fora + 68 + (X1Client.tam - 1) * 24) * arte.p.S / gs), g.guiWidth(), g.guiHeight());
+        g.enableScissor(0, (int) Math.ceil(altura() * arte.k()), g.guiWidth(), g.guiHeight());
         corta = true;
+    }
+
+    // How far down the bars go, in units of the page. They stand on the top of the window, also in a tall one.
+    private static float altura() {
+        return arte.OY + arte.y0 + arte.fora + 68 + (X1Client.tam - 1) * 24;
+    }
+
+    // The same, in the game's own grid.
+    static int fim() {
+        return arte == null ? 0 : (int) Math.ceil(altura() * arte.k());
+    }
+
+    // The same, in the units of what stays in the corner (QuestHud, FirstTips).
+    public static int embaixo() {
+        return arte == null ? 10 : (int) Math.ceil(altura() * arte.k() * Minecraft.getInstance().getWindow().getGuiScale() / X1Arte.canto());
     }
 
     private static void solta(GuiGraphics g) {
@@ -96,7 +110,7 @@ public final class X1Hud {
 
     public static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        boolean toast = X1Menu.chamando() && mc.screen == null, luta = X1Client.lutando() && !(mc.screen instanceof X1Screen x && x.cobre()) && !(mc.screen instanceof GauntletScreen);
+        boolean toast = X1Menu.chamando() && mc.screen == null, luta = X1Client.lutando() && !(mc.screen instanceof X1Screen x && x.cobre());
         if (mc.player == null || !toast && !luta || mc.options.hideGui && !luta) {
             return;
         }
@@ -108,9 +122,7 @@ public final class X1Hud {
         float d = a.anda();
         a.comeca(g);
         try {
-            if (luta && X1Client.gauntlet) {
-                GauntletHud.pinta(a, d, mc.options.hideGui || com.starkinhon.battlegroundsmod.client.CutsceneHud.hidden());
-            } else if (luta) {
+            if (luta) {
                 placar(a, d, mc.options.hideGui || com.starkinhon.battlegroundsmod.client.CutsceneHud.hidden());
             }
             if (toast) {
@@ -139,6 +151,8 @@ public final class X1Hud {
         if (!cena) {
             float e = fase == X1.ROUND && round == 1 ? sai(t0 / 420) : 1;
             if (e > 0) {
+                a.p.ps.pushPose();
+                a.p.ps.translate(0, a.y0, 0);
                 if (equipe) {
                     X1Time.barras(a, e);
                 } else {
@@ -147,6 +161,7 @@ public final class X1Hud {
                     }
                 }
                 relogio(a, e);
+                a.p.ps.popPose();
             }
         }
         palavras(a, fase, round, t0);
@@ -293,6 +308,5 @@ public final class X1Hud {
 
     public static void clear() {
         somFase = 0;
-        GauntletHud.clear();
     }
 }

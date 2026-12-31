@@ -293,7 +293,7 @@ public final class Beira {
             a.titulo(titulo, GW / 2f, y + 20, Math.round(cabe(p, titulo, 420, 9) * z), r[5], r[6], -1, o);
             a.esc(p.cabeLinha(nome, 430, 4, false), GW / 2f, y + 35, PAPEL, 4, 0, o, false, -1);
             Traco.estalo(p, GW / 2f, y + 20, t / 600, r, 4);
-            float gk = (float) (Minecraft.getInstance().getWindow().getGuiScale() / p.S), cada = Math.min(76, 420f / Math.max(1, l.size()));
+            float gk = 1 / a.k(), cada = Math.min(76, 420f / Math.max(1, l.size()));
             for (int k = 0; k < l.size(); k++) {
                 Premio q = l.get(k);
                 float d = t - 700 - k * 220, u = lim((d - 1100) / 620);
@@ -370,7 +370,7 @@ public final class Beira {
             X1Arte a = c.a;
             Pincel p = c.p;
             int[] r = Elenco.de(id).r();
-            float gk = (float) (Minecraft.getInstance().getWindow().getGuiScale() / p.S), fim = q.x() * gk - 22, w = Math.max(p.larg(q.nome(), 6, true), p.larg(linha)) + 86, k = 6;
+            float gk = 1 / a.k(), fim = q.x() * gk - 22, w = Math.max(p.larg(q.nome(), 6, true), p.larg(linha)) + 86, k = 6;
             if (w > fim - 20) {
                 k = 4;
                 w = Math.max(p.larg(q.nome(), 4, true), p.larg(linha)) + 86;
@@ -548,7 +548,7 @@ public final class Beira {
             }
             w += 102;
             int h = Math.max(43, 26 + l.size() * 17), n = Math.round(t / 26);
-            float gk = (float) (Minecraft.getInstance().getWindow().getGuiScale() / p.S), x = GW / 2f - w / 2, y = Math.min(250 - h / 2f, teto * gk - a.OY - h - 8) + (1 - e) * 30;
+            float gk = 1 / a.k(), x = GW / 2f - w / 2, y = Math.min(250 - h / 2f, teto * gk - a.OY - h - 8) + (1 - e) * 30;
             for (int j = 0; j < h; j++) {
                 float f = (h / 2f - j) * .26f + dente(j, 6) * .9f;
                 p.caixa(r[5], x - 4 + f, y + j, w + 8, 1, e);

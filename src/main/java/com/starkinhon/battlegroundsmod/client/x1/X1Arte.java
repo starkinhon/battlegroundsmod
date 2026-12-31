@@ -16,6 +16,7 @@ import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.challenge.X1;
 import com.starkinhon.battlegroundsmod.client.SoulSkins;
 import com.starkinhon.battlegroundsmod.client.livro.Alma;
+import com.starkinhon.battlegroundsmod.client.livro.Janela;
 import com.starkinhon.battlegroundsmod.client.livro.Boneco;
 import com.starkinhon.battlegroundsmod.client.livro.Palco;
 import com.starkinhon.battlegroundsmod.client.livro.Pincel;
@@ -171,32 +172,54 @@ final class X1Arte {
     float t;
     private long antes = -1;
 
+    private Janela janela;
+
+    // How much of the game's own grid a unit takes.
+    float k() {
+        return janela.k();
+    }
+
+    // The whole window, in units.
+    int larg() {
+        return Mth.ceil(janela.w() / (float) p.S);
+    }
+
+    int alt() {
+        return Mth.ceil(janela.h() / (float) p.S);
+    }
+
     // The page fitted to the window; real pixels per unit are always whole.
     void mede() {
-        com.mojang.blaze3d.platform.Window w = Minecraft.getInstance().getWindow();
-        int s = Math.max(1, Math.min(w.getWidth() / 620, w.getHeight() / 336));
+        janela = Janela.pagina();
+        int s = janela.S();
         if (s != p.S) {
             solta();
             p.S = s;
         }
-        OX = Mth.floor((w.getWidth() - GW * s) / 2f) / (float) s;
-        OY = Mth.floor((w.getHeight() - GH * s) / 2f) / (float) s;
+        OX = Mth.floor((janela.w() - GW * s) / 2f) / (float) s;
+        OY = Mth.floor((janela.h() - GH * s) / 2f) / (float) s;
         x0 = Math.min(0, Mth.floor(-OX));
         y0 = Math.min(0, Mth.floor(-OY));
-        x1 = Math.max(GW, Mth.ceil(w.getWidth() / (float) s - OX));
-        y1 = Math.max(GH, Mth.ceil(w.getHeight() / (float) s - OY));
+        x1 = Math.max(GW, Mth.ceil(janela.w() / (float) s - OX));
+        y1 = Math.max(GH, Mth.ceil(janela.h() / (float) s - OY));
         fora = Math.max(0, Mth.ceil(-OY));
         lado = Math.max(0, Mth.ceil(-OX));
     }
 
     // The corner of the window, for what stays over the game: never bigger than the size the player picked for the interface.
+    static int canto() {
+        com.mojang.blaze3d.platform.Window w = Minecraft.getInstance().getWindow();
+        return Math.max(1, Math.min((int) w.getGuiScale(), Math.min(w.getWidth() / 400, w.getHeight() / 220)));
+    }
+
     void medeCanto() {
         com.mojang.blaze3d.platform.Window w = Minecraft.getInstance().getWindow();
-        int s = Math.max(1, Math.min((int) w.getGuiScale(), Math.min(w.getWidth() / 620, w.getHeight() / 336)));
+        int s = canto();
         if (s != p.S) {
             solta();
             p.S = s;
         }
+        janela = Janela.inteira(s);
         OX = OY = 0;
         x0 = y0 = fora = lado = 0;
         x1 = Mth.ceil(w.getWidth() / (float) s);
@@ -218,11 +241,11 @@ final class X1Arte {
 
     void comeca(GuiGraphics g) {
         this.g = g;
-        float k = (float) (p.S / Minecraft.getInstance().getWindow().getGuiScale());
+        float k = k();
         g.pose().pushPose();
         g.pose().scale(k, k, 1);
         g.pose().translate(OX, OY, 0);
-        p.comeca(g, p.S);
+        p.comeca(g, janela);
     }
 
     void termina(GuiGraphics g) {
@@ -231,15 +254,11 @@ final class X1Arte {
     }
 
     float mouseX() {
-        Minecraft mc = Minecraft.getInstance();
-        com.mojang.blaze3d.platform.Window w = mc.getWindow();
-        return (float) (mc.mouseHandler.xpos() * w.getWidth() / w.getScreenWidth() / p.S) - OX;
+        return janela.mouseX() - OX;
     }
 
     float mouseY() {
-        Minecraft mc = Minecraft.getInstance();
-        com.mojang.blaze3d.platform.Window w = mc.getWindow();
-        return (float) (mc.mouseHandler.ypos() * w.getHeight() / w.getScreenHeight() / p.S) - OY;
+        return janela.mouseY() - OY;
     }
 
     void toca(String nome, float db, float tom) {
@@ -259,14 +278,14 @@ final class X1Arte {
         corpo = vulto = lados[0] = lados[1] = null;
         fotos.values().forEach(Pincel.Alvo::apaga);
         fotos.clear();
-        Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+        p.volta();
     }
 
     // Frees the still figures of a page that is gone.
     void largaFotos() {
         fotos.values().forEach(Pincel.Alvo::apaga);
         fotos.clear();
-        Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+        p.volta();
     }
 
     void fecha() {
@@ -423,12 +442,12 @@ final class X1Arte {
         return campos.computeIfAbsent(i * 4 + (time ? 2 : 0) + (l > 0 ? 1 : 0), k -> {
             Ficha f = ficha(i);
             int[] r = time ? RT[l > 0 ? 1 : 0] : f.r();
-            Quadro q = new Quadro("campo" + k + "_" + p.hashCode(), GW, GH);
+            Quadro q = new Quadro("campo" + k + "_" + p.hashCode(), CW, CH);
             int cx = l < 0 ? 176 : 464, cy = 132, kj = DIVINAS.indexOf(f.id), kx = l < 0 ? -6 : 386, ky = 6;
             int meio = mist(r[4], r[3], .65f);
             NativeImage letra = kj < 0 ? null : kanji();
-            for (int y = 0; y < GH; y++) {
-                for (int x = 0; x < GW; x++) {
+            for (int y = -MY; y < GH + MY; y++) {
+                for (int x = -MX; x < GW + MX; x++) {
                     float dx = x - cx, dy = y - cy, d = Mth.sqrt(dx * dx + dy * dy * 1.1025f);
                     int c = d < 74 ? r[4] : d < 142 ? meio : r[3];
                     float u = (x + y) / 7f, v = (x - y) / 7f, ru = (u - Math.round(u)) * 7, rv = (v - Math.round(v)) * 7, ra = lim((d - 60) / 190) * 3.1f + (y > 230 ? (y - 230) / 60f : 0);
@@ -447,7 +466,7 @@ final class X1Arte {
                             && letra.getPixelRGBA(kj % 5 * 260 + x - kx, kj / 5 * 260 + y - ky) >>> 24 > 128) {
                         c = mist(c, r[6], .647f);
                     }
-                    q.p(x, y, c);
+                    q.p(x + MX, y + MY, c);
                 }
             }
             p.solta();
@@ -461,9 +480,16 @@ final class X1Arte {
         l.clear();
     }
 
+    // the fields go on past the page, for the windows that are wider or taller than it
+    private static final int MX = 110, MY = 80, CW = GW + MX * 2, CH = GH + MY * 2;
+
+    private static int linhaDe(int y) {
+        return Mth.clamp(y, -MY, GH + MY - 1);
+    }
+
     private static void linha(List<Pincel.Ponta> l, float a, float b, int y, int ty) {
         // one row of a field: what is past its edges repeats the last pixel
-        float v0 = (ty + .02f) / GH, v1 = (ty + .98f) / GH, u0 = a / GW, u1 = b / GW;
+        float v0 = (ty + MY + .02f) / CH, v1 = (ty + MY + .98f) / CH, u0 = (a + MX) / CW, u1 = (b + MX) / CW;
         l.add(new Pincel.Ponta(a, y, u0, v0, -1));
         l.add(new Pincel.Ponta(a, y + 1, u0, v1, -1));
         l.add(new Pincel.Ponta(b, y + 1, u1, v1, -1));
@@ -475,7 +501,7 @@ final class X1Arte {
         cobre(ficha(i).r()[3], 1);
         List<Pincel.Ponta> l = new ArrayList<>();
         for (int y = y0; y < y1; y++) {
-            linha(l, 0, GW, y, Mth.clamp(y, 0, GH - 1));
+            linha(l, Math.max(x0, -MX), Math.min(x1, GW + MX), y, linhaDe(y));
         }
         linhas(campo(i, -1), l);
     }
@@ -499,14 +525,14 @@ final class X1Arte {
                 if (i1 <= i0) {
                     continue;
                 }
-                if (l < 0 && x0 < 0) {
-                    p.caixa(rv[3], x0, y, Math.min(0, i1) - x0, 1);
-                } else if (l > 0 && x1 > GW) {
-                    int m = Math.max(GW, i0);
+                if (l < 0 && x0 < -MX) {
+                    p.caixa(rv[3], x0, y, Math.min(-MX, i1) - x0, 1);
+                } else if (l > 0 && x1 > GW + MX) {
+                    int m = Math.max(GW + MX, i0);
                     p.caixa(rv[3], m, y, x1 - m, 1);
                 }
-                int ty = Mth.clamp(y, 0, GH - 1);
-                float g0 = Math.max(0, i0), g1 = Math.min(GW, i1);
+                int ty = linhaDe(y);
+                float g0 = Math.max(-MX, i0), g1 = Math.min(GW + MX, i1);
                 if (g1 <= g0) {
                     continue;
                 }
@@ -551,13 +577,13 @@ final class X1Arte {
                 continue;
             }
             p.caixa(r[3], a, Y, b - a, 1);
-            int ty = Mth.clamp(y, 0, GH - 1);
-            float d = 464 - cx, m0 = Math.max(a, -d), m1 = Math.min(b, GW - d), v0 = (ty + .02f) / GH, v1 = (ty + .98f) / GH;
+            int ty = linhaDe(y);
+            float d = 464 - cx, m0 = Math.max(a, -MX - d), m1 = Math.min(b, GW + MX - d), v0 = (ty + MY + .02f) / CH, v1 = (ty + MY + .98f) / CH;
             if (m1 > m0) {
-                l.add(new Pincel.Ponta(m0, Y, (m0 + d) / GW, v0, -1));
-                l.add(new Pincel.Ponta(m0, Y + 1, (m0 + d) / GW, v1, -1));
-                l.add(new Pincel.Ponta(m1, Y + 1, (m1 + d) / GW, v1, -1));
-                l.add(new Pincel.Ponta(m1, Y, (m1 + d) / GW, v0, -1));
+                l.add(new Pincel.Ponta(m0, Y, (m0 + d + MX) / CW, v0, -1));
+                l.add(new Pincel.Ponta(m0, Y + 1, (m0 + d + MX) / CW, v1, -1));
+                l.add(new Pincel.Ponta(m1, Y + 1, (m1 + d + MX) / CW, v1, -1));
+                l.add(new Pincel.Ponta(m1, Y, (m1 + d + MX) / CW, v0, -1));
             }
         }
         linhas(tex, l);
@@ -613,20 +639,18 @@ final class X1Arte {
         p.imagem(Poses.lisa("mini"), x - w / 2, y - h / 2, w, h, u, v, u + 1 / 8f, v + 1 / 5f, BRANCO, 1);
     }
 
-    // ---------------------------------------------------------------- the letters drawn by hand (V, S, X, K, O, 1 to 5)
+    // ---------------------------------------------------------------- the letters drawn by hand (V, S, X, K, O, 1, 2, 3)
 
-    private static final Map<Character, float[][]> LETRA = Map.ofEntries(
-            Map.entry('V', pol(0, 0, 17, 0, 25, 34, 33, 0, 50, 0, 34, 58, 17, 58)),
-            Map.entry('S', pol(13, 0, 52, 0, 48, 15, 21, 15, 18, 23, 41, 23, 46, 30, 39, 58, -2, 58, 2, 43, 24, 43, 27, 36, 5, 36, 0, 29, 7, 6)),
-            Map.entry('X', pol(0, 0, 17, 0, 25, 17, 33, 0, 50, 0, 35, 28, 50, 58, 33, 58, 25, 40, 17, 58, 0, 58, 15, 28)),
-            Map.entry('K', pol(0, 0, 16, 0, 16, 21, 31, 0, 50, 0, 31, 27, 51, 58, 32, 58, 16, 34, 16, 58, 0, 58)),
-            Map.entry('O', pol(11, 0, 40, 0, 51, 11, 51, 47, 40, 58, 11, 58, 0, 47, 0, 11, 11, 0, 17, 15, 17, 43, 34, 43, 34, 15, 17, 15)),
-            Map.entry('.', pol(18, 42, 34, 42, 34, 58, 18, 58)),
-            Map.entry('2', pol(10, 0, 40, 0, 50, 9, 50, 27, 22, 44, 50, 44, 50, 58, 0, 58, 0, 42, 32, 22, 32, 14, 18, 14, 18, 21, 0, 21, 0, 9)),
-            Map.entry('3', pol(4, 0, 40, 0, 49, 8, 49, 23, 43, 29, 50, 35, 50, 49, 40, 58, 2, 58, 2, 44, 31, 44, 31, 35, 14, 35, 14, 23, 31, 23, 31, 14, 4, 14)),
-            Map.entry('1', pol(9, 0, 28, 0, 28, 44, 37, 44, 37, 58, 1, 58, 1, 44, 11, 44, 11, 16, 0, 21, 0, 7)),
-            Map.entry('4', pol(24, 0, 42, 0, 42, 33, 51, 33, 51, 46, 42, 46, 42, 58, 26, 58, 26, 46, 0, 46, 0, 33)),
-            Map.entry('5', pol(2, 0, 47, 0, 47, 14, 18, 14, 18, 21, 39, 21, 50, 30, 50, 48, 39, 58, 0, 58, 0, 44, 32, 44, 32, 34, 2, 34)));
+    private static final Map<Character, float[][]> LETRA = Map.of(
+            'V', pol(0, 0, 17, 0, 25, 34, 33, 0, 50, 0, 34, 58, 17, 58),
+            'S', pol(13, 0, 52, 0, 48, 15, 21, 15, 18, 23, 41, 23, 46, 30, 39, 58, -2, 58, 2, 43, 24, 43, 27, 36, 5, 36, 0, 29, 7, 6),
+            'X', pol(0, 0, 17, 0, 25, 17, 33, 0, 50, 0, 35, 28, 50, 58, 33, 58, 25, 40, 17, 58, 0, 58, 15, 28),
+            'K', pol(0, 0, 16, 0, 16, 21, 31, 0, 50, 0, 31, 27, 51, 58, 32, 58, 16, 34, 16, 58, 0, 58),
+            'O', pol(11, 0, 40, 0, 51, 11, 51, 47, 40, 58, 11, 58, 0, 47, 0, 11, 11, 0, 17, 15, 17, 43, 34, 43, 34, 15, 17, 15),
+            '.', pol(18, 42, 34, 42, 34, 58, 18, 58),
+            '2', pol(10, 0, 40, 0, 50, 9, 50, 27, 22, 44, 50, 44, 50, 58, 0, 58, 0, 42, 32, 22, 32, 14, 18, 14, 18, 21, 0, 21, 0, 9),
+            '3', pol(4, 0, 40, 0, 49, 8, 49, 23, 43, 29, 50, 35, 50, 49, 40, 58, 2, 58, 2, 44, 31, 44, 31, 35, 14, 35, 14, 23, 31, 23, 31, 14, 4, 14),
+            '1', pol(9, 0, 28, 0, 28, 44, 37, 44, 37, 58, 1, 58, 1, 44, 11, 44, 11, 16, 0, 21, 0, 7));
 
     private static float[][] pol(int... v) {
         float[][] o = new float[v.length / 2][];

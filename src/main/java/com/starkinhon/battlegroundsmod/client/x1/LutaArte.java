@@ -164,6 +164,19 @@ public final class LutaArte {
         return lim((ms - j * 45) / 260f);
     }
 
+    // How much of the top right corner the soul's name takes in a small window: the game's effects go to its left (StatusBars).
+    private static float topo;
+    private static long topoEm;
+
+    public static float topo() {
+        return Util.getMillis() - topoEm < 500 ? topo : 0;
+    }
+
+    // A window or an interface size that leaves less than 500 x 270.
+    private static boolean apertada(GuiGraphics g) {
+        return g.guiWidth() < 500 || g.guiHeight() < 270;
+    }
+
     // nasce = ms since the soul changed, turno = ms since Shift did, nomes = ms the names still stay, ini = ms since they were
     // called. titulo null = no name over the column.
     public static void coluna(GuiGraphics g, List<Carta> cs, boolean[] giram, int[] R, boolean compacta, String titulo, String tier, float poder,
@@ -171,14 +184,18 @@ public final class LutaArte {
         com(g, a -> {
             Pincel p = a.p;
             int gw = g.guiWidth(), gh = g.guiHeight();
-            boolean comp = compacta;
+            boolean aperto = apertada(g), comp = compacta || aperto;
             int alt = altura(cs, comp);
             if (!comp && alt > gh - 50) {
                 comp = true;
                 alt = altura(cs, true);
             }
             int z = comp ? 21 : 26, zu = comp ? 28 : 34, gap = comp ? 7 : 9;
-            float y = Math.max(titulo == null ? 8 : 38, Math.round(gh / 2f + 8 - alt / 2f));
+            float meio = Math.round(gh / 2f + 8 - alt / 2f);
+            // with little room the ult's name reaches the middle: the column goes up, so it stays over the hearts and the hotbar
+            float y = Math.max(titulo == null ? Math.max(8, X1Client.barras() ? X1Hud.fim() : 0) : 36, aperto ? Math.min(meio, gh - 60 - alt) : meio);
+            topoEm = Util.getMillis();
+            topo = titulo == null || !aperto ? 0 : Math.max(p.larg(titulo), 60) + 22;
             if (titulo != null) {
                 float e = sai(lim((nasce - 80) / 340f)), w = Math.max(p.larg(titulo), 60) + 16, W = p.larg(tier) + 16;
                 a.placa(gw - w - 4 + (1 - e) * w, y - 34, w + 16, 14, TINTA);

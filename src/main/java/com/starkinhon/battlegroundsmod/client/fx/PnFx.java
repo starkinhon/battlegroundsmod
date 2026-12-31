@@ -176,7 +176,7 @@ public final class PnFx {
 
     public static void register(RegisterShadersEvent event) {
         try {
-            event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "souls_pain"),
+            event.registerShader(Mescla.nova(event.getResourceProvider(), "souls_pain",
                     com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY), s -> shader = s);
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Could not load Pain's shader", e);

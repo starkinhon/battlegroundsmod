@@ -63,7 +63,7 @@ public final class UltGl {
     // over, only its far side (a volume seen from inside too); over, only its near side
     static final int VERSO = 12, ANVERSO = 13;
 
-    private static final String[] PASSES = {"mistura", "nevoa", "troca", "divide", "desce", "sobe", "sai"};
+    private static final String[] PASSES = {"mistura", "nevoa", "nevoa_velha", "troca", "divide", "desce", "sobe", "sai"};
     private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "soco", "dominio", "lua", "kaminari", "gigante", "surra", "aberta", "flecha", "flecha_divina"};
     private static final String[] PECAS = {"disco", "po", "bolinha", "rastro", "pilar", "cinza",
             "bn_furo", "bn_domo", "bn_caco", "terra", "soco_tubo", "soco_anel", "genki_bola", "genki_halo", "genki_fio", "genki_cort",
@@ -398,7 +398,7 @@ public final class UltGl {
     // from the previews stay as they are and the ones still to come have it too.
     private static final java.util.Set<String> PARA = java.util.Set.of("vol_anel", "vol_corte", "vol_makima", "vol_grito"), RASOS = new java.util.HashSet<>();
     // uBruma is small: nine of its points, weighed so that its edge is as soft as the smoke's own (mistura)
-    private static final String BRUMA = """
+    public static final String BRUMA = """
 
             uniform sampler2D uBruma; uniform vec4 uBrm;
             float bruma_(vec2 q, float d){
@@ -471,7 +471,8 @@ public final class UltGl {
 
     // What is drawn now fades into the smoke of anybody but this one, until solta() (or end()). uBrm: whether it does, whose it is, in
     // how many blocks it is gone, how much of it always shows.
-    private static final float[] BRM = {0, 0, 2.2f, .13f}, BRM_I = new float[16], BRM_M = {0}, BRM_V = {1, 1};
+    public static final float SOME = 2.2f, SOBRA = .13f;
+    private static final float[] BRM = {0, 0, SOME, SOBRA}, BRM_I = new float[16], BRM_M = {0}, BRM_V = {1, 1};
     private static Runnable retrato;
 
     // copia: takes the picture as it is, for the solid ones to fade to. It is asked for only when the first of them comes.
@@ -482,6 +483,14 @@ public final class UltGl {
         BRM[1] = dono;
         volta.get(BRM_I);
         retrato = copia;
+    }
+
+    // What is drawn meanwhile holds numbers, not a picture.
+    static void semNevoa(Runnable desenho) {
+        float antes = BRM[0];
+        BRM[0] = 0;
+        desenho.run();
+        BRM[0] = antes;
     }
 
     static void solta() {
@@ -629,7 +638,7 @@ public final class UltGl {
     // The same with a mesh that isn't one of ours (a sculpture's part): desenho binds it and draws it.
     static void alheia(String shader, int mode, Vals common, Vals own, Runnable desenho) {
         // 1: added or laid over, it thins out; 2: solid, it turns into what is behind; what shows through everything stays whole
-        BRM_M[0] = mode == ATRAS || mode == FRENTE || mode == FUNDURA ? 0 : mode == SOMA || mode == ALFA || mode == VEU || mode == DUAS ? 1 : 2;
+        BRM_M[0] = mode == ATRAS || mode == FRENTE || mode == FUNDURA ? 0 : mode == SOMA || mode == ALFA || mode == VEU || mode == DUAS || mode == VERSO || mode == ANVERSO ? 1 : 2;
         if (BRM[0] > 0 && BRM_M[0] > 1 && retrato != null) {
             retrato.run();
             retrato = null;
@@ -811,7 +820,7 @@ public final class UltGl {
     }
 
     // The previews' noise (fx.js ruido3): 48 cubed, 8 cells a turn, four independent channels, no seam.
-    public static int noise() {
+    private static int noise() {
         if (noise != 0) {
             return noise;
         }

@@ -556,6 +556,7 @@ public final class DbFx {
         pass = glow;
         cam = camera;
         for (Fx f : SHOTS) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born);
             if (age < 0) {
                 continue;
@@ -586,6 +587,7 @@ public final class DbFx {
             }
         }
         for (Fx f : TRACKED.values()) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born);
             float out = f.endAt < 0 ? 1 : 1 - smooth((float) (now - f.endAt) / fadeOut(f));
             if (out <= 0 && f.kind != SubNet.JAR || UltCena.guarda(f.kind, f.id)) {

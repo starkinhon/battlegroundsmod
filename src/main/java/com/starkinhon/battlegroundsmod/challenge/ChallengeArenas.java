@@ -573,7 +573,6 @@ public final class ChallengeArenas {
         com.starkinhon.battlegroundsmod.intro.Intro.register();
         X1.register();
         Torneio.register();
-        Gauntlet.register();
     }
 
     // Uruk (the Gilgamesh's arena) is built with some 60 thousand blocks of gold, diamond and netherite and comes back whole
@@ -1066,11 +1065,11 @@ public final class ChallengeArenas {
                 || com.starkinhon.battlegroundsmod.power.powers.bills.Esfera.away(fighter)) {
             return;         // (what holds them up there brings them back when it ends)
         }
-        int side = match.side(spot), place = match.luta != null && side == 1 ? 0 : spot % match.size;
+        int side = match.side(spot), place = spot % match.size;
         int[] a = side == 0 ? session.meta.jogador() : session.meta.desafiante();
         int[] b = side == 0 ? session.meta.desafiante() : session.meta.jogador();
         float yaw = (float) (Mth.atan2(b[2] - a[2], b[0] - a[0]) * Mth.RAD_TO_DEG) - 90f;
-        double far = Math.max(1, Math.hypot(b[0] - a[0], b[2] - a[2])), off = place == 0 ? 0 : (place % 2 == 1 ? APART : -APART) * ((place + 1) / 2);
+        double far = Math.max(1, Math.hypot(b[0] - a[0], b[2] - a[2])), off = place == 0 ? 0 : place == 1 ? APART : -APART;
         BlockPos at = safeSpot(arena, session, session.center.offset(a[0] + (int) Math.round((b[2] - a[2]) / far * off), a[1],
                 a[2] - (int) Math.round((b[0] - a[0]) / far * off)));
         if (fighter instanceof ServerPlayer player) {
@@ -1200,22 +1199,6 @@ public final class ChallengeArenas {
         ServerLevel arena = session == null ? null : match.server.getLevel(session.arena);
         return arena != null && arena.isPositionEntityTicking(BlockPos.containing(x1Spot(session, 0)))
                 && arena.isPositionEntityTicking(BlockPos.containing(x1Spot(session, 1)));
-    }
-
-    // The middle of the arena, at its floor.
-    static Vec3 x1Center(X1.Match match) {
-        Session session = x1Session(match);
-        return session == null ? null : Vec3.atBottomCenterOf(session.center);
-    }
-
-    static int x1Radius(X1.Match match) {
-        Session session = x1Session(match);
-        return session == null ? 0 : session.meta.raio();
-    }
-
-    static Vec3 x1Spot(X1.Match match, int side) {
-        Session session = x1Session(match);
-        return session == null ? null : x1Spot(session, side);
     }
 
     private static Vec3 x1Spot(Session session, int side) {

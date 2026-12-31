@@ -198,7 +198,7 @@ public final class BnFx {
 
     public static void register(RegisterShadersEvent event) {
         try {
-            event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "souls_bn"),
+            event.registerShader(Mescla.nova(event.getResourceProvider(), "souls_bn",
                     com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY), s -> shader = s);
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Could not load Barba Negra's shader", e);

@@ -96,9 +96,6 @@ public final class DevCliente {
         camera.then(Commands.literal("cima")
                 .then(Commands.argument("dist", DoubleArgumentType.doubleArg(0.5, 300))
                         .executes(c -> camera(c, "cima", DoubleArgumentType.getDouble(c, "dist"), 0))));
-        camera.then(Commands.literal("gauntlet")
-                .then(Commands.argument("dist", DoubleArgumentType.doubleArg(0.5, 300)).then(Commands.argument("altura", DoubleArgumentType.doubleArg())
-                        .executes(c -> ok(c, "câmera em " + CameraDev.gauntlet(DoubleArgumentType.getDouble(c, "dist"), DoubleArgumentType.getDouble(c, "altura")))))));
         camera.then(Commands.literal("ponto")
                 .then(Commands.argument("x", DoubleArgumentType.doubleArg())
                         .then(Commands.argument("y", DoubleArgumentType.doubleArg())
@@ -185,12 +182,11 @@ public final class DevCliente {
                             tamanho(w, h);
                             return ok(c, "janela " + w + "x" + h);
                         }))));
-        root.then(Commands.literal("cena")
-                .then(Commands.argument("pedido", StringArgumentType.greedyString()).executes(c -> {
-                    String[] a = StringArgumentType.getString(c, "pedido").trim().split("\\s+");
-                    Minecraft.getInstance().setScreen(new CenaDev(a[0], java.util.Arrays.copyOfRange(a, 1, a.length)));
-                    return ok(c, "cena " + a[0]);
-                })));
+        // o tamanho da interface, como em Opções de vídeo (0 = automático)
+        root.then(Commands.literal("interface").then(Commands.argument("tamanho", IntegerArgumentType.integer(0, 12)).executes(c -> {
+            escala(IntegerArgumentType.getInteger(c, "tamanho"));
+            return ok(c, "interface " + Minecraft.getInstance().getWindow().getGuiScale());
+        })));
         root.then(Commands.literal("print")
                 .then(Commands.argument("nome", StringArgumentType.greedyString())
                         .executes(c -> ok(c, "print " + Gravador.print(StringArgumentType.getString(c, "nome"))))));
@@ -534,6 +530,12 @@ public final class DevCliente {
             Minecraft.getInstance().gui.getChat().clearMessages(false);
         }
         return r;
+    }
+
+    static void escala(int n) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.options.guiScale().set(n);
+        mc.resizeDisplay();
     }
 
     static void tamanho(int w, int h) {

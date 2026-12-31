@@ -132,13 +132,14 @@ void main() {
     // and smoke "pixelated, low resolution").
     float t = t0 + dt * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     vec3 acc = vec3(0.0);
-    float T = 1.0, hitT = -1.0;
+    float T = 1.0, hitT = -1.0, thinT = -1.0;
     for (int i = 0; i < STEPS; i++) {
         if (i >= steps) break;
         vec3 p = rd * t;
         float temp, nz;
         float dn = field(p, temp, nz);
         if (dn > 0.002) {
+            if (thinT < 0.0) thinT = t;
             if (hitT < 0.0 && dn > 0.25) hitT = t;
             vec3 col;
             float k;
@@ -167,8 +168,9 @@ void main() {
     }
     float al = 1.0 - T;
     if (al < 0.003) discard;
-    float firstT = hitT > 0.0 ? hitT : t0;
-    float fogK = smoothstep(FogStart, FogEnd, firstT) * 0.85;
+    float firstT = hitT > 0.0 ? hitT : thinT > 0.0 ? thinT : t0;
+    // (with the fog off the game leaves FogStart past everything, after FogEnd: that is no fog, not all of it)
+    float fogK = FogStart >= FogEnd ? 0.0 : smoothstep(FogStart, FogEnd, firstT) * 0.85;
     gl_FragDepth = depthOf(rd * firstT);
     fragColor = vec4(mix(acc, FogColor.rgb * al, fogK), al);
 }
