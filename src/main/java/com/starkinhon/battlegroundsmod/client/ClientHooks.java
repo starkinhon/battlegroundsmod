@@ -504,6 +504,14 @@ public final class ClientHooks {
                 b = 0;
             }
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.NanamiNet.daCena(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza()) {
+            // Nanami's new look takes the place of all of his
+            return;
+        }
+        if ((kind == com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.GUARD || kind == com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.DASH_TRAIL)
+                && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(kind, id)) {
+            return;
+        }
         if (com.starkinhon.battlegroundsmod.power.powers.sub.db.VegetaNet.daCena(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(kind, id)) {
             // Vegeta's new look draws these itself
             return;
