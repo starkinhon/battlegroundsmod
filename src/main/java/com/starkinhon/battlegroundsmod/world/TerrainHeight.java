@@ -10,8 +10,10 @@ import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.DensityFunctions;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -30,40 +32,91 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 // chunk, cell by cell from the top, stopping a cell's columns as soon as they all have their ground: the same corners and
 // the same interpolation, so the same heights, at a small part of the cost.
 public final class TerrainHeight {
-    private static final Cache<Long, int[]> AREAS = CacheBuilder.newBuilder().maximumSize(4096).build();
+    // Per world: each dimension of each world has its own RandomState (compared by identity), so the Earth and Namek, that
+    // share the world's seed, never mix their heights.
+    private static final Cache<RandomState, World> WORLDS = CacheBuilder.newBuilder().weakKeys().build();
+
+    // areas: whole chunks (by ChunkPos.asLong), 256 heights each; cells: single 4 by 4 noise cells (by their corner), 16 each.
+    private record World(Cache<Long, int[]> areas, Cache<Long, int[]> cells) {
+    }
 
     private TerrainHeight() {
     }
 
-    // Keyed by the world's seed too: another world opened in the same game has other heights.
+    private static World world(RandomState random) {
+        World world = WORLDS.getIfPresent(random);
+        if (world == null) {
+            try {
+                world = WORLDS.get(random, () -> new World(CacheBuilder.newBuilder().maximumSize(8192).build(),
+                        CacheBuilder.newBuilder().maximumSize(32768).build()));
+            } catch (ExecutionException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        return world;
+    }
+
+    // A chunk whose terrain was just made has these same heights in its own map: kept, so the features that stand on it
+    // later don't work them out a second time, alone in the game's one decorating thread (mixin/TerrainKeepMixin).
+    public static void keep(RandomState random, ChunkAccess chunk) {
+        Heightmap map = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
+        int[] out = new int[256];
+        for (int i = 0; i < 256; i++) {
+            out[i] = map.getFirstAvailable(i >> 4, i & 15);
+        }
+        world(random).areas.put(chunk.getPos().toLong(), out);
+    }
+
+    // (seed: from when the heights were kept by it; the random state tells the worlds apart now)
     public static int at(ChunkGenerator generator, LevelHeightAccessor level, RandomState random, int seed, int x, int z) {
         if (!(generator instanceof NoiseBasedChunkGenerator noise)) {
             return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
         }
         int ax = x >> 4, az = z >> 4;
-        long key = (((long) ax << 32) | (az & 0xFFFFFFFFL)) ^ ((long) seed * 0x9E3779B97F4A7C15L);
+        long key = ChunkPos.asLong(ax, az);
         try {
-            int[] area = AREAS.get(key, () -> area(noise, level, random, ax << 4, az << 4));
+            int[] area = world(random).areas.get(key, () -> area(noise, level, random, ax << 4, az << 4, 16));
             return area[((x & 15) << 4) | (z & 15)];
         } catch (ExecutionException e) {
             return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
         }
     }
 
-    private static int[] area(NoiseBasedChunkGenerator generator, LevelHeightAccessor level, RandomState random, int x0, int z0) {
+    // The same height, for a search that looks at a few far apart columns (a place for a temple): works out only the
+    // column's noise cell, not its whole chunk, unless the chunk is already known.
+    public static int spot(ChunkGenerator generator, LevelHeightAccessor level, RandomState random, int x, int z) {
+        if (!(generator instanceof NoiseBasedChunkGenerator noise)) {
+            return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
+        }
+        World world = world(random);
+        int[] area = world.areas.getIfPresent(ChunkPos.asLong(x >> 4, z >> 4));
+        if (area != null) {
+            return area[((x & 15) << 4) | (z & 15)];
+        }
+        int w = noise.generatorSettings().value().noiseSettings().getCellWidth(), cx = Math.floorDiv(x, w), cz = Math.floorDiv(z, w);
+        try {
+            int[] cell = world.cells.get(ChunkPos.asLong(cx, cz), () -> area(noise, level, random, cx * w, cz * w, w));
+            return cell[(x - cx * w) * w + z - cz * w];
+        } catch (ExecutionException e) {
+            return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
+        }
+    }
+
+    // The heights of a square of that many blocks on a side (a chunk, or one noise cell), by x then z.
+    private static int[] area(NoiseBasedChunkGenerator generator, LevelHeightAccessor level, RandomState random, int x0, int z0, int side) {
         NoiseGeneratorSettings settings = generator.generatorSettings().value();
         NoiseSettings ns = settings.noiseSettings().clampToHeightAccessor(level);
         int cellH = ns.getCellHeight(), cellW = ns.getCellWidth();
         int minCellY = Mth.floorDiv(ns.minY(), cellH), cellCountY = Mth.floorDiv(ns.height(), cellH);
-        int[] out = new int[256];
+        int[] out = new int[side * side];
         Arrays.fill(out, level.getMinBuildHeight());
         if (cellCountY <= 0) {
             return out;
         }
-        int n = 16 / cellW;
+        int n = side / cellW;
         Predicate<BlockState> solid = Heightmap.Types.OCEAN_FLOOR_WG.isOpaque();
         BlockState stone = settings.defaultBlock();
-        boolean[] found = new boolean[256];
+        boolean[] found = new boolean[side * side];
         NoiseChunk chunk = new NoiseChunk(n, random, x0, z0, ns, DensityFunctions.BeardifierMarker.INSTANCE, settings,
                 generator.globalFluidPicker.get(), Blender.empty());
         chunk.initializeForFirstCellX();
@@ -81,7 +134,7 @@ public final class TerrainHeight {
                             chunk.updateForX(x0 + lx, (double) xx / cellW);
                             for (int zz = 0; zz < cellW; zz++) {
                                 int lz = cz * cellW + zz;
-                                int i = (lx << 4) | lz;
+                                int i = lx * side + lz;
                                 if (found[i]) {
                                     continue;
                                 }
