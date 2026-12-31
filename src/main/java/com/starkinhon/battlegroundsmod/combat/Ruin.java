@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -130,8 +131,16 @@ public final class Ruin {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, h, z);
         int top = h;
         boolean roof = false;
+        LevelChunk chunk = level.getChunk(x >> 4, z >> 4);
         for (int i = 0; i < 400 && h > level.getMinBuildHeight(); i++) {
-            BlockState s = level.getBlockState(p);
+            // under an arena's roof there are 70 to 100 blocks of air in every column: a section of only air goes in one step
+            int air = Math.min(airBelow(chunk, h), (roof ? 399 : 39) - i);
+            if (air > 0) {
+                i += air;
+                h -= air;
+                p.setY(h);
+            }
+            BlockState s = chunk.getBlockState(p);
             if (s.is(Blocks.BARRIER)) {
                 roof = true;
             } else if (s.getFluidState().isEmpty() && !s.isAir() && !s.is(BlockTags.LOGS)) {
@@ -142,6 +151,16 @@ public final class Ruin {
             p.setY(--h);
         }
         return roof ? top : h;
+    }
+
+    // How many blocks under y are air for sure, because y is in a section of the chunk with nothing in it (0: look one by one).
+    // Never past the lowest block of the world.
+    public static int airBelow(LevelChunk chunk, int y) {
+        int section = chunk.getSectionIndex(y);
+        if (section < 0 || section >= chunk.getSectionsCount() || !chunk.getSection(section).hasOnlyAir()) {
+            return 0;
+        }
+        return Math.min(y & 15, y - chunk.getMinBuildHeight() - 1);
     }
 
     // The top of what lies straight on the ground h of a column: its water or lava, the plants, the snow (h: nothing).

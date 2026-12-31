@@ -49,6 +49,9 @@ public final class DevRede {
         Conta conta = PACOTES.computeIfAbsent(nome, k -> new Conta());
         conta.n.increment();
         conta.bytes.add(bytes);
+        if (DevTrecho.contando()) {
+            DevTrecho.pacote(nome, bytes);
+        }
         if (packet instanceof net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket b) {
             bloco(b.getPos(), b.getBlockState());
         } else if (packet instanceof net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket b) {
@@ -58,6 +61,7 @@ public final class DevRede {
 
     // que blocos mudaram (e um lugar, pra achar quem mexe neles)
     private static void bloco(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        DevTrecho.bloco();
         String nome = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
         BLOCOS.merge(nome, 1, Integer::sum);
         LUGARES.put(nome, pos.toShortString());
@@ -65,6 +69,7 @@ public final class DevRede {
 
     public static void naRede(int bytes) {
         NA_REDE.add(bytes);
+        DevTrecho.naRede(bytes);
     }
 
     private static String maiores(Map<String, Integer> contas) {

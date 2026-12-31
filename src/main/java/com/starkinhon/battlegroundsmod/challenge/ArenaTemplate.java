@@ -47,7 +47,7 @@ public final class ArenaTemplate {
     private static volatile Map<String, Meta> meta;
     // (its own lock: reading a whole arena holds the class for a while, and the screen asks for the list)
     private static final Object META = new Object();
-    private static final Map<String, SoftReference<ArenaTemplate>> CACHE = new HashMap<>();
+    private static final Map<String, SoftReference<ArenaTemplate>> CACHE = new java.util.concurrent.ConcurrentHashMap<>();
 
     public final String id;
     public final BlockState[] palette;
@@ -130,6 +130,12 @@ public final class ArenaTemplate {
             out[i] = a.get(i).getAsFloat();
         }
         return out;
+    }
+
+    // Whether the arena's blocks are in memory (get would not read the file).
+    public static boolean ready(String id) {
+        SoftReference<ArenaTemplate> ref = CACHE.get(id);
+        return ref != null && ref.get() != null;
     }
 
     // The arena's blocks, read once and kept while memory allows (a big one is ~600k blocks in a few MB of arrays).

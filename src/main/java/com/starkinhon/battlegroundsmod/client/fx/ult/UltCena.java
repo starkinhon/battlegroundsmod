@@ -30,6 +30,7 @@ import com.starkinhon.battlegroundsmod.client.fx.OpmBlocks;
 import com.starkinhon.battlegroundsmod.client.fx.ScreenFx;
 import com.starkinhon.battlegroundsmod.client.fx.SpaceScene;
 import com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene;
+import com.starkinhon.battlegroundsmod.client.fx.Warm;
 import com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltAto.Lente;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltGl.Vals;
@@ -71,7 +72,9 @@ public final class UltCena {
     private static final Map<UltAto, Double> FINDOS = new HashMap<>();
     private static final double SOBRA = 160;
 
-    private static TextureTarget hdr, outro, segundo, fumaca, base;
+    private static TextureTarget hdr, outro, segundo, base;
+    // the volumes' own, one for each size they ask for (two acts of different sizes at once made it again twice per frame)
+    private static final Map<Integer, TextureTarget> FUMACAS = new HashMap<>();
     private static final TextureTarget[] DESCE = new TextureTarget[NIVEIS], SOBE = new TextureTarget[NIVEIS];
     private static int alturas;
     private static UltAto alturasDe;
@@ -576,12 +579,53 @@ public final class UltCena {
         UltGl.warm(false);
     }
 
-    // What Aizen's attacks draw that takes long to put together.
-    public static void aquecerAizen() {
-        AtoHogyoku.CASULO.aquece();
-        AtoCaixa.PLACAS.aquece();
-        AtoKyoka.VIDRO.aquece();
-        AtoDanku.PLACA.aquece();
+    // What this soul's attacks draw that takes long to put together.
+    public static void aquecer(String alma) {
+        switch (alma) {
+            case "manipulator" -> {
+                AtoHogyoku.CASULO.aquece();
+                AtoCaixa.PLACAS.aquece();
+                AtoKyoka.VIDRO.aquece();
+                AtoDanku.PLACA.aquece();
+            }
+            case "shigaraki" -> {
+                ShigTenta.aquece();
+                ShigPecas.aquece();
+            }
+            case "uchiha_ghost" -> Rocha.prepara();
+            case "toji", "toji_divino" -> TojiPecas.VIDRO.aquece();
+            default -> {
+            }
+        }
+    }
+
+    // The pictures the scene is put together on, before the first attack of the fight asks for all of them in one frame.
+    public static void aquecerTelas() {
+        if (hdr != null) {
+            return;
+        }
+        Warm.add(() -> {
+            var main = Minecraft.getInstance().getMainRenderTarget();
+            hdr = UltGl.fit(hdr, main.width, main.height, true);
+            return true;
+        });
+        for (int i = 0; i < NIVEIS; i++) {
+            int k = i;
+            Warm.add(() -> {
+                var main = Minecraft.getInstance().getMainRenderTarget();
+                DESCE[k] = UltGl.fit(DESCE[k], main.width >> k + 1, main.height >> k + 1, false);
+                if (k < NIVEIS - 1) {
+                    SOBE[k] = UltGl.fit(SOBE[k], DESCE[k].width, DESCE[k].height, false);
+                }
+                return true;
+            });
+        }
+        Warm.add(() -> {
+            var main = Minecraft.getInstance().getMainRenderTarget();
+            int parte = (main.height > 1200 ? 3 : 2) + (FxConfig.effectQuality() < 2 ? 1 : 0);
+            FUMACAS.put(parte, UltGl.fit(FUMACAS.get(parte), main.width / parte, main.height / parte, false));
+            return true;
+        });
     }
 
     // The game's files were read (again): this is the loading screen, the best moment to hand the shaders to the card.
@@ -2282,24 +2326,26 @@ public final class UltCena {
         List<Vals> muitos = x.volLiga ? x.muitos() : null;
         if (muitos != null) {
             for (Vals own : muitos) {
-                volume(x, "vol_" + x.nome, own.set("uPassos", medio ? x.passos * 2 / 3 : x.passos), w / p, h / p);
+                volume(x, "vol_" + x.nome, own.set("uPassos", medio ? x.passos * 2 / 3 : x.passos), w, h, p);
             }
         } else if (x.volLiga) {
-            volume(x, "vol_" + x.nome, x.doVolume(new Vals().set("uPassos", medio ? x.passos * 2 / 3 : x.passos)), w / p, h / p);
+            volume(x, "vol_" + x.nome, x.doVolume(new Vals().set("uPassos", medio ? x.passos * 2 / 3 : x.passos)), w, h, p);
         }
         if (x.vol2 != null && x.vol2Liga) {
-            volume(x, x.vol2, x.v2.set("uPassos", medio ? x.passos2 * 2 / 3 : x.passos2), w / p, h / p);
+            volume(x, x.vol2, x.v2.set("uPassos", medio ? x.passos2 * 2 / 3 : x.passos2), w, h, p);
         }
     }
 
-    private static void volume(UltAto x, String shader, Vals own, int w, int h) {
+    private static void volume(UltAto x, String shader, Vals own, int telaW, int telaH, int p) {
         // a small one only touches the piece of the screen its ball is on
         // (an act drawn in the preview's own space gives its ball in there, with its own way of looking at it)
         float[] onde = x.bolaCerta() ? quadro(x.v, own.all("uVS") == null ? x.v.all("uVS") : own.all("uVS"), own.all("viewMatrix")) : null;
         if (onde != null && onde[2] <= onde[0]) {
             return;
         }
-        fumaca = UltGl.fit(fumaca, w, h, false);
+        int w = telaW / p, h = telaH / p;
+        TextureTarget fumaca = UltGl.fit(FUMACAS.get(p), w, h, false);
+        FUMACAS.put(p, fumaca);
         if (onde != null) {
             fumaca.setClearColor(0, 0, 0, 0);
             fumaca.clear(Minecraft.ON_OSX);

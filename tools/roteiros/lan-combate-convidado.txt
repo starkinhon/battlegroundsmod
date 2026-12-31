@@ -1,0 +1,355 @@
+# Combate na LAN, quem entra: olha os golpes do anfitriao e mede os quadros (o pior de cada pedaco mostra a travada de primeiro uso).
+# gradlew runClient -Pusuario=Convidado -PclienteDir=run-convidado -PservidorLocal -Proteiro=lan-combate-convidado
+devc fechar
+devc janela 640 360
+gamemode survival
+espera 40
+devc fps p0
+espera 50
+devc fps parar
+devc fps p1
+espera 50
+devc fps parar
+devc fps p2
+espera 50
+devc fps parar
+devc fps p3
+espera 50
+devc fps parar
+devc fps p4
+espera 50
+devc fps parar
+devc fps p5
+espera 50
+devc fps parar
+devc print lan/6
+devc fps p6
+espera 50
+devc fps parar
+devc fps p7
+espera 50
+devc fps parar
+devc fps p8
+espera 50
+devc fps parar
+devc fps p9
+espera 50
+devc fps parar
+devc fps p10
+espera 50
+devc fps parar
+devc fps p11
+espera 50
+devc fps parar
+devc print lan/12
+devc fps p12
+espera 50
+devc fps parar
+devc fps p13
+espera 50
+devc fps parar
+devc fps p14
+espera 50
+devc fps parar
+devc fps p15
+espera 50
+devc fps parar
+devc fps p16
+espera 50
+devc fps parar
+devc fps p17
+espera 50
+devc fps parar
+devc print lan/18
+devc fps p18
+espera 50
+devc fps parar
+devc fps p19
+espera 50
+devc fps parar
+devc fps p20
+espera 50
+devc fps parar
+devc fps p21
+espera 50
+devc fps parar
+devc fps p22
+espera 50
+devc fps parar
+devc fps p23
+espera 50
+devc fps parar
+devc print lan/24
+devc fps p24
+espera 50
+devc fps parar
+devc fps p25
+espera 50
+devc fps parar
+devc fps p26
+espera 50
+devc fps parar
+devc fps p27
+espera 50
+devc fps parar
+devc fps p28
+espera 50
+devc fps parar
+devc fps p29
+espera 50
+devc fps parar
+devc print lan/30
+devc fps p30
+espera 50
+devc fps parar
+devc fps p31
+espera 50
+devc fps parar
+devc fps p32
+espera 50
+devc fps parar
+devc fps p33
+espera 50
+devc fps parar
+devc fps p34
+espera 50
+devc fps parar
+devc fps p35
+espera 50
+devc fps parar
+devc print lan/36
+devc fps p36
+espera 50
+devc fps parar
+devc fps p37
+espera 50
+devc fps parar
+devc fps p38
+espera 50
+devc fps parar
+devc fps p39
+espera 50
+devc fps parar
+devc fps p40
+espera 50
+devc fps parar
+devc fps p41
+espera 50
+devc fps parar
+devc print lan/42
+devc fps p42
+espera 50
+devc fps parar
+devc fps p43
+espera 50
+devc fps parar
+devc fps p44
+espera 50
+devc fps parar
+devc fps p45
+espera 50
+devc fps parar
+devc fps p46
+espera 50
+devc fps parar
+devc fps p47
+espera 50
+devc fps parar
+devc print lan/48
+devc fps p48
+espera 50
+devc fps parar
+devc fps p49
+espera 50
+devc fps parar
+devc fps p50
+espera 50
+devc fps parar
+devc fps p51
+espera 50
+devc fps parar
+devc fps p52
+espera 50
+devc fps parar
+devc fps p53
+espera 50
+devc fps parar
+devc print lan/54
+devc fps p54
+espera 50
+devc fps parar
+devc fps p55
+espera 50
+devc fps parar
+devc fps p56
+espera 50
+devc fps parar
+devc fps p57
+espera 50
+devc fps parar
+devc fps p58
+espera 50
+devc fps parar
+devc fps p59
+espera 50
+devc fps parar
+devc print lan/60
+devc fps p60
+espera 50
+devc fps parar
+devc fps p61
+espera 50
+devc fps parar
+devc fps p62
+espera 50
+devc fps parar
+devc fps p63
+espera 50
+devc fps parar
+devc fps p64
+espera 50
+devc fps parar
+devc fps p65
+espera 50
+devc fps parar
+devc print lan/66
+devc fps p66
+espera 50
+devc fps parar
+devc fps p67
+espera 50
+devc fps parar
+devc fps p68
+espera 50
+devc fps parar
+devc fps p69
+espera 50
+devc fps parar
+devc fps p70
+espera 50
+devc fps parar
+devc fps p71
+espera 50
+devc fps parar
+devc print lan/72
+devc fps p72
+espera 50
+devc fps parar
+devc fps p73
+espera 50
+devc fps parar
+devc fps p74
+espera 50
+devc fps parar
+devc fps p75
+espera 50
+devc fps parar
+devc fps p76
+espera 50
+devc fps parar
+devc fps p77
+espera 50
+devc fps parar
+devc print lan/78
+devc fps p78
+espera 50
+devc fps parar
+devc fps p79
+espera 50
+devc fps parar
+devc fps p80
+espera 50
+devc fps parar
+devc fps p81
+espera 50
+devc fps parar
+devc fps p82
+espera 50
+devc fps parar
+devc fps p83
+espera 50
+devc fps parar
+devc print lan/84
+devc fps p84
+espera 50
+devc fps parar
+devc fps p85
+espera 50
+devc fps parar
+devc fps p86
+espera 50
+devc fps parar
+devc fps p87
+espera 50
+devc fps parar
+devc fps p88
+espera 50
+devc fps parar
+devc fps p89
+espera 50
+devc fps parar
+devc print lan/90
+devc fps p90
+espera 50
+devc fps parar
+devc fps p91
+espera 50
+devc fps parar
+devc fps p92
+espera 50
+devc fps parar
+devc fps p93
+espera 50
+devc fps parar
+devc fps p94
+espera 50
+devc fps parar
+devc fps p95
+espera 50
+devc fps parar
+devc print lan/96
+devc fps p96
+espera 50
+devc fps parar
+devc fps p97
+espera 50
+devc fps parar
+devc fps p98
+espera 50
+devc fps parar
+devc fps p99
+espera 50
+devc fps parar
+devc fps p100
+espera 50
+devc fps parar
+devc fps p101
+espera 50
+devc fps parar
+devc print lan/102
+devc fps p102
+espera 50
+devc fps parar
+devc fps p103
+espera 50
+devc fps parar
+devc fps p104
+espera 50
+devc fps parar
+devc fps p105
+espera 50
+devc fps parar
+devc fps p106
+espera 50
+devc fps parar
+devc fps p107
+espera 50
+devc fps parar
+devc print lan/108
+devc fps p108
+espera 50
+devc fps parar
+devc fps p109
+espera 50
+devc fps parar
+sair

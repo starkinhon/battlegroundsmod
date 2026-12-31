@@ -133,7 +133,7 @@ public final class BeamBore {
             return;
         }
         Vec3 far = from.add(dir.scale(range));
-        BlockHitResult hit = level.clip(new ClipContext(from, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+        BlockHitResult hit = Sight.clip(level, new ClipContext(from, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
         if (hit.getType() == HitResult.Type.MISS) {
             return;
         }

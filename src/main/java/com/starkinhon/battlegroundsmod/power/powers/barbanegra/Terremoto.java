@@ -248,10 +248,12 @@ public final class Terremoto {
             if (blocks) {
                 int budget = 900;
                 int R = Mth.ceil(rf + 1.5);
+                // the samples fall two or three times on the same column: the first one already took what stood there
+                it.unimi.dsi.fastutil.longs.LongOpenHashSet seen = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
                 for (double a = 0; a < Math.PI * 2 && budget > 0; a += 0.5 / Math.max(10, rf)) {
                     for (double r = lastR[0] - 1; r < rf + 1.5 && budget > 0; r += 0.8) {
                         int x = Mth.floor(g.x + Math.cos(a) * r), z = Mth.floor(g.z + Math.sin(a) * r);
-                        if (!level.hasChunk(x >> 4, z >> 4)) {
+                        if (!seen.add(BlockPos.asLong(x, 0, z)) || !level.hasChunk(x >> 4, z >> 4)) {
                             continue;
                         }
                         int gy = BarbaNegra.groundNatural(level, x, z), top = Ruin.ground(level, x, z);

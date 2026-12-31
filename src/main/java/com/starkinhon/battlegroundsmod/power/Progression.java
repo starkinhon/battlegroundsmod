@@ -305,7 +305,22 @@ public final class Progression {
         Fx.sound(player.serverLevel(), pos, SoundEvents.BEACON_POWER_SELECT, 1.2f, 0.7f);
     }
 
+    // What each player's client was last told.
+    private static final java.util.Map<ServerPlayer, java.util.List<Object>> TOLD = new java.util.WeakHashMap<>();
+
+    private static java.util.List<Object> state(ServerPlayer player) {
+        return java.util.List.of(player.getData(ModAttachments.POWER).poder, on(player), player.getData(ModAttachments.UNIVERSE), player.level().dimension());
+    }
+
+    // sync, only when something in it changed since the last one.
+    public static void syncChanged(ServerPlayer player) {
+        if (!state(player).equals(TOLD.get(player))) {
+            sync(player);
+        }
+    }
+
     public static void sync(ServerPlayer player) {
+        TOLD.put(player, state(player));
         PacketDistributor.sendToPlayer(player, new ModPayloads.SyncProgress(player.getData(ModAttachments.POWER).poder, on(player),
                 player.getData(ModAttachments.UNIVERSE)));
     }

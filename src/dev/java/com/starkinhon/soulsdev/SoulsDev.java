@@ -27,6 +27,7 @@ public final class SoulsDev {
         NeoForge.EVENT_BUS.register(DevFx.class);
         NeoForge.EVENT_BUS.register(DevDuelo.class);
         NeoForge.EVENT_BUS.register(DevRede.class);
+        NeoForge.EVENT_BUS.register(DevTrecho.class);
         NeoForge.EVENT_BUS.register(DevPlantas.class);
         NeoForge.EVENT_BUS.register(ProvaX1.class);
         NeoForge.EVENT_BUS.register(ProvaTime.class);

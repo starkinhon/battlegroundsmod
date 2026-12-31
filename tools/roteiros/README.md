@@ -71,6 +71,11 @@ Medir rede e tick (lag de convidado): `gradlew runServer -PnoDevMods -PsoDev -Ps
 `-PservidorLocal -Proteiro=rede-arena` (ou `rede`, `rede-mobs`, `rede-luta`, `rede-tipos`, `rede-voo`). A cada 5 s o log do servidor
 tem uma linha `[rede]`: pior tick, KB/s por pacote, ping, entidades vivas e nascidas, blocos que mudaram.
 
+Peso de cada golpe: `/dev trecho goku.V` antes e `/dev trecho fim` depois escrevem no log do servidor uma linha `[trecho]`
+(`nome;ticks;média;p95;pior ms;KB;pior KB num tick;blocos`, e os pacotes e métodos que mais pesaram; `PES` = só nos ticks acima de
+25 ms). O servidor precisa de `-Prede=sim`. `/dev luz 40` confere a luz em volta depois de uma cratera (0 erros = certa).
+`-Pporta=<n>` no cliente escolhe a porta do servidor e `-Pram=2G` limita a memória, pra caber mais de um par na máquina.
+
 Dois jogadores numa LAN, na mesma máquina: quem hospeda usa `/devc lan` no roteiro (abre na porta 25565 sem pedir conta) e o
 convidado é outro cliente. `/devc aparencia` liga a Aparência da Alma e `/devc skins` diz que skin aquele cliente desenha em cada um.
 `-Pcpm` põe o Customizable Player Models nos dois.

@@ -7,75 +7,75 @@ give @s diamond 7
 soul escolher madara
 devc lan
 devc marca lan aberta
-espera 20
+espera 60
 devc pausa
 espera 5
 devc alvo botao .x1
 devc clique
-espera alvo m1 200
-espera 10
+espera alvo m1 3000
+espera 60
 devc alvo m1
 devc clique
-espera alvo pronto 100
+espera alvo pronto 3000
 devc alvo alma gojo
 devc clique
 devc alvo convidar
 devc clique
-espera alvo gente:Convidado 1200
+espera alvo gente:Convidado 3000
 espera 60
 devc print x1h/01-lista
 devc alvo gente Convidado
 devc clique
-espera 15
+espera 60
 devc print x1h/02-chamado
-espera fase 1 900
-espera 20
+espera fase 1 3000
+espera 60
 devc print x1h/03-escolha
 devc alvo pronto
 devc clique
-espera 10
+espera 60
 devc print x1h/04-pronto
-espera fase 2 900
+espera fase 2 3000
 espera 40
 devc print x1h/05-arena
 devc alvo quebra
 devc clique
-espera 20
+espera 60
 devc print x1h/05b-arena-inteira
 espera 40
 devc alvo arena
 devc clique
-espera 20
+espera 60
 devc print x1h/06-roleta
 espera 50
 devc print x1h/07-vs
-espera fase 5 600
+espera fase 5 3000
 devc print x1h/08-luta
 dev info Convidado
 damage Convidado 600 minecraft:player_attack by @s
-espera 10
+espera 60
 devc print x1h/09-dano
 damage Convidado 5000 minecraft:player_attack by @s
 espera 8
 devc print x1h/10-ko
-espera fase 5 600
+espera fase 5 3000
 devc print x1h/11-round2
-espera fase 6 400
+espera fase 6 3000
 espera 40
 devc print x1h/12-perdi-round
-espera fase 5 600
+espera fase 5 3000
 data get entity @s Health
 damage Convidado 5000 minecraft:player_attack by @s
-espera fase 8 400
+espera fase 8 3000
 espera 50
 devc print x1h/13-fim
 devc alvo revanche
 devc clique
 espera 5
 devc print x1h/14-espera-revanche
-espera fase 5 1000
+espera fase 5 3000
 devc print x1h/15-revanche
-espera fase 0 600
+espera fase 0 3000
 espera 60
 devc print x1h/17-casa
 data get entity @s Inventory

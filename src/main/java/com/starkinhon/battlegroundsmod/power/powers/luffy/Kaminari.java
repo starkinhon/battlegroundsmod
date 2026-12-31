@@ -15,6 +15,7 @@ import com.starkinhon.battlegroundsmod.combat.Defense;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.RuinNet;
+import com.starkinhon.battlegroundsmod.combat.Sight;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.combat.UltPrep;
 import com.starkinhon.battlegroundsmod.power.PowerData;
@@ -131,7 +132,7 @@ public final class Kaminari {
     // reach = how long his look is
     public static Vec3 aim(Level level, LivingEntity caster, Vec3 foot, Vec3 eye, Vec3 look, double reach) {
         Vec3 end = eye.add(look.scale(reach));
-        var hit = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, caster));
+        var hit = Sight.clip(level, new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, caster));
         Vec3 at = hit.getType() == HitResult.Type.MISS ? end : hit.getLocation().subtract(look.scale(0.3));
         Vec3 flat = new Vec3(at.x - foot.x, 0, at.z - foot.z);
         double d = flat.length();

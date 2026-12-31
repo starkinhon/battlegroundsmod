@@ -155,16 +155,25 @@ public final class ShrineOpen {
     private static int[] columns() {
         if (columns == null) {
             int r = (int) RADIUS;
-            List<Integer> all = new ArrayList<>();
+            // the distance first and then the order they are found in, sorted as plain numbers (objects took 50 ms of the first one's tick)
+            int[] found = new int[(2 * r + 1) * (2 * r + 1)];
+            long[] order = new long[found.length];
+            int n = 0;
             for (int z = -r; z <= r; z++) {
                 for (int x = -r; x <= r; x++) {
                     if (x * x + z * z <= r * r) {
-                        all.add(x << 16 | z & 0xFFFF);
+                        found[n] = x << 16 | z & 0xFFFF;
+                        order[n] = (long) (x * x + z * z) << 32 | n;
+                        n++;
                     }
                 }
             }
-            all.sort((a, b) -> Integer.compare(far(a), far(b)));
-            columns = all.stream().mapToInt(Integer::intValue).toArray();
+            java.util.Arrays.sort(order, 0, n);
+            int[] all = new int[n];
+            for (int i = 0; i < n; i++) {
+                all[i] = found[(int) order[i]];
+            }
+            columns = all;
         }
         return columns;
     }

@@ -4,10 +4,12 @@ package com.starkinhon.battlegroundsmod.client.fx.ult;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.DoubleSupplier;
 
 import org.joml.Matrix4f;
 
+import com.starkinhon.battlegroundsmod.client.fx.Warm;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltGl.Mesh;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltGl.Sorte;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltGl.Vals;
@@ -601,13 +603,37 @@ final class ShigPecas {
     // The hands he makes come out of the ground: some open and closed pairs, each made once. garra: the long ones that hold.
     private static final Mesh[] CORRE = new Mesh[7], GARRA = new Mesh[8];
 
+    // Somebody with this soul is around (Warm).
+    static void aquece() {
+        for (int k = 0; k < CORRE.length + GARRA.length; k++) {
+            boolean garra = k >= CORRE.length;
+            int i = garra ? k - CORRE.length : k;
+            Mesh[] de = garra ? GARRA : CORRE;
+            CompletableFuture<Mesh> f = CompletableFuture.supplyAsync(() -> par(garra, i), net.minecraft.Util.backgroundExecutor());
+            Warm.add(() -> {
+                if (de[i] == null) {
+                    if (!f.isDone()) {
+                        return false;
+                    }
+                    de[i] = f.join();
+                }
+                de[i].sobe();
+                return true;
+            });
+        }
+    }
+
+    private static Mesh par(boolean garra, int i) {
+        int s = (garra ? 9100 : 12400) + i * 733;
+        Forma a = mao(new Sorte(s), garra ? new Jeito(2, 2.7, 1.12, -.05) : new Jeito(2, 1.1, 1.15, .1)), b = mao(new Sorte(s), garra ? new Jeito(2, 2.7, 1.12, 1.15 + .3 * ha(i)) : new Jeito(2, 1.1, 1.15, 1.35));
+        return new Mesh(a.idx()).data(0, 3, a.pos()).data(1, 3, a.nrm()).data(3, 4, a.q()).data(4, 3, b.pos()).data(5, 3, b.nrm());
+    }
+
     static void mao(boolean garra, int qual, Matrix4f lugar, double fecha, double dis, Vals cena) {
         Mesh[] de = garra ? GARRA : CORRE;
         int i = Math.floorMod(qual, de.length);
         if (de[i] == null) {
-            int s = (garra ? 9100 : 12400) + i * 733;
-            Forma a = mao(new Sorte(s), garra ? new Jeito(2, 2.7, 1.12, -.05) : new Jeito(2, 1.1, 1.15, .1)), b = mao(new Sorte(s), garra ? new Jeito(2, 2.7, 1.12, 1.15 + .3 * ha(i)) : new Jeito(2, 1.1, 1.15, 1.35));
-            de[i] = new Mesh(a.idx()).data(0, 3, a.pos()).data(1, 3, a.nrm()).data(3, 4, a.q()).data(4, 3, b.pos()).data(5, 3, b.nrm());
+            de[i] = par(garra, i);
         }
         UltGl.mesh("shig_mao", de[i], 0, UltGl.SOLIDA, cena, new Vals().mat("modelMatrix", lugar).set("uSem", ha(qual * 3.7 + 1)).set("uFecha", (float) fecha).set("uDobra", garra ? 1.15f : .35f)
                 .set("uDis", (float) dis));

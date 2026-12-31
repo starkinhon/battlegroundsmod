@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 
 // Pain (Naruto), the Deva Path, made for the villains' tournament video (Stark 2026-12-05) as an entity of a divine soul
@@ -177,7 +178,22 @@ public final class Pain {
         int ox = Mth.floor(o.x), oy = Mth.floor(o.y), oz = Mth.floor(o.z);
         for (int dx = -R; dx <= R; dx++) {
             for (int dz = -R; dz <= R; dz++) {
-                for (int dy = Math.max(-R, ground + 1 - oy); dy <= R; dy++) {
+                // only the shell of this column: what is between r0 and r1, and not the air above
+                double h = dx * dx + dz * dz;
+                if (h > r1 * r1 || !level.hasChunk(ox + dx >> 4, oz + dz >> 4)) {
+                    continue;
+                }
+                int alto = Mth.ceil(Math.sqrt(r1 * r1 - h)), oco = h < r0 * r0 ? Mth.floor(Math.sqrt(r0 * r0 - h)) - 1 : -1;
+                LevelChunk chunk = level.getChunk(ox + dx >> 4, oz + dz >> 4);
+                for (int dy = Math.max(-Math.min(R, alto), ground + 1 - oy); dy <= Math.min(R, alto); dy++) {
+                    if (Math.abs(dy) <= oco) {
+                        dy = oco + 1;
+                    }
+                    int section = chunk.getSectionIndex(oy + dy);
+                    if (section < 0 || section >= chunk.getSectionsCount() || chunk.getSection(section).hasOnlyAir()) {
+                        dy += 15 - (oy + dy & 15);
+                        continue;
+                    }
                     double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
                     if (d <= r0 || d > r1) {
                         continue;

@@ -10,6 +10,7 @@ import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Fx;
+import com.starkinhon.battlegroundsmod.combat.Sight;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
@@ -252,7 +253,7 @@ public final class Vermelho {
         boolean breaks = BlockRules.canBreak(level);
         if (!breaks) {
             // It can't carve the world: it stops on the first wall.
-            var hit = level.clip(new ClipContext(from, from.add(dir.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+            var hit = Sight.clip(level, new ClipContext(from, from.add(dir.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
             if (hit.getType() != HitResult.Type.MISS) {
                 range = Math.max(2, hit.getLocation().distanceTo(from));
             }

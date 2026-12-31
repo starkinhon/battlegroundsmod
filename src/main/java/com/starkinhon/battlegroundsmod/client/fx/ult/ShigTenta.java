@@ -9,6 +9,7 @@ import java.util.function.UnaryOperator;
 import org.joml.Vector3f;
 
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.client.fx.Warm;
 import com.starkinhon.battlegroundsmod.client.fx.ult.ShigPecas.Forma;
 import com.starkinhon.battlegroundsmod.client.fx.ult.ShigPecas.Jeito;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltGl.Mesh;
@@ -67,15 +68,48 @@ final class ShigTenta {
         }
     }
 
-    private static CompletableFuture<Feita[]> fazendo;
+    private record Pronta(Mesh[] malhas, int[][] ate) {
+    }
+
+    private static CompletableFuture<Pronta> fazendo;
     private static Mesh[] malhas;
     private static int[][] ate;
     private static boolean falhou;
 
     static void prepara() {
         if (fazendo == null && malhas == null && !falhou) {
-            fazendo = CompletableFuture.supplyAsync(() -> Arrays.stream(TentacleSpine.DEFS).parallel().map(ShigTenta::faz).toArray(Feita[]::new));
+            fazendo = CompletableFuture.supplyAsync(() -> junta(Arrays.stream(TentacleSpine.DEFS).parallel().map(ShigTenta::faz).toArray(Feita[]::new)));
         }
+    }
+
+    // Somebody with this soul is around (Warm): one of them per frame goes to the card.
+    static void aquece() {
+        prepara();
+        for (int i = 0; i < TentacleSpine.DEFS.length; i++) {
+            int k = i;
+            Warm.add(() -> {
+                if (falhou) {
+                    return true;
+                }
+                if (!pronto()) {
+                    return false;
+                }
+                malhas[k].sobe();
+                return true;
+            });
+        }
+    }
+
+    private static Pronta junta(Feita[] f) {
+        Mesh[] m = new Mesh[f.length];
+        int[][] ate = new int[f.length][];
+        for (int i = 0; i < f.length; i++) {
+            Feita x = f[i];
+            m[i] = new Mesh(Arrays.copyOf(x.idx, x.ni)).data(0, 3, Arrays.copyOf(x.pos, x.nv * 3)).data(1, 3, Arrays.copyOf(x.nor, x.nv * 3)).data(4, 4, Arrays.copyOf(x.anc, x.nv * 4))
+                    .data(3, 4, Arrays.copyOf(x.q, x.nv * 4));
+            ate[i] = x.ate;
+        }
+        return new Pronta(m, ate);
     }
 
     // How many indices are out when d blocks of it are (one entry per block).
@@ -148,16 +182,9 @@ final class ShigTenta {
             return false;
         }
         try {
-            Feita[] f = fazendo.join();
-            Mesh[] m = new Mesh[f.length];
-            ate = new int[f.length][];
-            for (int i = 0; i < f.length; i++) {
-                Feita x = f[i];
-                m[i] = new Mesh(Arrays.copyOf(x.idx, x.ni)).data(0, 3, Arrays.copyOf(x.pos, x.nv * 3)).data(1, 3, Arrays.copyOf(x.nor, x.nv * 3)).data(4, 4, Arrays.copyOf(x.anc, x.nv * 4))
-                        .data(3, 4, Arrays.copyOf(x.q, x.nv * 4));
-                ate[i] = x.ate;
-            }
-            malhas = m;
+            Pronta f = fazendo.join();
+            ate = f.ate();
+            malhas = f.malhas();
         } catch (RuntimeException e) {
             BattlegroundsMod.LOGGER.error("Could not build Shigaraki's tentacles", e);
             falhou = true;

@@ -265,6 +265,10 @@ public final class X1Client {
                 ko[i] = tag.getInt("ko" + i);
                 dano[i] = tag.getInt("dano" + i);
                 id[i] = tag.getInt("id" + i);
+                if (ok[i]) {
+                    // chosen: what its attacks need is read while the arena is made
+                    com.starkinhon.battlegroundsmod.client.fx.Warm.soul(alma[i]);
+                }
             }
             for (int i = 0; i < 2; i++) {
                 vence[i] = tag.getInt("vence" + i);

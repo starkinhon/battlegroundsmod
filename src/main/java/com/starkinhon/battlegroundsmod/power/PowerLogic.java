@@ -33,6 +33,7 @@ public final class PowerLogic {
     // Most of the ult one hit can give: a big skill no longer refills it in one go (Destruction Touch gave the whole bar).
     private static final float ULT_MAX_PER_HIT = 15f;
     private static final int SYNC_INTERVAL = 4;
+    private static final int SLOW_SYNC = 20;
 
     private PowerLogic() {
     }
@@ -651,7 +652,15 @@ public final class PowerLogic {
             data.ult = Math.min(PowerData.MAX_ULT, data.ult + ULT_PASSIVE_PER_TICK);
         }
         if (player instanceof ServerPlayer serverPlayer && player.tickCount % SYNC_INTERVAL == 0) {
-            sync(serverPlayer);
+            if (player.tickCount % SLOW_SYNC == 0) {
+                sync(serverPlayer);
+            } else {
+                PacketDistributor.sendToPlayer(serverPlayer, ModPayloads.SyncPower.of(data));
+                com.starkinhon.battlegroundsmod.combat.Stamina.sync(serverPlayer);
+                // the soul map and the Poder bar almost never change: only then, or with the whole sync of each second
+                Progression.syncChanged(serverPlayer);
+                SoulSync.syncChanged(serverPlayer);
+            }
         }
         if (player instanceof ServerPlayer serverPlayer) {
             String aura = auraOf(serverPlayer);

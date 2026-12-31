@@ -135,6 +135,8 @@ public class SoulBossAI extends Goal {
     private int strafeSide = 1;
     private int strafeAge;
     private int repath;
+    // where it and the target stood at the last path search
+    private net.minecraft.core.BlockPos pathFrom, pathTo;
     private int dashCooldown;
     private int shadowCooldown;
     private boolean fast;
@@ -1255,7 +1257,16 @@ public class SoulBossAI extends Goal {
                     run ? movimento.velocidadeCorrer() : movimento.velocidadeAndar());
             return;
         }
-        if (--repath <= 0 || boss.getNavigation().isDone()) {
+        boolean due = --repath <= 0;
+        if (due || boss.getNavigation().isDone()) {
+            // At the end of a path that does not get to the target (a ledge, the other side of a crater), with neither of them on
+            // another block, the search would give the same path: it waits for its turn instead of running every tick.
+            net.minecraft.core.BlockPos here = boss.blockPosition(), there = target.blockPosition();
+            if (!due && here.equals(pathFrom) && there.equals(pathTo)) {
+                return;
+            }
+            pathFrom = here;
+            pathTo = there;
             repath = REPATH_TICKS;
             BossSpec.Movimento movimento = spec.movimento();
             boss.getNavigation().moveTo(target, run ? movimento.velocidadeCorrer() : movimento.velocidadeAndar());

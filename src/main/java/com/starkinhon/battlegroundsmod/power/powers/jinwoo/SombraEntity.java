@@ -11,6 +11,7 @@ import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
+import com.starkinhon.battlegroundsmod.combat.Sight;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.Tiers;
@@ -425,7 +426,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         }
         rest = 13;
         Vec3 look = rider.getLookAngle(), eye = camera(position(), look, Kind.KAISEL), end = eye.add(look.scale(80));
-        Vec3 hit = level.clip(new ClipContext(eye.add(look.scale(back(Kind.KAISEL))), end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, rider)).getLocation();
+        Vec3 hit = Sight.clip(level, new ClipContext(eye.add(look.scale(back(Kind.KAISEL))), end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, rider)).getLocation();
         double best = 2.6, far = hit.distanceTo(eye) + 2;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, hit).inflate(3), e -> e != rider && Sombras.foe(rider, e, 99))) {
             Vec3 c = Combat.center(e), to = c.subtract(eye);

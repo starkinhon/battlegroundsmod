@@ -35,6 +35,8 @@ import net.minecraft.world.phys.Vec3;
 // the wave is passing under is kept, and it is read a few columns at a time.
 final class Terra {
     // how thick a ring is, how far before the front it has to be ready and how far behind it still moves
+    // what one frame may spend reading ahead of the wave
+    private static final long FOLGA = 3_000_000;
     private static final int GROSSO = 4, ANTES = 13, DEPOIS = 21, POR_QUADRO = 1800, FUNDO = 26;
 
     private static final class Anel {
@@ -83,6 +85,7 @@ final class Terra {
         }
         ClientLevel level = Minecraft.getInstance().level;
         int resta = POR_QUADRO;
+        long ate = System.nanoTime() + FOLGA;
         while (level != null && resta > 0 && proximo < fim && proximo < frente + ANTES) {
             if (proximo + GROSSO < frente - DEPOIS) {
                 proximo += GROSSO;
@@ -96,7 +99,10 @@ final class Terra {
             while (lidas < colunas.length && resta > 0) {
                 coluna(level, colunas[lidas], colunas[lidas + 1]);
                 lidas += 2;
-                resta--;
+                // the wave is still far from this ring: the rest of it can wait for the next frame
+                if ((--resta & 31) == 0 && proximo > frente + ANTES - GROSSO && System.nanoTime() > ate) {
+                    return;
+                }
             }
             if (lidas >= colunas.length) {
                 Anel a = new Anel();
