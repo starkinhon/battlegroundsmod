@@ -486,7 +486,6 @@ final class AtoNobara extends AtoGoku {
             }
             case NobaraNet.CAIU -> {
                 cacos.espirro(r, t, p, v3(0, 1, 0), t, 0, 4, 3, new Jeito(1, 3, 2.5, .03, 0));
-                ocupa(.8);
             }
             case NobaraNet.JOGA -> joga = agora;
             case NobaraNet.TRILHA -> trilha = agora;
@@ -505,21 +504,18 @@ final class AtoNobara extends AtoGoku {
             case NobaraNet.BONECO -> {
                 boneco = agora;
                 bonecoBate = -1;
-                ocupa(1.3);
             }
             case NobaraNet.BONECO_BATE -> boneco();
             case NobaraNet.ESPINHOS -> ressonancia(p, d, b, quem);
             case NobaraNet.ARMA -> {
                 arma = agora;
                 alvo = quem;
-                ocupa(.5);
             }
             case NobaraNet.MARTELADA -> martelada(id, pos, dir, quem);
             case NobaraNet.LACO -> {
                 laco = agora;
                 palma = palmaFim = fim = fimBate = -1;
                 lacos.clear();
-                ocupa(.8);
             }
             case NobaraNet.PALMA -> palmada();
             case NobaraNet.REFLETE -> reflete(p, d);
@@ -586,7 +582,7 @@ final class AtoNobara extends AtoGoku {
         Vector3f tr = new Vector3f(d).negate();
         fixa.mancha(r, t, mais(p, tr, .05), raio, quando, dura, 0, tr, puxa);
         cacos.espirro(r, t, p, tr, quando, ferro, pingo, caco, o);
-        ocupa(1.1);
+        ocupa(.6);
     }
 
     private void martela(boolean fila) {
@@ -746,7 +742,7 @@ final class AtoNobara extends AtoGoku {
             fixa.vei.uma(r, b, p, new Veia(longe > 14 ? 64 : 32, (.16 + .05 * (i % 3)) * calma, .013 - .002 * (i % 3), t + .01f + .012f * i, .085f, .50f + .1f * (i % 3), 0, 3));
             i++;
         }
-        ocupa(1.2);
+        ocupa(.9);
     }
 
     private void ressonancia(Vector3f p, Vector3f tz, float forca, int i) {
@@ -823,7 +819,7 @@ final class AtoNobara extends AtoGoku {
         clareia(mais(p, d, .9), 0, .7, 4, 3.6, agora);
         baque(f, 1.6, .4, .18, agora);
         poeira(e == null ? p : mais(rel(levouDe), d, .3), .5, 1.5, .4, 12, agora + .01);
-        ocupa(1.6);
+        ocupa(1);
     }
 
     // ---------- the ult ----------
@@ -966,7 +962,7 @@ final class AtoNobara extends AtoGoku {
 
     private float luzAqui = 1;
 
-    // The ones she still has in her hands or in the air in front of her.
+    // The ones she still has in her hands or in the air in front of her: only iron so far, the whole-screen pass stays off.
     private void naMao(float claro) {
         if (joga >= 0) {
             for (int i = 0; i < 3; i++) {
@@ -981,14 +977,12 @@ final class AtoNobara extends AtoGoku {
                 ferros.um(p, d, i * 1.3f, FERRO, .35f * u, 0, i * 3.7f, claro);
                 cometas.um(p, d, .5f, .25f * (u - .3f), i * 7.31f + 2);
             }
-            ocupa(.1);
         }
         if (trilha >= 0 && agora - trilha > .02) {
             float u = su((float) (agora - trilha) / .17f);
             for (int i = 0; i < 10; i++) {
                 ferros.um(punhado(i, u), eixo(olhar(), (i - 4.5) * .04, .2 * (1 - u), 1), i * 1.3f, FERRO, .5f * u, 0, i * 3.7f, claro);
             }
-            ocupa(.1);
         }
         Entity a = ser(alvo);
         if (arma >= 0 && a != null && agora - arma > .04) {
@@ -1000,7 +994,6 @@ final class AtoNobara extends AtoGoku {
             d.add(0, -.3f * (1 - u), 0);
             ferros.um(p, d, 1.3f, FERRO, .5f + .8f * u, 0, 3.7f, claro);
             cometas.um(p, d, .6f, .5f * u, 9.31f);
-            ocupa(.1);
         }
     }
 

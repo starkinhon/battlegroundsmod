@@ -11,7 +11,7 @@ float gn(vec3 p){ return (texture(uN3,p*.125).r-.5)*2.47; }
 vec3 en(float h,float p){ vec3 a=mix(vec3(.01,.12,.62),vec3(.42,.0,.02),p), b=mix(vec3(.02,.55,1.15),vec3(1.05,.015,.035),p), c=mix(vec3(.12,1.02,1.38),vec3(1.50,.09,.07),p), d=mix(vec3(1.25,1.75,1.85),vec3(1.85,.92,.66),p); vec3 k=mix(a,b,ss(0.,.34,h)); k=mix(k,c,ss(.30,.62,h)); return mix(k,d,ss(.68,1.05,h)); }
 vec3 tin(float p){ return mix(vec3(.004,.010,.030),vec3(.026,.002,.006),p); }
 void eixos(vec3 n, out vec3 x, out vec3 z){ x=normalize(cross(abs(n.y)>.93?vec3(0.,0.,1.):vec3(0.,1.,0.),n)); z=cross(x,n); }
-float fim(vec3 w, vec3 e){ return 1.-smoothstep(.80,1.,abs(dot(normalize(w-uCam),normalize(e)))); } // olhado de ponta o clarão vira um disco: some
+float fim(vec3 w, vec3 e){ return 1.-smoothstep(.55,.95,abs(dot(normalize(w-uCam),normalize(e)))); } // olhado de ponta o clarão vira um disco: some
 float meio(vec3 n, vec3 w, vec3 e){ vec3 rd=normalize(w-uCam), q=rd-e*dot(rd,e), m=normalize(n-e*dot(n,e)+1e-5); return abs(dot(m,q/max(length(q),1e-4))); }
 in vec4 iA,iB,iC,iD; uniform float uK; uniform vec3 uO; out vec3 vN,vW,vE; out vec2 vU; flat out vec4 vI; flat out vec2 vJ;
 void main(){ float q=uK-iA.w, k=q/iC.z, u=position.x, a=position.y; vJ=iD.xy; vI=vec4(q,ss(.26,1.,k),iC.y*37.,k); vU=vec2(u,a); vN=vW=vE=vec3(0.); if(k<=0.||k>=1.){ gl_Position=vec4(2.,2.,2.,1.); return; } float gr=1.-exp(-q/iD.z*4.), L=iB.w*(gr+.10*sin(min(q/iD.z*2.2,3.14159))*exp(-q*9.)), R=iC.x, mo=vI.y, s=vI.z; vec3 X,Z; eixos(iB.xyz,X,Z); float jt=iD.x, cu=iC.w;
