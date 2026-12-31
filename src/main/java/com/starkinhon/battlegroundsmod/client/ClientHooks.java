@@ -500,6 +500,14 @@ public final class ClientHooks {
                 b = 0;
             }
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.NanamiNet.daCena(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza()) {
+            // Nanami's new look takes the place of all of his
+            return;
+        }
+        if ((kind == com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.GUARD || kind == com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.DASH_TRAIL)
+                && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(kind, id)) {
+            return;
+        }
         if (com.starkinhon.battlegroundsmod.power.powers.sub.db.VegetaNet.daCena(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(kind, id)) {
             // Vegeta's new look draws these itself
             return;
@@ -512,8 +520,16 @@ public final class ClientHooks {
             // and Sasuke's these
             return;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.NobaraNet.daCena(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.nobara(kind, id, pos, dir, a, b, c)) {
+            // and Nobara's nails, her doll and her thread
+            return;
+        }
         if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.MiwaNet.antigo(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza()) {
             // Miwa's old ones: her new look has its own
+            return;
+        }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.ChosoNet.daCena(kind, c) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.choso(kind, id, pos, dir, a, b, c)) {
+            // and Choso's blood
             return;
         }
         com.starkinhon.battlegroundsmod.client.fx.SubFx.receive(kind, id, pos, dir, a, b, c);

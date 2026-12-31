@@ -201,6 +201,16 @@
    ]
   },
   {
+   "name": "Luar",
+   "type": "float",
+   "count": 3,
+   "values": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
    "name": "Claro",
    "type": "float",
    "count": 1,

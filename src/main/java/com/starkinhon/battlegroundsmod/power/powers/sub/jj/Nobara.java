@@ -21,6 +21,7 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
+import com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -220,11 +221,21 @@ public final class Nobara {
 
     // The impact (star, sparks spraying back, a thin ring, ink chips): flew = where the nail was going (zero = at the camera).
     private static void burst(ServerLevel level, Vec3 at, Vec3 flew, float r, float life, boolean red) {
-        SubNet.send(level, SubNet.NB_BURST, 0, at, flew, r, life, red ? 1 : 0);
+        GokuNet.velho(() -> SubNet.send(level, SubNet.NB_BURST, 0, at, flew, r, life, red ? 1 : 0));
+    }
+
+    // The old look's black and white frames (the new one keeps only the shake).
+    private static void screen(ServerLevel level, Vec3 at, int preset) {
+        GokuNet.velho(() -> DbCommon.screen(level, at, preset));
+    }
+
+    // She has this nail out, and in whom (AtoNobara).
+    private static void nasce(LivingEntity caster, ServerLevel level, Nail n) {
+        NobaraNet.cena(level, caster, NobaraNet.NASCE, n.pos, n.dir, n.id, NobaraNet.quem(n.in));
     }
 
     // The tearing thorns on one entity (each nail in it, or the chest when only her blood is): `back` = away from her.
-    private static void thorns(ServerLevel level, LivingEntity caster, LivingEntity t, float pow) {
+    private static void thorns(ServerLevel level, LivingEntity caster, LivingEntity t, float pow, int ult) {
         Vec3 back = SubCommon.flat(t.position().subtract(caster.position()));
         if (back.lengthSqr() < 1.0E-4) {
             back = SubCommon.flat(t.getLookAngle()).scale(-1);
@@ -240,6 +251,11 @@ public final class Nobara {
         }
         for (int i = 0; i < at.size(); i++) {
             float p = at.size() > 1 ? pow + 0.25f * i : pow;
+            if (ult < 0) {
+                NobaraNet.cena(level, caster, NobaraNet.ESPINHOS, at.get(i), back, p, i);
+            } else if (i == 0) {
+                NobaraNet.cena(level, caster, NobaraNet.FINAL_ALVO, at.get(i), back, ult, 0);
+            }
             SubNet.send(level, SubNet.THORNS, SubNet.newId(), at.get(i), back, p, 0, 0);
         }
     }
@@ -271,16 +287,19 @@ public final class Nobara {
         SubCommon.Guard guard = SubCommon.guard(caster);
         SubCommon.pose(caster, "nobara.prego");
         hammer(caster, level, 7, 15);
+        NobaraNet.cena(level, caster, NobaraNet.JOGA);
         SubCommon.busy(caster, 12);
         DbCommon.cooldown(caster, 0, 14);
         LivingEntity aimed = JjCommon.target(caster, RANGE);
         // The preview: tossed up 0.36 s, the hammer goes through them 0.06 s later.
         Tasks.later(7, () -> {
             if (guard.broken()) {
+                NobaraNet.cena(level, caster, NobaraNet.DESISTE);
                 return;
             }
             Vec3 hand = DbCommon.hand(caster).add(0, 0.3, 0);
             Vec3 dir = aimed != null && !(caster instanceof Player) ? Combat.center(aimed).subtract(hand).normalize() : caster.getLookAngle();
+            NobaraNet.cena(level, caster, NobaraNet.BATE, hand, dir, 0, 0);
             burst(level, hand, 0.16f, 0.25f, false);
             MoveSound.loose(level, hand, ModSounds.NOBARA_PREGO_BATE);
             int[] done = {0};
@@ -336,6 +355,7 @@ public final class Nobara {
         }
         Vec3 dir = aim.subtract(hand);
         dir = dir.lengthSqr() < 1.0E-4 ? look : dir.normalize();
+        NobaraNet.cena(level, caster, NobaraNet.SOLO, hand, dir, 0, 0);
         burst(level, hand, 0.1f, 0.2f, false);
         MoveSound.loose(level, hand, ModSounds.NOBARA_PREGO_JOGA);
         fly(caster, level, new Nail(caster, hand, dir), () -> {
@@ -361,7 +381,11 @@ public final class Nobara {
     private static void fly(LivingEntity caster, ServerLevel level, Nail n, Runnable onDone) {
         double[] ran = {0};
         NAILS.add(n);
+        nasce(caster, level, n);
         Tasks.add(age -> {
+            if (age % 40 == 39 && !n.gone) {
+                nasce(caster, level, n);
+            }
             if (n.gone) {
                 SubNet.send(level, SubNet.NAIL, n.id, n.pos, n.dir, n.stuck ? 1 : 0, 0, 1);
                 NAILS.remove(n);
@@ -383,6 +407,7 @@ public final class Nobara {
                     n.pos = onBody(hit, n.pos, n.dir);
                     stickIn(caster, level, n, hit);
                     // The impact of the approved preview (stickNail + makeBurst).
+                    NobaraNet.cena(level, caster, NobaraNet.CRAVA, n.pos, n.dir, n.id, hit.getId());
                     burst(level, n.pos, n.dir, 0.22f, 0.4f, false);
                     Combat.hurt(caster, hit, 4);
                     Stun.apply(hit, 5);
@@ -394,6 +419,7 @@ public final class Nobara {
                     // A nail that missed stays where it went in, loose, and counts for the B (Trilha de Pregos).
                     n.pos = block.getLocation();
                     layLoose(caster, n);
+                    NobaraNet.cena(level, caster, NobaraNet.CHAO, n.pos, n.dir, n.id, 0);
                     burst(level, n.pos, n.dir, 0.12f, 0.25f, false);
                     if (MoveSound.paced(level, caster, "nobara_chao", 1)) {
                         MoveSound.loose(level, n.pos, ModSounds.NOBARA_PREGO_CHAO);
@@ -422,6 +448,7 @@ public final class Nobara {
                 if (com.starkinhon.battlegroundsmod.combat.Stamina.exhausted(caster)) {
                     // her stamina broke: the nails she piled up fall out
                     n.gone = true;
+                    NobaraNet.cena(level, caster, NobaraNet.CAIU, n.pos, n.dir, n.id, 0);
                     burst(level, n.pos, Vec3.ZERO, 0.08f, 0.25f, false);
                     return false;
                 }
@@ -464,9 +491,12 @@ public final class Nobara {
             int delay = 2 + Math.min(i * 3 / 2, 16);
             Vec3 at = n.pos;
             LivingEntity in = n.in;
+            int which = i;
+            NobaraNet.cena(level, caster, NobaraNet.GRAMPO, at, n.dir, n.id, delay);
             float r = new float[] {0.6f, 0.5f, 0.44f}[i % 3];
             float life = 0.6f + 0.08f * (i % 3);
             Tasks.later(delay, () -> {
+                NobaraNet.cena(level, caster, NobaraNet.ESTOURA, at, n.dir, n.id, which);
                 burst(level, at, r, life, false);
                 if (MoveSound.paced(level, caster, "nobara_grampo", 2)) {
                     MoveSound.loose(level, at, ModSounds.NOBARA_GRAMPO_ESTOURA);
@@ -488,7 +518,7 @@ public final class Nobara {
                         Stun.apply(e, JjCommon.tierStun(caster, e, Stun.INTERRUPT_TICKS), true);
                     }
                     if (!screen[0]) {
-                        DbCommon.screen(level, Combat.center(e), 35);
+                        screen(level, Combat.center(e), 35);
                         screen[0] = true;
                     }
                 }
@@ -509,6 +539,7 @@ public final class Nobara {
         int hammer = 13;
         SubCommon.pose(caster, "nobara.ressonancia");
         hammer(caster, level, hammer - 2, hammer + 8);
+        NobaraNet.cena(level, caster, NobaraNet.BONECO);
         SubCommon.busy(caster, hammer + 8);
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, hammer + 4, 1, false, false));
         // (the hammer at 13 is in it)
@@ -516,11 +547,13 @@ public final class Nobara {
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "nobara.ressonancia");
+                NobaraNet.cena(level, caster, NobaraNet.DESISTE);
                 SubNet.send(level, SubNet.DOLL, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
                 return true;
             }
             SubNet.send(level, SubNet.DOLL, caster.getId(), caster.position(), Vec3.ZERO, age >= hammer ? 1 : 0, 0, age >= hammer + 8 ? 1 : 0);
             if (age == hammer) {
+                NobaraNet.cena(level, caster, NobaraNet.BONECO_BATE);
                 burst(level, DbCommon.handLeft(caster).add(caster.getLookAngle().scale(0.15)), 0.11f, 0.3f, false);
             }
             if (age == hammer + 2) {
@@ -528,10 +561,10 @@ public final class Nobara {
                 for (LivingEntity t : tied(caster, level)) {
                     int k = nailsIn(caster, t);
                     float pow = k >= 2 ? 0.6f : 0.5f;
-                    thorns(level, caster, t, pow);
+                    thorns(level, caster, t, pow, -1);
                     Vec3 c = Combat.center(t);
                     if (!screen) {
-                        DbCommon.screen(level, c, 36);
+                        screen(level, c, 36);
                         screen = true;
                     }
                     Combat.hurtMagic(caster, t, 16 + 6 * Math.max(0, k - 1));
@@ -563,10 +596,12 @@ public final class Nobara {
         SubCommon.Guard guard = SubCommon.guard(caster);
         SubCommon.pose(caster, "nobara.martelada");
         hammer(caster, level, 4, 12);
+        NobaraNet.cena(level, caster, NobaraNet.ARMA, t.position(), SubCommon.flat(t.position().subtract(caster.position())), 0, t.getId());
         SubCommon.busy(caster, 10);
         // The preview: the nail set on the chest 0.24 s, the hammer 0.06 s.
         Tasks.later(6, () -> {
             if (guard.broken() || !t.isAlive()) {
+                NobaraNet.cena(level, caster, NobaraNet.DESISTE);
                 return;
             }
             Vec3 dir = SubCommon.flat(t.position().subtract(caster.position()));
@@ -578,11 +613,12 @@ public final class Nobara {
             Combat.hurt(caster, t, 9);
             Stun.apply(t, JjCommon.tierStun(caster, t, 30), true);
             Combat.push(t, dir, 1.0, 0.2);
+            Nail n = new Nail(caster, at, dir);
+            NobaraNet.cena(level, caster, NobaraNet.MARTELADA, at, dir, n.id, t.getId());
             burst(level, at, 0.28f, 0.4f, false);
             com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.8f, dir, Vec3.ZERO);
-            DbCommon.screen(level, at, 37);
+            screen(level, at, 37);
             MoveSound.loose(level, at, ModSounds.NOBARA_MARTELADA);
-            Nail n = new Nail(caster, at, dir);
             stickIn(caster, level, n, t);
             fly(caster, level, n, () -> {
             });
@@ -613,11 +649,13 @@ public final class Nobara {
         SubCommon.Guard guard = SubCommon.guard(caster);
         SubCommon.pose(caster, "nobara.trilha");
         hammer(caster, level, 3, 9);
+        NobaraNet.cena(level, caster, NobaraNet.TRILHA);
         SubCommon.busy(caster, 8);
         LivingEntity aimed = caster instanceof Player ? null : JjCommon.target(caster, RANGE);
         // The preview: the full hand thrown forward 0.15 s, the hammer goes through 0.07 s later and they fly out in a row.
         Tasks.later(4, () -> {
             if (guard.broken()) {
+                NobaraNet.cena(level, caster, NobaraNet.DESISTE);
                 return;
             }
             Vec3 hand = DbCommon.handLeft(caster).add(0, 0.2, 0);
@@ -627,6 +665,7 @@ public final class Nobara {
             }
             fwd = fwd.normalize();
             Vec3 right = new Vec3(-fwd.z, 0, fwd.x);
+            NobaraNet.cena(level, caster, NobaraNet.TRILHA_BATE, hand, fwd, 0, 0);
             burst(level, hand, 0.16f, 0.25f, false);
             MoveSound.loose(level, hand, ModSounds.NOBARA_TRI_JOGA);
             for (int i = 0; i < TRAIL_N; i++) {
@@ -644,6 +683,7 @@ public final class Nobara {
     private static void arc(LivingEntity caster, ServerLevel level, Vec3 from, Vec3 land, Vec3 down, int delay, int ticks) {
         Nail n = new Nail(caster, from, land.subtract(from).normalize());
         double lift = 0.4 + 0.05 * land.subtract(from).length();
+        nasce(caster, level, n);
         Tasks.add(age -> {
             if (!caster.isAlive()) {
                 SubNet.send(level, SubNet.NAIL, n.id, n.pos, n.dir, 0, 0, 1);
@@ -666,6 +706,7 @@ public final class Nobara {
             n.dir = down;
             n.pos = land.add(0, 0.12, 0);
             layLoose(caster, n);
+            NobaraNet.cena(level, caster, NobaraNet.CHAO, n.pos, n.dir, n.id, 1);
             burst(level, land.add(0, 0.05, 0), 0.11f, 0.22f, false);
             if (MoveSound.paced(level, caster, "nobara_chao", 1)) {
                 MoveSound.loose(level, land, ModSounds.NOBARA_PREGO_CHAO);
@@ -688,6 +729,7 @@ public final class Nobara {
             Vec3 p0 = old.pos;
             Vec3 up = p0.add(0, 1.1 + 0.4 * SubCommon.RANDOM.nextDouble(), 0);
             int wait = i * 2 / 5;
+            NobaraNet.cena(level, caster, NobaraNet.RECOLHE, old.pos, new Vec3(wait, 0, 0), old.id, n.id);
             double lat = 0.25 * Math.sin(i * 2.3), high = 0.28 + 0.6 * SubCommon.RANDOM.nextDouble();
             Tasks.add(age -> {
                 int a = age - wait;
@@ -724,6 +766,7 @@ public final class Nobara {
                 }
                 n.pos = onBody(t, spot.subtract(n.dir.scale(0.3)), n.dir);
                 stickIn(caster, level, n, t, false);
+                NobaraNet.cena(level, caster, NobaraNet.VOLTA, n.pos, n.dir, n.id, t.getId());
                 burst(level, n.pos, n.dir, 0.14f, 0.2f, false);
                 Combat.hurt(caster, t, 1);
                 Stun.apply(t, 5);
@@ -746,6 +789,7 @@ public final class Nobara {
                 n.dir = dir.lengthSqr() < 1.0E-4 ? new Vec3(0, 0.2, 1).normalize() : dir.normalize().add(0, 0.2, 0).normalize();
                 n.pos = e.position().add(0, 0.25 * e.getBbHeight() / 1.8, 0).subtract(SubCommon.flat(n.dir).normalize().scale(e.getBbWidth() * SKIN));
                 stickIn(caster, level, n, e);
+                NobaraNet.cena(level, caster, NobaraNet.PE, n.pos, n.dir, n.id, e.getId());
                 burst(level, n.pos, 0.2f, 0.3f, false);
                 Combat.hurt(caster, e, 3);
                 // A nail in the foot slows them (the preview), it never throws them up.
@@ -772,15 +816,18 @@ public final class Nobara {
         SubCommon.pose(caster, "nobara.compartilha");
         SubCommon.busy(caster, 14);
         hammer(caster, level, 9, 17);
+        NobaraNet.cena(level, caster, NobaraNet.LACO);
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 14, 1, false, false));
         Tasks.later(11, () -> {
             if (guard.broken()) {
+                NobaraNet.cena(level, caster, NobaraNet.DESISTE);
                 return;
             }
             Vec3 palm = DbCommon.handLeft(caster);
             if (caster.getHealth() > 4) {
                 caster.setHealth(caster.getHealth() - 3);
             }
+            NobaraNet.cena(level, caster, NobaraNet.PALMA);
             burst(level, palm, 0.14f, 0.4f, true);
             com.starkinhon.battlegroundsmod.combat.Blood.mark(caster, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.6f, new Vec3(0, 0.6, 0).add(caster.getLookAngle().scale(0.4)), Vec3.ZERO);
             MoveSound.loose(level, palm, ModSounds.NOBARA_COM_CRAVA);
@@ -835,22 +882,26 @@ public final class Nobara {
         SubCommon.pose(caster, "nobara.final");
         SubCommon.busy(caster, 14);
         hammer(caster, level, 8, 16);
+        NobaraNet.cena(level, caster, NobaraNet.FINAL);
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 14, 1, false, false));
         Tasks.later(10, () -> {
             if (!caster.isAlive()) {
+                NobaraNet.cena(level, caster, NobaraNet.DESISTE);
                 return;
             }
+            NobaraNet.cena(level, caster, NobaraNet.FINAL_BATE);
             Vec3 palm = DbCommon.handLeft(caster);
             burst(level, palm, 0.5f, 0.5f, true);
             boolean screen = false;
+            int which = 0;
             for (LivingEntity t : tied) {
                 if (!t.isAlive() || t.distanceTo(caster) > REACH) {
                     continue;
                 }
                 int k = nailsIn(caster, t);
-                thorns(level, caster, t, 1.6f);
+                thorns(level, caster, t, 1.6f, which++);
                 if (!screen) {
-                    DbCommon.screen(level, Combat.center(t), 36);
+                    screen(level, Combat.center(t), 36);
                     screen = true;
                 }
                 // Stark 2026-11-26: "nerfado demais", a light raise (was 24 + 8 per nail)
@@ -897,6 +948,7 @@ public final class Nobara {
                 }
                 Vec3 at = anchor(nobara, t);
                 Vec3 dir = SubCommon.flat(t.position().subtract(nobara.position()));
+                NobaraNet.cena(level, nobara, NobaraNet.REFLETE, at, dir, 0, t.getId());
                 SubNet.send(level, SubNet.THORNS, SubNet.newId(), at, dir.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : dir, 0.25f, 0, 0);
                 Stun.apply(t, 6);
                 if (MoveSound.paced(level, nobara, "nobara_volta", 2)) {

@@ -17,6 +17,7 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.starkinhon.battlegroundsmod.power.powers.aizen.AizenNet;
+import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.toji.TjNet;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.client.CutsceneCamera;
@@ -61,6 +62,8 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 // With the option off, a shader pack on or a card that refuses a shader, on() is false and every attack keeps the effects it
 // had before.
 public final class UltCena {
+    // Gaara's go on their own count: a quicksand waits up to 40 s for someone, and must not push a blow out nor be pushed
+    private static final int AREIA = 14;
     private static final int MAX = 8, MAP = 256, NIVEIS = 6;
     private static final List<UltAto> ATOS = new ArrayList<>();
     private static UltAto palco;
@@ -75,6 +78,14 @@ public final class UltCena {
     private static TextureTarget hdr, outro, segundo, base;
     // the volumes' own, one for each size they ask for (two acts of different sizes at once made it again twice per frame)
     private static final Map<Integer, TextureTarget> FUMACAS = new HashMap<>();
+    // Attacks of two people in the same place (Stark 2026-12-30: "meio q sao como agua e oleo, nao se misturam"): the smoke
+    // and fire of these volumes leave where they begin in nevoa, and the pieces drawn after them sink into it.
+    private static final java.util.Set<String> DEIXAM = java.util.Set.of("vol_esfera");
+    private static final Map<Integer, TextureTarget> FUNDAS = new HashMap<>();
+    private static TextureTarget nevoa, tras;
+    private static boolean temNevoa;
+    // off only while testing, to photograph the same moment both ways (Souls Dev, /devc par)
+    public static boolean mistura = true;
     private static final TextureTarget[] DESCE = new TextureTarget[NIVEIS], SOBE = new TextureTarget[NIVEIS];
     private static int alturas;
     private static UltAto alturasDe;
@@ -370,10 +381,14 @@ public final class UltCena {
     // The SubAlma Goku (GokuNet.CENA), and whoever fights with his moves.
     public static void goku(int id, int golpe, int fase, Vec3 pos, Vec3 dir, float b, float c) {
         double now = agora();
+        if (golpe == com.starkinhon.battlegroundsmod.power.powers.sub.jj.NobaraNet.NOBARA) {
+            nobara(id, fase, pos, dir, b, c, now);
+            return;
+        }
         AtoGoku a = null;
         for (UltAto x : ATOS) {
             if (x instanceof AtoGoku g && g.dono == id && g.golpe == golpe && !g.cortado() && (fase != 0 || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.KAIO && g.t < g.fim() - .9f
-                    || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.FUMO || g instanceof AtoShika s && s.junta())) {
+                    || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.FUMO || g instanceof AtoShika s && s.junta() || g instanceof AtoNanami n && n.continua())) {
                 a = g;
             }
         }
@@ -390,6 +405,28 @@ public final class UltCena {
             // another level of the Kaioken (or puff of a clone's smoke) goes on with the act that is up
             a.fase(fase == 0 ? 2 : fase, pos, dir, b, c);
         }
+    }
+
+    // Gaara's sand (SubNet.GA_* and his shield's wall): each stream the server keeps sending is an act of its own.
+    public static void gaara(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        double now = agora();
+        AtoGaara g = null;
+        int quantos = 0;
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoGaara y) {
+                quantos++;
+                g = y.ouve(kind, id, dir) ? y : g;
+            }
+        }
+        if (g == null) {
+            if (c == 1 || quantos >= AREIA || !freeza() || (g = AtoGaara.novo(kind, id, pos, dir, a, b, c, now)) == null) {
+                return;
+            }
+            ATOS.add(g);
+            apagado = false;
+        }
+        g.tempo(now);
+        g.recebe(pos, dir, a, b, c);
     }
 
     // Byakuya's (SubNet.BL_*). False = the old look takes it.
@@ -570,6 +607,25 @@ public final class UltCena {
         return on() && !escondido(Minecraft.getInstance().gameRenderer.getMainCamera()) && !coberto;
     }
 
+    // Nanami's ruler on this one: is it up (medido), did it break just now (quebrou)?
+    static boolean medido(int alvo) {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoPonto p && p.dono == alvo && p.marcado()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static boolean quebrou(int alvo) {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoPonto p && p.dono == alvo && p.quebrou()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Piccolo's move that is up on this body, when it is being shown.
     static AtoPiccolo piccolo(int id) {
         if (ATOS.isEmpty() || apagado || !on()) {
@@ -605,6 +661,28 @@ public final class UltCena {
             }
         }
         return null;
+    }
+
+    // Gaara's hand in the new look: how much higher than the server says it is drawn, how lit the place is and the colour of
+    // the night (null = it is the old look's).
+    public static float[] maoGaara(int id) {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoMao m && m.id == id && !apagado) {
+                return m.jeito();
+            }
+        }
+        return null;
+    }
+
+    // How thin Gaara's coffin squeezes this one.
+    static float apertaGaara(Entity e) {
+        float k = 1;
+        if (!ATOS.isEmpty() && !apagado && on()) {
+            for (UltAto a : ATOS) {
+                k = a instanceof AtoGaara g ? Math.min(k, g.aperta(e)) : k;
+            }
+        }
+        return k;
     }
 
     static AtoSabio sabio(int id) {
@@ -666,6 +744,136 @@ public final class UltCena {
         return false;
     }
 
+    // Nobara's moves are all one act: whatever comes first brings it up.
+    private static void nobara(int id, int fase, Vec3 pos, Vec3 dir, float b, float c, double now) {
+        AtoNobara a = acha(AtoNobara.class, id);
+        if (a == null) {
+            if (!freeza()) {
+                return;
+            }
+            poe(a = new AtoNobara(id, pos, dir, now));
+        }
+        a.ouve(now);
+        a.fase(fase, pos, dir, b, c);
+    }
+
+    // The effects of hers that carry an id of their own (NobaraNet.daCena): true = her new look took this one.
+    public static boolean nobara(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        boolean pegou = false;
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoNobara n) {
+                n.ouve(agora());
+                pegou |= n.recebe(kind, id, pos, dir, a, b, c);
+            }
+        }
+        return pegou && !apagado && on();
+    }
+
+    // Rukia's moves (SubNet.BL_*), as the server sends them. true = her new look took this one.
+    public static boolean rukia(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        double now = agora();
+        if (c != 0 && kind != SubNet.BL_ICE) {
+            // what goes on belongs to whichever look began it
+            for (UltAto x : ATOS) {
+                if (x.dono == id && kind == SubNet.BL_SOREN && x instanceof AtoSoren s && !s.cortado() && !s.saiu()) {
+                    s.solta(pos, c, now);
+                    return true;
+                }
+                if (x.dono == id && kind == SubNet.BL_BANKAI && x instanceof AtoBankai k && !k.acabando()) {
+                    k.acaba(now);
+                    return true;
+                }
+            }
+            return false;
+        }
+        AtoEstatuas gelo = null;
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoEstatuas s && (s.cabe(pos) || c != 0)) {
+                gelo = s;
+                if (c == 1 && s.parte(id, now) || c == 2 && s.derrete(id, now)) {
+                    return true;
+                }
+            }
+        }
+        if (c != 0 || !freeza()) {
+            return false;
+        }
+        switch (kind) {
+            case SubNet.BL_TSUKI -> {
+                Entity ela = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity((int) b);
+                poe(new AtoTsukishiro((int) b, pos, ela == null ? null : pos.subtract(ela.position()), a, now));
+            }
+            case SubNet.BL_HAKUREN -> poe(new AtoHakuren(id, pos, dir, now));
+            case SubNet.BL_SHIRAFUNE -> poe(new AtoShirafune(id, pos, dir, a, (int) b, now));
+            case SubNet.BL_RIKU -> poe(new AtoRikujokoro((int) a, id, pos, now));
+            case SubNet.BL_SOREN -> poe(new AtoSoren(id, pos, now));
+            case SubNet.BL_BANKAI -> poe(new AtoBankai(id, pos, now));
+            case SubNet.BL_ICE, SubNet.BL_FLOWER -> {
+                boolean flor = kind == SubNet.BL_FLOWER;
+                int jeito = flor ? SubNet.ICE_FLOWER : (int) b >> 1;
+                // Tsukishiro's 49 ticks, the stake's 40, the flower's 43; the other two break with the move
+                float dura = flor ? 2.15f : jeito == SubNet.ICE_TSUKI ? 2.45f : 2;
+                Entity quem = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(id);
+                Vec3 onde = quem == null ? pos : quem.position();
+                for (UltAto x : ATOS) {
+                    if (jeito == SubNet.ICE_HAKUREN && x instanceof AtoHakuren h && AtoHakuren.TP - h.t > .4f && h.centro().distanceToSqr(onde) < 16 * 16) {
+                        dura = AtoHakuren.TP - h.t;
+                    } else if (jeito == SubNet.ICE_SHIRA && x instanceof AtoShirafune s) {
+                        float q = s.fere(pos);
+                        dura = q > 0 ? q : dura;
+                    }
+                }
+                if (gelo == null) {
+                    poe(gelo = new AtoEstatuas(onde, now));
+                }
+                gelo.gela(id, jeito, onde, pos, dura, now);
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Her sword is being drawn in her hand: one of her moves wants to know where.
+    public static void espada(LivingEntity e, net.minecraft.world.item.ItemStack stack, com.mojang.blaze3d.vertex.PoseStack pose) {
+        if (ATOS.isEmpty() || !(stack.getItem() instanceof com.starkinhon.battlegroundsmod.item.SodeNoShirayukiItem) || com.starkinhon.battlegroundsmod.client.compat.IrisCompat.shadowPassNow()) {
+            return;
+        }
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoRukia && a.dono == e.getId()) {
+                RukiaPecas.visto(e, stack, pose);
+                return;
+            }
+        }
+    }
+
+    // Choso's blood (ChosoNet.daCena): his moves take the streams that are theirs; the pools, the claws that come out of them and what
+    // bursts out of who is hit are nobody's. true = the new look took this one.
+    public static boolean choso(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        if (!freeza()) {
+            return false;
+        }
+        AtoPocas chao = null;
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoChoso h && h.recebe(kind, id, pos, dir, a, b, c)) {
+                return true;
+            }
+            chao = x instanceof AtoPocas s && s.perto(pos) ? s : chao;
+        }
+        if (!AtoPocas.meu(kind)) {
+            return false;
+        }
+        if (chao == null) {
+            if (AtoPocas.acaba(kind, a)) {
+                return true;
+            }
+            poe(chao = new AtoPocas(pos, agora()));
+        }
+        chao.vem(kind, id, pos, dir, a, b, c, agora());
+        return true;
+    }
+
     // The Chidori went through this one: the Senbon that held them lets go.
     static void solta(int id) {
         for (UltAto a : ATOS) {
@@ -723,6 +931,7 @@ public final class UltCena {
                 ShigTenta.aquece();
                 ShigPecas.aquece();
             }
+            case "gaara" -> GaaraPecas.aquece();
             case "uchiha_ghost" -> Rocha.prepara();
             case "toji", "toji_divino" -> TojiPecas.VIDRO.aquece();
             default -> {
@@ -773,6 +982,7 @@ public final class UltCena {
         FINDOS.clear();
         Olhos.limpa();
         LEVOU.clear();
+        RukiaPecas.esquece();
         palco = null;
         noiteG5 = null;
         vem = null;
@@ -1734,11 +1944,14 @@ public final class UltCena {
     private static void poe(UltAto a) {
         ATOS.add(a);
         apagado = false;
-        while (ATOS.size() > MAX) {
+        while (ATOS.stream().filter(x -> !(x instanceof AtoGaara)).count() > MAX) {
             // the small ones go before a big attack does
-            int qual = ATOS.get(0).manda() ? 1 : 0;
+            int qual = 0;
+            while (ATOS.get(qual) instanceof AtoGaara || ATOS.get(qual).manda() && qual < ATOS.size() - 2) {
+                qual++;
+            }
             for (int i = ATOS.size() - 2; i >= 0; i--) {
-                qual = ATOS.get(i).camada() && !ATOS.get(i).dura() ? i : qual;
+                qual = ATOS.get(i).camada() && !ATOS.get(i).dura() && !(ATOS.get(i) instanceof AtoGaara) ? i : qual;
             }
             UltAto velho = ATOS.remove(qual);
             velho.livra();
@@ -1854,6 +2067,7 @@ public final class UltCena {
 
     // Inside FxWorld's pass, over the finished world and under every other effect.
     public static void quadro(RenderLevelStageEvent event) {
+        temNevoa = false;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         long nano = System.nanoTime();
@@ -2479,16 +2693,21 @@ public final class UltCena {
             return;
         }
         int w = telaW / p, h = telaH / p;
-        TextureTarget fumaca = UltGl.fit(FUMACAS.get(p), w, h, false);
-        FUMACAS.put(p, fumaca);
-        if (onde != null) {
+        boolean deixa = mistura() && DEIXAM.contains(shader) && LuaPele.active();
+        Map<Integer, TextureTarget> onde2 = deixa ? FUNDAS : FUMACAS;
+        TextureTarget fumaca = UltGl.fit(onde2.get(p), w, h, deixa);
+        onde2.put(p, fumaca);
+        if (onde != null || deixa) {
             fumaca.setClearColor(0, 0, 0, 0);
             fumaca.clear(Minecraft.ON_OSX);
         }
         fumaca.bindWrite(true);
         recorta(onde, w, h, 1);
         UltGl.texture("uProf", hdr.getDepthTextureId());
-        UltGl.screen(shader, x.v, own, false);
+        UltGl.screen(shader, x.v, own, false, deixa);
+        if (deixa) {
+            anota(fumaca, x.dono);
+        }
         hdr.bindWrite(true);
         recorta(onde, hdr.width, hdr.height, 4);
         UltGl.texture("uE", fumaca.getColorTextureId());
@@ -2496,6 +2715,49 @@ public final class UltCena {
         if (onde != null) {
             RenderSystem.disableScissor();
         }
+    }
+
+    // One more volume in nevoa: on each pixel the nearest one stays.
+    private static void anota(TextureTarget fumaca, int dono) {
+        RenderSystem.disableScissor();
+        nevoa = UltGl.fit(nevoa, fumaca.width, fumaca.height, true);
+        if (!temNevoa) {
+            nevoa.setClearColor(0, 0, 0, 0);
+            nevoa.clear(Minecraft.ON_OSX);
+            temNevoa = true;
+        }
+        nevoa.bindWrite(true);
+        UltGl.texture("uE", fumaca.getColorTextureId());
+        UltGl.texture("uProf", fumaca.getDepthTextureId());
+        UltGl.screen("nevoa", new Vals(), new Vals().set("uDono", quem(dono)), false, true, org.lwjgl.opengl.GL11.GL_LEQUAL);
+    }
+
+    static boolean mistura() {
+        return mistura && FxConfig.attackBlend();
+    }
+
+    // Whose it is, as a number a half float holds exactly.
+    static float quem(int dono) {
+        return dono < 0 ? 2047 : dono % 2000;
+    }
+
+    // For pieces about to be drawn: is there smoke for them to sink into this frame? Leaves in c what they ask (UltGl.NEVOA).
+    static boolean nevoa(Vals c, boolean copia) {
+        c.set("uNev", 0, 0, 1, 0);
+        if (!temNevoa || coberto || !mistura()) {
+            return false;
+        }
+        c.set("uNev", 1, 0, 1, 0);
+        UltGl.texture("uNevoa", nevoa.getColorTextureId());
+        if (copia) {
+            RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+            tras = UltGl.fit(tras, main.width, main.height, false);
+            UltGl.copia(main, tras);
+            main.bindWrite(true);
+            UltGl.texture("uTela", tras.getColorTextureId());
+            c.mat("uNevI", new Matrix4f().set(c.all("projectionMatrix")).invert());
+        }
+        return true;
     }
 
     static void recorta(float[] onde, int w, int h, int folga) {

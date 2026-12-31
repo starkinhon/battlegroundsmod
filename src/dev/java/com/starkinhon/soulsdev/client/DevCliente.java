@@ -185,6 +185,13 @@ public final class DevCliente {
         root.then(Commands.literal("print")
                 .then(Commands.argument("nome", StringArgumentType.greedyString())
                         .executes(c -> ok(c, "print " + Gravador.print(StringArgumentType.getString(c, "nome"))))));
+        for (boolean liga : new boolean[] {true, false}) {
+            root.then(Commands.literal("mistura").then(Commands.literal(liga ? "liga" : "desliga").executes(c -> {
+                com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.mistura = liga;
+                return ok(c, "mistura dos efeitos " + (liga ? "ligada" : "desligada"));
+            })));
+        }
+        root.then(Commands.literal("par").executes(c -> ok(c, Gravador.par(true))).then(Commands.literal("parar").executes(c -> ok(c, Gravador.par(false)))));
         // nome com "/" (subpasta) precisa de texto livre: o último pedaço, se for número, é o "cada N quadros".
         root.then(Commands.literal("gravar")
                 .then(Commands.literal("parar").executes(c -> ok(c, Gravador.parar())))

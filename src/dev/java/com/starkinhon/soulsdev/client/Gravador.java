@@ -10,9 +10,11 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.soulsdev.SoulsDev;
 
 import net.minecraft.client.Minecraft;
+
 import net.minecraft.client.Screenshot;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -41,6 +43,9 @@ public final class Gravador {
     private static long tick;
     private static double passo;
     private static double proximo;
+    // Gravando em vídeo: logo depois de cada quadro, o mesmo momento sem a mistura dos efeitos (a00000.png ao lado do v00000.png).
+    private static boolean par;
+    private static int doPar = -1;
 
     private Gravador() {
     }
@@ -98,7 +103,14 @@ public final class Gravador {
         return p;
     }
 
+    public static String par(boolean liga) {
+        par = liga;
+        return liga ? "cada quadro sai duas vezes: v = com a mistura, a = sem" : "um quadro só";
+    }
+
     public static String parar() {
+        doPar = -1;
+        UltCena.mistura = true;
         if (pasta == null) {
             return "não estava gravando";
         }
@@ -141,6 +153,12 @@ public final class Gravador {
         if (pasta == null || Minecraft.getInstance().level == null) {
             return;
         }
+        if (doPar >= 0) {
+            salvar(pasta.resolve(String.format("a%05d.png", doPar)), true);
+            doPar = -1;
+            UltCena.mistura = true;
+            return;
+        }
         if (passo > 0) {
             double agora = tick + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
             if (proximo == 0) {
@@ -156,6 +174,10 @@ public final class Gravador {
             }
             if (salvar(pasta.resolve(String.format("v%05d.png", n)), false)) {
                 salvos++;
+                if (par) {
+                    doPar = n;
+                    UltCena.mistura = false;
+                }
             }
             return;
         }
