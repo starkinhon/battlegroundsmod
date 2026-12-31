@@ -104,7 +104,7 @@ def dentro(v):
     y = F2 + 1
     par(y, -10, -14, -10, 7, topo=F3); par(y, 10, -14, 10, 7, topo=F3); [(B(x, y, 1, x, y + 1, 1, 'air'), v.set(x, y + 2, 1, 'light_blue_concrete'), door(v, x, y, 1, f, 'birch_door')) for x, f in ((-10, 'west'), (10, 'east'))]
     table(v, -15, -4, -13, -3, y); chair(v, -14, y, -2, 'north', 'cadeira_de_metal'); v.set(-14, y + 1, -4, S + 'televisao[facing=south]'); v.set(-13, y + 1, -4, 'potted_fern'); bookshelf_wall(v, -16, -8, -12, -8, y, y + 2); rug(v, -16, 0, -12, 4, y, 'light_blue', 'blue'); sofa(v, -15, y, 5, 'north', 3, 'quartz_stairs', 'birch_trapdoor'); v.set(-11, y, -5, 'crafting_table'); v.set(-11, y, -6, 'chest[facing=east,type=single,waterlogged=false]'); hang(v, -14, F3 - 2, 0)
-    par(y, 11, -3, 20, -3, topo=F3); bed(v, 18, y, 1, 'east', 'light_blue'); bed(v, 18, y, 3, 'east', 'light_blue'); v.set(18, y, 2, 'barrel[facing=up,open=false]'); v.set(18, y + 1, 2, LU); wardrobe(v, 13, y, -2, 'south', 2, 'birch'); rug(v, 12, 0, 15, 4, y, 'white', 'light_blue'); pot(v, 12, y, 6, 'azalea_bush'); hang(v, 14, F3 - 2, 2)
+    par(y, 11, -3, 20, -3, topo=F3); bed(v, 17, y, 1, 'east', 'light_blue'); bed(v, 17, y, 3, 'east', 'light_blue'); v.box(18, y, 1, 18, y, 3, 'birch_planks'); v.set(17, y, 2, 'barrel[facing=up,open=false]'); v.set(17, y + 1, 2, LU); wardrobe(v, 13, y, -2, 'south', 2, 'birch'); rug(v, 12, 0, 15, 4, y, 'white', 'light_blue'); pot(v, 12, y, 6, 'azalea_bush'); hang(v, 14, F3 - 2, 2)
     B(10, y, -6, 10, y + 1, -6, 'air'); door(v, 10, y, -6, 'east', 'birch_door'); rug(v, 11, -11, 13, -5, y, 'light_blue', 'white')
     B(14, y, -9, 16, y, -7, 'smooth_quartz'); B(15, y, -8, 15, y, -8, 'water[level=0]'); v.set(12, y, -10, 'water_cauldron[level=3]'); v.set(12, y, -4, 'smooth_quartz'); v.set(12, y + 1, -4, 'potted_pink_tulip'); hang(v, 13, F3 - 2, -7)
     door(v, 0, y, 8, 'south', 'birch_door'); v.set(0, y + 2, 8, AZ)
@@ -114,8 +114,8 @@ def dentro(v):
     # ---- third floor: Vegeta and Bulma west, Trunks east
     y = F3 + 1
     par(y, -4, -9, -4, 7, topo=H); par(y, 5, -9, 5, 7, topo=H); [(door(v, x, y, 2, f, 'birch_door')) for x, f in ((-4, 'west'), (5, 'east'))]
-    bed(v, -11, y, 3, 'west', 'blue'); bed(v, -11, y, 4, 'west', 'blue'); [v.set(-11, y, z, 'barrel[facing=up,open=false]') for z in (2, 5)]; v.set(-11, y + 1, 2, LU); rug(v, -8, 1, -6, 5, y, 'purple', 'light_blue'); v.set(-6, y, 6, 'chest[facing=north,type=single,waterlogged=false]')
-    bed(v, 11, y, 2, 'east', 'purple'); v.set(11, y, 3, 'barrel[facing=up,open=false]'); v.set(11, y + 1, 3, LU); rug(v, 7, 0, 9, 4, y, 'yellow', 'orange'); table(v, 7, -3, 8, -3, y); chair(v, 7, y, -2, 'north'); v.set(8, y + 1, -3, 'potted_blue_orchid'); bookshelf_wall(v, 6, -5, 6, -4, y, y + 1, facing='east')
+    bed(v, -9, y, 3, 'west', 'blue'); bed(v, -9, y, 4, 'west', 'blue'); v.box(-10, y, 2, -10, y, 5, 'birch_planks'); [v.set(-9, y, z, 'barrel[facing=up,open=false]') for z in (2, 5)]; v.set(-9, y + 1, 2, LU); rug(v, -7, 1, -5, 5, y, 'purple', 'light_blue'); v.set(-6, y, 6, 'chest[facing=north,type=single,waterlogged=false]')
+    bed(v, 10, y, 2, 'east', 'purple'); v.set(11, y, 2, 'birch_planks'); v.set(10, y, 3, 'barrel[facing=up,open=false]'); v.set(10, y + 1, 3, LU); rug(v, 7, 0, 9, 4, y, 'yellow', 'orange'); table(v, 7, -3, 8, -3, y); chair(v, 7, y, -2, 'north'); v.set(8, y + 1, -3, 'potted_blue_orchid'); bookshelf_wall(v, 6, -5, 6, -4, y, y + 1, facing='east')
     rug(v, -2, -7, 3, 5, y, 'white', 'light_blue'); hang(v, 0, H - 4, 0, 1); hang(v, -7, H - 5, 3); hang(v, 8, H - 5, 2)
     for (tx, tz), alto in ((TA, 31), (TB, 29)):                                                                      # the towers: a ladder inside each, a lookout on top
         zz = tz - 3

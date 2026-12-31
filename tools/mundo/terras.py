@@ -64,7 +64,7 @@ def boo():
     for x in range(-3, 4): v.set(x, 0, -7, 'smoker[facing=south,lit=false]' if x == 0 else 'water_cauldron[level=3]' if x == 2 else ('barrel[facing=south,open=false]', 'smooth_quartz')[x % 2])
     v.set(-2, 1, -7, 'cake[bites=0]'); v.set(3, 1, -7, 'candle[candles=3,lit=false,waterlogged=false]'); v.set(-6, 0, 3, 'chest[facing=east,type=single,waterlogged=false]')
     sofa(v, 10, 0, -4, 'south', 3, 'cherry_stairs', 'cherry_trapdoor'); tv(v, 14, 0, 5, 'north', 3); rug(v, 11, -2, 15, 3, 0, 'yellow', 'orange')
-    bed(v, 22, 0, -4, 'north', 'brown'); v.set(23, 0, -4, 'barrel[facing=up,open=false]'); v.set(23, 1, -4, 'lantern[hanging=false,waterlogged=false]'); rug(v, 21, -1, 24, 2, 0, 'white', 'light_blue'); v.set(20, 0, 5, 'chest[facing=north,type=single,waterlogged=false]'); v.set(23, 0, 5, 'smooth_quartz'); v.set(23, 1, 5, 'potted_red_tulip')
+    bed(v, 22, 0, -3, 'north', 'brown'); v.set(22, 0, -4, 'cherry_planks'); v.set(23, 0, -3, 'barrel[facing=up,open=false]'); v.set(23, 1, -3, 'lantern[hanging=false,waterlogged=false]'); rug(v, 21, -1, 24, 2, 0, 'white', 'light_blue'); v.set(20, 0, 5, 'chest[facing=north,type=single,waterlogged=false]'); v.set(23, 0, 5, 'smooth_quartz'); v.set(23, 1, 5, 'potted_red_tulip')
     v.set(30, 0, -3, 'water_cauldron[level=3]'); v.set(30, 0, 4, 'smooth_quartz'); v.set(31, 0, 4, 'smooth_quartz'); rug(v, 29, -1, 31, 1, 0, 'light_blue', 'white')
     v.set(37, 0, 0, 'hay_block[axis=y]'); v.set(38, 0, 0, 'white_carpet'); v.set(36, 0, 2, 'cauldron')
     for x, y in ((0, 5), (13, 4), (22, 4), (30, 3)): v.set(x, y, 0, 'lantern[hanging=true,waterlogged=false]')
@@ -76,7 +76,7 @@ def boo():
                 if v.get(x, q, z) == 'minecraft:air' and q > 7: v.set(x, q, z, 'pink_terracotta')
     for q in range(0, 12): v.set(3, q, -3, 'ladder[facing=west,waterlogged=false]'); v.set(4, q, -3, 'pink_concrete'); q > 7 or v.set(2, q, -3, 'air')
     [v.set(3, q, -3, 'air') for q in (12, 13)]
-    bed(v, 16, 14, 0, 'east', 'pink'); bed(v, 16, 14, 1, 'east', 'pink'); v.set(14, 14, -2, 'chest[facing=south,type=single,waterlogged=false]'); rug(v, 11, 0, 13, 1, 14, 'magenta', 'pink'); v.set(9, 13, 3, 'cherry_planks'); v.set(9, 14, 3, 'cake[bites=1]'); v.set(3, 12, 3, 'jukebox[has_record=false]')
+    bed(v, 13, 14, 0, 'east', 'pink'); bed(v, 13, 14, 1, 'east', 'pink'); v.box(14, 14, -1, 14, 14, 2, 'cherry_planks'); v.set(13, 14, -2, 'chest[facing=south,type=single,waterlogged=false]'); rug(v, 6, -1, 9, 2, 13, 'magenta', 'pink'); v.set(8, 13, 3, 'cherry_planks'); v.set(8, 14, 3, 'cake[bites=1]'); v.set(3, 12, 3, 'jukebox[has_record=false]')
     for x in (0, 12): y = next(q for q in range(14, 26) if v.get(x, q, 0) not in (None, 'minecraft:air')); v.set(x, y - 1, 0, 'lantern[hanging=true,waterlogged=false]')
     return v
 
