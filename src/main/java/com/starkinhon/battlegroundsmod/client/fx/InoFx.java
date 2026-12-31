@@ -212,6 +212,7 @@ public final class InoFx {
     private static boolean pulse(Vec3 from, Vec3 d, double now) {
         Vec3 to = from.add(d);
         for (Fx f : TRACKED.values()) {
+            Mescla.de(f.id);
             if (f.kind != SubNet.INO_THREAD || f.endAt >= 0) {
                 continue;
             }
@@ -330,6 +331,7 @@ public final class InoFx {
         if (UltCena.freeza()) {
             // her aura stays as it is
             for (Fx f : TRACKED.values()) {
+                Mescla.de(f.id);
                 if (f.kind == SubNet.INO_THEATER) {
                     aura(f, sec((float) (now - f.born)), f.endAt < 0 ? 1 : 1 - smooth((float) (now - f.endAt) / fadeOut(f)));
                 }
@@ -337,6 +339,7 @@ public final class InoFx {
             return;
         }
         for (Fx f : SHOTS) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born);
             if (age < 0) {
                 continue;
@@ -361,6 +364,7 @@ public final class InoFx {
             }
         }
         for (Fx f : TRACKED.values()) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born);
             float out = f.endAt < 0 ? 1 : 1 - smooth((float) (now - f.endAt) / fadeOut(f));
             if (out <= 0 && f.kind != SubNet.INO_STRINGS) {

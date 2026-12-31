@@ -385,6 +385,7 @@ public final class NrFx {
     public static List<Vec3> pedras() {
         List<Vec3> l = List.of();
         for (Fx f : TRACKED.values()) {
+            Mescla.de(f.id);
             if (f.kind == SubNet.HENGE && f.a < 0.5f && f.endAt < 0) {
                 l = l.isEmpty() ? new ArrayList<>() : l;
                 l.add(f.pos);
@@ -400,6 +401,7 @@ public final class NrFx {
         }
         boolean novo = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza();
         for (Fx f : SHOTS) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born);
             if (age < 0 || f.kind == SubNet.SAND_WALL && novo) {
                 continue;
@@ -432,6 +434,7 @@ public final class NrFx {
             }
         }
         for (Fx f : TRACKED.values()) {
+            Mescla.de(f.id);
             if (novo && (com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.daCena(f.kind) || com.starkinhon.battlegroundsmod.power.powers.sub.nr.ShikaNet.daCena(f.kind) || areia(f.kind)
                     || f.kind == SubNet.TAG && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.papel(f.id, f.pos) || f.kind == SubNet.EYES && ((int) f.b == 0 || (int) f.b == 2))) {
                 continue;

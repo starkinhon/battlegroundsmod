@@ -35,7 +35,7 @@ public final class ShigShaders {
 
     private static void one(RegisterShadersEvent event, String name, VertexFormat format, Consumer<ShaderInstance> sink) {
         try {
-            event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, name), format),
+            event.registerShader(com.starkinhon.battlegroundsmod.client.fx.Mescla.nova(event.getResourceProvider(), name, format),
                     sink);
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Could not load Shigaraki's shader {}", name, e);

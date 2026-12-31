@@ -47,6 +47,17 @@ public final class RuinNet {
         }
     }
 
+    // The volumes sent in there say whose they are, so that the clients hide the others' pieces in them and not that one's own.
+    public static void de(net.minecraft.world.entity.Entity quem, Runnable manda) {
+        int antes = com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.selo;
+        com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.selo = antes == 0 ? quem.getId() : antes;
+        try {
+            manda.run();
+        } finally {
+            com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.selo = antes;
+        }
+    }
+
     // A dust volume (the page's boom with mode 1).
     public static void dust(ServerLevel level, Vec3 at, double R, double H, int life, int grow, int color) {
         send(level, BOOM, at, new Vec3(R, H, grow), MODE_DUST, life, color);

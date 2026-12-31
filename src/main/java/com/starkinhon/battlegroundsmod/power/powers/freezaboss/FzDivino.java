@@ -182,7 +182,7 @@ public final class FzDivino {
                     SubCommon.pose(caster, "db.dedo_ceu");
                     SubCommon.sound(level, hover, SoundEvents.WARDEN_SONIC_CHARGE, 3f, 0.5f);
                     Vec3 g = SubCommon.ground(level, start);
-                    RuinNet.dust(level, g, 8, 3, 60, 16, 0x9A8670);
+                    RuinNet.de(caster, () -> RuinNet.dust(level, g, 8, 3, 60, 16, 0x9A8670));
                 }
                 // the ball of 8 grows over his finger (1.9 s)
                 double k = ease(t / 32.0), r = 0.2 + RB * k;
@@ -250,8 +250,8 @@ public final class FzDivino {
     // The page's blast: a fire dome of 22 (15 high), the smoke column rising out of it 1.3 s later, a crater of 18 with
     // lava at the bottom, lava cracks to 45, the ground ring of 70 and the sky's of 60.
     private static void bolaBlast(LivingEntity caster, ServerLevel level, Vec3 g) {
-        RuinNet.boom(level, g, 22, 15, 110, 16, RuinNet.MODE_FIRE, RuinNet.SHAPE_DOME, 1.1, 0);
-        Tasks.later(26, () -> RuinNet.boom(level, g.add(0, 3, 0), 11, 40, 140, 52, RuinNet.MODE_SMOKE, RuinNet.SHAPE_MUSHROOM, 0.7, 0x4A3F3A));
+        RuinNet.de(caster, () -> RuinNet.boom(level, g, 22, 15, 110, 16, RuinNet.MODE_FIRE, RuinNet.SHAPE_DOME, 1.1, 0));
+        Tasks.later(26, () -> RuinNet.de(caster, () -> RuinNet.boom(level, g.add(0, 3, 0), 11, 40, 140, 52, RuinNet.MODE_SMOKE, RuinNet.SHAPE_MUSHROOM, 0.7, 0x4A3F3A)));
         Ruin.bowl(level, g.x, g.z, 18, 9, 16, 0, Ruin.opts().scorch(1.3).rim(0.3).lava(0.42).base(g.y));
         raze(level, g, 23, 14);
         Ruin.fissures(level, g.x, g.z, 16, 45, 1.6, 5, 3, Ruin.opts().lava(1).width(0.09).seed(7));
@@ -278,8 +278,8 @@ public final class FzDivino {
     // 70 rising out of it 1.6 s later, a crater of 30 with lava, lava cracks running 95 blocks, three tremors.
     private static void novaBlast(LivingEntity caster, ServerLevel level, Vec3 at) {
         Vec3 g = SubCommon.ground(level, at);
-        RuinNet.boom(level, g, 38, 25, 130, 18, RuinNet.MODE_FIRE, RuinNet.SHAPE_DOME, 1.15, 0);
-        Tasks.later(32, () -> RuinNet.boom(level, g.add(0, 4, 0), 20, 70, 160, 60, RuinNet.MODE_SMOKE, RuinNet.SHAPE_MUSHROOM, 0.7, 0x4A3F3A));
+        RuinNet.de(caster, () -> RuinNet.boom(level, g, 38, 25, 130, 18, RuinNet.MODE_FIRE, RuinNet.SHAPE_DOME, 1.15, 0));
+        Tasks.later(32, () -> RuinNet.de(caster, () -> RuinNet.boom(level, g.add(0, 4, 0), 20, 70, 160, 60, RuinNet.MODE_SMOKE, RuinNet.SHAPE_MUSHROOM, 0.7, 0x4A3F3A)));
         Ruin.bowl(level, g.x, g.z, 30, 12, 26, 0, Ruin.opts().scorch(1.4).rim(0.3).lava(0.5).base(g.y));
         raze(level, g, 38, 22);
         Ruin.fissures(level, g.x, g.z, 26, 95, 2.4, 8, 3, Ruin.opts().lava(1).width(0.09).seed(9));
@@ -387,7 +387,7 @@ public final class FzDivino {
                 Ruin.bowl(level, p.x, p.z, 4.6, 7, 3, 0, Ruin.opts().scorch(1.2).base(p.y));
                 // (destruction off: no canyon, the fire is born on the ground)
                 Vec3 bottom = BlockRules.canBreak(level) ? p.add(0, -6, 0) : p;
-                Tasks.later(3, () -> RuinNet.boom(level, bottom, 3.4, 11, 64, 7, RuinNet.MODE_FIRE, RuinNet.SHAPE_DOME, 1.05, 0));
+                Tasks.later(3, () -> RuinNet.de(caster, () -> RuinNet.boom(level, bottom, 3.4, 11, 64, 7, RuinNet.MODE_FIRE, RuinNet.SHAPE_DOME, 1.05, 0)));
                 RuinNet.debris(level, p, 4, 22, 0.9, 18, 1.1);
                 if (i % 4 == 0) {
                     RuinNet.ring(level, p, 12, 1.6, false, 22, 0xB8A890);
@@ -442,8 +442,8 @@ public final class FzDivino {
                 return false;
             }
             // the column of fire of 32 turning into a mushroom, the dust of 16 at its foot
-            RuinNet.boom(level, C, 9, 32, 110, 20, RuinNet.MODE_FIRE, RuinNet.SHAPE_MUSHROOM, 1.1, 0);
-            RuinNet.dust(level, C, 16, 7, 90, 10, 0x8A7564);
+            RuinNet.de(caster, () -> RuinNet.boom(level, C, 9, 32, 110, 20, RuinNet.MODE_FIRE, RuinNet.SHAPE_MUSHROOM, 1.1, 0));
+            RuinNet.de(caster, () -> RuinNet.dust(level, C, 16, 7, 90, 10, 0x8A7564));
             Ruin.bowl(level, C.x, C.z, DR, 8, 8, 0, Ruin.opts().scorch(1.3).rim(0.35).base(C.y));
             raze(level, C, 18, 10);
             RuinNet.debris(level, C, DR * 0.9, 30, 0.6, 110, 2);
@@ -716,14 +716,14 @@ public final class FzDivino {
                     shake(level, S, 0.3);
                     double a = FreezaTotal.RNG.nextDouble() * Mth.TWO_PI;
                     Vec3 rim = SubCommon.ground(level, S.add(Math.cos(a) * R, 0, Math.sin(a) * R));
-                    RuinNet.dust(level, rim, 2.2, 2.5, 30, 4, 0x86745F);
+                    RuinNet.de(caster, () -> RuinNet.dust(level, rim, 2.2, 2.5, 30, 4, 0x86745F));
                 }
                 return false;
             }
             if (age == 12) {
                 SubNet.send(level, FzNet.ISLAND, id, S, Vec3.ZERO, 0, (float) R, (float) D);
                 FreezaTotal.ISLANDS.add(is);
-                RuinNet.dust(level, S.add(0, 6, 0), 18, 10, 70, 10, 0x86745F);
+                RuinNet.de(caster, () -> RuinNet.dust(level, S.add(0, 6, 0), 18, 10, 70, 10, 0x86745F));
                 RuinNet.ring(level, S.add(0, -6, 0), 50, 3, false, 32, 0xB8A890);
                 FzEpic.quake(level, S, 1.6, false);
                 SubCommon.sound(level, S, SoundEvents.GENERIC_EXPLODE.value(), 1.6f, 0.5f);
@@ -788,7 +788,7 @@ public final class FzDivino {
                 SubNet.send(level, FzNet.ISLAND, id, g, Vec3.ZERO, 2, 0, 0);
                 Ruin.bowl(level, g.x, g.z, 12, 5, 7, 0, Ruin.opts().rim(0.4));
                 RuinNet.debris(level, g, 16, 30, 0, 200, 2);
-                RuinNet.dust(level, g, 16, 9, 80, 10, 0x86745F);
+                RuinNet.de(caster, () -> RuinNet.dust(level, g, 16, 9, 80, 10, 0x86745F));
                 RuinNet.ring(level, g, 45, 3, false, 32, 0xB8A890);
                 RuinNet.tremor(level, g, 1.6, 28, 60);
                 FzEpic.quake(level, g, 2.6, false);
@@ -1054,7 +1054,7 @@ public final class FzDivino {
             Ruin.bowl(level, g.x, g.z, 8, 4.5, 6, 0, Ruin.opts().rim(0.4).scorch(0.6).base(g.y));
             Ruin.fissures(level, g.x, g.z, 7, 16, 5, 4, 2, Ruin.opts().width(0.6).seed(31));
             RuinNet.debris(level, g, 8, 34, 0, 110, 1.6);
-            RuinNet.dust(level, g, 12, 5, 90, 10, 0x86745F);
+            RuinNet.de(caster, () -> RuinNet.dust(level, g, 12, 5, 90, 10, 0x86745F));
             RuinNet.ring(level, g, 32, 2.4, false, 28, 0xB8A890);
             RuinNet.tremor(level, g, 0.8, 26, 22);
             // (seed from 1000: the ground-slam blast, which draws no impact frame on the screen)
@@ -1347,7 +1347,7 @@ public final class FzDivino {
         SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1f, 1.2f);
         JjCommon.crater(level, at, r, deep, (int) (6 + sp * 0.5));
         if (r >= 4) {
-            RuinNet.dust(level, at, r * 1.5, 3, 50, 8, 0x86745F);
+            RuinNet.de(caster, () -> RuinNet.dust(level, at, r * 1.5, 3, 50, 8, 0x86745F));
             RuinNet.ring(level, at, r * 4, 1.6, false, 24, 0xB8A890);
         }
     }

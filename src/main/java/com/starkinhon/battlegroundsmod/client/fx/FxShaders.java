@@ -426,7 +426,7 @@ public final class FxShaders {
 
     private static void register(RegisterShadersEvent event, String name, VertexFormat format, java.util.function.Consumer<ShaderInstance> sink)
             throws IOException {
-        event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, name), format), sink);
+        event.registerShader(Mescla.nova(event.getResourceProvider(), name, format), sink);
     }
 
     static boolean ready() {

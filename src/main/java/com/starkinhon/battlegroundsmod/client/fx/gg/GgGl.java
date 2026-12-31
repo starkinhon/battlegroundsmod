@@ -130,14 +130,14 @@ public final class GgGl {
     static void register(RegisterShadersEvent event) {
         for (String name : SHADERS) {
             try {
-                event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "souls_gg_" + name),
+                event.registerShader(com.starkinhon.battlegroundsmod.client.fx.Mescla.nova(event.getResourceProvider(), "souls_gg_" + name,
                         DefaultVertexFormat.POSITION), s -> SHADER.put(name, s));
             } catch (Exception e) {
                 BattlegroundsMod.LOGGER.error("Could not load Gilgamesh's shader {}", name, e);
             }
         }
         try {
-            event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "souls_gg_lamps"),
+            event.registerShader(com.starkinhon.battlegroundsmod.client.fx.Mescla.nova(event.getResourceProvider(), "souls_gg_lamps",
                     DefaultVertexFormat.POSITION), s -> lamps = s);
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Could not load Gilgamesh's lamps shader", e);
