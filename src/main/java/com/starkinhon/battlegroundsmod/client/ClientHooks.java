@@ -500,6 +500,10 @@ public final class ClientHooks {
             // Vegeta's new look draws these itself
             return;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.nr.SasukeNet.daCena(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.sasuke(kind, id, pos, b, c)) {
+            // and Sasuke's these
+            return;
+        }
         com.starkinhon.battlegroundsmod.client.fx.SubFx.receive(kind, id, pos, dir, a, b, c);
     }
 
