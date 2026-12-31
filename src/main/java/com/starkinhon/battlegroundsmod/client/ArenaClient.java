@@ -111,7 +111,7 @@ public final class ArenaClient {
                         ArenaTemplate.Meta meta = clearMeta();
                         if (meta != null) {
                             // the preview: moonlight of 4, whatever burns over it
-                            float light = LIGHT[Math.max(block, Math.max(0, sky - 11))];
+                            float light = LIGHT[Math.max(meta.luzMinima(), Math.max(block, sky - 11))];
                             float[] tint = meta.luz();
                             if (tint == null || block >= 15) {
                                 colors.set(light, light, light);

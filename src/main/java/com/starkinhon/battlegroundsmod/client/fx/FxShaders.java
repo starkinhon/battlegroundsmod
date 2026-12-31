@@ -345,6 +345,7 @@ public final class FxShaders {
             for (String arena : new String[] {"madara", "pain", "aizen", "barbanegra", "joy_boy", "gojo", "sukuna", "shigaraki", "makima", "gilgamesh",
                     "freeza", "vegeta", "piccolo", "kame", "kuririn", "goku",
                     "naruto", "sasuke", "kakashi", "shikamaru", "ino", "gaara",
+                    "itadori", "todo", "nobara", "miwa", "inumaki",
                     "byakuya", "rukia"}) {
                 register(event, "souls_ceu_" + arena, DefaultVertexFormat.POSITION, s -> arenaSkies.put(arena, s));
             }

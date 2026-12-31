@@ -150,7 +150,7 @@ def colina():
     core_solid(g, ('oak_leaves[persistent=true]',), 'green_concrete')
     return end(L, universo='bleach', personagem='Byakuya', lugar='Colina Sokyoku', nome='Colina Sokyoku',
                canon='O alto da Colina Sokyoku, onde o Ichigo enfrenta o Byakuya: a rocha ocre nua, a armação da execução com a viga partida, os pedaços da alabarda, a torre Senzaikyu e a Seireitei lá embaixo.',
-               ceu=['#0d4fa8', '#cfe0ea'], neblina=[150, 360], tints=dict(grass=(112, 168, 72), foliage=(74, 138, 58), water=(63, 118, 228)))
+               ceu=['#0d4fa8', '#cfe0ea'], neblina=[150, 360], tomDaPagina=True, tints=dict(grass=(112, 168, 72), foliage=(74, 138, 58), water=(63, 118, 228)))
 
 # ---- Rukia ------------------------------------------------------------------------------------------------------------
 SNOW, PACK, BLUE, SLAB, RIME, LIT, GLOW = 'snow_block', S + 'gelo_de_hakka', S + 'gelo_de_hakka_fundo', S + 'laje_congelada', S + 'laje_com_geada', S + 'gelo_aceso', S + 'neve_acesa'
@@ -281,6 +281,6 @@ def geada():
         pl = g.a[:, y - g.lo[1], :]; m = m & (pl == 0) & (r < 211); ray = np.sin(np.arctan2(Z2 - pz, X2 - px) * 12) > .80; pl[m] = np.where((y < dy) & ray & (q < D - 3), g.id(LIT), np.where(y >= dy, g.id(SNOW), g.id(GLOW)))[m]
     return end(L, universo='bleach', personagem='Rukia', lugar='Seireitei congelada', nome='Seireitei congelada',
                canon='A cidade dos Quincy que tomou o lugar da Seireitei, congelada pelo Hakka no Togame contra o Äs Nödt: fachadas góticas debaixo do gelo, a coluna branca com o disco e a flor de gelo no chão da praça.',
-               ceu=['#0d0208', '#4f94c4'], luz=[.84, .93, 1.0], neblina=[120, 330], tints=dict(grass=(150, 190, 210), foliage=(150, 190, 210), water=(90, 160, 220)))
+               ceu=['#0d0208', '#4f94c4'], luz=[.84, .93, 1.0], neblina=[120, 330], tomDaPagina=True, tints=dict(grass=(150, 190, 210), foliage=(150, 190, 210), water=(90, 160, 220)))
 
 BLEACH = dict(byakuya=colina, rukia=geada)
