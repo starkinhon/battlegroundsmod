@@ -33,7 +33,7 @@ ASSETS = Path(__file__).resolve().parents[2] / "src/main/resources/assets"
 GUI = ASSETS / "soulsbattlegrounds/textures/gui"
 AVISO = (b"Copyright", b"Author", b"Disclaimer")
 # panoramas: a nota mínima do SSIMULACRA2 contra o PNG (acima de 80 já não se vê a 100%) e quanto tem que ganhar
-NOTA, GANHO = 84, .9
+NOTA, GANHO, MINIMO = 84, .9, 10_000
 
 
 def rgba(p):
@@ -121,9 +121,10 @@ def face(p):
     with tempfile.TemporaryDirectory() as d:
         a, j, b = (os.path.join(d, n) for n in ("a.png", "a.jpg", "b.png"))
         Image.open(p).convert("RGB").save(a)
-        for q in range(86, 97):
-            subprocess.run([jxl("cjpegli"), a, j, "-q", str(q), "--chroma_subsampling=444"], check=True, capture_output=True)
-            if os.path.getsize(j) > velho * GANHO:
+        # -p 0: sem varredura progressiva, que o jogo leva o dobro do tempo pra ler. Abaixo de 90 o céu começa a ter faixa.
+        for q in range(90, 97):
+            subprocess.run([jxl("cjpegli"), a, j, "-q", str(q), "--chroma_subsampling=444", "-p", "0"], check=True, capture_output=True)
+            if os.path.getsize(j) > min(velho * GANHO, velho - MINIMO):
                 break
             Image.open(j).save(b)
             nota = float(subprocess.run([jxl("ssimulacra2"), a, b], check=True, capture_output=True, text=True).stdout)
