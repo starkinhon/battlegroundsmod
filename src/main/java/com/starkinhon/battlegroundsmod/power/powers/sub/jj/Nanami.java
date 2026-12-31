@@ -150,6 +150,7 @@ public final class Nanami {
             BY_BLADE.remove(caster.getUUID());
         }
         ruler(level, t, MARK);
+        NanamiNet.cena(level, t, NanamiNet.PONTO, 0, Combat.center(t), SubCommon.flat(t.position().subtract(caster.position())), MARK, caster.getId());
         MoveSound.loose(level, t.position(), ModSounds.NANAMI_MARCA);
         watch(caster, level, t, blade);
     }
@@ -163,6 +164,7 @@ public final class Nanami {
             if (!t.isAlive() || !SubCommon.hasState(t, JjCommon.RATIO) || !caster.isAlive()) {
                 MARKED.remove(caster.getUUID());
                 ruler(level, t, 0);
+                NanamiNet.cena(level, t, NanamiNet.PONTO, NanamiNet.SAIU, t.position(), Vec3.ZERO, 0, 0);
                 if (!blade) {
                     DbCommon.cooldown(caster, 0, 140);
                 }
@@ -196,7 +198,13 @@ public final class Nanami {
             }
         }
         ratioStun(caster, t);
-        critFx(level, t, SubCommon.flat(t.position().subtract(caster.position())), true);
+        Vec3 dir = SubCommon.flat(t.position().subtract(caster.position()));
+        critFx(level, t, dir, true);
+        if (overtime) {
+            NanamiNet.cena(level, caster, NanamiNet.HORA, NanamiNet.ACERTOU, Combat.center(t), dir, 0, t.getId());
+        } else {
+            NanamiNet.cena(level, t, NanamiNet.PONTO, NanamiNet.ACERTOU, Combat.center(t), dir, 0, 0);
+        }
         return true;
     }
 
@@ -210,6 +218,8 @@ public final class Nanami {
         SubCommon.busy(caster, step + 8);
         JjCommon.carry(caster, step, at);
         MoveSound.own(level, caster.position(), ModSounds.NANAMI_AVANCA);
+        NanamiNet.cena(level, t, NanamiNet.PONTO, NanamiNet.AVANCA, from,
+                t.position().subtract(SubCommon.flat(t.position().subtract(from)).scale(1.4)).subtract(from), 0, caster.getId());
         SubNet.send(level, SubNet.DASH_TRAIL, caster.getId(), from, Vec3.ZERO, 2, 0, 0);
         Tasks.add(age -> {
             if (guard.broken() || !t.isAlive()) {
@@ -226,7 +236,7 @@ public final class Nanami {
             }
             Freeze.free(caster);
             Vec3 dir = SubCommon.flat(t.position().subtract(caster.position()));
-            SubNet.send(level, SubNet.ARC, 0, caster.position().add(dir.scale(1.2)).add(0, 1.2, 0), dir, 1.8f, Db.GOLD, 0);
+            NanamiNet.velho(() -> SubNet.send(level, SubNet.ARC, 0, caster.position().add(dir.scale(1.2)).add(0, 1.2, 0), dir, 1.8f, Db.GOLD, 0));
             Defense.breakGuard(t, caster);
             // The hook doubles it and stuns: it is on the point.
             Combat.hurt(caster, t, overtime ? 10 : 9);
@@ -284,14 +294,17 @@ public final class Nanami {
         SubCommon.pose(caster, "jj.nanami_chao");
         SubCommon.busy(caster, punch + 8);
         Freeze.holdLookFree(caster, punch + 2);
+        NanamiNet.cena(level, caster, NanamiNet.CHAO, 0, g0, dir, 0, 0);
         MoveSound.own(level, caster.position(), ModSounds.NANAMI_COL_ERGUE);
         Tasks.add(age -> {
             if (guard.broken() && age < punch) {
                 Freeze.free(caster);
+                NanamiNet.corta(level, caster, NanamiNet.CHAO);
                 return true;
             }
             if (age == punch) {
                 Freeze.free(caster);
+                NanamiNet.cena(level, caster, NanamiNet.CHAO, NanamiNet.SOCOU, g0, dir, crackStays(level), 0);
                 SubNet.send(level, Jj2Net.NANAMI_CRIT, 0, g0.add(0, 0.3, 0), dir, 1, 0, 0);
                 SubNet.send(level, Jj2Net.NANAMI_CRACK, SubNet.newId(), g0.add(0, 0.03, 0), dir.scale(length), Direction.UP.get3DDataValue(), 1, crackStays(level));
                 MoveSound.loose(level, g0, ModSounds.NANAMI_COL_SOCO);
@@ -322,7 +335,7 @@ public final class Nanami {
                 }
                 JjCommon.crater(level, at, 1.35 + 0.25 * SubCommon.RANDOM.nextDouble(), 1.3 + 0.3 * SubCommon.RANDOM.nextDouble(), 3);
                 if (k % 3 == 0) {
-                    DbCommon.screen(level, at, 24);
+                    NanamiNet.velho(() -> DbCommon.screen(level, at, 24));
                 }
             }
             return k >= length;
@@ -345,10 +358,12 @@ public final class Nanami {
         Freeze.holdLookFree(caster, punch + 2);
         SubNet.send(level, Jj2Net.NANAMI_RULER, caster.getId() + 2_000_000, SubCommon.ground(level, caster.position()).add(0, 0.04, 0),
                 new Vec3(0, 1, 0), punch + 2, 2.6f, 0);
+        NanamiNet.cena(level, caster, NanamiNet.RODA, 0, SubCommon.ground(level, caster.position()), dir, 0, 0);
         MoveSound.own(level, caster.position(), ModSounds.NANAMI_COL_ERGUE);
         Tasks.add(age -> {
             if (guard.broken() && age < punch) {
                 Freeze.free(caster);
+                NanamiNet.corta(level, caster, NanamiNet.RODA);
                 return true;
             }
             if (age < punch) {
@@ -359,8 +374,9 @@ public final class Nanami {
                 Freeze.free(caster);
                 c0[0] = SubCommon.ground(level, caster.position());
                 Vec3 c = c0[0];
+                NanamiNet.cena(level, caster, NanamiNet.RODA, NanamiNet.SOCOU, c, dir, crackStays(level), 0);
                 SubNet.send(level, Jj2Net.NANAMI_CRIT, 0, c.add(0, 0.4, 0), dir, 1, 0, 0);
-                DbCommon.screen(level, c, 24);
+                NanamiNet.velho(() -> DbCommon.screen(level, c, 24));
                 MoveSound.loose(level, c, ModSounds.NANAMI_COL_ABRE);
                 hitstop(caster, 3);
                 // the middle goes first, under him
@@ -409,10 +425,12 @@ public final class Nanami {
         SubCommon.busy(caster, gap * 3 + 4);
         Freeze.holdLookFree(caster, gap * 3 + 2);
         ruler(level, t, gap * 3 + 4);
+        NanamiNet.cena(level, caster, NanamiNet.LAMINAS, 0, caster.position(), SubCommon.flat(t.position().subtract(caster.position())), 0, t.getId());
         Tasks.add(age -> {
             if (guard.broken() || !t.isAlive()) {
                 SubCommon.cutPose(caster, "nanami.lamina");
                 Freeze.free(caster);
+                NanamiNet.corta(level, caster, NanamiNet.LAMINAS);
                 ruler(level, t, 0);
                 return true;
             }
@@ -421,7 +439,7 @@ public final class Nanami {
             }
             int n = age / gap;
             Vec3 dir = SubCommon.flat(t.position().subtract(caster.position()));
-            SubNet.send(level, SubNet.ARC, 0, caster.position().add(dir.scale(1.2)).add(0, n == 2 ? 1.6 : 1.3, 0), dir, 1.6f + 0.2f * n, Db.GOLD, n == 2 ? 1 : 0);
+            NanamiNet.velho(() -> SubNet.send(level, SubNet.ARC, 0, caster.position().add(dir.scale(1.2)).add(0, n == 2 ? 1.6 : 1.3, 0), dir, 1.6f + 0.2f * n, Db.GOLD, n == 2 ? 1 : 0));
             if (n == 1) {
                 Defense.breakGuard(t, caster);
             }
@@ -429,6 +447,7 @@ public final class Nanami {
             MoveSound.paced(level, t, "nanami_critico", 2);
             Combat.hurt(caster, t, 5 * 2);
             critFx(level, t, dir, n == 3);
+            NanamiNet.cena(level, caster, NanamiNet.LAMINAS, n, Combat.center(t), dir, 0, t.getId());
             // The cloth snaps (and comes loose whole on the last).
             SubNet.send(level, Jj2Net.NANAMI_CLOTH, caster.getId(), DbCommon.hand(caster), dir, n == 3 ? 1 : 0, 0, 0);
             MoveSound.loose(level, t.position(), n == 1 ? ModSounds.NANAMI_LAMINA_1 : n == 2 ? ModSounds.NANAMI_LAMINA_2 : ModSounds.NANAMI_LAMINA_3);
@@ -452,6 +471,7 @@ public final class Nanami {
         // 1.2 s (test with friends, 2026-11-25: 1 s was too tight to read).
         SubCommon.busy(caster, 24);
         SubCommon.setState(caster, COUNTER, 24);
+        NanamiNet.cena(level, caster, NanamiNet.CONTRA, 0, caster.position(), SubCommon.flat(caster.getLookAngle()), 0, 0);
         SubNet.send(level, SubNet.GUARD, caster.getId(), caster.position(), Vec3.ZERO, 1, 0, 0);
         MoveSound.own(level, caster.position(), ModSounds.NANAMI_GUARDA);
         SubCommon.Guard guard = SubCommon.guard(caster);
@@ -459,6 +479,7 @@ public final class Nanami {
             boolean on = SubCommon.hasState(caster, COUNTER) && !guard.broken();
             SubNet.send(level, SubNet.GUARD, caster.getId(), caster.position(), Vec3.ZERO, on ? 1 : 0, 0, on ? 0 : 1);
             if (!on) {
+                NanamiNet.cena(level, caster, NanamiNet.CONTRA, NanamiNet.BAIXOU, caster.position(), Vec3.ZERO, 0, 0);
                 if (age >= 23) {
                     JjCommon.shorten(caster, PowerData.SLOT_EXTRA, 100);
                 }
@@ -473,7 +494,8 @@ public final class Nanami {
     static void counter(LivingEntity nanami, ServerLevel level, LivingEntity enemy) {
         SubCommon.clearState(nanami, COUNTER);
         Vec3 c = Combat.center(nanami).add(SubCommon.flat(enemy.position().subtract(nanami.position())).normalize().scale(0.6));
-        DbCommon.hit(level, c, 0.9f, Db.WHITE);
+        NanamiNet.velho(() -> DbCommon.hit(level, c, 0.9f, Db.WHITE));
+        NanamiNet.cena(level, nanami, NanamiNet.CONTRA, NanamiNet.APAROU, c, SubCommon.flat(enemy.position().subtract(nanami.position())), 0, enemy.getId());
         MoveSound.loose(level, c, ModSounds.NANAMI_BLOQUEIA);
         SubCommon.pose(nanami, "nanami.resposta");
         Tasks.later(3, () -> {
@@ -481,11 +503,12 @@ public final class Nanami {
                 return;
             }
             Vec3 dir = SubCommon.flat(enemy.position().subtract(nanami.position()));
-            SubNet.send(level, SubNet.ARC, 0, nanami.position().add(dir.scale(1.2)).add(0, 1.2, 0), dir, 1.8f, Db.GOLD, 0);
+            NanamiNet.velho(() -> SubNet.send(level, SubNet.ARC, 0, nanami.position().add(dir.scale(1.2)).add(0, 1.2, 0), dir, 1.8f, Db.GOLD, 0));
             Defense.breakGuard(enemy, nanami);
             Combat.hurt(nanami, enemy, 14);
             ratioStun(nanami, enemy);
             critFx(level, enemy, dir, true);
+            NanamiNet.cena(level, nanami, NanamiNet.CONTRA, NanamiNet.RESPONDEU, Combat.center(enemy), dir, 0, enemy.getId());
             Combat.push(enemy, dir, 1.3, 0.4);
         });
     }
@@ -516,6 +539,7 @@ public final class Nanami {
         SubCommon.pose(caster, "nanami.hora_extra");
         SubCommon.busy(caster, OT_TIE + 4);
         Freeze.holdLookFree(caster, life, x -> at[0]);
+        NanamiNet.cena(level, caster, NanamiNet.HORA, 0, start, SubCommon.flat(caster.getLookAngle()), life, 0);
         SubNet.send(level, Jj2Net.NANAMI_TIE, caster.getId(), caster.position(), Vec3.ZERO, life, 0, 0);
         SubNet.send(level, Jj2Net.NANAMI_WARM, caster.getId(), caster.position(), Vec3.ZERO, life, 0, 0);
         MoveSound.own(level, caster.position(), ModSounds.NANAMI_HORA_LIGA);
@@ -529,6 +553,7 @@ public final class Nanami {
             if (guard.broken() || !caster.isAlive()) {
                 SubCommon.cutPose(caster, "nanami.hora");
                 Freeze.free(caster);
+                NanamiNet.corta(level, caster, NanamiNet.HORA);
                 endOvertime(caster, level);
                 return true;
             }
@@ -553,6 +578,11 @@ public final class Nanami {
                     SubCommon.setState(e, JjCommon.RATIO, life - age);
                     MARKED_ALL.get(id).add(e);
                     ruler(level, e, life - age);
+                    if (MARKED.containsValue(e)) {
+                        // one ruler each
+                        NanamiNet.cena(level, e, NanamiNet.PONTO, NanamiNet.SAIU, e.position(), Vec3.ZERO, 0, 0);
+                    }
+                    NanamiNet.cena(level, caster, NanamiNet.HORA, NanamiNet.MARCOU, Combat.center(e), Vec3.ZERO, i, e.getId());
                     shock(level, Combat.center(e), 0xFFE7A0);
                     MoveSound.loose(level, e.position(), ModSounds.NANAMI_MARCA, 0.85f, 1);
                 }
@@ -576,12 +606,14 @@ public final class Nanami {
                         SubCommon.pose(caster, "nanami.hora_salto");
                         SubNet.send(level, Jj2Net.NANAMI_RULER, caster.getId() + 1_000_000, SubCommon.ground(level, start).add(0, 0.04, 0),
                                 new Vec3(0, 1, 0), OT_AIR + 4, 2.6f, 0);
+                        NanamiNet.cena(level, caster, NanamiNet.HORA, NanamiNet.SALTOU, SubCommon.ground(level, start), Vec3.ZERO, OT_AIR, 0);
                         MoveSound.own(level, at[0], ModSounds.NANAMI_HORA_SALTO);
                     } else {
                         st[1] = age;
                         from[0] = at[0];
                         // one cut going, the next one coming back
                         SubCommon.pose(caster, st[0] % 2 == 0 ? "nanami.hora_vai" : "nanami.hora_vem");
+                        NanamiNet.cena(level, caster, NanamiNet.HORA, NanamiNet.AVANCA, at[0], foes.get(st[0]).position().subtract(at[0]), st[0], foes.get(st[0]).getId());
                         MoveSound.own(level, at[0], ModSounds.NANAMI_AVANCA);
                         SubNet.send(level, SubNet.DASH_TRAIL, caster.getId(), at[0], Vec3.ZERO, 2, 0, 0);
                     }
@@ -598,7 +630,7 @@ public final class Nanami {
                         // the critical on the point (the hook doubles it and stuns: it is marked)
                         boolean last = st[0] == foes.size() - 1;
                         Defense.breakGuard(t, caster);
-                        SubNet.send(level, SubNet.ARC, 0, at[0].add(d.scale(1.2)).add(0, 1.2, 0), d, 1.8f, Db.GOLD, 0);
+                        NanamiNet.velho(() -> SubNet.send(level, SubNet.ARC, 0, at[0].add(d.scale(1.2)).add(0, 1.2, 0), d, 1.8f, Db.GOLD, 0));
                         Combat.hurt(caster, t, 10);
                         Combat.push(t, d, 0.6, 0.15);
                         hitstop(caster, last ? 3 : 2);
@@ -618,8 +650,9 @@ public final class Nanami {
             Freeze.free(caster);
             Vec3 spot = SubCommon.ground(level, land);
             Vec3 fwd = SubCommon.flat(caster.getLookAngle());
+            NanamiNet.cena(level, caster, NanamiNet.HORA, NanamiNet.CAIU, spot, fwd, crackStays(level), 0);
             SubNet.send(level, Jj2Net.NANAMI_CRIT, 0, spot.add(0, 0.6, 0), fwd, 1, 0, 0);
-            DbCommon.screen(level, spot, 26);
+            NanamiNet.velho(() -> DbCommon.screen(level, spot, 26));
             hitstop(caster, 4);
             // The whole area sinks (preview: crater 6.5 wide, 2.8 deep, no crack).
             JjCommon.crater(level, spot, 6.5, 2.8, 70);
@@ -655,7 +688,7 @@ public final class Nanami {
 
     // A small shock where a mark pops on (the preview's shock(.., 0.25, '#ffe7a0')).
     private static void shock(ServerLevel level, Vec3 at, int color) {
-        DbCommon.hit(level, at, 0.6f, color);
+        NanamiNet.velho(() -> DbCommon.hit(level, at, 0.6f, color));
     }
 
     // V while the Overtime plays: nothing (it is one press now); true so the press is spent here.

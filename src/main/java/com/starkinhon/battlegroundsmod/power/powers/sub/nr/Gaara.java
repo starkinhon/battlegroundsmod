@@ -151,8 +151,13 @@ public final class Gaara {
         return 1 - (1 - t) * (1 - t) * (1 - t);
     }
 
+    // An effect of his old look: whoever has the new one gets only the shake out of it.
+    private static void velho(Runnable manda) {
+        com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.velho(manda);
+    }
+
     private static void grains(ServerLevel level, Vec3 at, Vec3 dirPow, int n, float cone) {
-        SubNet.send(level, SubNet.GA_GRAINS, 0, at, dirPow, n, cone, 0);
+        velho(() -> SubNet.send(level, SubNet.GA_GRAINS, 0, at, dirPow, n, cone, 0));
     }
 
     // ---------- Z: Sand Hand / hold: the hand closes into the Coffin ----------
@@ -328,10 +333,11 @@ public final class Gaara {
             Stun.apply(t, JjCommon.control(caster, t, 25));
             Combat.push(t, dir, 1.7, 0.6);
         }
-        DbCommon.screen(level, at, any ? 0 : 4);
+        int tela = any ? 0 : 4;
+        velho(() -> DbCommon.screen(level, at, tela));
         JjCommon.crater(level, SubCommon.ground(level, palm), 1.4 * PU, 0.8, 6);
         grains(level, palm.add(0, 0.6, 0), dir.add(0, 0.6, 0).normalize().scale(7 * PU), 160, 0.9f);
-        SubNet.send(level, SubNet.DUST, 0, SubCommon.ground(level, palm), Vec3.ZERO, 1.2f, 0, 0);
+        velho(() -> SubNet.send(level, SubNet.DUST, 0, SubCommon.ground(level, palm), Vec3.ZERO, 1.2f, 0, 0));
         MoveSound.loose(level, palm, ModSounds.GAARA_MAO_TAPA);
     }
 
@@ -446,9 +452,9 @@ public final class Gaara {
                 }
                 grains(level, mid, new Vec3(0, 9 * PU, 0), 520, 1.6f);
                 grains(level, feet[0].add(0, 0.4 * PU, 0), SubCommon.flat(target.position().subtract(caster.position())).add(0, 0.2, 0).scale(6 * PU), 160, 1.4f);
-                SubNet.send(level, SubNet.DUST, 0, feet[0], Vec3.ZERO, 2f, 0, 0);
+                velho(() -> SubNet.send(level, SubNet.DUST, 0, feet[0], Vec3.ZERO, 2f, 0, 0));
                 JjCommon.crater(level, feet[0], 1.3 * PU, 0.6, 8);
-                DbCommon.screen(level, mid, 0);
+                velho(() -> DbCommon.screen(level, mid, 0));
                 MoveSound.loose(level, mid, ModSounds.GAARA_CAI_ESTOURA);
                 end(caster, c);
                 if (caster.isAlive()) {
@@ -850,9 +856,9 @@ public final class Gaara {
                 held.values().forEach(Runnable::run);
                 held.clear();
                 DbCommon.bigCrater(level, c, radius * 0.95, 3, 10);
-                SubNet.send(level, SubNet.GA_GRAINS, 0, c, Vec3.ZERO, 900, (float) radius, 1);
-                SubNet.send(level, SubNet.DUST, 0, c, Vec3.ZERO, 6f, 0, 0);
-                DbCommon.screen(level, c.add(0, 2, 0), 0);
+                velho(() -> SubNet.send(level, SubNet.GA_GRAINS, 0, c, Vec3.ZERO, 900, (float) radius, 1));
+                velho(() -> SubNet.send(level, SubNet.DUST, 0, c, Vec3.ZERO, 6f, 0, 0));
+                velho(() -> DbCommon.screen(level, c.add(0, 2, 0), 0));
                 MoveSound.loose(level, c, ModSounds.GAARA_TAI_CAI);
             }
             if (age >= impact) {

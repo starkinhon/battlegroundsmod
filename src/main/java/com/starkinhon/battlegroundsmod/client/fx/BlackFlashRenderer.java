@@ -97,6 +97,13 @@ public final class BlackFlashRenderer {
         long now = ScreenFx.now();
         int ev = Math.floorMod(kind, 10);
         Style st = STYLES[Mth.clamp(kind / 10, 0, STYLES.length - 1)];
+        if (kind / 10 == 3 && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriNet.FLASH, entity)) {
+            // the Divergent's is drawn by its new look (client/fx/ult/AtoPunho): only the frame that stops stays
+            if (ev == 1 && Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(pos) < GRADE_RANGE) {
+                frame(now);
+            }
+            return;
+        }
         Vec3 d = dir.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : dir.normalize();
         double ground = groundUnder(pos);
         int seed = entity * 7919 + (int) now * 31 + 977 * ++seeds;

@@ -331,6 +331,58 @@ final class TojiBlocos {
         }
     }
 
+    // ---------- the skin of the ground, each block with numbers of its own ---------- (Nanami's slabs)
+
+    static final class Pele extends Lote {
+        private final UltAto ato;
+        private final List<Object[]> l = new ArrayList<>();
+
+        Pele(UltAto ato) {
+            this.ato = ato;
+        }
+
+        // The top block of that column, when it is within folga of that height: when it goes, and what its shader makes of it (six
+        // numbers). False = it isn't solid ground.
+        boolean mais(int x, int z, float alto, float folga, float t, float... seis) {
+            ClientLevel level = Minecraft.getInstance().level;
+            if (level == null || !level.hasChunk(x >> 4, z >> 4)) {
+                return false;
+            }
+            BlockPos p = new BlockPos(x, ClientHeights.noLeaves(level, x, z) - 1, z);
+            BlockState b = level.getBlockState(p);
+            Vector3f c = ato.rel(Vec3.atCenterOf(p));
+            if (Math.abs(c.y + .5f - alto) > folga || !b.isSolidRender(level, p) || b.getRenderShape() != RenderShape.MODEL) {
+                return false;
+            }
+            l.add(new Object[] {b, p, new float[] {c.x, c.y, c.z, t}, seis});
+            return true;
+        }
+
+        void fecha() {
+            if (!l.isEmpty()) {
+                ClientLevel level = Minecraft.getInstance().level;
+                Vec3 a = ato.ancora;
+                pede(() -> {
+                    Monta m = new Monta(level, a, 3);
+                    for (Object[] o : l) {
+                        m.extra = (float[]) o[2];
+                        m.giro = (float[]) o[3];
+                        m.bloco((BlockState) o[0], (BlockPos) o[1], (x, y, z) -> null);
+                    }
+                    return m.fecha();
+                });
+            }
+        }
+
+        // t: the time theirs are counted in; fim: when they are gone
+        void desenha(String shader, float t, float fim) {
+            if (!l.isEmpty() && t > 0 && t < fim) {
+                u.set("uPl", t, fim, 0, 0);
+                desenha(ato, shader);
+            }
+        }
+    }
+
     // ---------- block by block ----------
 
     interface Vizinho {

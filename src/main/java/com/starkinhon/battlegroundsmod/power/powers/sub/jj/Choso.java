@@ -101,15 +101,16 @@ public final class Choso {
     }
 
     // A pool bursts into needles: everyone standing on or near it is hurt and thrown up.
-    private static void poolBurst(LivingEntity caster, ServerLevel level, Pool p, float damage) {
+    // alto: the Meteorite falls on it and the claws come out taller (only the new look tells them apart).
+    private static void poolBurst(LivingEntity caster, ServerLevel level, Pool p, float damage, boolean alto) {
         SubNet.send(level, SubNet.BLOOD_POOL, p.id(), p.pos(), Vec3.ZERO, 0, 0, 0);
-        SubNet.send(level, SubNet.GROUND_SPIKES, SubNet.newId(), p.pos(), Vec3.ZERO, 1.6f, 9, 1.4f);
+        SubNet.send(level, SubNet.GROUND_SPIKES, SubNet.newId(), p.pos(), alto ? new Vec3(0, 1, 0) : Vec3.ZERO, 1.6f, 9, 1.4f);
         for (LivingEntity t : Combat.inRadius(level, p.pos().add(0, 0.6, 0), 2.6, caster)) {
             Combat.hurtMagic(caster, t, damage);
             Stun.apply(t, 20);
             t.setDeltaMovement(t.getDeltaMovement().add(0, 0.7, 0));
             t.hurtMarked = true;
-            SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(t), new Vec3(0, 1, 0), 0.9f, 0, 0);
+            SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(t), new Vec3(0, 1, 0), 0.9f, ChosoNet.POCA, 0);
         }
         if (MoveSound.paced(level, caster, "choso_poca", 2)) {
             MoveSound.loose(level, p.pos(), ModSounds.CHOSO_POCA);
@@ -144,6 +145,7 @@ public final class Choso {
         int id = SubNet.newId();
         SubCommon.pose(caster, "choso.carga");
         SubCommon.busy(caster, FULL + 30);
+        ChosoNet.cena(level, caster, ChosoNet.PERFURANTE, 0, caster.position(), caster.getLookAngle(), id, 0);
         int[] voice = {MoveSound.held(level, caster.position(), ModSounds.CHOSO_SAN_CARGA, 1)};
         float[] k = {0};
         int[] fired = {-1};
@@ -154,6 +156,9 @@ public final class Choso {
             if (guard.broken()) {
                 MoveSound.release(level, voice[0]);
                 SubCommon.cutPose(caster, "choso.");
+                if (fired[0] < 0) {
+                    ChosoNet.corta(level, caster, ChosoNet.PERFURANTE);
+                }
                 SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
                 SubNet.send(level, SubNet.BLOOD_SWEEP, id, hands, Vec3.ZERO, 0, 0, 1);
                 return true;
@@ -173,10 +178,11 @@ public final class Choso {
                 // Stark 2026-11-26: a continuous jet a while longer, steered with the aim (was 3 to 14 ticks, a shot):
                 // now 0.75 s tapped up to 2 s fully charged.
                 pour[0] = 15 + Math.round(25 * k[0]);
+                ChosoNet.cena(level, caster, ChosoNet.PERFURANTE, 1, hands, caster.getLookAngle(), pour[0], k[0]);
                 SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
                 SubCommon.pose(caster, "choso.jato");
                 SubCommon.busy(caster, pour[0] + 4);
-                DbCommon.screen(level, hands, 29);
+                ChosoNet.velho(() -> DbCommon.screen(level, hands, 29));
                 MoveSound.release(level, voice[0]);
                 voice[0] = MoveSound.held(level, hands, ModSounds.CHOSO_SAN_JATO, 1);
             }
@@ -196,7 +202,7 @@ public final class Choso {
                     // Still in the jet: a light pressure every half second (no new stun, so it can't lock forever).
                     if (t % 10 == 0) {
                         Combat.hurtMagic(caster, e, 1.5f + 1.5f * k[0]);
-                        SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(e), dir, 0.5f, 0, 0);
+                        SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(e), dir, 0.5f, ChosoNet.PRESSAO, 0);
                     }
                     continue;
                 }
@@ -206,7 +212,7 @@ public final class Choso {
                 Combat.hurtMagic(caster, e, dmg);
                 Stun.apply(e, 10 + (int) (16 * k[0]));
                 Combat.push(e, dir, 0.4 + 0.5 * k[0], 0.1);
-                SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(e), dir, 0.8f + 0.5f * k[0], 0, 0);
+                SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(e), dir, 0.8f + 0.5f * k[0], ChosoNet.VARA, 0);
                 pool(caster, level, e.position());
             }
             if (t % 3 == 0) {
@@ -237,6 +243,7 @@ public final class Choso {
         SubCommon.pose(caster, "choso.nova");
         SubCommon.busy(caster, 8);
         DbCommon.cooldown(caster, 1, 12);
+        ChosoNet.cena(level, caster, ChosoNet.SUPERNOVA, 0, caster.position(), caster.getLookAngle(), 0, 0);
         MoveSound.own(level, caster.position(), ModSounds.CHOSO_NOVA_NASCE);
         Tasks.add(age -> {
             long[] o = ORBS.get(caster.getUUID());
@@ -278,22 +285,25 @@ public final class Choso {
         int mask = (int) o[0];
         int count = Integer.bitCount(mask);
         Vec3 c = Combat.center(caster);
+        ChosoNet.cena(level, caster, ChosoNet.SUPERNOVA, 2, c, Vec3.ZERO, mask, angle(age));
         SubNet.send(level, SubNet.BLOOD_ORBS, caster.getId(), c, Vec3.ZERO, 0, 0, 1);
-        SubNet.send(level, SubNet.SUPERNOVA_BURST, 0, c, Vec3.ZERO, mask, angle(age), 0);
-        DbCommon.screen(level, c, 30);
+        ChosoNet.velho(() -> {
+            SubNet.send(level, SubNet.SUPERNOVA_BURST, 0, c, Vec3.ZERO, mask, angle(age), 0);
+            DbCommon.screen(level, c, 30);
+        });
         SubCommon.pose(caster, "choso.estoura");
         for (LivingEntity t : Combat.inRadius(level, c, 4.5, caster)) {
             Combat.hurtMagic(caster, t, 3.6f * count);
             Stun.apply(t, 10 + 3 * count);
             Combat.pushFrom(t, c, 0.6 + 0.1 * count, 0.3);
-            SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(t), Combat.center(t).subtract(c), 0.9f, 0, 0);
+            SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(t), Combat.center(t).subtract(c), 0.9f, ChosoNet.ESTOURO, 0);
             pool(caster, level, t.position());
         }
         MoveSound.loose(level, c, ModSounds.CHOSO_NOVA_ESTOURA);
         DbCommon.cooldown(caster, 1, 360);
         // The pools near by are orbs too: they burst into needles.
         for (Pool p : takePools(caster, level, c, 14)) {
-            poolBurst(caster, level, p, 2.4f * Math.max(2, count));
+            poolBurst(caster, level, p, 2.4f * Math.max(2, count), false);
         }
     }
 
@@ -306,7 +316,8 @@ public final class Choso {
         int i = Long.numberOfTrailingZeros(o[0]);
         o[0] &= ~(1L << i);
         Vec3 at = orbAt(target, i, level.getGameTime() - o[1]);
-        SubNet.send(level, SubNet.ORB_POP, 0, at, Vec3.ZERO, 0, 0, 0);
+        ChosoNet.velho(() -> SubNet.send(level, SubNet.ORB_POP, 0, at, Vec3.ZERO, 0, 0, 0));
+        ChosoNet.cena(level, target, ChosoNet.SUPERNOVA, 1, at, Vec3.ZERO, i, 0);
         MoveSound.loose(level, at, ModSounds.CHOSO_NOVA_ORBE);
         return true;
     }
@@ -332,6 +343,7 @@ public final class Choso {
         double[] out = {0};
         int[] bound = {-1};
         int hold = target != null ? JjCommon.control(caster, target, 50) : 0;
+        ChosoNet.cena(level, caster, ChosoNet.AMARRA, 0, caster.position(), caster.getLookAngle(), id, target != null ? target.getId() : -1);
         Tasks.add(age -> {
             Vec3 hand = DbCommon.hand(caster);
             if (guard.broken() || (target != null && !target.isAlive())) {
@@ -372,6 +384,7 @@ public final class Choso {
                 PowerLogic.seal(target, hold);
                 Stun.apply(target, Math.min(hold, 20));
                 BOUND.put(caster.getUUID(), target);
+                ChosoNet.cena(level, caster, ChosoNet.AMARRA, 1, target.position(), Vec3.ZERO, target.getId(), 0);
                 MoveSound.loose(level, target.position(), ModSounds.CHOSO_LACO_PRENDE);
                 SubCommon.warn(caster, "choso.rope_bound");
                 return false;
@@ -407,6 +420,7 @@ public final class Choso {
         Vec3[] at = {from};
         Freeze.free(target);
         JjCommon.carry(target, 7, at);
+        ChosoNet.cena(level, caster, ChosoNet.AMARRA, 2, feet, Vec3.ZERO, id, target.getId());
         MoveSound.own(level, from, ModSounds.CHOSO_LACO_PUXA);
         Tasks.add(age -> {
             Vec3 hand = DbCommon.hand(caster);
@@ -427,9 +441,12 @@ public final class Choso {
             Stun.apply(target, 10);
             target.setDeltaMovement(0, -0.6, 0);
             target.hurtMarked = true;
-            DbCommon.screen(level, c, 31);
-            SubNet.send(level, SubNet.BLOOD_SPLASH, 0, c, new Vec3(0, -1, 0), 1.2f, 0, 0);
-            SubNet.send(level, SubNet.CRACKS, 0, SubCommon.ground(level, feet), Vec3.ZERO, 1.6f, 5, cracks(level));
+            ChosoNet.cena(level, caster, ChosoNet.AMARRA, 3, SubCommon.ground(level, feet), Vec3.ZERO, 0, 0);
+            ChosoNet.velho(() -> {
+                DbCommon.screen(level, c, 31);
+                SubNet.send(level, SubNet.BLOOD_SPLASH, 0, c, new Vec3(0, -1, 0), 1.2f, 0, 0);
+                SubNet.send(level, SubNet.CRACKS, 0, SubCommon.ground(level, feet), Vec3.ZERO, 1.6f, 5, cracks(level));
+            });
             pool(caster, level, target.position());
             MoveSound.loose(level, c, ModSounds.CHOSO_LACO_BATE);
             return true;
@@ -450,8 +467,9 @@ public final class Choso {
         Freeze.holdLookFree(caster, charge + sweep);
         // Not crushed while he charges: his blood hardens round him.
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, charge + sweep, 2, false, false));
+        ChosoNet.cena(level, caster, ChosoNet.MAXIMO, 0, caster.position(), caster.getLookAngle(), id, 0);
         SubNet.send(level, SubNet.SCALE, caster.getId(), caster.position(), Vec3.ZERO, charge + sweep + 20, 0, 0);
-        DbCommon.screen(level, Combat.center(caster), 29);
+        ChosoNet.velho(() -> DbCommon.screen(level, Combat.center(caster), 29));
         MoveSound.own(level, caster.position(), ModSounds.CHOSO_MAX_CARGA);
         float[] aim = {0, 0};
         Set<Integer> hit = new HashSet<>();
@@ -460,6 +478,7 @@ public final class Choso {
             Vec3 hands = DbCommon.hands(caster);
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "choso.");
+                ChosoNet.corta(level, caster, ChosoNet.MAXIMO);
                 SubNet.send(level, SubNet.MAX_CHARGE, caster.getId(), hands, Vec3.ZERO, 0, 0, 1);
                 SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
                 SubNet.send(level, SubNet.BLOOD_SWEEP, id, hands, Vec3.ZERO, 0, 0, 1);
@@ -479,7 +498,7 @@ public final class Choso {
                 SubNet.send(level, SubNet.MAX_CHARGE, caster.getId(), hands, Vec3.ZERO, 1, 0, 1);
                 SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
                 SubCommon.pose(caster, "choso.maximo");
-                DbCommon.screen(level, hands, 30);
+                ChosoNet.velho(() -> DbCommon.screen(level, hands, 30));
                 aim[0] = caster.getYRot();
                 aim[1] = Mth.clamp(caster.getXRot(), -30, 20);
                 LivingEntity target = caster instanceof Player ? null : JjCommon.target(caster, len);
@@ -488,6 +507,7 @@ public final class Choso {
                     aim[0] = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
                     aim[1] = 0;
                 }
+                ChosoNet.cena(level, caster, ChosoNet.MAXIMO, 1, hands, Vec3.directionFromRotation(aim[1], aim[0]), aim[0], aim[1]);
                 MoveSound.own(level, hands, ModSounds.CHOSO_MAX_JATO);
             }
             if (t <= sweep) {
@@ -510,7 +530,7 @@ public final class Choso {
                     Combat.hurtMagic(caster, e, 34);
                     Stun.apply(e, JjCommon.isBoss(e) ? 52 : 30);
                     Combat.push(e, dir, 1.4, 0.4);
-                    SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(e), dir, 1.5f, 0, 0);
+                    SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(e), dir, 1.5f, ChosoNet.RASGA, 0);
                     pool(caster, level, e.position());
                 }
                 if (t % 4 == 0) {
@@ -576,7 +596,7 @@ public final class Choso {
         }
         if (!done.isEmpty()) {
             Vec3 mid = done.get(done.size() / 2);
-            DbCommon.screen(level, mid, 30);
+            ChosoNet.velho(() -> DbCommon.screen(level, mid, 30));
             MoveSound.loose(level, mid, ModSounds.CHOSO_MAX_ESPINHOS);
         }
     }
@@ -591,6 +611,7 @@ public final class Choso {
         int windup = 7;
         SubCommon.pose(caster, "choso.meteoro");
         SubCommon.busy(caster, windup + 4);
+        ChosoNet.cena(level, caster, ChosoNet.METEORITO, 0, caster.position(), goal[0].subtract(caster.position()), id, 0);
         MoveSound.own(level, caster.position(), ModSounds.CHOSO_MET_MOLDA);
         Vec3[] from = {null};
         int[] flight = {0};
@@ -611,6 +632,7 @@ public final class Choso {
                 double dist = from[0].distanceTo(goal[0]);
                 flight[0] = 10 + (int) (dist * 0.55);
                 peak[0] = 2.5 + dist * 0.18;
+                ChosoNet.cena(level, caster, ChosoNet.METEORITO, 1, from[0], goal[0].subtract(from[0]), flight[0], (float) peak[0]);
                 // Clash de poderes (Stark 2026-11-21): a beam or a ball can stop it in the air; a hakaizinho erases it.
                 ball[0] = Destructible.trackClash(level, caster, from[0], 0.7,
                         () -> SubNet.send(level, SubNet.METEOR, id, ball[0].pos(), Vec3.ZERO, 0.7f, 0, 1))
@@ -630,7 +652,11 @@ public final class Choso {
             }
             Vec3 p = from[0].lerp(goal[0], Math.min(1, u)).add(0, 4 * peak[0] * u * (1 - u), 0);
             ball[0].move(p);
-            SubNet.send(level, SubNet.METEOR, id, p, Vec3.ZERO, 0.7f, 0, u >= 1 ? 1 : 0);
+            // (dir, that the old look doesn't read: where it is going now)
+            if (u >= 1) {
+                ChosoNet.cena(level, caster, ChosoNet.METEORITO, 2, goal[0], Vec3.ZERO, BlockRules.canBreak(level) ? 1 : 0, 0);
+            }
+            SubNet.send(level, SubNet.METEOR, id, p, goal[0].subtract(from[0]), 0.7f, 0, u >= 1 ? 1 : 0);
             if (u < 1) {
                 return false;
             }
@@ -650,16 +676,18 @@ public final class Choso {
 
     private static void crash(LivingEntity caster, ServerLevel level, Vec3 at) {
         JjCommon.crater(level, at, 2.4, 1.3, 14);
-        DbCommon.screen(level, at, 30);
-        SubNet.send(level, SubNet.CRACKS, 0, at, Vec3.ZERO, 2.6f, 8, cracks(level));
-        SubNet.send(level, SubNet.BLOOD_SPLASH, 0, at.add(0, 0.4, 0), new Vec3(0, 1, 0), 1.6f, 0, 0);
-        // Stark 2026-11-26: "só some". The ball shatters: blood thrown out all round, dust, and a pool stays where it fell.
-        for (int i = 0; i < 6; i++) {
-            double a = i / 6.0 * Math.PI * 2;
-            SubNet.send(level, SubNet.BLOOD_SPLASH, 0, at.add(Math.cos(a) * 0.6, 0.5, Math.sin(a) * 0.6),
-                    new Vec3(Math.cos(a), 0.7, Math.sin(a)).normalize(), 1.2f, 0, 0);
-        }
-        SubNet.send(level, SubNet.DUST, 0, at, Vec3.ZERO, 2.2f, 0, 0);
+        ChosoNet.velho(() -> {
+            DbCommon.screen(level, at, 30);
+            SubNet.send(level, SubNet.CRACKS, 0, at, Vec3.ZERO, 2.6f, 8, cracks(level));
+            SubNet.send(level, SubNet.BLOOD_SPLASH, 0, at.add(0, 0.4, 0), new Vec3(0, 1, 0), 1.6f, 0, 0);
+            // Stark 2026-11-26: "só some". The ball shatters: blood thrown out all round, dust, and a pool stays where it fell.
+            for (int i = 0; i < 6; i++) {
+                double a = i / 6.0 * Math.PI * 2;
+                SubNet.send(level, SubNet.BLOOD_SPLASH, 0, at.add(Math.cos(a) * 0.6, 0.5, Math.sin(a) * 0.6),
+                        new Vec3(Math.cos(a), 0.7, Math.sin(a)).normalize(), 1.2f, 0, 0);
+            }
+            SubNet.send(level, SubNet.DUST, 0, at, Vec3.ZERO, 2.2f, 0, 0);
+        });
         for (LivingEntity e : Combat.inRadius(level, at.add(0, 0.8, 0), 3, caster)) {
             Combat.hurtMagic(caster, e, 16);
             Stun.apply(e, 25);
@@ -668,7 +696,7 @@ public final class Choso {
         MoveSound.loose(level, at, ModSounds.CHOSO_MET_CAI);
         // On a pool: the pool bursts into needles.
         for (Pool p : takePools(caster, level, at, 3)) {
-            poolBurst(caster, level, p, 10);
+            poolBurst(caster, level, p, 10, true);
         }
         pool(caster, level, at);
     }

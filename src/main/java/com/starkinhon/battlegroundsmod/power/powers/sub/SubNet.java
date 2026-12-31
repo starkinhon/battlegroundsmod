@@ -509,14 +509,14 @@ public final class SubNet {
 
     // ---- Bleach remake (client/fx/BleachFx: the approved pages forja/bleach, timelines run on the client) ----
     public static final int BL_FIRST = 280;
-    // Rukia's Tsukishiro: the circle at pos (ground), a = radius; the column rises 0.4 s later.
+    // Rukia's Tsukishiro: the circle at pos (ground), a = radius, b = Rukia; the column rises 0.4 s later.
     public static final int BL_TSUKI = 280;
     // Rukia's Hakuren: pos = her feet, dir = where she faces.
     public static final int BL_HAKUREN = 281;
     // Rukia's Shirafune: id = Rukia, pos = the blade's base, dir = the lance's way, a = where it stops, b = 0 pierced
     // someone there, 1 stuck in the ground there (the stake, 8 s), 2 nothing in reach.
     public static final int BL_SHIRAFUNE = 282;
-    // Rukia's Rikujokoro on id (pos = its feet).
+    // Rukia's Rikujokoro on id (pos = its feet), a = Rukia.
     public static final int BL_RIKU = 283;
     // Rukia's Soren Sokatsui: id = Rukia; c = 0 the chant starts, 1 fired at pos (the target), -1 called off.
     public static final int BL_SOREN = 284;
@@ -620,9 +620,13 @@ public final class SubNet {
 
     // What an effect of nobody's (id 0) carries instead while it is being sent (FzNet.velho); 0 = nothing.
     public static int selo;
+    // While on, an old effect that needs its own id (a stream, somebody's aura) goes out marked too, by its kind: the client drops it
+    // when the new look draws the move (ClientHooks.subFx).
+    public static boolean antigo;
+    public static final int ANTIGO = 100000;
 
     public static void send(ServerLevel level, int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
-        ModPayloads.SubFx payload = new ModPayloads.SubFx(kind, id == 0 ? selo : id, pos, dir, a, b, c);
+        ModPayloads.SubFx payload = new ModPayloads.SubFx(antigo && id != 0 ? kind + ANTIGO : kind, id == 0 ? selo : id, pos, dir, a, b, c);
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(pos) < VIEW_DISTANCE * VIEW_DISTANCE) {
                 PacketDistributor.sendToPlayer(player, payload);
