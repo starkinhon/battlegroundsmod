@@ -240,8 +240,12 @@ def esgoto():
     PT = 38; sx, sz = ((X / PT) % 1 - .5) * 2, ((Z / PT) % 1 - .5) * 2; half = 1 / PT * 5; s = lambda q: np.sqrt(np.clip(1 - np.abs(q) ** 2.2, 0, 1)); bx, bz = 36 + 17 * s(sx), 36 + 17 * s(sz)
     # columns stand where both sx and sz are +-1, that is on whole multiples of PT; the middle one is left out
     ceil = np.maximum(bx, bz); mid = np.hypot(X, Z) < 40; ceil = np.where(mid, np.maximum(ceil, 53), ceil); rib = (np.abs(np.abs(sx) - np.abs(sz)) < .10) | (np.abs(sx) > .90) | (np.abs(sz) > .90) | mid & (np.abs(np.hypot(X, Z) - 38) < 1.6)
+    for i in range(-4, 5):                                                                       # where no column stands no point of the vault hangs either
+        for j in range(-4, 5):
+            q = math.hypot(i * PT, j * PT)
+            if 20 < q < 175 and (q > WALL - 12 or abs(q - 127) < 11 or abs(q - R) < 6): e = np.hypot(X - i * PT, Z - j * PT); ceil = np.maximum(ceil, 51 - np.clip(e - 16, 0, 6) * 3); rib = rib & (e > 19)
     y = np.arange(0, 64); C = np.floor(ceil)[:, None, :]; Yb = y[None, :, None]; sl = slice(-g.lo[1], -g.lo[1] + 64); A = g.a[:, sl, :]; inn = (r < WALL + 3)[:, None, :]; w3 = fbm(L.xs, y + .5, L.xs, 9, 2, 9421)
-    brick = np.where(w3 > .34, I('mossy_stone_bricks'), np.where(w3 < -.40, I('cracked_stone_bricks'), I('stone_bricks')))
+    brick = np.where(w3 > .42, I('mossy_stone_bricks'), np.where(w3 < -.62, I('cracked_stone_bricks'), I('stone_bricks')))
     up_ = np.floor(ceil); Cm = up_.copy(); [np.maximum(Cm, np.roll(up_, w_, ax_), out=Cm) for ax_ in (0, 1) for w_ in (1, -1)]; shell = inn & (Yb >= C) & (Yb < Cm[:, None, :] + 4); A[shell] = np.where(rib[:, None, :] & (Yb < C + 1), I('bricks'), brick)[shell]
     tr = np.hypot(off[:, None, :], Yb - 6); wallm = ((r >= WALL) & (r < WALL + 4))[:, None, :] & (Yb > 0) & (Yb < Cm[:, None, :] + 4); mouth = (off[:, None, :] < TUN + 9) & (tr < TUN); wallm &= ~mouth
     arch = (tr < TUN + 2.2); band = (Yb % 12 == 3); A[wallm] = np.where(arch | band, I('bricks'), brick)[wallm]
@@ -278,7 +282,7 @@ def esgoto():
     for i in range(9): x = int(rng.integers(-14, 14)); g.box(x, 2, z + 2, x + 1, 2 + int(rng.integers(0, 3)), z + 2, ('red_terracotta', 'blue_terracotta', 'yellow_terracotta', 'green_terracotta')[i % 4])
     g.box(8, 2, z - 3, 14, 7, z - 2, 'bookshelf'); g.box(9, 2, z, 12, 3, z + 1, 'red_wool'); g.box(9, 4, z - 1, 12, 5, z - 1, 'red_wool'); g.box(-14, 2, z - 1, -14, 6, z - 1, 'iron_block'); g.box(-15, 7, z - 2, -13, 8, z, 'ochre_froglight[axis=y]')
     inside = lambda x, z: bool(room[x + EXT, z + EXT])
-    lamps(g, lambda x, z: math.hypot(x, z) < 118, [(7, 2), (9, 11), (9, 21), (9, 31), (9, 41)], 14); lamps(g, lambda x, z: math.hypot(x, z) >= 118 and inside(x, z), [(8, 4), (9, 15), (9, 26), (9, 34)], 13)
+    lamps(g, lambda x, z: math.hypot(x, z) < 118, [(7, 2), (9, 11), (9, 21), (9, 31), (9, 40), (9, 48)], 14); lamps(g, lambda x, z: math.hypot(x, z) >= 118 and inside(x, z), [(8, 4), (9, 15), (9, 26), (9, 34), (9, 45)], 13)
     return closed(L, universo='jujutsu', personagem='Nanami', lugar='Esgoto', nome='Esgoto do Mahito',
                   canon='O esgoto onde o Mahito se esconde e o Nanami vai atrás dele: as abóbadas de tijolo sobre as colunas, o canal, as bocas dos túneis e o canto com a rede e os livros.',
                   altura=50, ceu=['#0b1210', '#16221f'], neblina=[70, 260], luz=[.86, .97, .90], camLado=[60, 24, 66], camCima=[.5, 118, 80])
@@ -303,15 +307,18 @@ def estacao():
     for i in range(-3, 4):
         for j in range(-4, 5):
             x, z = i * 36, j * 36; q = math.hypot(x, z)
-            if q < 20 or abs(q - R) < 6: continue
+            if q < 20 or abs(q - R) < 6 or abs(z) > 125 and abs(x) < 50: continue
             g.fill((x - 5, 1, z - 5), (x + 5, H - 1, z + 5), lambda X, Y, Z: np.hypot(X - x, Z - z) < 3.3 + .9 * (Y < 2) + .9 * (Y > H - 4), lambda X, Y, Z, ax: np.where((flo(Y) == 1) | (flo(Y) == 20), I('brown_concrete'), np.where(flo(Y) % 4 == 0, I('white_concrete'), I('quartz_bricks')))); n += 1
             for s in (-1, 1): b = z + (3 if s > 0 else -4); g.box(x - 2, 4, b, x + 1, 13, b, 'black_concrete'); g.box(x - 1, 5, b + (s if 0 else 0), x, 12, b, ('sea_lantern', 'pearlescent_froglight[axis=y]', 'ochre_froglight[axis=y]')[(i + j + s) % 3])
-    def sign(x, z, w, c1='blue_concrete'):                                                       # hung from the ceiling, writing in white strokes
-        [g.box(x + a, 26, z, x + a, H - 1, z, 'iron_block') for a in (-w + 2, w - 2)]; g.box(x - w, 21, z, x + w, 25, z, 'black_concrete'); g.box(x - w + 1, 22, z - 1, x - w + 3, 24, z + 1, c1)
-        for a in range(-w + 6, w - 1):
-            for yy in (22, 23, 24):
-                if rng.random() < .55 and a % 5: g.box(x + a, yy, z - 1, x + a, yy, z + 1, 'sea_lantern')
-        g.box(x - w, 21, z, x + w, 21, z, 'yellow_concrete')
+    FONT = dict(S='777 700 777 007 777'.replace('7', '1'), H='101 101 111 101 101', I='1 1 1 1 1', B='110 101 110 101 110', U='101 101 101 101 111', Y='101 101 010 010 010', A='010 101 111 101 101', E='111 100 110 100 111', X='101 101 010 101 101', T='111 010 010 010 010')
+    def sign(x, z, w, c1='blue_concrete'):                                                       # hung from the ceiling, the name lit and readable from both sides
+        [g.box(x + a, 28, z, x + a, H - 1, z, 'iron_block') for a in (-w + 2, w - 2)]; g.box(x - w, 21, z, x + w, 27, z, 'black_concrete'); g.box(x - w, 21, z, x + w, 21, z, 'yellow_concrete')
+        word = 'SHIBUYA' if w > 14 else 'EXIT'; rows = ['0'.join(FONT[c].split()[r] for c in word) for r in range(5)]; n = len(rows[0])
+        for s in (-1, 1):
+            u = lambda a: x + s * a; q = sorted((u(-w + 1), u(-w + 3))); g.box(q[0], 23, z + s, q[1], 25, z + s, c1); a0 = -w + 5 + (2 * w - 5 - n) // 2
+            for r, row in enumerate(rows):
+                for i, c in enumerate(row):
+                    if c == '1': g.box(u(a0 + i), 26 - r, z + s, u(a0 + i), 26 - r, z + s, 'sea_lantern')
     for x, z, w, k in ((-18, -54, 13, 'brown_concrete'), (18, 54, 13, 'yellow_concrete'), (-54, 18, 12, 'brown_concrete'), (54, -18, 12, 'lime_concrete'), (0, -126, 16, 'yellow_concrete'), (0, 126, 16, 'brown_concrete')): sign(x, z, w, k)
     # what stands on the floor: gates, machines, kiosks, benches
     def gates(x, z, n):
@@ -331,14 +338,14 @@ def estacao():
             g.box(a + 1, 12, z - 19, b - 1, 12, z + 19, 'sea_lantern'); q = s * 123; g.box(q, 3, z - 20, q, 3, z + 20, 'brown_concrete'); g.box(q, 10, z - 20, q, 10, z + 20, 'brown_concrete'); g.box(a + 1, 1, z - 19, b - 1, 1, z + 19, 'blue_terracotta')
             g.box(s * 133, 1, z - 18, s * 132, 3, z + 18, 'red_wool')
             for k in (-15, -5, 5, 15): g.box(q, 1, z + k - 2, q, 8, z + k + 1, None if (k + c_) % 3 else 'light_gray_concrete')
-            for k in (-10, 0, 10): g.box(q, 5, z + k - 1, q, 8, z + k, 'light_blue_stained_glass')
+            for k in (-10, 0, 10): g.box(q, 5, z + k - 3, q, 8, z + k + 2, 'light_blue_stained_glass')
     # the two ends: broad stairs up to the street between the escalators
     for s in (-1, 1):
         for k in range(22): a, b = sorted((s * (130 + k), s * 157)); g.box(-30, 1 + k, a, 30, 1 + k, b, 'polished_andesite' if k % 2 else 'smooth_stone')
         for x in (-31, -11, 10, 30): [g.box(x, 2 + k, s * (130 + k), x + 1, 5 + k, s * (130 + k), 'gray_concrete' if abs(x) > 20 else 'iron_block') for k in range(22)]
         for x0 in (-112, 40): a, b = sorted((s * 146, s * 157)); g.box(x0, 1, a, x0 + 70, 18, b, 'light_gray_concrete'); [(g.box(x0 + 3 + k * 17, 2, s * 146, x0 + 15 + k * 17, 12, s * 146, 'ochre_froglight[axis=y]' if (k + x0) % 3 else 'gray_concrete'), g.box(x0 + 3 + k * 17, 13, s * 145, x0 + 15 + k * 17, 15, s * 145, ('red_concrete', 'cyan_concrete', 'orange_concrete', 'green_concrete')[k % 4])) for k in range(4)]
     inside = lambda x, z: abs(x) < WX and abs(z) < WZ
-    lamps(g, lambda x, z: inside(x, z), [(7, 2), (12, 14), (12, 27)], 14)
+    lamps(g, lambda x, z: inside(x, z), [(7, 2), (12, 14), (12, 27)], 14); lamps(g, lambda x, z: inside(x, z) and abs(z) > 122 and abs(x) < 34, [(6, y_) for y_ in (6, 11, 17, 22, 27)], 14)
     return closed(L, universo='jujutsu', personagem='Choso', lugar='Estação de Shibuya', nome='Estação de Shibuya, subsolo',
                   canon='O subsolo da estação de Shibuya, onde o Choso espera o Itadori: as colunas com cartaz aceso, as catracas, as máquinas, as placas no teto e os trens parados dos dois lados.',
                   altura=31, ceu=['#0c0d12', '#23262c'], neblina=[110, 340], luz=[.95, 1, 1], camLado=[66, 22, 60], camCima=[.5, 112, 84])
@@ -420,7 +427,7 @@ def kyoto():
     for k in range(HY): g.box(-SW, 1, -119 - k * 2, SW, 1 + k, -153, 'smooth_stone' if k % 2 else 'polished_andesite') if 0 else g.box(-SW, 1 + k, -153, SW, 1 + k, -118 - k * 2, 'smooth_stone' if k % 3 else 'polished_andesite')
     for s in (-1, 1):
         for k in range(HY + 1): g.box(s * (SW + 1), 1, -118 - k * 2, s * (SW + 4), 3 + k, -119 - k * 2, 'stone_bricks')
-        g.box(s * (SW + 1), 1, -153, s * 104, HY, -151, 'stone_bricks'); g.box(s * (SW + 4), HY + 1, -152, s * 104, HY + 2, -152, 'smooth_stone'); lantern(g, s * (SW + 3) - (s > 0), 4, -116, 1)
+        g.box(s * (SW + 1), 1, -153, s * 104, HY, -151, 'stone_bricks'); g.box(s * (SW + 4), HY + 1, -152, s * 104, HY + 2, -152, 'smooth_stone'); lantern(g, s * (SW + 2), 1, -114, 1)
     hall(L, 0, -178, 58, 14, 15, y=HY, base=2, tiers=2, wood='mangrove', open_front=3, over=7, walk=4)
     # galleries on both sides, the pagoda, the bell tower, the two-storey gate behind the player
     for s in (-1, 1):
