@@ -410,7 +410,8 @@ public final class NrFx {
         }
         boolean novo = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza();
         for (Fx f : TRACKED.values()) {
-            if (novo && (com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.daCena(f.kind) || f.kind == SubNet.EYES && (int) f.b == 0)) {
+            if (novo && (com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.daCena(f.kind) || com.starkinhon.battlegroundsmod.power.powers.sub.nr.ShikaNet.daCena(f.kind)
+                    || f.kind == SubNet.TAG && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.papel(f.id, f.pos) || f.kind == SubNet.EYES && (int) f.b == 0)) {
                 continue;
             }
             float age = (float) (now - f.born);
