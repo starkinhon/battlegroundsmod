@@ -16,7 +16,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -393,13 +392,6 @@ public final class Combat {
         com.starkinhon.battlegroundsmod.power.powers.opm.Opm.own(player);
         // their own move, not a throw: it breaks nothing (Hurl)
         Hurl.own(player);
-    }
-
-    // Breaks blocks only under mobGriefing and soulsBlockDestruction (BlockRules). The caster is never hurt by their
-    // own explosion.
-    public static void explode(ServerPlayer player, Vec3 pos, float power) {
-        Level.ExplosionInteraction blocks = BlockRules.canBreak(player.level()) ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE;
-        player.serverLevel().explode(player, pos.x, pos.y, pos.z, power, blocks);
     }
 
     public static boolean canStandAt(ServerPlayer player, Vec3 feet) {

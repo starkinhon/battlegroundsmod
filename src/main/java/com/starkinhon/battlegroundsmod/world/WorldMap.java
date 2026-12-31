@@ -86,10 +86,6 @@ public final class WorldMap {
         return r * width + c;
     }
 
-    public boolean inside(int x, int z) {
-        return index(x, z) >= 0;
-    }
-
     // Top solid block of the column.
     public int ground(int x, int z) {
         int i = index(x, z);

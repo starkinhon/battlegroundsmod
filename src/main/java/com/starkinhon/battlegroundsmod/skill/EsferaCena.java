@@ -153,7 +153,6 @@ public final class EsferaCena {
     // The whole body: moved (x right, y up, z ahead, blocks) and turned around its middle, 1 block over the feet
     // (guinada around the vertical, inclinar forward, rolar to its left; degrees).
     public record Raiz(double x, double y, double z, double guinada, double inclinar, double rolar) {
-        public static final Raiz ZERO = new Raiz(0, 0, 0, 0, 0, 0);
     }
 
     public record Corpo(SkillSpec.Pose pose, Raiz raiz, boolean visivel) {

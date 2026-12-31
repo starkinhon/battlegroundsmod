@@ -381,8 +381,6 @@ public final class ModEntities {
         return NARUTO_MOBS.get(id).get();
     }
 
-    public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.animal.naruto.NarutoMob>> NINJA_RENEGADO = NARUTO_MOBS.get("ninja_renegado");
-    public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.animal.naruto.NarutoMob>> NINJA_SOM = NARUTO_MOBS.get("ninja_som");
     public static final Supplier<EntityType<SoulMob>> ANBU_RAIZ = mob("anbu_raiz");
 
     // The Jujutsu biomes' curses (Stark 2026-11-14, preview tools/mobs/jjmobs approved: "porta"): one entity type per kind

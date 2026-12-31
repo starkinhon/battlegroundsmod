@@ -1208,11 +1208,6 @@ public final class ChallengeArenas {
         return session == null ? null : Vec3.atBottomCenterOf(session.center);
     }
 
-    static int x1Radius(X1.Match match) {
-        Session session = x1Session(match);
-        return session == null ? 0 : session.meta.raio();
-    }
-
     static Vec3 x1Spot(X1.Match match, int side) {
         Session session = x1Session(match);
         return session == null ? null : x1Spot(session, side);

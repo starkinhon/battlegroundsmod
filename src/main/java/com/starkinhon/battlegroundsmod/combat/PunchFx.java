@@ -51,10 +51,6 @@ public final class PunchFx {
         send(level, kind, entity.getId(), entity.position(), dir, color, a, (float) entity.getY());
     }
 
-    public static void swing(ServerLevel level, Vec3 pos, Vec3 dir, int color, float size) {
-        swing(level, pos, dir, color, size, 1);
-    }
-
     public static void swing(ServerLevel level, Vec3 pos, Vec3 dir, int color, float size, double scale) {
         send(level, SWING | sizeBits(scale), -1, pos, dir, color, size, 0);
     }

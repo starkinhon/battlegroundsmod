@@ -934,12 +934,6 @@ public final class X1 {
         return false;
     }
 
-    // The fight of the Gauntlet this one is in, or null.
-    static GauntletLuta gauntlet(Entity e) {
-        Match m = of(e);
-        return m == null ? null : m.luta;
-    }
-
     // Everyone in the scene of the Gauntlet asked to skip it.
     static void skip(ServerPlayer p) {
         Match m = MATCHES.get(p.getUUID());

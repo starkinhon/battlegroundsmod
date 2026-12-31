@@ -41,13 +41,6 @@ public final class Glide {
         push(entity, new Vec3(now.x * keep, now.y, now.z * keep));
     }
 
-    // One tick of moving on the ground towards spot: at most speed, and over the last stretch a share (CLOSE) of what is
-    // left, so they settle on it. Height is left to gravity (never rising more than 0.1). Returns the flat distance left
-    // before this tick's move.
-    public static double towards(LivingEntity entity, Vec3 spot, double speed) {
-        return towards(entity, spot, speed, CLOSE);
-    }
-
     // Same, closing this share of the gap each tick (higher settles sooner).
     public static double towards(LivingEntity entity, Vec3 spot, double speed, double share) {
         Vec3 gap = spot.subtract(entity.position());

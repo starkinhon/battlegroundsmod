@@ -398,12 +398,6 @@ public final class ExpArte {
         return CH + (v - CH) * zo + sy;
     }
 
-    private void atras(int c, float x, float y, float w, float h, float al) {
-        if (!frente) {
-            p.caixa(c, x, y, w, h, al);
-        }
-    }
-
     private void naFrente(int c, float x, float y, float w, float h, float al) {
         if (frente) {
             p.caixa(c, x, y, w, h, al);

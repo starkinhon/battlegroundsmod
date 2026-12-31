@@ -290,9 +290,4 @@ public final class X1Hud {
             a.toca("leque", -7, .95f);
         }
     }
-
-    public static void clear() {
-        somFase = 0;
-        GauntletHud.clear();
-    }
 }

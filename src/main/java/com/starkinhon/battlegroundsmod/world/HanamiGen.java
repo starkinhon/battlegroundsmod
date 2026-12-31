@@ -221,11 +221,6 @@ public final class HanamiGen {
                 (xx, yy, zz) -> yy >= y + r - 0.3 || hash3(xx, yy, zz, seed) < 0.3 ? MOSS : BARK);
     }
 
-    public static int heightAt(int x, int z, int seed) {
-        double big = valueNoise(x, z, seed, 90), mid = valueNoise(x, z, seed + 1, 30), sm = valueNoise(x, z, seed + 2, 9);
-        return floor(12 + (big - 0.5) * 18 + (mid - 0.5) * 8 + (sm - 0.5) * 2);
-    }
-
     // The ground: living grass with patches of moss.
     public static byte groundTop(int x, int z, int seed) {
         return valueNoise(x, z, seed + 40, 7) > 0.62 ? MOSS : GRASS;
@@ -395,12 +390,6 @@ public final class HanamiGen {
             bud(w, x, gy + rng.nextInt(1, 8), z);
         }
         return new Heart(cx, cz, gy, R, fx, fz, ey);
-    }
-
-    public static Heart heart(Vox w, int cx, int cz, IntBinaryOperator ground, int seed) {
-        heartClearing(w, cx, cz, ground, seed);
-        heartTrim(w, cx, cz, ground, seed, Integer.MIN_VALUE / 2, Integer.MIN_VALUE / 2, Integer.MAX_VALUE / 2, Integer.MAX_VALUE / 2);
-        return heartTree(w, cx, cz, ground, seed);
     }
 
     public static int topOf(Vox w, int x, int z, IntBinaryOperator ground) {

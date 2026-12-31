@@ -1520,10 +1520,6 @@ public class SoulBossAI extends Goal {
         return combo != null && combo.finisher() && !plan.isEmpty();
     }
 
-    public SoulBoss boss() {
-        return boss;
-    }
-
     public LivingEntity target() {
         return target;
     }

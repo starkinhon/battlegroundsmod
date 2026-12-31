@@ -151,11 +151,6 @@ public class JjMob extends NarutoMob {
         return "jj_kogane".equals(id());
     }
 
-    // a person or a cursed corpse: no ash
-    public boolean ashless() {
-        return "jj_abate".equals(id()) || "jj_boneco".equals(id());
-    }
-
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType type, @Nullable SpawnGroupData data) {
         SpawnGroupData out = super.finalizeSpawn(level, difficulty, type, data);
@@ -384,9 +379,5 @@ public class JjMob extends NarutoMob {
 
     public static net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder attributes(NarutoSpec.Spec s) {
         return NarutoMob.attributes(s);
-    }
-
-    static ServerLevel server(JjMob m) {
-        return (ServerLevel) m.level();
     }
 }
