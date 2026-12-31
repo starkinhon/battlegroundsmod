@@ -75,6 +75,14 @@ public final class UltCena {
     private static TextureTarget hdr, outro, segundo, base;
     // the volumes' own, one for each size they ask for (two acts of different sizes at once made it again twice per frame)
     private static final Map<Integer, TextureTarget> FUMACAS = new HashMap<>();
+    // Attacks of two people in the same place (Stark 2026-12-30: "meio q sao como agua e oleo, nao se misturam"): the smoke
+    // and fire of these volumes leave where they begin in nevoa, and the pieces drawn after them sink into it.
+    private static final java.util.Set<String> DEIXAM = java.util.Set.of("vol_esfera");
+    private static final Map<Integer, TextureTarget> FUNDAS = new HashMap<>();
+    private static TextureTarget nevoa, tras;
+    private static boolean temNevoa;
+    // off only while testing, to photograph the same moment both ways (Souls Dev, /devc par)
+    public static boolean mistura = true;
     private static final TextureTarget[] DESCE = new TextureTarget[NIVEIS], SOBE = new TextureTarget[NIVEIS];
     private static int alturas;
     private static UltAto alturasDe;
@@ -1719,6 +1727,7 @@ public final class UltCena {
 
     // Inside FxWorld's pass, over the finished world and under every other effect.
     public static void quadro(RenderLevelStageEvent event) {
+        temNevoa = false;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         long nano = System.nanoTime();
@@ -2344,16 +2353,21 @@ public final class UltCena {
             return;
         }
         int w = telaW / p, h = telaH / p;
-        TextureTarget fumaca = UltGl.fit(FUMACAS.get(p), w, h, false);
-        FUMACAS.put(p, fumaca);
-        if (onde != null) {
+        boolean deixa = mistura && DEIXAM.contains(shader) && LuaPele.active();
+        Map<Integer, TextureTarget> onde2 = deixa ? FUNDAS : FUMACAS;
+        TextureTarget fumaca = UltGl.fit(onde2.get(p), w, h, deixa);
+        onde2.put(p, fumaca);
+        if (onde != null || deixa) {
             fumaca.setClearColor(0, 0, 0, 0);
             fumaca.clear(Minecraft.ON_OSX);
         }
         fumaca.bindWrite(true);
         recorta(onde, w, h, 1);
         UltGl.texture("uProf", hdr.getDepthTextureId());
-        UltGl.screen(shader, x.v, own, false);
+        UltGl.screen(shader, x.v, own, false, deixa);
+        if (deixa) {
+            anota(fumaca, x.dono);
+        }
         hdr.bindWrite(true);
         recorta(onde, hdr.width, hdr.height, 4);
         UltGl.texture("uE", fumaca.getColorTextureId());
@@ -2361,6 +2375,45 @@ public final class UltCena {
         if (onde != null) {
             RenderSystem.disableScissor();
         }
+    }
+
+    // One more volume in nevoa: on each pixel the nearest one stays.
+    private static void anota(TextureTarget fumaca, int dono) {
+        RenderSystem.disableScissor();
+        nevoa = UltGl.fit(nevoa, fumaca.width, fumaca.height, true);
+        if (!temNevoa) {
+            nevoa.setClearColor(0, 0, 0, 0);
+            nevoa.clear(Minecraft.ON_OSX);
+            temNevoa = true;
+        }
+        nevoa.bindWrite(true);
+        UltGl.texture("uE", fumaca.getColorTextureId());
+        UltGl.texture("uProf", fumaca.getDepthTextureId());
+        UltGl.screen("nevoa", new Vals(), new Vals().set("uDono", quem(dono)), false, true, org.lwjgl.opengl.GL11.GL_LEQUAL);
+    }
+
+    // Whose it is, as a number a half float holds exactly.
+    static float quem(int dono) {
+        return dono < 0 ? 2047 : dono % 2000;
+    }
+
+    // For pieces about to be drawn: is there smoke for them to sink into this frame? Leaves in c what they ask (UltGl.NEVOA).
+    static boolean nevoa(Vals c, boolean copia) {
+        c.set("uNev", 0, 0, 1, 0);
+        if (!temNevoa || coberto || !mistura) {
+            return false;
+        }
+        c.set("uNev", 1, 0, 1, 0);
+        UltGl.texture("uNevoa", nevoa.getColorTextureId());
+        if (copia) {
+            RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+            tras = UltGl.fit(tras, main.width, main.height, false);
+            UltGl.copia(main, tras);
+            main.bindWrite(true);
+            UltGl.texture("uTela", tras.getColorTextureId());
+            c.mat("uNevI", new Matrix4f().set(c.all("projectionMatrix")).invert());
+        }
+        return true;
     }
 
     static void recorta(float[] onde, int w, int h, int folga) {

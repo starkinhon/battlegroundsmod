@@ -159,7 +159,7 @@ public final class LuaPele {
         }
         if (FxConfig.effectQuality() > 1) {
             for (double[] q : g.j.poeira) {
-                Tinta.depois(q[0], () -> Tinta.anel(g.base.world(new double[] {q[1], q[2], q[3]}), q[4], q[5], q[6]));
+                Tinta.depois(q[0], () -> Tinta.anel(g.base.world(new double[] {q[1], q[2], q[3]}), q[4], q[5], q[6], g.dono));
             }
         }
         Vec3 reto = new Vec3(g.base.fwd().x, 0, g.base.fwd().z);
@@ -523,8 +523,11 @@ public final class LuaPele {
         Matrix4f vista = new Matrix4f(RenderSystem.getModelViewMatrix());
         Vals c = new Vals().mat("projectionMatrix", new Matrix4f(RenderSystem.getProjectionMatrix())).set("uT", (float) (t % 1800));
         UltGl.begin();
+        boolean nevoa = UltCena.nevoa(c, true);
         try {
             for (Golpe g : GOLPES) {
+                // how many blocks in they are gone, and how much of them always shows
+                g.v.set("uNev", nevoa ? 1 : 0, UltCena.quem(g.dono), 2.2f, .13f);
                 desenha(g, Math.max(0, t - g.t0), cam, vista, c);
             }
         } catch (RuntimeException e) {
