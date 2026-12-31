@@ -10,11 +10,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 import com.starkinhon.battlegroundsmod.combat.Fx;
 
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,7 +29,9 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -36,11 +41,18 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 // The places of a drawn universe (Kame House, the Red Ribbon tower, Capsule Corp, Namekusei...) are built by code the
-// first time a player comes near, a few thousand blocks per tick so nothing freezes, and only once per world (saved).
+// first time a player comes near, a few thousand blocks per tick and only in chunks already there so nothing freezes, and only
+// once per world (saved).
 // Pads (Pad) take whoever stands on them for two seconds to the other end (the Earth to Namekusei and back).
 public final class MapPlaces {
     // A place: its center, how near a player must be to start building it, and how it is built from the map.
-    public record Place(String id, int x, int z, Function<WorldMap, Build> build, BiConsumer<ServerLevel, Build> done) {
+    // before: how far around the center the world must be there before the build is made (0: it does not look at the world).
+    // around: how far past the blocks placed "done" looks at the world.
+    // aside: the build is made of the world's noise alone, so another thread makes it (a village's ground is hundreds of ms of noise).
+    public record Place(String id, int x, int z, Function<WorldMap, Build> build, BiConsumer<ServerLevel, Build> done, int before, int around, boolean aside) {
+        public Place(String id, int x, int z, Function<WorldMap, Build> build, BiConsumer<ServerLevel, Build> done) {
+            this(id, x, z, build, done, 0, 0, false);
+        }
     }
 
     // Stand on (x, y, z) (the block under the feet) to go to "to".
@@ -55,12 +67,123 @@ public final class MapPlaces {
     private static final double TRIGGER = 150;
     private static final int BUDGET = 4000;
     private static final long TIME_BUDGET_NS = 15_000_000L;
+    private static final int COMING = 8, AHEAD = 6;
     private static final int PAD_TICKS = 40;
 
     private static final Map<String, List<Place>> PLACES = new HashMap<>();
     private static final Map<String, List<Pad>> PADS = new HashMap<>();
 
-    private record Job(ResourceKey<Level> level, Place place, Build build, int[] next) {
+    // A place being built. Its chunks are asked for with a ticket and it only touches the ones already there: a block read or set in a
+    // chunk still being generated held the whole server until it was done (Stark's PC, 2026-12-31: mobs and blocks frozen for up to 1.3 s
+    // flying to the Capsule Corp).
+    private static final class Job {
+        final ResourceKey<Level> level;
+        final Place place;
+        final LongOpenHashSet asked = new LongOpenHashSet();
+        CompletableFuture<Build> making;
+        Build build;
+        LongOpenHashSet around;
+        int next;
+
+        Job(ResourceKey<Level> level, Place place) {
+            this.level = level;
+            this.place = place;
+        }
+
+        // Asks for the chunks a few at a time, and only while the land around the players is keeping up: all at once they went ahead of the
+        // land in front of a player, who flew into nothing and held the server for it. True when they are all there.
+        boolean ask(ServerLevel in, LongOpenHashSet chunks) {
+            boolean all = true;
+            int coming = keepingUp(in) ? 0 : COMING;
+            for (long chunk : chunks) {
+                boolean there = there(in, chunk);
+                all &= there;
+                if (!there && asked.contains(chunk)) {
+                    coming++;
+                }
+            }
+            for (long chunk : chunks) {
+                if (!asked.contains(chunk) && (there(in, chunk) || coming++ < COMING)) {
+                    asked.add(chunk);
+                    in.getChunkSource().addRegionTicket(TICKET, new ChunkPos(chunk), 0, place.id());
+                }
+            }
+            return all;
+        }
+
+        void release(ServerLevel in) {
+            for (long chunk : asked) {
+                in.getChunkSource().removeRegionTicket(TICKET, new ChunkPos(chunk), 0, place.id());
+            }
+            asked.clear();
+        }
+
+        // The build made, once the world it looks at is there; false while it waits.
+        boolean made(ServerLevel in) {
+            if (build != null) {
+                return true;
+            }
+            if (place.before() > 0) {
+                LongOpenHashSet first = box(place.x() - place.before(), place.z() - place.before(), place.x() + place.before(), place.z() + place.before());
+                if (!ask(in, first)) {
+                    return false;
+                }
+            }
+            if (place.aside()) {
+                if (making == null) {
+                    making = CompletableFuture.supplyAsync(() -> place.build().apply(null), Util.backgroundExecutor());
+                }
+                if (!making.isDone()) {
+                    return false;
+                }
+            }
+            make(in);
+            return true;
+        }
+
+        void make(ServerLevel in) {
+            build = making != null ? making.join() : place.build().apply(in.getChunkSource().getGenerator() instanceof MapChunkGenerator ? map(in) : null);
+            build.known();
+            int x0 = place.x(), z0 = place.z(), x1 = x0, z1 = z0;
+            for (Build.Put put : build.puts) {
+                x0 = Math.min(x0, put.pos().getX());
+                z0 = Math.min(z0, put.pos().getZ());
+                x1 = Math.max(x1, put.pos().getX());
+                z1 = Math.max(z1, put.pos().getZ());
+            }
+            around = box(x0 - place.around(), z0 - place.around(), x1 + place.around(), z1 + place.around());
+        }
+    }
+
+    private static final TicketType<String> TICKET = TicketType.create("soulsbattlegrounds_place", String::compareTo);
+
+    private static LongOpenHashSet box(int x0, int z0, int x1, int z1) {
+        LongOpenHashSet chunks = new LongOpenHashSet();
+        for (int cx = x0 >> 4; cx <= x1 >> 4; cx++) {
+            for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
+                chunks.add(ChunkPos.asLong(cx, cz));
+            }
+        }
+        return chunks;
+    }
+
+    private static boolean keepingUp(ServerLevel level) {
+        int r = Math.min(AHEAD, level.getServer().getPlayerList().getViewDistance() - 1);
+        for (ServerPlayer player : level.players()) {
+            ChunkPos at = player.chunkPosition();
+            for (int i = -r; i <= r; i++) {
+                for (int k = -r; k <= r; k++) {
+                    if (!there(level, ChunkPos.asLong(at.x + i, at.z + k))) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    private static boolean there(ServerLevel level, long chunk) {
+        return level.getChunkSource().getChunkNow(ChunkPos.getX(chunk), ChunkPos.getZ(chunk)) != null;
     }
 
     private static final ArrayDeque<Job> QUEUE = new ArrayDeque<>();
@@ -177,7 +300,9 @@ public final class MapPlaces {
 
     // A place's build made again without placing anything (it comes out the same every time): StructureRegen.
     static Build buildOf(ServerLevel level, Place place) {
-        return place.build().apply(level.getChunkSource().getGenerator() instanceof MapChunkGenerator ? map(level) : null);
+        Build build = place.build().apply(level.getChunkSource().getGenerator() instanceof MapChunkGenerator ? map(level) : null);
+        build.known();
+        return build;
     }
 
     // Places whose build depends on the world as it is when built (the Valley of the End sits its statues on the
@@ -245,50 +370,94 @@ public final class MapPlaces {
         Job job = null;
         if (QUEUED.contains(key)) {
             for (Job queued : QUEUE) {
-                if (queued.place() == place && queued.level().equals(level.dimension())) {
+                if (queued.place.id().equals(place.id()) && queued.level.equals(level.dimension())) {
                     job = queued;
                 }
             }
         }
         if (job == null) {
-            Build build = place.build().apply(level.getChunkSource().getGenerator() instanceof MapChunkGenerator ? map(level) : null);
-            job = new Job(level.dimension(), place, build, new int[] {0});
+            job = new Job(level.dimension(), place);
             QUEUED.add(key);
             QUEUE.add(job);
+            if (data.pending.add(place.id())) {
+                data.setDirty();
+            }
+            if (!now) {
+                job.made(level);
+            }
         }
         if (now) {
-            while (job.next()[0] < job.build().puts.size()) {
-                put(level, job.build().puts.get(job.next()[0]++));
+            if (job.build == null) {
+                job.make(level);
             }
-            finish(level, job);
+            while (job.next < job.build.puts.size()) {
+                put(level, job.build.puts.get(job.next++));
+            }
             QUEUE.remove(job);
+            finish(level, job);
         }
     }
 
     private static void placeSome(MinecraftServer server) {
+        if (QUEUE.isEmpty()) {
+            return;
+        }
         long start = System.nanoTime();
-        int done = 0;
-        while (!QUEUE.isEmpty() && done < BUDGET && System.nanoTime() - start < TIME_BUDGET_NS) {
-            Job job = QUEUE.peek();
-            ServerLevel level = server.getLevel(job.level());
+        int done = 0, looked = 0;
+        List<Job> waiting = new ArrayList<>();
+        for (Job job : List.copyOf(QUEUE)) {
+            if (done >= BUDGET || System.nanoTime() - start >= TIME_BUDGET_NS) {
+                return;
+            }
+            ServerLevel level = server.getLevel(job.level);
             if (level == null) {
-                QUEUE.poll();
+                QUEUE.remove(job);
                 continue;
             }
-            List<Build.Put> puts = job.build().puts;
-            while (job.next()[0] < puts.size() && done < BUDGET) {
-                if (put(level, puts.get(job.next()[0]++))) {
+            // one whose chunks are still on their way lets the next ones go on, but not one beside it: they keep their order
+            if (besideAny(waiting, job)) {
+                continue;
+            }
+            if (!job.made(level)) {
+                waiting.add(job);
+                continue;
+            }
+            boolean all = job.ask(level, job.around);
+            List<Build.Put> puts = job.build.puts;
+            long last = Long.MIN_VALUE;
+            while (job.next < puts.size() && done < BUDGET) {
+                Build.Put put = puts.get(job.next);
+                long chunk = ChunkPos.asLong(put.pos());
+                if (chunk != last) {
+                    if (!Loaded.at(level, put.pos())) {
+                        break;
+                    }
+                    last = chunk;
+                }
+                job.next++;
+                if (put(level, put)) {
                     done++;
                 }
-                if ((done & 255) == 0 && System.nanoTime() - start > TIME_BUDGET_NS) {
+                if ((++looked & 255) == 0 && System.nanoTime() - start > TIME_BUDGET_NS) {
                     break;
                 }
             }
-            if (job.next()[0] >= puts.size()) {
-                QUEUE.poll();
+            if (all && job.next >= puts.size()) {
+                QUEUE.remove(job);
                 finish(level, job);
+            } else {
+                waiting.add(job);
             }
         }
+    }
+
+    private static boolean besideAny(List<Job> jobs, Job job) {
+        for (Job other : jobs) {
+            if (other.level.equals(job.level) && Math.hypot(other.place.x() - job.place.x(), other.place.z() - job.place.z()) < 250) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean put(ServerLevel level, Build.Put put) {
@@ -367,21 +536,22 @@ public final class MapPlaces {
     }
 
     private static void finish(ServerLevel level, Job job) {
-        QUEUED.remove(level.dimension().location() + "/" + job.place().id());
+        QUEUED.remove(level.dimension().location() + "/" + job.place.id());
         Data data = data(level);
-        if (data.built.add(job.place().id())) {
+        if (data.built.add(job.place.id()) | data.pending.remove(job.place.id())) {
             data.setDirty();
         }
-        StructureRegen.built(level, job.place().id(), job.build());
-        sweep(level, job.build());
-        if (job.place().done() != null) {
-            job.place().done().accept(level, job.build());
+        StructureRegen.built(level, job.place.id(), job.build);
+        sweep(level, job.build);
+        if (job.place.done() != null) {
+            job.place.done().accept(level, job.build);
         }
         // the loot of its chests and barrels (after done: an activity's own items go in first)
-        StructureLoot.fill(level, mapOf(level), job.place().id(), job.build(), false);
-        if (data.looted.add(job.place().id())) {
+        StructureLoot.fill(level, mapOf(level), job.place.id(), job.build, false);
+        if (data.looted.add(job.place.id())) {
             data.setDirty();
         }
+        job.release(level);
     }
 
     // Places built before they had loot (Stark's worlds, 2026-11-12): when a player comes near one, its build is made
@@ -402,7 +572,7 @@ public final class MapPlaces {
                 data.setDirty();
                 continue;
             }
-            Build build = place.build().apply(level.getChunkSource().getGenerator() instanceof MapChunkGenerator ? map(level) : null);
+            Build build = buildOf(level, place);
             if (!StructureLoot.loaded(level, build)) {
                 continue;
             }
@@ -419,6 +589,11 @@ public final class MapPlaces {
 
     public static boolean built(ServerLevel level, String id) {
         return data(level).built.contains(id);
+    }
+
+    // Whether the world was closed with this place half built.
+    static boolean pending(ServerLevel level, String id) {
+        return data(level).pending.contains(id);
     }
 
     private static Place place(String map, String id) {
@@ -496,6 +671,8 @@ public final class MapPlaces {
         final Set<String> built = new HashSet<>();
         // places whose chests and barrels already got their loot (StructureLoot), so it happens once
         final Set<String> looted = new HashSet<>();
+        // places started and not finished yet, so one cut by leaving the world is finished the next time
+        final Set<String> pending = new HashSet<>();
 
         static Data load(CompoundTag tag, HolderLookup.Provider registries) {
             Data data = new Data();
@@ -506,6 +683,10 @@ public final class MapPlaces {
             ListTag looted = tag.getList("looted", 8);
             for (int i = 0; i < looted.size(); i++) {
                 data.looted.add(looted.getString(i));
+            }
+            ListTag pending = tag.getList("pending", 8);
+            for (int i = 0; i < pending.size(); i++) {
+                data.pending.add(pending.getString(i));
             }
             return data;
         }
@@ -522,6 +703,11 @@ public final class MapPlaces {
                 looted.add(StringTag.valueOf(id));
             }
             tag.put("looted", looted);
+            ListTag pending = new ListTag();
+            for (String id : this.pending) {
+                pending.add(StringTag.valueOf(id));
+            }
+            tag.put("pending", pending);
             return tag;
         }
 

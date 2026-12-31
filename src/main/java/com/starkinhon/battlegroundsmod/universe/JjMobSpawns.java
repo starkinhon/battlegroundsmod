@@ -7,6 +7,7 @@ import java.util.List;
 
 import com.starkinhon.battlegroundsmod.ModEntities;
 import com.starkinhon.battlegroundsmod.animal.jjmob.JjMob;
+import com.starkinhon.battlegroundsmod.world.Loaded;
 import com.starkinhon.battlegroundsmod.world.ModWorldgen;
 
 import net.minecraft.core.BlockPos;
@@ -131,7 +132,7 @@ final class JjMobSpawns {
             int x = player.getBlockX() + (int) Math.round(Math.cos(angle) * dist);
             int z = player.getBlockZ() + (int) Math.round(Math.sin(angle) * dist);
             BlockPos column = new BlockPos(x, level.getSeaLevel(), z);
-            if (!level.hasChunkAt(column)) {
+            if (!Loaded.at(level, column)) {
                 continue;
             }
             Holder<Biome> biome = level.getBiome(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column));
@@ -254,7 +255,7 @@ final class JjMobSpawns {
                 x = player.getBlockX() + (int) Math.round(Math.cos(angle) * d);
                 z = player.getBlockZ() + (int) Math.round(Math.sin(angle) * d);
             }
-            if (!level.hasChunkAt(new BlockPos(x, 0, z)) || UniverseSpawns.inStructure(level, x, z)) {
+            if (!Loaded.at(level, x, z) || UniverseSpawns.inStructure(level, x, z)) {
                 continue;
             }
             if ((place == Place.TUNNEL ? tunnelSpot(level, x, z) : cursedSpot(level, x, z, random)) != null) {

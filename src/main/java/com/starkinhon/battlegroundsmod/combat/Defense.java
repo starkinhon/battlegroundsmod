@@ -88,7 +88,8 @@ public final class Defense {
     private static void raise(LivingEntity entity, boolean pressed) {
         long now = entity.level().getGameTime();
         if (isGuarding(entity) || !CombatMode.in(entity) || Stun.is(entity) || Freeze.isFrozen(entity) || !entity.isAlive()
-                || entity.getData(ModAttachments.POWER).busyTicks > 0 || BROKEN_UNTIL.getOrDefault(entity, 0L) > now) {
+                || entity.getData(ModAttachments.POWER).busyTicks > 0 || BROKEN_UNTIL.getOrDefault(entity, 0L) > now
+                || com.starkinhon.battlegroundsmod.combat.clash.Clash.kiQuebrado(entity)) {
             return;
         }
         DefesaSpec spec = DefesaSpec.get();

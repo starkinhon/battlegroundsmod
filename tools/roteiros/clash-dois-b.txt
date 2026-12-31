@@ -1,0 +1,251 @@
+# Clash entre dois jogadores num servidor dedicado (ver README). Par: clash-dois-a e clash-dois-b.
+espera gente 2 6000
+espera 200
+/devc fechar
+/devc janela 640 360
+/soul semcooldown true
+/devc chat off
+/devc vista terceira
+/devc hud on
+espera 20
+/tick rate 20
+/gamemode creative
+/tp @s 0 200 26 180 0
+espera 60
+/execute positioned 0 200 26 positioned over motion_blocking run tp @s ~ ~ ~ 180 0
+/soul escolher vegeta
+espera 60
+/soul carregar
+/gamemode survival
+/effect clear @s
+/effect give @s minecraft:resistance 30 3 true
+espera 20
+/devc fechar
+/soul carregar
+espera 20
+/devc olhar 180 0
+/devc tecla c 40
+espera 36
+/devc gravar dois1-b 6fps
+espera 14
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+/devc tecla c 1
+espera 6
+espera 160
+/devc gravar parar
+espera 20
+/tick rate 20
+/gamemode creative
+/tp @s 400 200 44 180 0
+espera 60
+/execute positioned 400 200 44 positioned over motion_blocking run tp @s ~ ~ ~ 180 0
+/soul escolher freeza
+espera 60
+/soul carregar
+/gamemode survival
+/effect clear @s
+/effect give @s minecraft:resistance 30 3 true
+espera 20
+/devc fechar
+/soul carregar
+espera 20
+/devc olhar 180 0
+/devc tecla v 104
+espera 100
+/devc gravar dois2-b 6fps
+espera 14
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+/devc tecla v 1
+espera 3
+espera 180
+/devc gravar parar
+espera 20
+/tick rate 20
+espera 20
+sair

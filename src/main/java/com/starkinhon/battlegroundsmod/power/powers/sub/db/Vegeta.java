@@ -351,7 +351,7 @@ public final class Vegeta {
                 dir[0] = goal.subtract(from[0]).normalize();
                 // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way; a hakaizinho erases it.
                 ball[0] = Destructible.trackClash(level, caster, from[0], BB_BALL,
-                        () -> SubNet.send(level, SubNet.BIG_BANG, id, ball[0].pos(), Vec3.ZERO, 0.7f, 1, 1)).hakai().clash(Clash.BASE, 0x6FA8FF, 14f)
+                        () -> SubNet.send(level, SubNet.BIG_BANG, id, ball[0].pos(), Vec3.ZERO, 0.7f, 1, 1)).hakai().clash(Clash.RAPIDO, 0x6FA8FF, 14f)
                         .clashDraw(p -> SubNet.send(level, SubNet.BIG_BANG, id, p, Vec3.ZERO, 0.7f, 1, 0));
                 MoveSound.loose(level, from[0], ModSounds.VEGETA_BB_SOLTA);
             }
@@ -668,7 +668,7 @@ public final class Vegeta {
                 SubNet.send(level, SubNet.KI_BEAM, beam, hm, Vec3.ZERO, 0, Db.PURPLE, 1);
                 return true;
             }
-            to = Clash.beam(caster, level, beam, hm, to, width, big[0] ? Clash.ESPECIAL : Clash.BASE, 0xB45CFF, big[0] ? 8 + 10 * charge[0] : 6);
+            to = Clash.beam(caster, level, beam, hm, to, width, big[0] ? Clash.CARREGADO : Clash.RAPIDO, 0xB45CFF, big[0] ? 8 + 10 * charge[0] : 6);
             if (Clash.locked(beam)) {
                 end = false;
             }

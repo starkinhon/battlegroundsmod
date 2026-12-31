@@ -456,6 +456,16 @@ public final class UltCena {
         poe(a);
     }
 
+    // Two powers met (ClashFx). Null = the new look is off here.
+    public static AtoClash clash(com.starkinhon.battlegroundsmod.client.fx.ClashFx.Duel d) {
+        if (!freeza()) {
+            return null;
+        }
+        AtoClash a = new AtoClash(d, agora());
+        poe(a);
+        return a;
+    }
+
     static boolean temByakuya(int id) {
         for (UltAto x : ATOS) {
             if (x instanceof AtoByakuya b && b.dono == id) {
@@ -2081,6 +2091,12 @@ public final class UltCena {
     }
 
     public static void onFov(ViewportEvent.ComputeFov event) {
+        float cena = event.usedConfiguredFov() ? com.starkinhon.battlegroundsmod.client.fx.ClashFx.fov() : 0;
+        if (cena > 0) {
+            // the clash's shots bring their own
+            event.setFOV(cena);
+            return;
+        }
         if (!event.usedConfiguredFov() || Minecraft.getInstance().options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
             return;
         }

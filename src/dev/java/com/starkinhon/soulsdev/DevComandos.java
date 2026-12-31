@@ -119,6 +119,16 @@ public final class DevComandos {
             c.getSource().sendSuccess(() -> Component.literal(linha), false);
             return 1;
         })));
+        // o próximo sorteio de 0 a 39 das SubAlmas dá n: a carga do mob na skill pedida na linha de baixo (Galick = 6 + n ticks)
+        root.then(Commands.literal("carga").then(Commands.argument("n", IntegerArgumentType.integer(0, 39)).executes(c -> {
+            int n = IntegerArgumentType.getInteger(c, "n");
+            long semente = 0;
+            while (net.minecraft.util.RandomSource.create(semente).nextInt(40) != n) {
+                semente++;
+            }
+            com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon.RANDOM.setSeed(semente);
+            return 1;
+        })));
         root.then(Commands.literal("skill")
                 .then(Commands.argument("tecla", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(TECLAS, b))

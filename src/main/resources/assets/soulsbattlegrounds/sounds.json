@@ -12942,6 +12942,81 @@
       "soulsbattlegrounds:desafios/universo"
     ]
   },
+  "clash_choque": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/choque", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_abre": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/abre", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_nivel1": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/nivel1", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_nivel2": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/nivel2", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_puxa": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/puxa", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_empurra": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/empurra", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_suga": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/suga", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_cala": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/cala", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_some": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/some", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_pega": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/pega", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_pedra": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/pedra", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_rasga": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/rasga", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_estouro": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/estouro", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_ronco": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/ronco", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_ronco_alto": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/ronco_alto", "attenuation_distance": 72 }
+    ]
+  },
   "gauntlet_arvore": {
     "sounds": [
       "soulsbattlegrounds:gauntlet/arvore"

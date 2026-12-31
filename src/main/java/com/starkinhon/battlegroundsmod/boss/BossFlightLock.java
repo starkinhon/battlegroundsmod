@@ -59,6 +59,8 @@ public final class BossFlightLock {
                     net.minecraft.world.level.GameRules.BooleanValue.create(false));
     private static final String AIR_COMBAT_OFF_KEY = "message.soulsbattlegrounds.air_combat_disabled";
 
+    private static final String KI_BROKEN_KEY = "clash.soulsbattlegrounds.no_flight";
+
     private BossFlightLock() {
     }
 
@@ -73,6 +75,10 @@ public final class BossFlightLock {
         }
         if (player.level().getGameRules().getBoolean(FLIGHT_OFF)) {
             return FLIGHT_OFF_KEY;
+        }
+        if (com.starkinhon.battlegroundsmod.combat.clash.Clash.kiQuebrado(player)) {
+            // lost a clash de poderes: no flight until the ki comes back
+            return KI_BROKEN_KEY;
         }
         if (airCombatOff(player.level()) && com.starkinhon.battlegroundsmod.combat.CombatMode.in(player)) {
             return AIR_COMBAT_OFF_KEY;
