@@ -170,31 +170,29 @@ public final class Build {
         return this;
     }
 
-    // Level ground for a yard of any shape of rectangle: flat inside it, then the hills come down to it (or it goes down to the
-    // valley) in a grass slope of about one block up for each block out, up to rise blocks, instead of a round pit with walls.
-    public Build yard(int x0, int z0, int x1, int z1, int depth, int rise, BlockState top, BlockState fill) {
+    // Level ground for a yard: flat inside the rectangle, then the hills come down to it (or it goes down to the valley) in a grass
+    // slope that starts almost level and steepens up to reach blocks out, instead of a round pit with walls.
+    public Build yard(int x0, int z0, int x1, int z1, int reach, BlockState top, BlockState fill) {
         BlockState air = Blocks.AIR.defaultBlockState();
-        for (int i = x0 - rise; i <= x1 + rise; i++) {
-            for (int k = z0 - rise; k <= z1 + rise; k++) {
+        for (int i = x0 - reach; i <= x1 + reach; i++) {
+            for (int k = z0 - reach; k <= z1 + reach; k++) {
                 double d = Math.hypot(Math.max(0, Math.max(x0 - i, i - x1)), Math.max(0, Math.max(z0 - k, k - z1)));
-                if (d > rise) {
+                if (d > reach) {
                     continue;
                 }
-                // an uneven foot, so the cut does not read as drawn with a ruler
-                int up = d <= 1 ? 0 : (int) Math.max(0, Math.round(d * 1.15 - 1 + LandNoise.wave(x + i, z + k, 9, 2, 17) * 2));
-                puts.add(new Put(new BlockPos(x + i, y + up, z + k), air, true));
+                // uneven, so the cut does not read as drawn with a ruler
+                double away = d + LandNoise.wave(x + i, z + k, 14, 2, 17) * Math.min(6, d * .6);
+                int off = d <= 2 ? 0 : (int) Math.max(0, Math.round(away * .2 + away * away * .02 - .6));
+                puts.add(new Put(new BlockPos(x + i, y + off, z + k), air, true));
                 if (d == 0) {
                     set(i, -1, k, top);
-                    for (int j = 2; j <= depth; j++) {
-                        puts.add(new Put(new BlockPos(x + i, y - j, z + k), fill, false, true));
-                    }
+                    set(i, -2, k, fill);
+                    puts.add(new Put(new BlockPos(x + i, y - 3, z + k), fill, false, false, true));
                     continue;
                 }
-                puts.add(new Put(new BlockPos(x + i, y + up - 1, z + k), top, false, false, false, true));
-                int low = -1 - (int) Math.max(0, Math.round(d * 1.15 - 1 - LandNoise.wave(x + i, z + k, 9, 2, 18) * 2));
-                for (int j = low; j >= -depth - rise; j--) {
-                    puts.add(new Put(new BlockPos(x + i, y + j, z + k), j == low ? top : fill, false, true));
-                }
+                puts.add(new Put(new BlockPos(x + i, y + off - 1, z + k), top, false, false, false, true));
+                puts.add(new Put(new BlockPos(x + i, y - 1 - off, z + k), top, false, true));
+                puts.add(new Put(new BlockPos(x + i, y - 2 - off, z + k), fill, false, false, true));
             }
         }
         return this;

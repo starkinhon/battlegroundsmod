@@ -51,6 +51,14 @@ def goku():
     v, _ = P.monte(80); x0, z0, x1, z1 = QUINTAL; b = {}
     for (x, y, z), s in v.b.items():
         if x0 <= x <= x1 and z0 <= z <= z1 and y >= 7 and not vazio(s) and not s.endswith('miolo'): b[x, y - 8, z] = s
+    # a tree goes whole or not at all: a canopy belongs to its nearest trunk, and stays only when that trunk stands in the yard
+    tr = sorted({(x, z) for (x, y, z), s in v.b.items() if s and 'oak_log[axis=y]' in s and 'dark' not in s and 'stripped' not in s and max(abs(x), abs(z)) < 60})
+    dentro = lambda x, z: x0 <= x <= x1 and z0 <= z <= z1
+    for (x, y, z), s in v.b.items():
+        if s and 'folhas_da_folha' in s and y > 9 and max(abs(x), abs(z)) < 56:
+            t = min(tr, key=lambda t: (t[0] - x) ** 2 + (t[1] - z) ** 2)
+            if dentro(*t) and math.dist(t, (x, z)) < 9: b[x, y - 8, z] = s
+            else: b.pop((x, y - 8, z), None)
     salva('goku_home', fecha(b))
 
 def namek():

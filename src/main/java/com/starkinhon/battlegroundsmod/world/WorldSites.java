@@ -142,6 +142,27 @@ public final class WorldSites {
         return new int[] {x, z, random.nextInt(1 << 20)};
     }
 
+    // Whether Goku's house stands (or will) within r blocks of here: the Montanhas Paozu keep their spires off it. Asked from the chunks
+    // being decorated, so what each cell holds is kept.
+    private static final Map<Long, int[]> HOMES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final int[] NONE = {};
+
+    static boolean homeNear(ServerLevel level, int x, int z, int r) {
+        for (int cx = Math.floorDiv(x - r, CELL); cx <= Math.floorDiv(x + r, CELL); cx++) {
+            for (int cz = Math.floorDiv(z - r, CELL); cz <= Math.floorDiv(z + r, CELL); cz++) {
+                int fx = cx, fz = cz;
+                int[] home = HOMES.computeIfAbsent(level.getSeed() * 31 + (cx * 341873128712L ^ cz * 132897987541L), key -> {
+                    int[] s = spot(level, fx, fz);
+                    return GOKU.equals(kindAt(level, s[0], s[1], s[2])) ? s : NONE;
+                });
+                if (home != NONE && Math.hypot(home[0] - x, home[1] - z) < r) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     // The biome at a spot from the world's noise alone (nothing is generated or loaded).
     private static Holder<Biome> biomeAt(ServerLevel level, int x, int z) {
         var source = level.getChunkSource();
@@ -240,7 +261,59 @@ public final class WorldSites {
     private static MapPlaces.Place place(Site site) {
         return new MapPlaces.Place(id(site), site.x(), site.z(), map -> build(site),
                 KARIN.equals(site.kind()) ? (level, b) -> korin(level, b)
-                        : RADITZ.equals(site.kind()) ? (level, b) -> podChest(level, site) : null);
+                        : RADITZ.equals(site.kind()) ? (level, b) -> podChest(level, site)
+                        : GOKU.equals(site.kind()) && site.look() > 0 ? (level, b) -> looseLeaves(level, b) : null);
+    }
+
+    // The slope around Goku's yard takes trunks away and the canopies hang on past its edge (the mod's leaves never rot): every leaf
+    // that no trunk or ground holds within a few blocks goes too.
+    private static void looseLeaves(ServerLevel level, Build b) {
+        int x0 = b.x + GOKU_YARD[0] - 40, x1 = b.x + GOKU_YARD[2] + 40, z0 = b.z + GOKU_YARD[1] - 40, z1 = b.z + GOKU_YARD[3] + 40;
+        java.util.Set<BlockPos> leaves = new java.util.HashSet<>();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+                for (int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z); y < top; y++) {
+                    if (level.getBlockState(p.set(x, y, z)).is(net.minecraft.tags.BlockTags.LEAVES)) {
+                        leaves.add(p.immutable());
+                    }
+                }
+            }
+        }
+        List<BlockPos> held = new java.util.ArrayList<>();
+        for (BlockPos leaf : leaves) {
+            for (Direction side : Direction.values()) {
+                BlockState state = level.getBlockState(p.setWithOffset(leaf, side));
+                if (!state.is(net.minecraft.tags.BlockTags.LEAVES) && state.isSolidRender(level, p)) {
+                    held.add(leaf);
+                    break;
+                }
+            }
+        }
+        held.forEach(leaves::remove);
+        for (int step = 0; step < 6 && !held.isEmpty(); step++) {
+            List<BlockPos> next = new java.util.ArrayList<>();
+            for (BlockPos from : held) {
+                for (int i = -1; i <= 1; i++) {
+                    for (int j = -1; j <= 1; j++) {
+                        for (int k = -1; k <= 1; k++) {
+                            BlockPos to = from.offset(i, j, k);
+                            if (leaves.remove(to)) {
+                                next.add(to);
+                            }
+                        }
+                    }
+                }
+            }
+            held = next;
+        }
+        for (BlockPos leaf : leaves) {
+            // at the rim of the search the trunk may stand just outside it
+            if (leaf.getX() > x0 + 7 && leaf.getX() < x1 - 7 && leaf.getZ() > z0 + 7 && leaf.getZ() < z1 - 7) {
+                level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 2);
+            }
+        }
     }
 
     private static MapPlaces.Place lookoutPlace(Site site) {
@@ -270,7 +343,7 @@ public final class WorldSites {
         BlockState sand = s(Blocks.RED_SAND), sandstone = s(Blocks.RED_SANDSTONE);
         return switch (site.kind()) {
             case CAPSULE -> namekPad(b.clearUp(38, 0, 32).foundation(37, 10, grass, dirt).skirt(37, 16, 0.8, grass, dirt).template("dragonball/capsule_corp", 0, 0, 0));
-            case GOKU -> site.look() > 0 ? b.yard(GOKU_YARD[0], GOKU_YARD[1], GOKU_YARD[2], GOKU_YARD[3], 10, 14, grass, dirt).template("dragonball/goku_home", 0, 0, 0)
+            case GOKU -> site.look() > 0 ? b.yard(GOKU_YARD[0], GOKU_YARD[1], GOKU_YARD[2], GOKU_YARD[3], 28, grass, dirt).template("dragonball/goku_home", 0, 0, 0)
                     : b.clearUp(24, 0, 24).foundation(23, 10, grass, dirt).skirt(23, 16, 0.8, grass, dirt).template("dragonball/goku_house", 0, 0, 0);
             case KARIN -> b.clearUp(20, 0, 14).foundation(19, 8, grass, dirt).skirt(19, 16, 0.8, grass, dirt).template("dragonball/korin_tower", 0, 0, 0);
             case CELL_RING -> b.clearUp(34, 0, 48).foundation(33, 10, s(Blocks.STONE), s(Blocks.STONE)).skirt(33, 16, 0.8, s(Blocks.STONE), s(Blocks.STONE))
