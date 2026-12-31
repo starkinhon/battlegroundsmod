@@ -394,13 +394,13 @@ public final class UltCena {
 
     private static final java.util.Set<Integer> MOLDADOS = new java.util.HashSet<>();
 
-    // Mestre Kame's moves squeeze and turn bodies: his own as he swells, and whoever the Mafuba takes.
+    // Mestre Kame's moves squeeze and turn bodies: his own as he swells, and whoever the Mafuba takes. Kakashi's Kamui swallows them.
     public static void moldaPre(net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
         if (ATOS.isEmpty() || apagado || event.isCanceled()) {
             return;
         }
         for (UltAto x : ATOS) {
-            if (x instanceof AtoMestre a && a.molda(event.getEntity(), event.getPoseStack(), event.getPartialTick())) {
+            if (x instanceof AtoGoku a && a.molda(event.getEntity(), event.getPoseStack(), event.getPartialTick())) {
                 MOLDADOS.add(event.getEntity().getId());
                 return;
             }

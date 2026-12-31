@@ -239,6 +239,24 @@ public final class NrFx {
         SHOTS.add(new Fx(kind, id, pos, dir, a, b, c, now));
     }
 
+    // Where one of the server's streams is now, between two of its ticks (fim: it is over).
+    public record Fluxo(Vec3 pos, Vec3 dir, float a, float b, boolean fim) {
+    }
+
+    public static Fluxo fluxo(int kind, int id, float partial) {
+        Fx f = TRACKED.get(key(kind, id));
+        if (f == null) {
+            return null;
+        }
+        Vec3 antes = null, agora = f.pos;
+        for (Iterator<Vec3> it = f.trail.descendingIterator(); it.hasNext() && antes == null;) {
+            Vec3 p = it.next();
+            antes = p == agora ? null : p;
+        }
+        float k = Math.max(0, Math.min(1, (float) (ScreenFx.now() - f.updated) + partial));
+        return new Fluxo(antes == null ? agora : antes.lerp(agora, k), f.dir, f.a, f.b, f.endAt >= 0);
+    }
+
     static boolean active() {
         return !SHOTS.isEmpty() || !TRACKED.isEmpty() || KakashiSusanoo.active() || GaaraSand.active();
     }
@@ -402,7 +420,8 @@ public final class NrFx {
             }
             float age = (float) (now - f.born);
             float out = f.endAt < 0 ? 1 : 1 - smooth((float) (now - f.endAt) / fadeOut(f));
-            if (out <= 0) {
+            if (out <= 0 || com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(f.kind, f.id)) {
+                // (what Kakashi's new look draws itself)
                 continue;
             }
             switch (f.kind) {

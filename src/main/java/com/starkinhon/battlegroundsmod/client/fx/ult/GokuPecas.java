@@ -378,6 +378,21 @@ final class GokuPecas {
             return m;
         }
 
+        // Him in another shader, wherever m puts him (the points are from his feet).
+        void outro(UltAto a, String shader, int modo, Matrix4f m, Vals own) {
+            UltGl.texture("uSkin", pele);
+            a.desenha(shader, malha(), 0, modo, own.mat("modelMatrix", m));
+        }
+
+        Vec3 onde() {
+            return onde;
+        }
+
+        // which way his body faced, in degrees
+        float vira() {
+            return yaw;
+        }
+
         // The red image: k 0 whole, 1 gone.
         void fantasma(UltAto a, float k) {
             if (k <= 0 || k >= 1) {
