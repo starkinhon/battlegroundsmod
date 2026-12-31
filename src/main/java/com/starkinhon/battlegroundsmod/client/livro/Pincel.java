@@ -81,7 +81,7 @@ public final class Pincel {
     public Alvo novo(int w, int h) {
         solta();
         Alvo o = new Alvo(w, h, S);
-        atual.bindWrite(true);
+        volta();
         return o;
     }
 
@@ -89,7 +89,7 @@ public final class Pincel {
     public Alvo fundo(int w, int h) {
         solta();
         Alvo o = new Alvo(w, h, S, true);
-        atual.bindWrite(true);
+        volta();
         return o;
     }
 
@@ -98,25 +98,64 @@ public final class Pincel {
         for (Alvo o : os) {
             o.apaga();
         }
-        atual.bindWrite(true);
+        volta();
     }
 
+    // Back to what is being painted: the game's own target, outside of a page.
+    public void volta() {
+        (atual == null ? Minecraft.getInstance().getMainRenderTarget() : atual).bindWrite(true);
+    }
+
+    // The page of a window that is not the real one (Janela), shared by all: it lasts one page.
+    private static TextureTarget folha;
+    private boolean encolhe;
+
     public void comeca(GuiGraphics g, int s) {
+        comeca(g, Janela.inteira(s));
+    }
+
+    public void comeca(GuiGraphics g, Janela j) {
         Minecraft mc = Minecraft.getInstance();
         g.flush();
-        S = s;
+        S = j.S();
         ps = g.pose();
         font = mc.font;
         letras = g.bufferSource();
-        altura = mc.getWindow().getHeight();
-        real = mc.getWindow().getGuiScale();
+        altura = j.h();
+        real = j.S() / j.k();
         atual = mc.getMainRenderTarget();
+        encolhe = j.w() != mc.getWindow().getWidth() || j.h() != mc.getWindow().getHeight();
+        if (encolhe) {
+            if (folha == null) {
+                folha = new TextureTarget(j.w(), j.h(), true, Minecraft.ON_OSX);
+            } else if (folha.width != j.w() || folha.height != j.h()) {
+                folha.resize(j.w(), j.h(), Minecraft.ON_OSX);
+            }
+            folha.setFilterMode(org.lwjgl.opengl.GL11.GL_LINEAR);
+            folha.setClearColor(0, 0, 0, 0);
+            folha.clear(Minecraft.ON_OSX);
+            atual = folha;
+            folha.bindWrite(true);
+        }
         RenderSystem.disableCull();
         RenderSystem.disableDepthTest();
     }
 
     public void termina() {
         solta();
+        if (encolhe) {
+            encolhe = false;
+            Minecraft mc = Minecraft.getInstance();
+            mc.getMainRenderTarget().bindWrite(true);
+            RenderSystem.setShaderTexture(0, folha.getColorTextureId());
+            float z = ps.last().pose().m32(), w = (float) (mc.getWindow().getWidth() / mc.getWindow().getGuiScale()), h = (float) (mc.getWindow().getHeight() / mc.getWindow().getGuiScale());
+            ps.pushPose();
+            ps.setIdentity();
+            ps.translate(0, 0, z);
+            quadros(quadrado(0, 0, w, h, 0, 1, 1, 0, -1), true);
+            ps.popPose();
+        }
+        atual = null;
         RenderSystem.defaultBlendFunc();
         RenderSystem.enableCull();
         RenderSystem.enableDepthTest();
@@ -399,10 +438,9 @@ public final class Pincel {
     // place it would have on the screen.
     public void copia(Alvo o, Runnable r) {
         solta();
-        var w = Minecraft.getInstance().getWindow();
         o.t.clear(Minecraft.ON_OSX);
         o.t.bindWrite(true);
-        RenderSystem.viewport(0, o.t.height - w.getHeight(), w.getWidth(), w.getHeight());
+        RenderSystem.viewport(0, o.t.height - atual.height, atual.width, atual.height);
         RenderSystem.enableDepthTest();
         RenderSystem.enableCull();
         RenderSystem.defaultBlendFunc();

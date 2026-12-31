@@ -19,14 +19,6 @@ devc print ipau/04-x1-aberto
 devc tecla escape
 espera 40
 devc print ipau/05-voltou
-devc alvo botao torneio
-espera 3
-devc clique
-espera 40
-devc print ipau/06-torneio-aberto
-devc tecla escape
-espera 60
-devc print ipau/07-depois
 devc janela 1280 720
 soul escolher goku
 espera 10

@@ -1,0 +1,494 @@
+# As telas da progressão e o que aparece por cima do jogo em oito tamanhos (gerado, 31/12).
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=tamanhos-progressao
+espera 30
+devc chat off
+soul escolher strongest
+devc diario 3 1 0 0 dragonball cheio
+devc tecla j
+espera 50
+devc janela 925 530
+espera 3
+devc interface 0
+espera 12
+devc print tam/o-caminho-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 12
+devc print tam/o-caminho-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 12
+devc print tam/o-caminho-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 12
+devc print tam/o-caminho-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 12
+devc print tam/o-caminho-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 12
+devc print tam/o-caminho-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 12
+devc print tam/o-caminho-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 12
+devc print tam/o-caminho-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc alvo ab_mapa
+devc clique
+espera 40
+devc alvo pin_kame
+devc clique
+espera 40
+devc janela 925 530
+espera 3
+devc interface 0
+espera 12
+devc print tam/p-mapa-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 12
+devc print tam/p-mapa-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 12
+devc print tam/p-mapa-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 12
+devc print tam/p-mapa-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 12
+devc print tam/p-mapa-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 12
+devc print tam/p-mapa-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 12
+devc print tam/p-mapa-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 12
+devc print tam/p-mapa-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc fechar
+devc tecla l
+espera 40
+devc janela 925 530
+espera 3
+devc interface 0
+espera 12
+devc print tam/q-conquistas-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 12
+devc print tam/q-conquistas-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 12
+devc print tam/q-conquistas-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 12
+devc print tam/q-conquistas-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 12
+devc print tam/q-conquistas-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 12
+devc print tam/q-conquistas-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 12
+devc print tam/q-conquistas-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 12
+devc print tam/q-conquistas-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc alvo cp_2
+devc clique
+espera 40
+devc janela 925 530
+espera 3
+devc interface 0
+espera 12
+devc print tam/r-tiers-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 12
+devc print tam/r-tiers-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 12
+devc print tam/r-tiers-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 12
+devc print tam/r-tiers-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 12
+devc print tam/r-tiers-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 12
+devc print tam/r-tiers-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 12
+devc print tam/r-tiers-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 12
+devc print tam/r-tiers-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc fechar
+soul escolher jinwoo
+dev sombras 40 10 4
+espera 10
+dev arsenal
+devc tecla b 2
+espera 50
+devc janela 925 530
+espera 3
+devc interface 0
+espera 12
+devc print tam/s-arsenal-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 12
+devc print tam/s-arsenal-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 12
+devc print tam/s-arsenal-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 12
+devc print tam/s-arsenal-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 12
+devc print tam/s-arsenal-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 12
+devc print tam/s-arsenal-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 12
+devc print tam/s-arsenal-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 12
+devc print tam/s-arsenal-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc fechar
+devc beira intro ask - 1 0
+espera 30
+devc janela 925 530
+espera 3
+devc interface 0
+espera 12
+devc print tam/t-pergunta-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 12
+devc print tam/t-pergunta-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 12
+devc print tam/t-pergunta-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 12
+devc print tam/t-pergunta-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 12
+devc print tam/t-pergunta-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 12
+devc print tam/t-pergunta-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 12
+devc print tam/t-pergunta-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 12
+devc print tam/t-pergunta-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc fechar
+devc beira intro card aereo 0 0
+espera 30
+devc janela 925 530
+espera 3
+devc interface 0
+espera 12
+devc print tam/u-licao-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 12
+devc print tam/u-licao-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 12
+devc print tam/u-licao-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 12
+devc print tam/u-licao-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 12
+devc print tam/u-licao-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 12
+devc print tam/u-licao-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 12
+devc print tam/u-licao-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 12
+devc print tam/u-licao-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc fechar
+devc beira missao kame_casco_leite 2 6
+espera 10
+devc janela 925 530
+espera 3
+devc interface 0
+espera 12
+devc print tam/v-canto-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 12
+devc print tam/v-canto-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 12
+devc print tam/v-canto-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 12
+devc print tam/v-canto-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 12
+devc print tam/v-canto-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 12
+devc print tam/v-canto-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 12
+devc print tam/v-canto-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 12
+devc print tam/v-canto-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+summon soulsbattlegrounds:npc_mestre_kame ~ ~ ~3 {NoAI:1b,Rotation:[180f,0f]}
+espera 10
+devc beira conversa kame aceitar
+espera 100
+devc janela 925 530
+espera 3
+devc interface 0
+espera 12
+devc print tam/w-conversa-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 12
+devc print tam/w-conversa-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 12
+devc print tam/w-conversa-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 12
+devc print tam/w-conversa-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 12
+devc print tam/w-conversa-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 12
+devc print tam/w-conversa-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 12
+devc print tam/w-conversa-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 12
+devc print tam/w-conversa-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc fechar
+devc janela 925 530
+espera 3
+devc interface 0
+devc beira momento 1 strongest 0 0 0
+espera 62
+devc print tam/x-alma-0
+espera 65
+devc janela 854 480
+espera 3
+devc interface 0
+devc beira momento 1 strongest 0 0 0
+espera 62
+devc print tam/x-alma-1
+espera 65
+devc janela 1100 620
+espera 3
+devc interface 1
+devc beira momento 1 strongest 0 0 0
+espera 62
+devc print tam/x-alma-2
+espera 65
+devc janela 1366 705
+espera 3
+devc interface 0
+devc beira momento 1 strongest 0 0 0
+espera 62
+devc print tam/x-alma-3
+espera 65
+devc janela 1536 801
+espera 3
+devc interface 4
+devc beira momento 1 strongest 0 0 0
+espera 62
+devc print tam/x-alma-4
+espera 65
+devc janela 1024 768
+espera 3
+devc interface 2
+devc beira momento 1 strongest 0 0 0
+espera 62
+devc print tam/x-alma-5
+espera 65
+devc janela 1920 1080
+espera 3
+devc interface 4
+devc beira momento 1 strongest 0 0 0
+espera 62
+devc print tam/x-alma-6
+espera 65
+devc janela 2560 1080
+espera 3
+devc interface 2
+devc beira momento 1 strongest 0 0 0
+espera 62
+devc print tam/x-alma-7
+espera 65
+sair

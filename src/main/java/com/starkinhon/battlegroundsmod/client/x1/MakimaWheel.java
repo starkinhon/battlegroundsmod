@@ -435,8 +435,7 @@ public final class MakimaWheel extends Folha {
     // All the bodies in one pass of the game's own renderer, then the ink round them. The first n are the kept ones: with no
     // room for another they go dark.
     private void figuras(List<Corpo> l, int n, float e) {
-        var w = Minecraft.getInstance().getWindow();
-        int jw = Mth.ceil(w.getWidth() / (float) p.S), jh = Mth.ceil(w.getHeight() / (float) p.S), q = 340;
+        int jw = a.larg(), jh = a.alt(), q = 340;
         p.solta();
         if (janela == null || janela.w != jw || janela.h != jh) {
             Pincel.Alvo[] velhos = {janela, vulto};

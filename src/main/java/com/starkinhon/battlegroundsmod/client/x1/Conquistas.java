@@ -341,7 +341,7 @@ public final class Conquistas extends Folha implements ClientAdvancements.Listen
         }
     }
 
-    // Bricks in the soul's colors with old paper on them, painted once; the picture repeats every 660 units.
+    // Bricks in the soul's colors with old paper on them, painted once; the picture repeats every 660 x 360 units.
     private void muro(int[] r) {
         if (parede == null) {
             p.solta();
@@ -368,12 +368,10 @@ public final class Conquistas extends Folha implements ClientAdvancements.Listen
             }
             parede.sobe();
         }
-        for (float x = Mth.floor(a.x0 / 660f) * 660; x < a.x1; x += 660) {
-            p.imagem(parede.id, x, 0, 660, GH, 1);
-        }
-        if (a.y0 < 0) {
-            a.p.caixa(r[0], a.x0, a.y0, a.x1 - a.x0, -a.y0);
-            a.p.caixa(r[0], a.x0, GH, a.x1 - a.x0, a.y1 - GH);
+        for (int y = Math.floorDiv(a.y0, GH) * GH; y < a.y1; y += GH) {
+            for (float x = Mth.floor(a.x0 / 660f) * 660; x < a.x1; x += 660) {
+                p.imagem(parede.id, x, y, 660, GH, 1);
+            }
         }
     }
 
@@ -904,7 +902,15 @@ public final class Conquistas extends Folha implements ClientAdvancements.Listen
         var jogador = net.minecraft.client.Minecraft.getInstance().player;
         PowerData d = jogador == null ? null : jogador.getData(ModAttachments.POWER);
         int at = d == null ? 10 : Mth.clamp(d.tier, 0, 10), tq = at;
+        List<Runnable> nomes = new ArrayList<>();
+        // in a tall window the light stays on the wall, under the strip of the tabs
+        if (a.y0 < 0) {
+            p.corta(a.x0, 31, a.x1, a.y1);
+        }
         luz(560, 70, 190, r[4], .4f);
+        if (a.y0 < 0) {
+            p.livre();
+        }
         for (int k = 10; k >= 0; k--) {
             int n = 10 - k;
             boolean ok = n >= at || ok("tiers/tier_" + n), ag = n == at;
@@ -921,8 +927,8 @@ public final class Conquistas extends Folha implements ClientAdvancements.Listen
                 p.caixa(r[6], xa, Y, xb - xa, 3 + v * 3);
             }
             a.titulo(String.valueOf(n), x + w / 2, Y + 19, 8, ok ? PAPEL : 0x74666E, ok ? BRANCO : 0x8C7E86, -1, 1);
-            String nm = Tiers.name(n).getString();
-            a.esc(nm, x + w / 2, Y + 33, ok ? PAPEL : APAG, p.larg(nm) < w - 4 ? 3 : 2, 0, 1, false, -1);
+            // after the steps, so a long name may pass over the next one
+            nomes.add(() -> a.esc(Tiers.name(n).getString(), x + w / 2, Y + 33, ok ? PAPEL : APAG, 3, 0, 1, false, -1));
             bota("ti_" + n, x, Math.max(38 + a.fora, y - 60), w, GH, () -> a.toca("clica", -10));
             if (v > .45f) {
                 tq = n;
@@ -941,6 +947,7 @@ public final class Conquistas extends Folha implements ClientAdvancements.Listen
                 c.gente(eu, x + w / 2, Y + 1, 6.8f / 3, -14, Poses.GUARDA, m);
             }
         }
+        nomes.forEach(Runnable::run);
         float px = 8 + a.lado, py = 44 + a.fora;
         a.placa(px, py, 206, 54, TINTA, .92f, .1f);
         String t = tr("tier", tq, Tiers.name(tq).getString());
