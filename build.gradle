@@ -85,7 +85,7 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             // Souls Dev: gradlew runClient -Pmundo=Teste [-PmundoTipo=plano|normal|<preset>] [-Proteiro=<nome|caminho>] [-Pshots=<pasta>]
             // abre direto no mundo (cria se não existir) e roda o roteiro sozinho. Ver src/dev.
-            ['mundo', 'mundoTipo', 'roteiro', 'shots', 'rede'].each { name ->
+            ['mundo', 'mundoTipo', 'roteiro', 'shots', 'rede', 'gauntlet'].each { name ->
                 if (project.hasProperty(name)) {
                     systemProperty "soulsdev.${name}", project.property(name).toString()
                 }
@@ -109,7 +109,7 @@ neoForge {
                 gameDirectory = project.file(project.property('servidorDir'))
             }
             programArgument '--nogui'
-            ['duelos', 'rodadas', 'maxSeg', 'rede', 'plantas', 'gera', 'geraRaio', 'geraLugares'].each { name ->
+            ['duelos', 'rodadas', 'maxSeg', 'rede', 'plantas', 'gera', 'geraRaio', 'geraLugares', 'gauntlet'].each { name ->
                 if (project.hasProperty(name)) {
                     systemProperty "soulsdev.${name}", project.property(name).toString()
                 }

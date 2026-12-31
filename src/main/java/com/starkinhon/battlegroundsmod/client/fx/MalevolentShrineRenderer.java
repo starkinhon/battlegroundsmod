@@ -35,10 +35,14 @@ public class MalevolentShrineRenderer extends EntityRenderer<MalevolentShrine> {
     }
 
     static boolean active() {
-        return !SEEN.isEmpty();
+        return !SEEN.isEmpty() || GauntletFx.shrine() != null;
     }
 
     static void flush(Vec3 camera) {
+        GauntletFx.Shrine up = GauntletFx.shrine();
+        if (up != null) {
+            SEEN.add(new Place(up.at(), up.yaw()));
+        }
         for (Place p : SEEN) {
             Vec3 o = p.at.subtract(camera);
             ShrineModel.world(new Matrix4f().translation((float) o.x, (float) o.y, (float) o.z).rotateY(-p.yaw * Mth.DEG_TO_RAD), new Vector3f(),
