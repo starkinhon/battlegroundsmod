@@ -68,8 +68,17 @@ public final class EnxugaJar {
         Files.move(saida, jar.toPath(), StandardCopyOption.REPLACE_EXISTING);
     }
 
-    // Tira os espacos de fora dos textos. Json com comentario fica como esta.
+    // Tira os espacos de fora dos textos. Json com comentario fica como esta, e tambem as animacoes que o ApertaRecursos ja
+    // apertou: continuam com o nome .json, mas por dentro sao bytes que nao podem mudar.
     static byte[] semEspaco(byte[] b) {
+        for (byte c : b) {
+            if (c >= 0 && c < ' ' && c != '\n' && c != '\r' && c != '\t') {
+                return b;
+            }
+        }
+        if (b.length == 0 || b[0] != '{' && b[0] != '[') {
+            return b;
+        }
         byte[] r = new byte[b.length];
         int n = 0;
         boolean texto = false;
