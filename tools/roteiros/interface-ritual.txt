@@ -1,0 +1,52 @@
+# O contrato do Ritual da Makima: escrever, completar, repetir, assinar, com o próprio sangue, ninguém conhecido.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=interface-ritual
+espera 30
+devc janela 1920 1080
+gamemode creative
+time set noon
+soul escolher makima
+espera 20
+devc makima ritual 3
+espera 25
+devc print iritual/13-contrato
+devc letras s
+espera 6
+devc print iritual/14-letra
+devc tecla enter
+espera 5
+devc tecla enter
+espera 5
+devc letras goku
+espera 5
+devc print iritual/15-segunda
+devc tecla enter
+espera 5
+devc tecla enter
+espera 5
+devc letras "
+espera 5
+devc print iritual/16-tres
+devc tecla enter
+espera 4
+devc print iritual/17-selo
+espera 20
+devc print iritual/18-foi
+devc janela 1920 1009
+devc makima ritual 0
+espera 25
+devc letras Dev
+espera 5
+devc print iritual/19-sangue
+devc tecla escape
+espera 10
+devc makima ritual 3
+espera 20
+devc letras zumbi
+devc tecla enter
+espera 5
+devc tecla enter
+espera 5
+devc letras xyz
+espera 5
+devc print iritual/20-ninguem
+sair

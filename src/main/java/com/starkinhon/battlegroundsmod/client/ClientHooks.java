@@ -614,9 +614,9 @@ public final class ClientHooks {
             return;
         }
         if (kind == 0) {
-            mc.setScreen(new MakimaWheel(count, entries));
+            mc.setScreen(new com.starkinhon.battlegroundsmod.client.x1.MakimaWheel(count, entries));
         } else {
-            mc.setScreen(new MakimaSheet(count, entries));
+            mc.setScreen(new com.starkinhon.battlegroundsmod.client.x1.MakimaSheet(count, entries));
         }
     }
 }
