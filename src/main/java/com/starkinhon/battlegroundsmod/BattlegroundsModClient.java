@@ -399,6 +399,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene::onComputeFov);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene::onFogColor);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene::onNameTag);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(RenderPlayerEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene::onRenderPlayer);
         // Shenlong's summoning (the world dims, the dragon rises, the wish menu).

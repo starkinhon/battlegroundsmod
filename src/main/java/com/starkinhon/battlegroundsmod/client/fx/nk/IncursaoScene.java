@@ -273,6 +273,12 @@ public final class IncursaoScene {
         return true;
     }
 
+    public static void onNameTag(net.neoforged.neoforge.client.event.RenderNameTagEvent event) {
+        if (agora != null) {
+            event.setCanRender(net.neoforged.neoforge.common.util.TriState.FALSE);
+        }
+    }
+
     // Nothing in the hands of who is in the scene (mixin/ItemInHandLayerMixin).
     public static boolean maosVazias(LivingEntity entity) {
         return agora != null && entity == quem;

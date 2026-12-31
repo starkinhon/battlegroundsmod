@@ -24,8 +24,12 @@ devc print nk2/a1
 devc tecla espaco 4
 espera 60
 devc print nk2/a2-um-voto
-espera 400
+espera 330
+devc print nk2/a3-shinra
+espera 70
 devc print nk2/a3-lado-a-lado
+espera 70
+devc print nk2/a3-torre
 espera 160
 devc print nk2/a4-luta
 effect give @s minecraft:resistance 1000 4 true

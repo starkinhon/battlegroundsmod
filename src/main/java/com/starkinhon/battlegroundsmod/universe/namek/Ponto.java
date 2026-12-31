@@ -28,7 +28,7 @@ public final class Ponto {
     // the tower of the Rain that stays: clear of the ship, which is put back after the fight
     public static final int TX = -98, TZ = -1;
     // each one of the group, from (HX, HZ)
-    private static final double[][] LUGAR = {{-.2, -.75}, {1.0, .8}, {-1.4, .9}, {-.2, 2.2}};
+    private static final double[][] LUGAR = {{-.2, -.75}, {2.1, -.5}, {-.1, 1.0}, {3.6, -2.5}};   // all of them in sight beside Freeza
     // around here the ground is put back
     public static final int X0 = -150, X1 = -8, Z0 = -118, Z1 = 72;
     private static final int[][] PEDRAS = {{-3, -1, 1}, {-2, -2, 1}, {-2, -1, 1}, {-3, 0, 1}, {-4, 1, 2}, {-3, 1, 1}, {-1, -3, 1}, {-1, -2, 1}, {0, -3, 2},
