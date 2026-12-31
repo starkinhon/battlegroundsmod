@@ -159,6 +159,8 @@ final class X1Arte {
     private Poses poses;
     private Pincel.Alvo corpo, vulto;
     private Pincel.Alvo[] lados = new Pincel.Alvo[2];
+    // the still figures of the crowded walls (Cena.foto)
+    final Map<String, Pincel.Alvo> fotos = new HashMap<>();
     // where the page starts on the window, in units, and the edges of the window seen from the page
     float OX, OY;
     int x0, y0, x1, y1;
@@ -187,6 +189,20 @@ final class X1Arte {
         lado = Math.max(0, Mth.ceil(-OX));
     }
 
+    // The corner of the window, for what stays over the game: never bigger than the size the player picked for the interface.
+    void medeCanto() {
+        com.mojang.blaze3d.platform.Window w = Minecraft.getInstance().getWindow();
+        int s = Math.max(1, Math.min((int) w.getGuiScale(), Math.min(w.getWidth() / 620, w.getHeight() / 336)));
+        if (s != p.S) {
+            solta();
+            p.S = s;
+        }
+        OX = OY = 0;
+        x0 = y0 = fora = lado = 0;
+        x1 = Mth.ceil(w.getWidth() / (float) s);
+        y1 = Mth.ceil(w.getHeight() / (float) s);
+    }
+
     // ms since the last frame
     float anda() {
         long agora = net.minecraft.Util.getMillis();
@@ -197,7 +213,11 @@ final class X1Arte {
         return d;
     }
 
+    // what is being painted on (Cena.item draws the game's items with it)
+    GuiGraphics g;
+
     void comeca(GuiGraphics g) {
+        this.g = g;
         float k = (float) (p.S / Minecraft.getInstance().getWindow().getGuiScale());
         g.pose().pushPose();
         g.pose().scale(k, k, 1);
@@ -237,6 +257,15 @@ final class X1Arte {
             }
         }
         corpo = vulto = lados[0] = lados[1] = null;
+        fotos.values().forEach(Pincel.Alvo::apaga);
+        fotos.clear();
+        Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+    }
+
+    // Frees the still figures of a page that is gone.
+    void largaFotos() {
+        fotos.values().forEach(Pincel.Alvo::apaga);
+        fotos.clear();
         Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
     }
 

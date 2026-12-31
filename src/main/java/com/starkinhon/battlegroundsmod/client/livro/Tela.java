@@ -33,6 +33,11 @@ public final class Tela {
         px.setPixelRGBA(x, y, a << 24 | (rgb & 0xFF) << 16 | rgb & 0xFF00 | rgb >> 16 & 0xFF);
     }
 
+    public int cor(int x, int y) {
+        int q = px.getPixelRGBA(x, y);
+        return (q & 0xFF) << 16 | q & 0xFF00 | q >> 16 & 0xFF;
+    }
+
     // Call outside of a Pincel's page, or after its solta().
     public void sobe() {
         tex.upload();

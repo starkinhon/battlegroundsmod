@@ -71,7 +71,7 @@ public final class JwNet {
     public static final int CLOAK = 14;
     // A shadow going back to him: id = the shadow, pos = where it was, [the owner's id, height, (anything: one of the legion)].
     public static final int GOING = 15;
-    // The Arsenal: what he has. To him only (client/fx/jw/JwTela).
+    // The Arsenal: what he has. To him only (client/x1/Arsenal).
     public static final int ARSENAL = 16;
     // The soul over a body that can be taken: id = nobody's (a number of its own), pos = the body, [how it goes: 0 there, 1 he calls it,
     // 2 it resisted, 3 gone, 4 it is his; kind; height; whose]. 10: the word of the order itself (kind: how many; height: yaw).

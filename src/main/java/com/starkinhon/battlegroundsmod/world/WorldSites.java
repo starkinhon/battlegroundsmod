@@ -54,7 +54,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 // when a player comes near and, if it is one, built through MapPlaces (a few thousand blocks per tick, once, saved).
 // The same choice is made without building anything by locate() (the missions' arrow).
 public final class WorldSites {
-    private static final int CELL = 448;
+    private static final int CELL = SoulsLand.CELL;
     private static final int MARGIN = 80;
     private static final double TRIGGER = 170;
     private static final int LOOKOUT_Y = 281;
@@ -110,6 +110,16 @@ public final class WorldSites {
             return !remade() ? new int[] {dx, dz} : CAPSULE.equals(kind) ? new int[] {4, 28} : BUU.equals(kind) ? new int[] {5, 14} : new int[] {dx, dz};
         }
 
+        // on grass
+        boolean green() {
+            return look == 2 || look == 5;
+        }
+
+        // How far the building's plan smooths the hills round it: the new making of the world has levelled the ground already.
+        int slope(int blocks) {
+            return look > 3 ? 3 : blocks;
+        }
+
         int lookoutZ() {
             return z - (remade() ? NEW_LOOKOUT_OFFSET : LOOKOUT_OFFSET);
         }
@@ -158,7 +168,7 @@ public final class WorldSites {
                         continue;
                     }
                     Site site = new Site(kind, spot[0], floor(level, kind, spot[0], spot[1]), spot[1],
-                            biomeAt(level, spot[0], spot[1]).is(ModWorldgen.DESERTO_VERMELHO) ? 3 : 2);
+                            biomeAt(level, spot[0], spot[1]).is(ModWorldgen.DESERTO_VERMELHO) ? SoulsWorld.land(level) != null ? 4 : 3 : SoulsWorld.land(level) != null ? 5 : 2);
                     data.cells.put(key, site.kind() + " " + site.x() + " " + site.y() + " " + site.z() + " " + site.look());
                     data.setDirty();
                     links(level, site);
@@ -173,6 +183,12 @@ public final class WorldSites {
 
     // The cell's spot: x, z and a random number for the kind, all from the world seed.
     private static int[] spot(ServerLevel level, int cx, int cz) {
+        SoulsLand land = SoulsWorld.land(level);
+        if (land != null) {
+            // the new making of the world picked it when it shaped the ground
+            SoulsLand.Spot spot = land.spot(cx, cz);
+            return spot == null ? new int[] {cx * CELL + CELL / 2, cz * CELL + CELL / 2, 0} : new int[] {spot.x(), spot.z(), 0};
+        }
         RandomSource random = RandomSource.create(level.getSeed() ^ (cx * 341873128712L) ^ (cz * 132897987541L) ^ 0x5D0B5L);
         int x = cx * CELL + MARGIN + random.nextInt(CELL - 2 * MARGIN);
         int z = cz * CELL + MARGIN + random.nextInt(CELL - 2 * MARGIN);
@@ -207,27 +223,53 @@ public final class WorldSites {
                 QuartPos.fromBlock(z), source.randomState().sampler());
     }
 
-    private static String kindAt(ServerLevel level, int x, int z, int roll) {
-        Holder<Biome> biome = biomeAt(level, x, z);
-        if (biome.is(ModWorldgen.TERRAS_DO_DRAGAO)) {
+    // What stands in a biome, by its roll (null: nothing), and how far from its middle the new making of the world levels the ground.
+    static String kindOf(net.minecraft.resources.ResourceKey<Biome> biome, int roll) {
+        if (biome == ModWorldgen.TERRAS_DO_DRAGAO) {
             return LANDS.get(roll % LANDS.size());
         }
-        if (biome.is(ModWorldgen.DESERTO_VERMELHO)) {
+        if (biome == ModWorldgen.DESERTO_VERMELHO) {
             return DESERT.get(roll % DESERT.size());
         }
-        if (biome.is(ModWorldgen.TERRA_SAGRADA)) {
+        if (biome == ModWorldgen.TERRA_SAGRADA) {
             return FOREST.get(roll % FOREST.size());
         }
-        if (biome.is(ModWorldgen.PICOS_DO_DRAGAO)) {
+        if (biome == ModWorldgen.PICOS_DO_DRAGAO) {
             return BUU;
         }
-        if (biome.is(ModWorldgen.MONTANHAS_PAOZU)) {
+        if (biome == ModWorldgen.MONTANHAS_PAOZU) {
             // Goku's house (and grandpa Gohan's) in the mountains where he grew up.
             return roll % 2 == 0 ? GOKU : null;
         }
-        if (biome.is(ModWorldgen.MAR_DO_SUL)) {
+        if (biome == ModWorldgen.MAR_DO_SUL) {
             // The Kame House on its own palm island, in about a third of the Mar do Sul's cells.
             return roll % 3 == 0 ? KAME : null;
+        }
+        return null;
+    }
+
+    static double groundOf(String kind) {
+        return switch (kind) {
+            case CAPSULE -> 50;
+            case BUU -> 48;
+            case GOKU, BABIDI, KAME -> 46;
+            case CELL_RING -> 44;
+            case KARIN -> 34;
+            case WRECK -> 28;
+            default -> 20;
+        };
+    }
+
+    private static String kindAt(ServerLevel level, int x, int z, int roll) {
+        SoulsLand land = SoulsWorld.land(level);
+        if (land != null) {
+            SoulsLand.Spot spot = land.spot(Math.floorDiv(x, CELL), Math.floorDiv(z, CELL));
+            return spot == null ? null : spot.kind();
+        }
+        Holder<Biome> biome = biomeAt(level, x, z);
+        String kind = kindOf(biome.unwrapKey().orElse(null), roll);
+        if (kind != null || biome.is(ModWorldgen.DRAGONBALL_BIOMES)) {
+            return kind;
         }
         if (biome.is(BiomeTags.IS_BEACH) || biome.is(BiomeTags.IS_OCEAN)) {
             // The Kame House: on the coast of a Dragon Ball land.
@@ -247,6 +289,10 @@ public final class WorldSites {
     // the spot is picked 170 blocks away, so every place came out at the sea's level (2026-11-12 test: Goku's house sunk
     // in a crater or buried in a mountain, Cell's ring at the bottom of a cut canyon).
     private static int floor(ServerLevel level, String kind, int x, int z) {
+        SoulsLand land = SoulsWorld.land(level);
+        if (land != null && !KAME.equals(kind)) {
+            return land.top(x, z);
+        }
         var generator = level.getChunkSource().getGenerator();
         var random = level.getChunkSource().randomState();
         int[] heights = new int[9];
@@ -305,9 +351,9 @@ public final class WorldSites {
                 }
                         : RADITZ.equals(site.kind()) ? (level, b) -> podChest(level, site)
                         : GOKU.equals(site.kind()) && site.look() > 0 ? (level, b) -> looseLeaves(level, b, GOKU_YARD[0], GOKU_YARD[1], GOKU_YARD[2], GOKU_YARD[3])
-                        : site.look() == 2 && CAPSULE.equals(site.kind()) ? (level, b) -> looseLeaves(level, b, -46, -46, 46, 46)
-                        : site.look() == 2 && CELL_RING.equals(site.kind()) ? (level, b) -> looseLeaves(level, b, -34, -34, 34, 34)
-                        : site.look() == 2 && BUU.equals(site.kind()) ? (level, b) -> looseLeaves(level, b, BUU_YARD[0], BUU_YARD[1], BUU_YARD[2], BUU_YARD[3])
+                        : site.green() && CAPSULE.equals(site.kind()) ? (level, b) -> looseLeaves(level, b, -46, -46, 46, 46)
+                        : site.green() && CELL_RING.equals(site.kind()) ? (level, b) -> looseLeaves(level, b, -34, -34, 34, 34)
+                        : site.green() && BUU.equals(site.kind()) ? (level, b) -> looseLeaves(level, b, BUU_YARD[0], BUU_YARD[1], BUU_YARD[2], BUU_YARD[3])
                         : null);
     }
 
@@ -411,12 +457,15 @@ public final class WorldSites {
         BlockState grass = s(Blocks.GRASS_BLOCK), dirt = s(Blocks.DIRT);
         BlockState sand = s(Blocks.RED_SAND), sandstone = s(Blocks.RED_SANDSTONE);
         if (site.remade() && !GOKU.equals(site.kind()) && !KAME.equals(site.kind())) {
-            return remade(b, site, site.look() == 3 ? s(com.starkinhon.battlegroundsmod.ModBlocks.DESERT_SAND.get()) : grass,
-                    site.look() == 3 ? s(com.starkinhon.battlegroundsmod.ModBlocks.DESERT_ROCK.get()) : dirt);
+            return switch (site.look()) {
+                case 3 -> remade(b, site, s(com.starkinhon.battlegroundsmod.ModBlocks.DESERT_SAND.get()), s(com.starkinhon.battlegroundsmod.ModBlocks.DESERT_ROCK.get()));
+                case 4 -> remade(b, site, sand, sandstone);
+                default -> remade(b, site, grass, dirt);
+            };
         }
         return switch (site.kind()) {
             case CAPSULE -> namekPad(b.clearUp(38, 0, 32).foundation(37, 10, grass, dirt).skirt(37, 16, 0.8, grass, dirt).template("dragonball/capsule_corp", 0, 0, 0), NAMEK_PAD);
-            case GOKU -> site.look() > 0 ? b.yard(GOKU_YARD[0], GOKU_YARD[1], GOKU_YARD[2], GOKU_YARD[3], 28, grass, dirt).template("dragonball/goku_home", 0, 0, 0)
+            case GOKU -> site.look() > 0 ? b.yard(GOKU_YARD[0], GOKU_YARD[1], GOKU_YARD[2], GOKU_YARD[3], site.slope(28), grass, dirt).template("dragonball/goku_home", 0, 0, 0)
                     : b.clearUp(24, 0, 24).foundation(23, 10, grass, dirt).skirt(23, 16, 0.8, grass, dirt).template("dragonball/goku_house", 0, 0, 0);
             case KARIN -> b.clearUp(20, 0, 14).foundation(19, 8, grass, dirt).skirt(19, 16, 0.8, grass, dirt).template("dragonball/korin_tower", 0, 0, 0);
             case CELL_RING -> b.clearUp(34, 0, 48).foundation(33, 10, s(Blocks.STONE), s(Blocks.STONE)).skirt(33, 16, 0.8, s(Blocks.STONE), s(Blocks.STONE))
@@ -434,13 +483,13 @@ public final class WorldSites {
     // from tools/mundo/exporta.py (dragao, karin, deserto), the shapes of the ground from terras.py, karin.py and deserto.py.
     private static Build remade(Build b, Site site, BlockState top, BlockState fill) {
         return switch (site.kind()) {
-            case CAPSULE -> namekPad(b.round(46, 28, top, fill).template("dragonball/capsule_grounds", 0, 0, 0), NEW_NAMEK_PAD);
-            case KARIN -> b.round(30, 26, top, fill).template("dragonball/karin_tower", 0, 0, 0);
-            case CELL_RING -> b.yard(-34, -34, 34, 34, 26, top, fill).template("dragonball/cell_ring", 0, 0, 0);
-            case BUU -> b.yard(BUU_YARD[0], BUU_YARD[1], BUU_YARD[2], BUU_YARD[3], 26, top, fill).template("dragonball/buu_home", 0, 0, 0);
-            case BABIDI -> pit(b.round(44, 28, top, fill), top).template("dragonball/babidi_spaceship", 0, 0, 0);
+            case CAPSULE -> namekPad(b.round(46, site.slope(28), top, fill).template("dragonball/capsule_grounds", 0, 0, 0), NEW_NAMEK_PAD);
+            case KARIN -> b.round(30, site.slope(26), top, fill).template("dragonball/karin_tower", 0, 0, 0);
+            case CELL_RING -> b.yard(-34, -34, 34, 34, site.slope(26), top, fill).template("dragonball/cell_ring", 0, 0, 0);
+            case BUU -> b.yard(BUU_YARD[0], BUU_YARD[1], BUU_YARD[2], BUU_YARD[3], site.slope(26), top, fill).template("dragonball/buu_home", 0, 0, 0);
+            case BABIDI -> pit(b.round(44, site.slope(28), top, fill), top).template("dragonball/babidi_spaceship", 0, 0, 0);
             case WRECK -> fallen(b, top, fill).template("dragonball/capsule_ship_fallen", 0, 0, 0);
-            case RADITZ -> crater(b.round(16, 18, top, fill), top, fill).template("dragonball/saiyan_pod", 0, POD_Y, 0);
+            case RADITZ -> crater(b.round(16, site.slope(18), top, fill), top, fill).template("dragonball/saiyan_pod", 0, POD_Y, 0);
             default -> b;
         };
     }

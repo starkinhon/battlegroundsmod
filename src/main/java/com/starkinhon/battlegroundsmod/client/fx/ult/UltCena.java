@@ -610,7 +610,8 @@ public final class UltCena {
 
     // Do the effects of his (Freeza's, Toji's) the new look takes the place of stay out?
     public static boolean freeza() {
-        return on() && !escondido(Minecraft.getInstance().gameRenderer.getMainCamera()) && !coberto;
+        // Itadori's ring lights itself from these acts, so his moves keep their new look in there; the other expansions use the old one
+        return on() && !escondido(Minecraft.getInstance().gameRenderer.getMainCamera()) && (!coberto || ItadoriDomainScene.inside());
     }
 
     // Nanami's ruler on this one: is it up (medido), did it break just now (quebrou)?
@@ -2049,6 +2050,10 @@ public final class UltCena {
             if (g == null) {
                 g = LuffyPele.lente(Minecraft.getInstance().player);
             }
+            // and Itadori's ring while it comes together round them
+            if (g == null) {
+                g = RingueCena.lente(ItadoriDomainScene.ring());
+            }
             // and Makima's
             return g != null ? g : MakimaPele.lente(Minecraft.getInstance().player);
         }
@@ -2091,6 +2096,24 @@ public final class UltCena {
 
     private static boolean dentro() {
         return DomainScene.inVoid() || ItadoriDomainScene.inside() || SukunaDomainScene.covers();
+    }
+
+    // The strongest light an attack is throwing near here, for a place that lights itself (RingueCena). Null = none.
+    record Clarao(Vec3 onde, float r, float g, float b, float luz, float alcance) {
+    }
+
+    static Clarao clarao(Vec3 perto, double raio) {
+        UltAto melhor = null;
+        for (UltAto a : ATOS) {
+            if (a.v.get("uLuz") > .01f && a.v.all("uCorL") != null && a.centro().distanceToSqr(perto) < raio * raio && (melhor == null || a.v.get("uLuz") > melhor.v.get("uLuz"))) {
+                melhor = a;
+            }
+        }
+        if (melhor == null) {
+            return null;
+        }
+        float[] p = melhor.v.all("uBola"), c = melhor.v.all("uCorL");
+        return new Clarao(melhor.ancora.add(p[0], p[1], p[2]), c[0], c[1], c[2], melhor.v.get("uLuz"), melhor.v.get("uAlc"));
     }
 
     static boolean coberto() {
@@ -2937,10 +2960,16 @@ public final class UltCena {
 
     // With the world's own picture, only what differs from it glows (0 = everything bright does).
     static int brilho(int de, int w, int h, Vals v, float limite, boolean cores, int mundo) {
+        return brilho(de, w, h, v, limite, cores, mundo, null);
+    }
+
+    // onde: the only piece of the screen (0 to 1: left, bottom, right, top) worked on; null = all of it.
+    static int brilho(int de, int w, int h, Vals v, float limite, boolean cores, int mundo, float[] onde) {
         int dw = w, dh = h;
         for (int i = 0; i < NIVEIS; i++) {
             DESCE[i] = UltGl.fit(DESCE[i], w >> i + 1, h >> i + 1, false);
             DESCE[i].bindWrite(true);
+            recorta(DESCE[i], onde);
             UltGl.texture("uA", de);
             UltGl.texture("uB", i == 0 && mundo != 0 ? mundo : de);
             UltGl.screen("desce", v, new Vals().set("uPx", 1f / dw, 1f / dh).set("uLim", i == 0 ? limite : 0).set("uAz", cores ? 1 : 0).set("uFica", i == 0 && mundo != 0 ? 1 : 0), false);
@@ -2951,12 +2980,32 @@ public final class UltCena {
         for (int i = NIVEIS - 2; i >= 0; i--) {
             SOBE[i] = UltGl.fit(SOBE[i], DESCE[i].width, DESCE[i].height, false);
             SOBE[i].bindWrite(true);
+            recorta(SOBE[i], onde);
             UltGl.texture("uA", de);
             UltGl.texture("uB", DESCE[i].getColorTextureId());
             UltGl.screen("sobe", v, new Vals().set("uPx", 1f / DESCE[i + 1].width, 1f / DESCE[i + 1].height).set("uK", .82f), false);
             de = SOBE[i].getColorTextureId();
         }
+        if (onde != null) {
+            RenderSystem.disableScissor();
+        }
         return de;
+    }
+
+    // The rest of the picture goes black (nothing of another frame leaks in), and only this piece is drawn on.
+    private static void recorta(TextureTarget t, float[] onde) {
+        if (onde == null) {
+            return;
+        }
+        RenderSystem.disableScissor();
+        RenderSystem.clearColor(0, 0, 0, 0);
+        RenderSystem.clear(org.lwjgl.opengl.GL11.GL_COLOR_BUFFER_BIT, Minecraft.ON_OSX);
+        tesoura(t.width, t.height, onde);
+    }
+
+    static void tesoura(int w, int h, float[] onde) {
+        int x = Mth.floor(onde[0] * w), y = Mth.floor(onde[1] * h);
+        RenderSystem.enableScissor(x, y, Math.max(1, Mth.ceil(onde[2] * w) - x), Math.max(1, Mth.ceil(onde[3] * h) - y));
     }
 
     // 1 = day, 0 = deep night (rain and storms in between)

@@ -158,6 +158,12 @@ abstract class Folha extends Screen {
         return null;
     }
 
+    // Sees where the mouse is now (a click can come before the next frame).
+    protected void olha() {
+        mouse = true;
+        passaMouse();
+    }
+
     private void passaMouse() {
         if (!mouse || preso()) {
             if (!mouse && !em.isEmpty() && area(em) == null) {
@@ -203,8 +209,7 @@ abstract class Folha extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int botao) {
-        mouse = true;
-        passaMouse();
+        olha();
         return aciona(botao == 1);
     }
 

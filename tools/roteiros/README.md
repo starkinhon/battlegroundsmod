@@ -35,6 +35,7 @@ Roteiro: um comando por linha (com ou sem `/`), `# comentário`, `espera <ticks>
 | `/dev atordoar <alvos> [ticks]` | stun do mod (padrão 60) |
 | `/dev selar <alvos> [ticks]` | sem skills (padrão 100) |
 | `/dev fx <efeito> [a] [b] [c] [dist] [altura] [ticks]` | efeito das almas (SubNet: genki, ki_ball, getsuga, death_ball...) PARADO na frente. a/b/c: ver `SubNet.java`. ticks 0 = uma vez. `/dev fx parar` |
+| `/dev aura <cor> <força> <tam> <ticks> <alvos>` | aura de ki em alguém (cor: `Db.java`, 4 Kaioken, 2 dourada, 6 roxa; tam 1.35 roxa = Freeza Poder Total; ticks 0 apaga) |
 | `/dev repetir <ticks> <comando>` / `parar` | roda o comando a cada N ticks |
 | `/dev depois <ticks> <comando>` | roda uma vez daqui N ticks |
 | `/dev teleporte` | o teleporte do Ctrl 2x, sem depender do toque duplo |
@@ -63,6 +64,7 @@ Efeito comum (do jogo ou do mod): `/effect give <alvo> <efeito> <segundos> <nív
 | `/devc print <nome>` | PNG (subpasta vale: `luffy/z1`) |
 | `/devc gravar <nome> [cada N quadros de tela, não ticks]` / `parar` | um PNG por quadro: `f00000_t000123.png` (quadro e tick) |
 | `/devc mistura liga` / `desliga` | os efeitos de um ataque afundam na fumaça do outro, ou ficam por cima como era |
+| `/devc aura nova` / `antiga` | as auras de ki e do voo no desenho novo ou no de antes |
 | `/devc par` / `/devc par parar` | no `gravar <nome> 30fps`, cada quadro sai duas vezes: `v` com a mistura dos efeitos e `a` sem |
 | `/devc gravar <nome> 30fps` | um PNG a cada 1/30 s de tempo do JOGO (`v00000.png`); com `/tick rate 3` dá vídeo liso até em máquina lenta. Número que faltar = repetir o quadro anterior |
 | `/devc marca <texto>` | marca no log |

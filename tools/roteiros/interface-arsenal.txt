@@ -1,0 +1,102 @@
+# O Arsenal de Sombras (B do Jinwoo): o exército, a página de uma sombra, um grupo salvo, invocar e a roda.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=interface-arsenal
+espera 30
+devc fechar
+devc janela 1920 1080
+/gamemode creative
+/gamerule sendCommandFeedback false
+/soul tier 0
+/soul escolher jinwoo
+/soul semcooldown true
+/time set 18000
+/devc tecla k 2
+/tp @s 500 -60 500 0 0
+espera 30
+/dev sombras 255 10 4
+/dev alma soulsbattlegrounds:nobara
+/dev alma soulsbattlegrounds:madara
+/dev alma soulsbattlegrounds:kakashi
+/dev alma soulsbattlegrounds:goku
+/dev alma soulsbattlegrounds:sasuke
+espera 60
+/dev sombras 0 0 0
+espera 30
+/dev arsenal
+/devc tecla b 2
+espera 40
+devc print icon/a01
+devc alvo s_0
+devc clique
+espera 6
+devc alvo s_7
+devc clique
+espera 6
+devc alvo n+-101
+devc clique
+devc clique
+espera 4
+devc alvo n+-102
+devc clique
+espera 16
+devc print icon/a02-escolha
+devc alvo g_n
+devc clique
+espera 20
+devc alvo s_2
+espera 14
+devc print icon/a03-dica
+devc direito
+espera 20
+devc print icon/a04-ficha
+devc alvo f_fecha
+devc clique
+espera 6
+devc alvo g_0
+devc direito
+espera 20
+devc print icon/a05-grupo
+devc alvo f_fecha
+devc clique
+espera 6
+devc alvo t_0
+devc clique
+espera 14
+devc print icon/a06-soldados
+devc alvo f_solta
+devc clique
+espera 12
+devc print icon/a07-soltar
+devc alvo f_nao
+devc clique
+devc alvo f_fecha
+devc clique
+espera 6
+devc janela 1280 720
+espera 20
+devc print icon/a08-720
+devc janela 1280 1009
+espera 20
+devc print icon/a09-1009
+devc janela 2560 1080
+espera 20
+devc print icon/a10-ultra
+devc janela 1920 1080
+espera 10
+devc alvo a_inv
+devc clique
+espera 4
+devc print icon/a11-levantem
+espera 60
+devc print icon/a12-campo
+/devc tecla b 60
+espera 14
+devc print icon/a13-roda
+devc mouse 480 130
+espera 12
+devc print icon/a14-roda-aponta
+devc mouse 480 300
+espera 12
+devc print icon/a15-roda-aponta
+espera 60
+devc fechar
+sair

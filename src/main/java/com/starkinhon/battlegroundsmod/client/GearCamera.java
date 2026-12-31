@@ -98,6 +98,11 @@ public final class GearCamera {
     public static void onFovModifier(ComputeFovModifierEvent event) {
         Minecraft mc = Minecraft.getInstance();
         float narrow = event.getNewFovModifier();
+        if (narrow < 1 && event.getPlayer() == mc.player && com.starkinhon.battlegroundsmod.client.fx.ItadoriDomainScene.ring() >= 0) {
+            // held still while Itadori's ring comes together, or on its canvas: they see the ring
+            event.setNewFovModifier(1);
+            return;
+        }
         if (narrow < 1 && event.getPlayer() == mc.player && !mc.options.getCameraType().isFirstPerson()) {
             event.setNewFovModifier((float) (narrow + (1 - narrow) * Math.min(1, open())));
         }

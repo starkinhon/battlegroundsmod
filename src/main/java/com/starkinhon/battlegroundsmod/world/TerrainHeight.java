@@ -88,6 +88,11 @@ public final class TerrainHeight {
         if (!(generator instanceof NoiseBasedChunkGenerator noise)) {
             return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
         }
+        SoulsLand land = SoulsWorld.land(generator, random);
+        if (land != null) {
+            // this land is a sum of its own (the mouth of a cave aside)
+            return land.ground(x, z) + 1;
+        }
         World world = world(random);
         int[] area = world.areas.getIfPresent(ChunkPos.asLong(x >> 4, z >> 4));
         if (area != null) {
