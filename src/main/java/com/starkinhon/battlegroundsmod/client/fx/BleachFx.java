@@ -479,6 +479,10 @@ public final class BleachFx {
     }
 
     public static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        // Rukia's new look (client/fx/ult) takes hers when it can be shown
+        if (kind >= SubNet.BL_TSUKI && kind <= SubNet.BL_FLOWER && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.rukia(kind, id, pos, dir, a, b, c)) {
+            return;
+        }
         switch (kind) {
             case SubNet.BL_TSUKI -> RUNS.add(new Rk.Tsukishiro(pos, a));
             case SubNet.BL_HAKUREN -> RUNS.add(new Rk.Hakuren(pos, dir));

@@ -509,14 +509,14 @@ public final class SubNet {
 
     // ---- Bleach remake (client/fx/BleachFx: the approved pages forja/bleach, timelines run on the client) ----
     public static final int BL_FIRST = 280;
-    // Rukia's Tsukishiro: the circle at pos (ground), a = radius; the column rises 0.4 s later.
+    // Rukia's Tsukishiro: the circle at pos (ground), a = radius, b = Rukia; the column rises 0.4 s later.
     public static final int BL_TSUKI = 280;
     // Rukia's Hakuren: pos = her feet, dir = where she faces.
     public static final int BL_HAKUREN = 281;
     // Rukia's Shirafune: id = Rukia, pos = the blade's base, dir = the lance's way, a = where it stops, b = 0 pierced
     // someone there, 1 stuck in the ground there (the stake, 8 s), 2 nothing in reach.
     public static final int BL_SHIRAFUNE = 282;
-    // Rukia's Rikujokoro on id (pos = its feet).
+    // Rukia's Rikujokoro on id (pos = its feet), a = Rukia.
     public static final int BL_RIKU = 283;
     // Rukia's Soren Sokatsui: id = Rukia; c = 0 the chant starts, 1 fired at pos (the target), -1 called off.
     public static final int BL_SOREN = 284;
