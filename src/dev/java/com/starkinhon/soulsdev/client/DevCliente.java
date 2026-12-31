@@ -399,6 +399,15 @@ public final class DevCliente {
             Minecraft.getInstance().pauseGame(false);
             return ok(c, "menu do ESC");
         }));
+        // para o jogo no quadro em que está, sem nada na tela: dá pra trocar a câmera e fotografar o mesmo instante de vários lados
+        root.then(Commands.literal("congela").executes(c -> {
+            Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.Screen(Component.empty()) {
+                @Override
+                public void render(net.minecraft.client.gui.GuiGraphics g, int x, int y, float parcial) {
+                }
+            });
+            return ok(c, "congelado");
+        }));
         root.then(Commands.literal("fechar").executes(c -> {
             Minecraft.getInstance().setScreen(null);
             return ok(c, "tela fechada");

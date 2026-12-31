@@ -77,7 +77,8 @@ public final class AutoMundo {
             return;
         }
         String tipo = prop("soulsdev.mundoTipo");
-        ResourceLocation id = tipo == null || tipo.equals("plano") ? ResourceLocation.withDefaultNamespace("flat")
+        boolean fundo = "fundo".equals(tipo);      // plano com 56 blocos de pedra embaixo: cratera grande não abre no vazio
+        ResourceLocation id = tipo == null || fundo || tipo.equals("plano") ? ResourceLocation.withDefaultNamespace("flat")
                 : tipo.equals("normal") ? ResourceLocation.withDefaultNamespace("normal")
                 : ResourceLocation.parse(tipo);
         ResourceKey<WorldPreset> preset = ResourceKey.create(Registries.WORLD_PRESET, id);
@@ -87,7 +88,22 @@ public final class AutoMundo {
         // estruturas ligadas fora do mundo plano (o teste do tipo de mundo Souls precisa achar fortaleza e minas)
         boolean estruturas = !id.getPath().equals("flat");
         mc.createWorldOpenFlows().createFreshLevel(mundo, settings, new WorldOptions(1L, estruturas, false),
-                registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(preset).value().createWorldDimensions(),
+                registries -> {
+                    var dims = registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(preset).value().createWorldDimensions();
+                    if (!fundo) {
+                        return dims;
+                    }
+                    var base = net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings.getDefault(registries.lookupOrThrow(Registries.BIOME),
+                            registries.lookupOrThrow(Registries.STRUCTURE_SET), registries.lookupOrThrow(Registries.PLACED_FEATURE));
+                    var camadas = java.util.List.of(camada(1, net.minecraft.world.level.block.Blocks.BEDROCK), camada(56, net.minecraft.world.level.block.Blocks.STONE),
+                            camada(3, net.minecraft.world.level.block.Blocks.DIRT), camada(1, net.minecraft.world.level.block.Blocks.GRASS_BLOCK));
+                    return dims.replaceOverworldGenerator(registries, new net.minecraft.world.level.levelgen.FlatLevelSource(
+                            base.withBiomeAndLayers(camadas, java.util.Optional.empty(), base.getBiome())));
+                },
                 new TitleScreen());
+    }
+
+    private static net.minecraft.world.level.levelgen.flat.FlatLayerInfo camada(int altura, net.minecraft.world.level.block.Block bloco) {
+        return new net.minecraft.world.level.levelgen.flat.FlatLayerInfo(altura, bloco);
     }
 }
