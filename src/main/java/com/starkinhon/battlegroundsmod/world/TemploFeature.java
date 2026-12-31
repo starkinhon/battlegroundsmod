@@ -80,6 +80,7 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
         ChunkPos chunk = new ChunkPos(context.origin());
         int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ(), x1 = chunk.getMaxBlockX(), z1 = chunk.getMaxBlockZ();
         IntBinaryOperator ground = (x, z) -> LeafForestFeature.height(generator, level, random, worldKey, x, z) - 1;
+        IntBinaryOperator spot = (x, z) -> TerrainHeight.spot(generator, level, random, x, z) - 1; // for the searches
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int minY = level.getMinBuildHeight() + 1, maxY = level.getMaxBuildHeight() - 1;
 
@@ -116,7 +117,10 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
         int r = Math.max(TemploGen.TEMPLE_REACH, TemploGen.ESCOLA_REACH) + 26;
         for (int ci = Math.floorDiv(x0 - r, TemploGen.SITE_CELL); ci <= Math.floorDiv(x1 + r, TemploGen.SITE_CELL); ci++) {
             for (int cj = Math.floorDiv(z0 - r, TemploGen.SITE_CELL); cj <= Math.floorDiv(z1 + r, TemploGen.SITE_CELL); cj++) {
-                Built b = temple(ci, cj, worldKey, seed, sea, generator, random, ground, maxY);
+                if (!mayReach(ci, cj, x0, z0, x1, z1)) {
+                    continue;
+                }
+                Built b = temple(ci, cj, worldKey, seed, sea, generator, random, ground, spot, maxY);
                 if (b != null) {
                     temples.add(b);
                 }
@@ -236,6 +240,31 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
         return true;
     }
 
+    // Can a temple of the cell touch the chunk or its trees (which reach 26)? Its center is at least 30 inside the cell
+    // (TemploGen.siteIn), and only the stairway goes far, straight along one axis: past the terraces (63) on both axes
+    // nothing of it is left. Each cell looked at for nothing costs up to half a second.
+    private static boolean mayReach(int ci, int cj, int x0, int z0, int x1, int z1) {
+        int s = TemploGen.SITE_CELL;
+        int gx = Math.max(0, Math.max(ci * s + 30 - x1, x0 - (ci + 1) * s + 30)), gz = Math.max(0, Math.max(cj * s + 30 - z1, z0 - (cj + 1) * s + 30));
+        int far = Math.max(TemploGen.TEMPLE_REACH, TemploGen.ESCOLA_REACH) + 26, near = 63 + 26;
+        return gx <= far && gz <= far && (gx <= near || gz <= near);
+    }
+
+    // The same search place() makes for a chunk, before its turn (Ahead): fills the caches.
+    static void ahead(Ahead.Place p) {
+        IntBinaryOperator ground = (x, z) -> p.height(x, z) - 1, spot = (x, z) -> p.spot(x, z) - 1;
+        int r = Math.max(TemploGen.TEMPLE_REACH, TemploGen.ESCOLA_REACH) + 26;
+        for (int ci = Math.floorDiv(p.x0() - r, TemploGen.SITE_CELL); ci <= Math.floorDiv(p.x1() + r, TemploGen.SITE_CELL); ci++) {
+            for (int cj = Math.floorDiv(p.z0() - r, TemploGen.SITE_CELL); cj <= Math.floorDiv(p.z1() + r, TemploGen.SITE_CELL); cj++) {
+                if (!mayReach(ci, cj, p.x0(), p.z0(), p.x1(), p.z1())) {
+                    continue;
+                }
+                temple(ci, cj, p.worldKey(), p.worldKey() ^ SALT, p.generator().getSeaLevel() - 1, p.generator(), p.random(), ground, spot,
+                        p.maxY());
+            }
+        }
+    }
+
     private static int slope(IntBinaryOperator ground, int x, int z, int h) {
         return Math.max(Math.abs(ground.applyAsInt(x + 1, z) - h), Math.abs(ground.applyAsInt(x, z + 1) - h));
     }
@@ -290,10 +319,10 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
     // A cell's temple, built once: its spot (on the game's ground), and good only with the biome under the whole
     // courtyard and room above it for the pagoda.
     private static Built temple(int ci, int cj, int worldKey, int seed, int sea, ChunkGenerator generator, RandomState random,
-            IntBinaryOperator ground, int maxY) {
+            IntBinaryOperator ground, IntBinaryOperator spot, int maxY) {
         long key = cellKey(ci, cj, worldKey);
         try {
-            TemploGen.Site site = site(ci, cj, worldKey, seed, sea, generator, random, ground, maxY);
+            TemploGen.Site site = site(ci, cj, worldKey, seed, sea, generator, random, spot, maxY);
             if (site == null) {
                 return null;
             }
@@ -326,12 +355,12 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
 
     // A cell's temple spot (the temple's or the school's), looked for once; null when the cell has none.
     private static TemploGen.Site site(int ci, int cj, int worldKey, int seed, int sea, ChunkGenerator generator, RandomState random,
-            IntBinaryOperator ground, int maxY) throws ExecutionException {
+            IntBinaryOperator spot, int maxY) throws ExecutionException {
         TemploGen.Site site = SITES.get(cellKey(ci, cj, worldKey), () -> {
             if (!biomeInCell(ci, cj, sea, generator, random)) {
                 return NONE; // a temple needs the biome under its whole courtyard; without it no spot is looked for
             }
-            TemploGen.Site s = TemploGen.siteIn(ci, cj, seed, ground, sea);
+            TemploGen.Site s = TemploGen.siteIn(ci, cj, seed, spot, sea);
             return s != null && siteGood(s, TemploGen.isEscolaSite(s, seed) ? 60 : 24, generator, random, maxY) ? s : NONE;
         });
         return site == NONE ? null : site;
@@ -350,13 +379,13 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
         int seed = worldKey ^ SALT;
         int sea = generator.getSeaLevel() - 1;
         int maxY = level.getMaxBuildHeight() - 1;
-        IntBinaryOperator ground = (gx, gz) -> LeafForestFeature.height(generator, level, random, worldKey, gx, gz) - 1;
+        IntBinaryOperator spot = (gx, gz) -> TerrainHeight.spot(generator, level, random, gx, gz) - 1;
         TemploGen.Site best = null;
         long bestD = (long) reach * reach;
         try {
             for (int ci = Math.floorDiv(x - reach, TemploGen.SITE_CELL); ci <= Math.floorDiv(x + reach, TemploGen.SITE_CELL); ci++) {
                 for (int cj = Math.floorDiv(z - reach, TemploGen.SITE_CELL); cj <= Math.floorDiv(z + reach, TemploGen.SITE_CELL); cj++) {
-                    TemploGen.Site s = site(ci, cj, worldKey, seed, sea, generator, random, ground, maxY);
+                    TemploGen.Site s = site(ci, cj, worldKey, seed, sea, generator, random, spot, maxY);
                     if (s == null || TemploGen.isEscolaSite(s, seed)) {
                         continue;
                     }
