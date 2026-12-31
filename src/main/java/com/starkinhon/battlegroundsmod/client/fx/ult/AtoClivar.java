@@ -148,7 +148,7 @@ final class AtoClivar extends AtoItadori {
             if (h != null) {
                 Vector3f d = new Vector3f(h).sub(o).normalize();
                 float ab = .10f + .50f * (float) Math.pow(Math.abs(sin(s * (12 + 6 * Math.min(s, carga)))), .8), k = su(s / .2f);
-                tesouras.poe(new Vector3f(d).mul(.33f * tam).add(h), d, olhos ? new Vector3f(v.all("uCam")).sub(h).normalize() : new Vector3f(0, 1, .2f), tam * k, corre < 0 ? ab : .5f, Math.max(1 - corta, 1 - k));
+                tesouras.poe(new Vector3f(d).mul(.33f * tam).add(h), d, olhos ? new Vector3f(v.all("uCam")).sub(h).cross(d).normalize() : new Vector3f(0, 1, .2f), tam * k, corre < 0 ? ab : .5f, Math.max(1 - corta, 1 - k));
             }
         } else if (corte < 0 || t < corte + .06f) {
             centroDele();
