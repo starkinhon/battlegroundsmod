@@ -380,7 +380,7 @@ public final class UltCena {
         AtoGoku a = null;
         for (UltAto x : ATOS) {
             if (x instanceof AtoGoku g && g.dono == id && g.golpe == golpe && !g.cortado() && (fase != 0 || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.KAIO && g.t < g.fim() - .9f
-                    || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.FUMO || g instanceof AtoShika s && s.junta())) {
+                    || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.FUMO || g instanceof AtoShika s && s.junta() || g instanceof AtoNanami n && n.continua())) {
                 a = g;
             }
         }
@@ -597,6 +597,25 @@ public final class UltCena {
     // Do the effects of his (Freeza's, Toji's) the new look takes the place of stay out?
     public static boolean freeza() {
         return on() && !escondido(Minecraft.getInstance().gameRenderer.getMainCamera()) && !coberto;
+    }
+
+    // Nanami's ruler on this one: is it up (medido), did it break just now (quebrou)?
+    static boolean medido(int alvo) {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoPonto p && p.dono == alvo && p.marcado()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static boolean quebrou(int alvo) {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoPonto p && p.dono == alvo && p.quebrou()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Piccolo's move that is up on this body, when it is being shown.
