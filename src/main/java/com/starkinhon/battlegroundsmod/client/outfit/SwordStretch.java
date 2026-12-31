@@ -12,6 +12,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.client.fx.FxRenderTypes;
+import com.starkinhon.battlegroundsmod.pacote.Pacote;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -204,7 +205,7 @@ public final class SwordStretch {
             return meta;
         }
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "models/mesh/kokushibo_katana_long_meta.bin");
-        try (InputStream raw = Minecraft.getInstance().getResourceManager().open(id); DataInputStream in = new DataInputStream(raw)) {
+        try (InputStream raw = Minecraft.getInstance().getResourceManager().open(id); DataInputStream in = new DataInputStream(Pacote.stream(raw))) {
             Meta m = new Meta();
             m.main = in.readInt();
             int count = in.readInt();

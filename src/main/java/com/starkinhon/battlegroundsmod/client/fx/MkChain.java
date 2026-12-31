@@ -160,11 +160,6 @@ final class MkChain {
         return a + (b - a) * t;
     }
 
-    // The links of chain seed, enough for length blocks (forged once, kept).
-    static List<Link> links(int seed, float length) {
-        return links(seed, length, SCALE);
-    }
-
     // The same at another size (Toji's chain: the links twice as big as Makima's, as on its approved page).
     static List<Link> links(int seed, float length, float sc) {
         List<Link> list = CACHE.computeIfAbsent(((long) Float.floatToIntBits(sc) << 32) | (seed & 0xFFFFFFFFL), s -> new ArrayList<>());

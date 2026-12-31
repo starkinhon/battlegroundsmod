@@ -311,11 +311,6 @@ public final class Ruin {
             return this;
         }
 
-        public Opts extra(double v) {
-            extra = v;
-            return this;
-        }
-
         public Opts lip(double v) {
             lip = v;
             return this;
@@ -892,10 +887,6 @@ public final class Ruin {
         public void add(int x, int y, int z, BlockState state, int tick) {
             list.add(new long[] {BlockPos.asLong(x, y, z), tick, states.size()});
             states.add(state);
-        }
-
-        public int size() {
-            return list.size();
         }
 
         public void start(ServerLevel level, int keepFor) {

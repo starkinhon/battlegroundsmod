@@ -44,15 +44,6 @@ final class BossFx {
         }
     }
 
-    // Entrance and phase changes: a dark column around the boss while it stands still.
-    static void aura(ServerLevel level, LivingEntity boss, int color, int age) {
-        Vec3 base = boss.position();
-        Smoke.aura(level, base, color, age);
-        if (age % 10 == 0) {
-            Fx.sound(level, base, SoundEvents.WITHER_AMBIENT, 0.8f, 0.5f);
-        }
-    }
-
     // The burst that ends the entrance or a phase change.
     static void shockwave(ServerLevel level, LivingEntity boss, int color, double radius) {
         Vec3 base = boss.position().add(0, 0.2, 0);

@@ -35,8 +35,6 @@ import net.minecraft.world.item.ItemStack;
 // scale; the window takes the screen minus a margin.
 public final class ProezasScreen extends Screen implements ClientAdvancements.Listener {
     private static final ResourceLocation WINDOW = ResourceLocation.withDefaultNamespace("textures/gui/advancements/window.png");
-    private static final ResourceLocation BUTTON = ResourceLocation.withDefaultNamespace("widget/button");
-    private static final ResourceLocation BUTTON_HOVER = ResourceLocation.withDefaultNamespace("widget/button_highlighted");
     private static final ResourceLocation DEFAULT_BG = ResourceLocation.withDefaultNamespace("textures/block/stone.png");
     private static final Component TITLE = Component.translatable("gui.advancements");
     private static final Component EMPTY = Component.translatable("advancements.empty");

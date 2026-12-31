@@ -68,10 +68,6 @@ public final class NarutoStructGen {
         public int nextInt(int a, int b) {
             return a + (int) Math.floor(next() * (b - a + 1));
         }
-
-        public int pick(int[] arr) {
-            return arr[(int) Math.floor(next() * arr.length)];
-        }
     }
 
     public static double hash3(int x, int y, int z, int seed) {
@@ -139,11 +135,6 @@ public final class NarutoStructGen {
 
         void mark(String name, int x, int y, int z) {
             marks.computeIfAbsent(name, k -> new ArrayList<>()).add(new int[] {x, y, z});
-        }
-
-        public int[] first(String name) {
-            List<int[]> list = marks.get(name);
-            return list == null || list.isEmpty() ? null : list.get(0);
         }
     }
 

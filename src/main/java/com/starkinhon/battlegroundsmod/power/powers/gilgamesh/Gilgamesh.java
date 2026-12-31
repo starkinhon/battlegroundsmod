@@ -192,10 +192,6 @@ public final class Gilgamesh {
         SubCommon.sound(level, at, ModSounds.GILGAMESH_PORTAL.get(), Math.min(1, volume), about(1));
     }
 
-    static void shotSound(ServerLevel level, Vec3 at) {
-        shotSound(level, at, 1);
-    }
-
     static void shotSound(ServerLevel level, Vec3 at, float volume) {
         SubCommon.sound(level, at, ModSounds.GILGAMESH_TIRO.get(), volume, about(1));
     }

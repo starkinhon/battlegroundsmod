@@ -26,7 +26,7 @@ public final class PnCarve {
         void take(BlockPos pos, BlockState state, double u);
     }
 
-    private static final int PULSE = 3, BUDGET = 7000, WOOD = 24, FLAGS = 2 | 16;
+    private static final int PULSE = 3, BUDGET = 7000, WOOD = 24;
 
     private PnCarve() {
     }

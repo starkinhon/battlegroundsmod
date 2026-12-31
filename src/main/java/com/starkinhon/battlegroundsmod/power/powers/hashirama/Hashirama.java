@@ -15,7 +15,6 @@ import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Capture;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
-import com.starkinhon.battlegroundsmod.combat.Stamina;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.Ability;
@@ -29,7 +28,6 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -136,57 +134,6 @@ public final class Hashirama {
 
     static boolean held(LivingEntity e) {
         return Capture.trapped(e) || Freeze.isFrozen(e);
-    }
-
-    // ================= Z: Nascimento da Floresta =================
-    static boolean forest(LivingEntity caster, ServerLevel level) {
-        LivingEntity target = NrCommon.target(caster, 34);
-        Vec3 dir = aimDir(caster, target);
-        Vec3 o = SubCommon.ground(level, caster.position());
-        double yaw = yawOf(dir);
-        SubCommon.pose(caster, "nr.mao_chao");
-        SubCommon.busy(caster, 14);
-        SubNet.send(level, HsNet.FOREST, caster.getId(), o, dir, 0, 0, 0);
-        SubCommon.sound(level, o, SoundEvents.ROOTED_DIRT_BREAK, 2f, 0.5f);
-        DbCommon.screen(level, o, 4);
-        List<HsMeta.Tree> trees = HsMeta.trees();
-        boolean[] grown = new boolean[trees.size()];
-        Set<Integer> hit = new HashSet<>();
-        Tasks.add(age -> {
-            double t = age / 20.0;
-            boolean left = false;
-            for (int i = 0; i < trees.size(); i++) {
-                HsMeta.Tree tr = trees.get(i);
-                if (grown[i]) {
-                    continue;
-                }
-                if (t < tr.t0()) {
-                    left = true;
-                    continue;
-                }
-                grown[i] = true;
-                Vec3 base = SubCommon.ground(level, toWorld(o, yaw, tr.bx(), 0, tr.bz()));
-                if (i % 2 == 0) {
-                    JjCommon.crater(level, base, (0.6 + tr.r() * 0.6) * PU, 0.6, 2);
-                }
-                if (i % 3 == 0) {
-                    dust(level, base, (float) (1.2 + tr.r()));
-                    SubCommon.sound(level, base, SoundEvents.WOOD_BREAK, 1.6f, 0.5f + RNG.nextFloat() * 0.2f);
-                }
-                for (LivingEntity e : near(level, base, (tr.r() + 1.1) * PU, 1.5, tr.h() * PU, caster)) {
-                    if (!hit.add(e.getId())) {
-                        continue;
-                    }
-                    Combat.hurt(caster, e, 22);
-                    throwPage(e, dir, 4, 15);
-                    stun(caster, e, 25);
-                    DbCommon.screen(level, Combat.center(e), 8);
-                    splinters(level, Combat.center(e), 5, 8);
-                }
-            }
-            return !left;
-        });
-        return true;
     }
 
     // ================= X: Estacas Perseguidoras =================
@@ -636,157 +583,6 @@ public final class Hashirama {
     }
 
     // ================= V: Dragão de Madeira =================
-    static boolean dragon(LivingEntity caster, ServerLevel level) {
-        LivingEntity target = NrCommon.target(caster, 44);
-        if (target == null) {
-            SubCommon.warn(caster, "no_target");
-            return false;
-        }
-        Vec3 dir = aimDir(caster, target);
-        double yaw = yawOf(dir);
-        Vec3 hole = SubCommon.ground(level, toWorld(caster.position(), yaw, 6.2, 0, 1.0));
-        Vec3 dirT = SubCommon.flat(target.position().subtract(hole));
-        dirT = dirT.lengthSqr() < 1.0E-4 ? dir : dirT.normalize();
-        SubNet.send(level, HsNet.DRAGON, caster.getId(), hole, dirT, 0, 0, 0);
-        SubCommon.pose(caster, "nr.selo_cruz");
-        SubCommon.busy(caster, 22);
-        SubCommon.sound(level, hole, SoundEvents.ROOTED_DIRT_BREAK, 2.4f, 0.4f);
-        // the page's rise, on the server too: where the head ends at the top (page, yaw 0 at the hole)
-        double sx = Math.cos(6.0) * 1.9, sz = Math.sin(6.0) * 1.9;
-        Vec3 top = hole.add((sx + dirT.x * 4) * PU, (-3.2 + 15 + 0.6) * PU, (sz + dirT.z * 4) * PU);
-        int burst = 21, hunt = burst + 33, maxHunt = hunt + 120;
-        Vec3[] hp = {top};
-        Vec3[] vel = {new Vec3(0, -1, 0)};
-        int[] phase = {0};
-        int[] at = {0};
-        LivingEntity[] caught = {null};
-        Runnable[] release = {null};
-        Runnable[] breaker = {null};
-        Vec3[] cpos = {null};
-        Tasks.add(age -> {
-            if (age < burst) {
-                if (age % 5 == 1) {
-                    DbCommon.screen(level, hole, 4);
-                    dust(level, hole, 2f);
-                }
-                return false;
-            }
-            if (age == burst) {
-                JjCommon.crater(level, hole, 3.3 * PU, 3.2 * PU, 40);
-                dust(level, hole, 8);
-                DbCommon.screen(level, hole, 18);
-                SubCommon.sound(level, hole, SoundEvents.GENERIC_EXPLODE.value(), 2.4f, 0.5f);
-                return false;
-            }
-            if (age == burst + 18) {
-                SubCommon.sound(level, top, SoundEvents.RAVAGER_ROAR, 3f, 0.5f);
-                SubCommon.sound(level, top, SoundEvents.ENDER_DRAGON_GROWL, 1.6f, 0.6f);
-                DbCommon.screen(level, top, 18);
-            }
-            if (age < hunt) {
-                return false;
-            }
-            double dt = 0.05;
-            if (phase[0] == 0) {
-                if (!target.isAlive() || age > maxHunt) {
-                    SubNet.send(level, HsNet.DRAGON, caster.getId(), hp[0], vel[0], 7, 0, 0);
-                    return true;
-                }
-                Vec3 aim = target.position().add(0, -0.8 * PU, 0);
-                Vec3 want = aim.subtract(hp[0]);
-                Vec3 cur = vel[0].normalize(), wd = want.lengthSqr() < 1.0E-6 ? cur : want.normalize();
-                double ang = Math.acos(Mth.clamp(cur.dot(wd), -1, 1)), maxA = 2.2 * dt;
-                if (ang > 1.0E-4) {
-                    Vec3 ax = cur.cross(wd);
-                    if (ax.lengthSqr() > 1.0E-10) {
-                        cur = rotate(cur, ax.normalize(), Math.min(ang, maxA));
-                    }
-                }
-                vel[0] = cur;
-                hp[0] = hp[0].add(cur.scale(17 * PU * dt));
-                SubNet.send(level, HsNet.DRAGON, caster.getId(), hp[0], cur, 2, 0, 0);
-                if (age % 6 == 0) {
-                    SubCommon.sound(level, hp[0], SoundEvents.WOOD_STEP, 2f, 0.4f);
-                }
-                // caught: under the head (the page's 2.9 u across, 3.8 u high)
-                for (LivingEntity e : near(level, new Vec3(hp[0].x, hp[0].y - 3.8 * PU, hp[0].z), 2.9 * PU, 0.5, 3.8 * PU + 1.5, caster)) {
-                    if (held(e) && e != target) {
-                        continue;
-                    }
-                    caught[0] = e;
-                    break;
-                }
-                if (caught[0] != null) {
-                    LivingEntity e = caught[0];
-                    phase[0] = 1;
-                    at[0] = age;
-                    cpos[0] = e.position();
-                    SubNet.send(level, HsNet.DRAGON, caster.getId(), cpos[0], Vec3.ZERO, 4, 0, 0);
-                    Combat.hurt(caster, e, 8);
-                    DbCommon.screen(level, Combat.center(e), 17);
-                    if (!held(e)) {
-                        release[0] = Freeze.hold(e, 50, a -> {
-                            int t = age + a - at[0];
-                            double up = t > 36 ? Math.sin(Math.min(1, (t - 36) / 10.0) * Math.PI) * 3.5 * PU : 0;
-                            return cpos[0].add(0, up, 0);
-                        });
-                        breaker[0] = () -> {
-                            if (release[0] != null) {
-                                release[0].run();
-                            }
-                        };
-                        Capture.trap(e, breaker[0]);
-                    }
-                    return false;
-                }
-                double gy = SubCommon.ground(level, hp[0]).y;
-                if (hp[0].y < gy + 0.5 * PU && cur.y < 0) {
-                    phase[0] = 3;
-                    at[0] = age;
-                    SubNet.send(level, HsNet.DRAGON, caster.getId(), hp[0], cur, 3, 0, 0);
-                    JjCommon.crater(level, hp[0], 3.0 * PU, 2.3 * PU, 40);
-                    dust(level, hp[0], 6);
-                    DbCommon.screen(level, hp[0], 10);
-                    SubCommon.sound(level, hp[0], SoundEvents.GENERIC_EXPLODE.value(), 2f, 0.6f);
-                    for (LivingEntity e : near(level, hp[0], 3 * PU, 2, 4, caster)) {
-                        Combat.hurt(caster, e, 20);
-                        Combat.pushFrom(e, hp[0], 0.8, 0.5);
-                    }
-                }
-                return false;
-            }
-            if (phase[0] == 1) {
-                LivingEntity e = caught[0];
-                int t = age - at[0];
-                if (t > 10 && t <= 36 && e.isAlive()) {
-                    Stamina.drain(e, 1.2);
-                }
-                if (t == 36) {
-                    SubNet.send(level, HsNet.DRAGON, caster.getId(), cpos[0], Vec3.ZERO, 5, 0, 0);
-                }
-                if (t >= 46 || !e.isAlive()) {
-                    Capture.untrap(e, breaker[0]);
-                    if (release[0] != null) {
-                        release[0].run();
-                    }
-                    if (e.isAlive()) {
-                        Vec3 p = SubCommon.ground(level, cpos[0]);
-                        Combat.hurt(caster, e, 45);
-                        stun(caster, e, 30);
-                        JjCommon.crater(level, p, 2.2 * PU, 1.5 * PU, 30);
-                        dust(level, p, 5);
-                        DbCommon.screen(level, p, 10);
-                        SubCommon.sound(level, p, SoundEvents.GENERIC_EXPLODE.value(), 2f, 0.7f);
-                    }
-                    return true;
-                }
-                return false;
-            }
-            // stuck in the ground: it goes away on its own
-            return age - at[0] > 60;
-        });
-        return true;
-    }
 
     static Vec3 rotate(Vec3 v, Vec3 ax, double a) {
         double c = Math.cos(a), s = Math.sin(a);

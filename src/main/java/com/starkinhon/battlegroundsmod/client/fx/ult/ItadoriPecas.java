@@ -81,16 +81,6 @@ final class ItadoriPecas {
             cai = v;
             return this;
         }
-
-        Jato esp(float v) {
-            esp = v;
-            return this;
-        }
-
-        Jato r0(float v) {
-            r0 = v;
-            return this;
-        }
     }
 
     static final class Luzes {

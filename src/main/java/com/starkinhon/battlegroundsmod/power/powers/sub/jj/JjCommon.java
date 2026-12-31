@@ -37,10 +37,6 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 // flying blocks, and the defenses checked on every hit (the Manji Kick's guard, Supernova's orbs, the sleeper woken with a
 // critical, the fake clap's opening, the blood Nobara's Resonance follows).
 public final class JjCommon {
-    // Itadori's Manji Kick guard is up.
-    public static final String MANJI = "jj_manji";
-    // Itadori in the zone after a Black Flash: the window doubles.
-    public static final String ZONE = "jj_zone";
     // Choso's Red Scale.
     public static final String SCALE = "jj_scale";
     // Bound by Choso's blood rope.

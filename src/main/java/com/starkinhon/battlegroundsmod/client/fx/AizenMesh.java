@@ -28,7 +28,7 @@ public final class AizenMesh {
     public static final VertexFormat FORMAT = DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL;
 
     // souls_aizen's kinds
-    public static final int EN = 0, DRAG = 1, DHEAD = 2, SOKA = 3, WALL = 4, CRES = 5, COC = 6, ORB = 7, OHALO = 8, ORBE = 9, EHALO = 10, SPIKE = 11,
+    public static final int EN = 0, SOKA = 3, WALL = 4, CRES = 5, COC = 6, ORB = 7, OHALO = 8, ORBE = 9, EHALO = 10, SPIKE = 11,
             CORE = 12, CRACK = 13, RA = 14, PDOME = 15, WING = 16, LIT = 17;
     // three.js sides: FRONT, BACK; BOTH = back faces first then front faces (two draws); DOUBLE = DoubleSide (one draw, no culling)
     public static final int FRONT = 1, BACK = 2, BOTH = 3, DOUBLE = 4;
@@ -56,11 +56,6 @@ public final class AizenMesh {
 
         public Piece b(float x, float y, float z, float w) {
             b[0] = x; b[1] = y; b[2] = z; b[3] = w;
-            return this;
-        }
-
-        public Piece sides(int s) {
-            sides = s;
             return this;
         }
 
@@ -205,10 +200,6 @@ public final class AizenMesh {
             case DOUBLE -> QUEUE.add(new Cmd(geo, m, q, 0, q.order, dist));
             default -> QUEUE.add(new Cmd(geo, m, q, front, q.order + 0.5f, dist));
         }
-    }
-
-    public static boolean pending() {
-        return !QUEUE.isEmpty();
     }
 
     // glow false: into the frame; true: into the glow layer (between FxPost.beginGlow and endGlow).

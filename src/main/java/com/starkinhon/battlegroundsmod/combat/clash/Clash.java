@@ -227,7 +227,6 @@ public final class Clash {
         int parado;
         boolean travou;
         Vec3 boom;
-        double ground;
 
         Duel(ServerLevel level, Side a, Side b, Vec3 met) {
             this.level = level;

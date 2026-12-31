@@ -41,13 +41,6 @@ public final class SubDefense {
             this.until = until;
             this.onBlock = onBlock;
         }
-
-        public void takeDown() {
-            down = true;
-            if (!silent) {
-                SubNet.send(level, SubNet.SHIELD, owner.getId(), center, facing, 0, 0, 0);
-            }
-        }
     }
 
     private static final List<Shield> SHIELDS = new ArrayList<>();

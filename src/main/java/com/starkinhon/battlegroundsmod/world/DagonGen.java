@@ -51,13 +51,6 @@ public final class DagonGen {
 
     // ---------------------------------------------------------------- terrain
 
-    // Low islands and sandbanks in a shallow sea sinking slowly: most of the bottom 2 to 7 under water (where coral
-    // grows), with deeper channels.
-    public static int heightAt(int x, int z, int seed, int sea) {
-        double big = valueNoise(x, z, seed, 70), mid = valueNoise(x, z, seed + 1, 24), sm = valueNoise(x, z, seed + 2, 8);
-        return floor(sea - 4 + (big - 0.5) * 16 + (mid - 0.5) * 7 + (sm - 0.5) * 2);
-    }
-
     public static void ground0(Vox w, int x, int z, int h, int seed, int sea) {
         int depth = sea - h;
         byte top;

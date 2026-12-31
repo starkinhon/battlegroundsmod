@@ -133,10 +133,6 @@ final class Mao {
         }
     }
 
-    static boolean open(LivingEntity caster) {
-        return OPEN.containsKey(caster.getUUID());
-    }
-
     private double ground(Vec3 p) {
         double f = Terreno.floor(level, p.x, p.y, p.z);
         return Double.isNaN(f) ? -1e9 : f;

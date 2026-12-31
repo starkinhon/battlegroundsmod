@@ -24,10 +24,6 @@ final class NanamiPecas {
     private NanamiPecas() {
     }
 
-    static Vector3f v3(double x, double y, double z) {
-        return new Vector3f((float) x, (float) y, (float) z);
-    }
-
     static Vector3f mais(Vector3f p, Vector3f d, double k) {
         return new Vector3f(d).mul((float) k).add(p);
     }

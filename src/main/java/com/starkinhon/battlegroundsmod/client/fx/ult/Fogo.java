@@ -92,10 +92,6 @@ final class Fogo {
             fim = Math.max(fim, t + dura);
         }
 
-        boolean acabou(float t) {
-            return t > fim;
-        }
-
         // ate: nothing born after it shows (the shot cut the forming short).
         void desenha(UltAto a, float t, Matrix4f lugar, Vector3f alvo, float ate) {
             if (l.isEmpty() || t <= ini || t >= fim) {
@@ -195,10 +191,6 @@ final class Fogo {
             l.add(new float[] {p.x, p.y, p.z, v.x, v.y, v.z, t, dura, g, vai});
             ini = Math.min(ini, t);
             fim = Math.max(fim, t + dura);
-        }
-
-        boolean acabou(float t) {
-            return t > fim;
         }
 
         void desenha(UltAto a, float t, Matrix4f lugar, float ate) {

@@ -34,6 +34,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.client.fx.FxPost;
 import com.starkinhon.battlegroundsmod.client.fx.Warm;
+import com.starkinhon.battlegroundsmod.pacote.Pacote;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -194,7 +195,7 @@ public final class GgGl {
 
     private static boolean load() {
         try (InputStream in = Minecraft.getInstance().getResourceManager().open(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "fx/gg/malhas.bin"));
-                DataInputStream d = new DataInputStream(new java.io.BufferedInputStream(in, 1 << 16))) {
+                DataInputStream d = new DataInputStream(Pacote.stream(in))) {
             int n = d.readInt();
             for (int i = 0; i < n; i++) {
                 Mesh m = read(d);
@@ -331,10 +332,6 @@ public final class GgGl {
     private static float place(Mesh m, int i, int axis) {
         int n = m.verts;
         return m.lo[axis] + ((m.data[axis * 2 * n + i] & 255) | (m.data[(axis * 2 + 1) * n + i] & 255) << 8) / 65535f * m.size;
-    }
-
-    static Mesh mesh(String name) {
-        return MESHES.get(name);
     }
 
     static float length(String name) {

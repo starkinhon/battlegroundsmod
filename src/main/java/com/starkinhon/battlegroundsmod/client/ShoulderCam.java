@@ -95,11 +95,6 @@ public final class ShoulderCam {
         return FxConfig.get(FxConfig.COMBAT_CAMERA) && !shoulderSurfingLoaded();
     }
 
-    // Whether it placed the camera on the last frame (the crosshair and the hidden body go by it).
-    public static boolean active() {
-        return active;
-    }
-
     // Called at the start of every camera setup: nothing is placed until apply says so.
     public static void beginFrame() {
         wasActive = active;

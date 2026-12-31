@@ -45,14 +45,14 @@ final class GgPorta {
         PortaPlan.Weapon w;
         int st, look;
         double x, y, z, tx, ty, tz;
-        float dx, dy, dz, out, far, fall;
+        float dx, dy, dz, out, far;
         // where it left the ground for the seal
         double up, wide, turned;
     }
 
     private static final class Giant {
         int type;
-        float L, out, roll, seed, frac, dis;
+        float L, roll, seed, frac, dis;
         Vec3 from;
         Vector3f d;
         double born, emerge, fire, speed, tip;
@@ -69,7 +69,6 @@ final class GgPorta {
         float[] kick;
         double[] close;
         boolean[] buried;
-        double[] tips;
         float rich;
         List<float[]> bolt = new ArrayList<>();
         Vec3 boltAt;

@@ -188,11 +188,6 @@ public final class NrCommon {
         SharinganMemory.saw(level, new Cast(caster, PowerLogic.ability(p, slot), power, slot, caster.position(), level.getGameTime()));
     }
 
-    // What the Sharingan can copy: any skill but Kakashi's own and the uncopyable ones (a Divine Soul's ult, the Izanami...).
-    static boolean copyable(Cast c) {
-        return skill(c) && !uncopyable(c);
-    }
-
     // What the Sharingan sees at all: only the skill keys (Z X C V B and their Shift ones) of anyone but Kakashi. The strong
     // punch, the Barrage and the dash attack are not skills, they have no name in the language files (Stark 2026-11-26:
     // "ability.soulsbattlegrounds.nobara.5" showed up on the C slot).

@@ -878,11 +878,6 @@ public final class DbActivities {
         return ring.remade() ? Math.max(dx, dz) > 22 || player.getY() < ring.y() + 2.5 : Math.max(dx, dz) > 27 || player.getY() < ring.y() + 2.5;
     }
 
-    // A wave fight going on for the player (StructureMissions keeps the mark's crouch out of it).
-    static boolean fighting(ServerPlayer player) {
-        return WAVES.containsKey(player.getUUID());
-    }
-
     private static void end(ServerLevel level, Waves w) {
         for (UUID id : w.alive) {
             Entity e = level.getEntity(id);

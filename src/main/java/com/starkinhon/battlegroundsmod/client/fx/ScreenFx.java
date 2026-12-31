@@ -530,10 +530,6 @@ public final class ScreenFx {
         FxPost.pass(shader);
     }
 
-    static float[] screen(Vec3 pos) {
-        return toScreen(pos);
-    }
-
     // Where a world point is on screen (0..1, y up); the middle of the screen if it is behind the camera.
     private static float[] toScreen(Vec3 pos) {
         Vector3f rel = pos.subtract(camera).toVector3f();

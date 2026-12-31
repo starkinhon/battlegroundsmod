@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 
 // Death Ball (Shift+X): almost black, a pink bolt walking on its skin; it sinks, swells, and the dome comes out of it.
 final class AtoMorte extends AtoFreeza {
-    private static final float T1 = INI + 16 * TK, SOLTA = T1 + 48 * TK, RB = 9, R0 = 40;
+    private static final float T1 = INI + 16 * TK, SOLTA = T1 + 48 * TK, R0 = 40;
     private static final float[] CUPULA = {1.12f, .74f, 1.1f, .14f}, COLUNA = {1.88f, .60f, .24f, .75f};
 
     private final UltGl.Sorte r = new UltGl.Sorte(23);

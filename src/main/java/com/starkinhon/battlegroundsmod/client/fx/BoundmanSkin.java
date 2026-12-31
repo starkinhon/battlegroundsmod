@@ -11,10 +11,8 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -48,15 +46,8 @@ public final class BoundmanSkin {
     }
 
     /** The tattooed copy of this player's skin; the skin itself (no tattoo) until it can be read. */
-    public static Skin of(AbstractClientPlayer p) {
-        PlayerSkin s = p.getSkin();
-        return of(s.texture(), s.model() == PlayerSkin.Model.SLIM);
-    }
 
     /** The tattooed copy of any skin texture (a boss's own, the Joy Boy). */
-    public static Skin of(ResourceLocation loc, boolean slim) {
-        return of(loc, slim, 64);
-    }
 
     /**
      * The same of a texture whose pixels are units wide (a CPM model's texture: the vanilla layout in its top left

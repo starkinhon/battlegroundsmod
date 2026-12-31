@@ -27,7 +27,6 @@ import net.minecraft.world.phys.Vec3;
 // One move of the Gear 5's Giant (forja/luffy-g5-kit gigante.js): a move like the others, five times the size, that also
 // answers in the sky and in the ground (AtoGigante draws those from what it says here).
 abstract class G5Ceu extends G5Golpe {
-    static final double ALT = Subida.OLHO;
     static final float[] TERRA = {.80f, .68f, .50f}, TERRA_E = {.52f, .40f, .28f};
     // the cartoon lightning: clear blue inside, deep blue round it
     static final float[] AZUL = {.75f, 1.3f, 1.5f}, AZUL_F = {.05f, .5f, 1.3f};

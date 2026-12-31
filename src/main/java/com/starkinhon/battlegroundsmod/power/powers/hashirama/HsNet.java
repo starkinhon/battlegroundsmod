@@ -9,14 +9,10 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 // so the client draws the approved preview's wood in the same place and timing.
 public final class HsNet {
     public static final int FIRST = 420;
-    // Nascimento da Floresta: pos = his feet, dir = aim. The forest grows in its wave and stands a while.
-    public static final int FOREST = 420;
     // Prisão dos Quatro Pilares: pos = center. a = 0 cracks and closes (b = 1 if it closes empty), 1 = breaks, 2 = gone.
     public static final int PRISON = 421;
     // A stake cluster: pos, dir = way it runs, a = size, b = seed, c = 0 cluster, 1 finale (11 thick), 2 the sleeper's stake.
     public static final int STAKES = 422;
-    // Where the stake front bumps the ground (the warning 0.32 s before a cluster): pos.
-    public static final int BUMP = 423;
     // Mundo das Árvores Floridas: pos = center of the field. c = 1 ends it early.
     public static final int FLOWERS = 424;
     // The sleep veil on one player's screen: a = sleep 0..1.

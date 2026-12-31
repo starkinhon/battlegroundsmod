@@ -213,9 +213,6 @@ public final class JogoGen {
 
     // ---------------------------------------------------------------- volcano and meteor
 
-    public record Volcano(int cx, int cz, int R, int H, int top, int CR, int lakeY, double[] flows) {
-    }
-
     // The Caixão da Montanha de Ferro: a cone of radius ~76 and 62 high over the plateau, a slope of ash and basalt with
     // bands of iron, a ragged crater rim, a deep crater with the lava lake, three tongues of lava running down.
     // The three tongues' directions, the first drawn at random, the other two well apart from it on each side.
@@ -225,17 +222,6 @@ public final class JogoGen {
         double f1 = f0 + rng.range(1.7, 2.4);
         double f2 = f0 - rng.range(1.7, 2.4);
         return new double[] {f0, f1, f2};
-    }
-
-    public static Volcano volcano(Vox w, int cx, int cz, int base, int seed, IntBinaryOperator ground) {
-        final int R = VOLCANO_R, H = 62, CR = 17;
-        double[] flows = flows(seed);
-        for (int x = cx - R - 6; x <= cx + R + 6; x++) {
-            for (int z = cz - R - 6; z <= cz + R + 6; z++) {
-                volcanoColumn(w, x, z, cx, cz, base, seed, flows, ground);
-            }
-        }
-        return new Volcano(cx, cz, R, H, base + H, CR, base + H - 10, flows);
     }
 
     // One column of the volcano (they do not depend on each other, so a chunk builds only its own).

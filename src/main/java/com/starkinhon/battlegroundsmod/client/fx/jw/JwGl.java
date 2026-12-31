@@ -101,7 +101,7 @@ final class JwGl {
         final List<Uniform> uniforms = new ArrayList<>();
         final Map<String, Integer> index = new HashMap<>();
         final Map<String, Integer> slots = new HashMap<>(); // where the driver put each attribute
-        int lModel, lModelView, lProj, lView, lNormal, lCam, lDepth, lRes, lNear, lFar, lCamF, lRo, lRoI, lRoS, lTm, lGlow, lPx, lDay;
+        int lModel, lModelView, lProj, lView, lNormal, lCam, lDepth, lRes, lNear, lFar, lCamF, lRo, lRoI, lRoS, lTm, lGlow, lPx;
         boolean depth, shell, failed;
         final com.starkinhon.battlegroundsmod.client.fx.Mescla.Liga mescla = new com.starkinhon.battlegroundsmod.client.fx.Mescla.Liga();
         int linking; // the program while the driver is still building it

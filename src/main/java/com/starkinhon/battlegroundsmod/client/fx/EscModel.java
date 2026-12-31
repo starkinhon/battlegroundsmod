@@ -3,7 +3,6 @@
 package com.starkinhon.battlegroundsmod.client.fx;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,7 +13,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.IntPredicate;
-import java.util.zip.GZIPInputStream;
 
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -31,6 +29,7 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.pacote.Pacote;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -151,9 +150,7 @@ public final class EscModel {
 
     static EscMesh read(String name) throws IOException {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "models/mesh/esc_" + name + ".bin");
-        try (InputStream raw = Minecraft.getInstance().getResourceManager().open(id); GZIPInputStream gz = new GZIPInputStream(raw)) {
-            return new EscMesh(gz.readAllBytes());
-        }
+        return new EscMesh(Pacote.bytes(Minecraft.getInstance().getResourceManager().open(id)));
     }
 
     public void fail(Exception e) {

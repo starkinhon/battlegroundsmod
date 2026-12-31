@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.util.PatternSet
+
 plugins {
     id 'java-library'
     id 'maven-publish'
@@ -272,6 +274,33 @@ tasks.named('processResources', ProcessResources) {
     }
 }
 
+// Os arquivos pesados (arenas, malhas, golpes gravados, animacoes) vao pro jar bem mais apertados do que as ferramentas de tools/
+// gravam: buildSrc aperta no build e o jogo abre com a classe pacote/Pacote, que le tambem o jeito antigo. Em src/main/resources
+// nada muda. Quem le um destes no jogo tem que passar pelo Pacote (os do blocky: client/blocky/BlockyJson).
+def pesados = ["data/${mod_id}/souls_arenas/*.bin", "data/${mod_id}/worldmaps/*.bin", "data/${mod_id}/structure/**/*.nbt",
+        "assets/${mod_id}/models/mesh/*.bin", "assets/${mod_id}/fx/gg/*.bin", "assets/${mod_id}/fx/jw/clipes/*.jwc",
+        "assets/${mod_id}/hashirama/*.gz", "assets/${mod_id}/shenlong/*.gz",
+        "assets/${mod_id}/animations/**/*.json", "assets/${mod_id}/blocky/**/*.json"].collect { it.toString() }
+def apertaRecursos = tasks.register('apertaRecursos', com.starkinhon.battlegroundsmod.pacote.ApertaRecursos) {
+    recursos.from('src/main/resources').include(pesados)
+    saida = layout.buildDirectory.dir('apertados')
+}
+tasks.named('processResources', ProcessResources) {
+    def fonte = file('src/main/resources').toPath()
+    def filtro = new PatternSet().include(pesados).asSpec
+    exclude { it.file.toPath().startsWith(fonte) && !it.directory && filtro.isSatisfiedBy(it) }
+    from(apertaRecursos)
+    includeEmptyDirs = false
+}
+def confereRecursos = tasks.register('confereRecursos', com.starkinhon.battlegroundsmod.pacote.ConfereRecursos) {
+    recursos.from('src/main/resources').include(pesados)
+    prontos = layout.dir(tasks.named('processResources').map { it.destinationDir })
+    relatorio = layout.buildDirectory.file('apertados.txt')
+}
+tasks.named('check') {
+    dependsOn confereRecursos
+}
+
 // Licenca e avisos dentro do jar (META-INF), pra autoria ir junto com o arquivo que os amigos recebem.
 // So adiciona arquivos de texto e linhas no MANIFEST; nao mexe em classe nem asset.
 tasks.named('jar', Jar) {
@@ -286,6 +315,9 @@ tasks.named('jar', Jar) {
                 'License'               : 'All Rights Reserved - proibido redistribuir, descompilar, extrair assets ou usar para treinar/alimentar IA. Ver META-INF/LICENSE.',
                 'TDM-Reservation'       : '1'
         )
+    }
+    doLast {
+        com.starkinhon.battlegroundsmod.pacote.EnxugaJar.enxuga(archiveFile.get().asFile)
     }
 }
 
@@ -320,6 +352,8 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+    // Linhas e arquivo ficam no .class (o crash report usa); os nomes das variaveis locais so pesavam no jar.
+    options.debugOptions.debugLevel = 'source,lines'
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.

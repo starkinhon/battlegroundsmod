@@ -205,11 +205,6 @@ final class AtoNobara extends AtoGoku {
         ocupado = Math.max(ocupado, agora + quanto);
     }
 
-    // The act's own clock at a moment of the world's.
-    private float no(double quando) {
-        return t + (float) (quando - agora);
-    }
-
     private void clareia(Vector3f p, int pal, double forca, double morre, double alcance, double desde) {
         luzes.add(new Luz(new Vector3f(p), pal, (float) forca, (float) morre, (float) alcance, desde));
         ocupa(desde - agora + 3 / morre);
