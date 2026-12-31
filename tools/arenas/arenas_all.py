@@ -20,6 +20,7 @@ import arena_castelo  # noqa: E402
 import arena_cemiterio  # noqa: E402
 import arena_lugares  # noqa: E402
 import arena_esferas  # noqa: E402
+import arena_seireitei  # noqa: E402
 
 # Of the three places drawn for the Jinwoo (jinwoo.py) Stark picked Beru's cave (2026-12-25)
 ARENAS['jinwoo'] = lambda: arena_jinwoo.caverna()[:2]
@@ -32,3 +33,5 @@ ARENAS['makima'] = arena_cemiterio.cemiterio
 ARENAS.update(arena_lugares.LUGARES)
 # The six Dragon Ball souls, each in the place of its scene in the anime
 ARENAS.update(arena_esferas.ESFERAS)
+# Byakuya on Sokyoku Hill and Rukia in the city her Bankai froze (Stark 2026-12-31: "aprovadíssimas")
+ARENAS.update(arena_seireitei.BLEACH)

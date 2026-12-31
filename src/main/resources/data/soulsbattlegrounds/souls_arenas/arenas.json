@@ -72,26 +72,27 @@
   "queda": -48
  },
  "byakuya": {
-  "R": 60,
-  "altura": 46,
+  "R": 110,
+  "altura": 90,
   "jogador": [
    0,
    1,
-   26
+   28
   ],
   "desafiante": [
    0,
-   0,
-   -18
+   1,
+   -28
   ],
   "neblina": [
-   80,
-   230
+   150,
+   360
   ],
   "noite": false,
-  "minY": -103,
-  "maxY": 45,
-  "nome": "Colina Sokyoku"
+  "minY": -69,
+  "maxY": 83,
+  "nome": "Colina Sokyoku",
+  "queda": -48
  },
  "choso": {
   "R": 39,
@@ -645,26 +646,32 @@
   "queda": -48
  },
  "rukia": {
-  "R": 63,
-  "altura": 44,
+  "R": 110,
+  "altura": 90,
   "jogador": [
    0,
-   2,
-   26
+   1,
+   28
   ],
   "desafiante": [
    0,
-   2,
-   -24
+   1,
+   -28
   ],
   "neblina": [
-   70,
-   260
+   120,
+   330
   ],
   "noite": false,
-  "minY": -37,
-  "maxY": 134,
-  "nome": "Las Noches"
+  "minY": -42,
+  "maxY": 174,
+  "nome": "Seireitei congelada",
+  "queda": -48,
+  "luz": [
+   0.84,
+   0.93,
+   1.0
+  ]
  },
  "saitama": {
   "R": 110,

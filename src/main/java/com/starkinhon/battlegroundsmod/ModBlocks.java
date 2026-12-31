@@ -54,6 +54,14 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> KAIOH_HOUSE = rock("kaioh_casa", MapColor.COLOR_ORANGE);
     public static final DeferredBlock<Block> KAIOH_HOUSE_LIGHT = rock("kaioh_casa_clara", MapColor.COLOR_YELLOW);
 
+    // The city Rukia's Bankai froze, her arena (tools/arenas/gelo.py draws them): pale ice, its deeper tone, the one that
+    // shines in the great column, the square's flagstones and the same under rime. None of them slips nor melts.
+    public static final DeferredBlock<Block> HAKKA_ICE = ice("gelo_de_hakka", MapColor.SNOW, 0);
+    public static final DeferredBlock<Block> HAKKA_ICE_DEEP = ice("gelo_de_hakka_fundo", MapColor.ICE, 0);
+    public static final DeferredBlock<Block> HAKKA_ICE_LIT = ice("gelo_aceso", MapColor.DIAMOND, 12);
+    public static final DeferredBlock<Block> FROZEN_SLAB = rock("laje_congelada", MapColor.COLOR_GRAY);
+    public static final DeferredBlock<Block> RIMED_SLAB = rock("laje_com_geada", MapColor.COLOR_LIGHT_BLUE);
+
     // The Deserto do Diabo (Stark 2026-11-11, after his Sand Land reference): warm orange-yellow sand that falls like sand,
     // and the sandstone rock of its flats and towers, darker and lighter (tools/blocks/desert_blocks.py).
     public static final DeferredBlock<net.minecraft.world.level.block.ColoredFallingBlock> DESERT_SAND = BLOCKS.register("deserto_areia",
@@ -296,6 +304,11 @@ public final class ModBlocks {
         BLOCK_ITEMS.registerSimpleBlockItem(NAMEK_SAND);
         BLOCK_ITEMS.registerSimpleBlockItem(KAIOH_GRASS);
         BLOCK_ITEMS.registerSimpleBlockItem(KAIOH_ROAD);
+        BLOCK_ITEMS.registerSimpleBlockItem(HAKKA_ICE);
+        BLOCK_ITEMS.registerSimpleBlockItem(HAKKA_ICE_DEEP);
+        BLOCK_ITEMS.registerSimpleBlockItem(HAKKA_ICE_LIT);
+        BLOCK_ITEMS.registerSimpleBlockItem(FROZEN_SLAB);
+        BLOCK_ITEMS.registerSimpleBlockItem(RIMED_SLAB);
         BLOCK_ITEMS.registerSimpleBlockItem(KAIOH_HOUSE);
         BLOCK_ITEMS.registerSimpleBlockItem(KAIOH_HOUSE_LIGHT);
     }
@@ -333,6 +346,11 @@ public final class ModBlocks {
     private static DeferredBlock<Block> plant(String name, MapColor color, int light, float strength) {
         return BLOCKS.registerSimpleBlock(name, BlockBehaviour.Properties.of().mapColor(color).strength(strength)
                 .sound(SoundType.GRASS).lightLevel(state -> light));
+    }
+
+    private static DeferredBlock<Block> ice(String name, MapColor color, int light) {
+        return BLOCKS.registerSimpleBlock(name, BlockBehaviour.Properties.of().mapColor(color)
+                .requiresCorrectToolForDrops().strength(1.5f, 6.0f).sound(SoundType.GLASS).lightLevel(state -> light));
     }
 
     private static DeferredBlock<Block> rock(String name, MapColor color) {
