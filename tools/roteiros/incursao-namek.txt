@@ -1,0 +1,111 @@
+# A incursão em Namek, a cena: um print a cada 0,8 s.
+# gradlew runClient -Pmundo=NamekTeste -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-namek
+espera 40
+devc janela 1280 720
+dev preparar
+gamemode creative
+soul escolher goku
+soul tier 6
+execute in soulsbattlegrounds:namek run tp @s -40 125 40 135 0
+espera 160
+execute in soulsbattlegrounds:namek run tp @s -58 112 9 135 0
+espera 100
+gamemode survival
+effect give @s minecraft:slow_falling 10 0 true
+espera 100
+devc print nk/a0-antes
+tick rate 5
+soul incursao
+espera 16
+devc print nk/c00
+espera 16
+devc print nk/c01
+espera 16
+devc print nk/c02
+espera 16
+devc print nk/c03
+espera 16
+devc print nk/c04
+espera 16
+devc print nk/c05
+espera 16
+devc print nk/c06
+espera 16
+devc print nk/c07
+espera 16
+devc print nk/c08
+espera 16
+devc print nk/c09
+espera 16
+devc print nk/c10
+espera 16
+devc print nk/c11
+espera 16
+devc print nk/c12
+espera 16
+devc print nk/c13
+espera 16
+devc print nk/c14
+espera 16
+devc print nk/c15
+espera 16
+devc print nk/c16
+espera 16
+devc print nk/c17
+espera 16
+devc print nk/c18
+espera 16
+devc print nk/c19
+espera 16
+devc print nk/c20
+espera 16
+devc print nk/c21
+espera 16
+devc print nk/c22
+espera 16
+devc print nk/c23
+espera 16
+devc print nk/c24
+espera 16
+devc print nk/c25
+espera 16
+devc print nk/c26
+espera 16
+devc print nk/c27
+espera 16
+devc print nk/c28
+espera 16
+devc print nk/c29
+espera 16
+devc print nk/c30
+espera 16
+devc print nk/c31
+espera 16
+devc print nk/c32
+espera 16
+devc print nk/c33
+espera 16
+devc print nk/c34
+espera 16
+devc print nk/c35
+espera 16
+devc print nk/c36
+espera 16
+devc print nk/c37
+espera 16
+devc print nk/c38
+espera 16
+devc print nk/c39
+espera 16
+devc print nk/c40
+espera 16
+devc print nk/c41
+espera 16
+devc print nk/c42
+espera 16
+devc print nk/c43
+espera 16
+devc print nk/c44
+espera 40
+devc print nk/d0-segura
+sair

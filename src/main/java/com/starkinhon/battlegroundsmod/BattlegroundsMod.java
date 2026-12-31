@@ -77,6 +77,7 @@ public class BattlegroundsMod {
         com.starkinhon.battlegroundsmod.item.ScouterItem.register();
         com.starkinhon.battlegroundsmod.universe.CapsuleHouses.register();
         com.starkinhon.battlegroundsmod.universe.shenlong.ShenlongServer.register();
+        com.starkinhon.battlegroundsmod.universe.namek.Incursao.register();
         com.starkinhon.battlegroundsmod.item.KeptOnDeath.register();
         com.starkinhon.battlegroundsmod.universe.DbQuests.register();
         com.starkinhon.battlegroundsmod.universe.Flight.register();
@@ -125,6 +126,7 @@ public class BattlegroundsMod {
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.challenge.X1::command);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.challenge.Torneio::command);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.universe.DragonBallWorld::command);
+        SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.universe.namek.Incursao::command);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.universe.DragonBallWorld::ballsCommand);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.command.StaminaCommand::build);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.domain.MalevolentShrine::command);

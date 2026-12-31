@@ -246,6 +246,11 @@ public final class DbQuests {
     // What the HUD shows: an activity going on (Roshi's milk run, the gravity machine...) comes first, then the mission
     // of the structure the player is in, then the chain's step.
     public static void sync(ServerPlayer player) {
+        GuidedPath.Hud namek = com.starkinhon.battlegroundsmod.universe.namek.Incursao.hud(player);
+        if (namek != null) {
+            send(player, namek.id(), namek.count(), namek.goal(), namek.x(), namek.z(), namek.way());
+            return;
+        }
         DbActivities.Hud over = DbActivities.hud(player);
         if (over == null) {
             // the mission of the structure the player is in (StructureMissions)

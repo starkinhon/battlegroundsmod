@@ -1,0 +1,80 @@
+# A incursão em Namek, a luta: começa sozinha ao chegar na nave no passo 7, pula a cena no Espaço, segura o Pain parado,
+# a traição, o Freeza, e o mesmo ponto fotografado antes e depois pra conferir o chão refeito e a torre.
+# gradlew runClient -Pmundo=NamekLuta -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-namek-luta
+espera 40
+devc janela 1280 720
+dev preparar
+gamemode creative
+execute in soulsbattlegrounds:namek run tp @s -20 118 60 135 0
+espera 200
+soul escolher goku
+soul tier 8
+soul incursao passo
+devc fechar
+espera 260
+devc camera fixa -44 122 34 128 14
+espera 100
+devc print nkl/a0-antes
+devc camera fixa -80 124 30 180 20
+espera 10
+devc print nkl/a1-antes
+gamemode survival
+devc camera jogador
+tp @s -58 110 9 135 0
+espera 40
+devc print nkl/b0-cena
+devc tecla espaco 4
+espera 40
+devc print nkl/b1-pulou
+devc camera duelo 12 4
+dev repetir 40 dev info @s
+espera 200
+devc print nkl/c0
+espera 200
+devc print nkl/c1
+espera 200
+devc print nkl/c2
+espera 200
+devc print nkl/c3
+espera 200
+devc print nkl/c4
+espera 200
+devc print nkl/c5
+dev info @e[type=!player,distance=..60]
+effect give @s minecraft:resistance 1000 4 true
+espera 100
+soul incursao trai
+espera 60
+devc print nkl/e0
+espera 30
+devc print nkl/e1
+devc camera fixa -44 109 34 118 -40
+espera 1
+devc print nkl/e2
+espera 8
+devc print nkl/e3
+espera 40
+devc camera duelo 12 4
+effect clear @s
+espera 5
+dev info @e[type=!player,distance=..60]
+espera 200
+devc print nkl/g0
+espera 200
+devc print nkl/g1
+espera 200
+devc print nkl/g2
+espera 200
+devc print nkl/g3
+dev repetir parar
+soul incursao fim
+espera 60
+devc print nkl/h0-fim
+espera 160
+devc camera fixa -44 122 34 128 14
+espera 60
+devc print nkl/i0-depois
+devc camera fixa -80 124 30 180 20
+espera 20
+devc print nkl/i1-depois
+sair

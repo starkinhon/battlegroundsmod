@@ -59,6 +59,7 @@ public abstract class CameraMixin implements com.starkinhon.battlegroundsmod.cli
         // The Clash de poderes holds the camera of the two clashing (its cinematic shots) until the blast settles.
         FaceCutscene.Shot shot = com.starkinhon.battlegroundsmod.client.fx.DuelScene.cutscene() ? com.starkinhon.battlegroundsmod.client.fx.DuelScene.shot(partialTick)
                 : com.starkinhon.battlegroundsmod.client.fx.ClashFx.cutscene() ? com.starkinhon.battlegroundsmod.client.fx.ClashFx.shot(partialTick)
+                : com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene.cutscene() ? com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene.shot(partialTick)
                 : com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.cutscene() ? com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.shot(partialTick)
                 : com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene.cutscene() ? com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene.shot(partialTick)
                 : com.starkinhon.battlegroundsmod.client.fx.ShrineOpenScene.cutscene() ? com.starkinhon.battlegroundsmod.client.fx.ShrineOpenScene.shot(partialTick)

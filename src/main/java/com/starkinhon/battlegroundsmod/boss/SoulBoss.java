@@ -125,6 +125,32 @@ public abstract class SoulBoss extends Monster {
         return raisedByHard;
     }
 
+    // A fight of a story mission (universe/namek/Incursao): another file (its own moves and pace), at exactly this tier and with this
+    // life, and it only goes after whoever the mission says. Not saved: the mission's characters never outlive it.
+    private String missionFile;
+    private double missionLife;
+    private LivingEntity missionTarget;
+
+    public void missionFight(String file, int tier, double life) {
+        missionFile = file;
+        missionLife = life;
+        forcedTier = tier;
+        setPersistenceRequired();
+        if (level() instanceof ServerLevel server) {
+            if (configured) {
+                applyStats(server, spec());
+                setHealth(getMaxHealth());
+            } else {
+                configure(server, spec());
+            }
+        }
+    }
+
+    public void missionTarget(LivingEntity target) {
+        missionTarget = target;
+        super.setTarget(target);
+    }
+
     public void arenaTier(int tier) {
         arenaTier = tier;
         if (configured && level() instanceof ServerLevel server) {
@@ -182,7 +208,7 @@ public abstract class SoulBoss extends Monster {
     }
 
     public BossSpec spec() {
-        return BossSpec.get(bossId());
+        return BossSpec.get(missionFile != null ? missionFile : bossId());
     }
 
     // Its attributes from the file, or the shared Tier 0 ones under /gamerule allbossestier0.
@@ -560,6 +586,10 @@ public abstract class SoulBoss extends Monster {
             // a SubAlma up here hits at a player's scale (raisedByHard)
             raisedByHard = tier < ownTier;
         }
+        if (missionFile != null) {
+            maxLife = missionLife;
+            raisedByHard = tier < ownTier;          // a SubAlma up here hits at a player's scale
+        }
         setBase(Attributes.MAX_HEALTH, maxLife * partVida());
         // Armor 0 counts too (the Escudo replaced the bosses' armor on 2026-11-08), so an old save loses its 20.
         AttributeInstance armor = getAttribute(Attributes.ARMOR);
@@ -617,7 +647,7 @@ public abstract class SoulBoss extends Monster {
     private final com.starkinhon.battlegroundsmod.combat.FocusSplit focus = new com.starkinhon.battlegroundsmod.combat.FocusSplit();
 
     private void splitFocus() {
-        if (ai == null || puppetOwner != null || introFace != null || introHold || introPlain || staged()
+        if (ai == null || missionFile != null || puppetOwner != null || introFace != null || introHold || introPlain || staged()
                 || com.starkinhon.battlegroundsmod.power.powers.makima.Puppets.isPuppet(this)
                 || AirCombat.owns(this) || com.starkinhon.battlegroundsmod.combat.clash.Clash.inClash(this)
                 || com.starkinhon.battlegroundsmod.power.powers.DomainEscape.fleeing(this)) {
@@ -638,6 +668,9 @@ public abstract class SoulBoss extends Monster {
     // went creative/spectator. Unreachable targets are handled by the AI's teleport.
     @Override
     public void setTarget(LivingEntity target) {
+        if (missionFile != null && target != null && target != missionTarget) {
+            return;
+        }
         LivingEntity current = getTarget();
         if (target == null && current != null && stillHunting(current)) {
             return;
@@ -693,7 +726,7 @@ public abstract class SoulBoss extends Monster {
     // hit) nor a challenge's boss (it kept vanishing until the fight was given up).
     @Override
     protected boolean shouldDespawnInPeaceful() {
-        return introMoves == null && !getTags().contains(INTRO_TAG)
+        return introMoves == null && missionFile == null && !getTags().contains(INTRO_TAG)
                 && !com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.isArena(level().dimension());
     }
 

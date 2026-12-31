@@ -44,7 +44,7 @@ final class Mapa {
     // where each structure is on its picture (635 x 320)
     private static final Map<String, float[]> LUGAR = Map.ofEntries(Map.entry("kame", f(.9203f, .7933f)), Map.entry("capsula", f(.3931f, .4395f)), Map.entry("goku", f(.7816f, .6573f)),
             Map.entry("karin", f(.0882f, .2216f)), Map.entry("nave", f(.2185f, .7641f)), Map.entry("babidi", f(.2844f, .8163f)), Map.entry("buu", f(.3563f, .2346f)),
-            Map.entry("cell", f(.4724f, .3859f)), Map.entry("raditz", f(.6913f, .4883f)), Map.entry("guru", f(.2742f, .1758f)), Map.entry("vila", f(.2925f, .184f)),
+            Map.entry("cell", f(.4724f, .3859f)), Map.entry("raditz", f(.6913f, .4883f)), Map.entry("guru", f(.2742f, .1758f)), Map.entry("incursao", f(.2560f, .1905f)), Map.entry("vila", f(.2925f, .184f)),
             Map.entry("folha", f(.399f, .611f)), Map.entry("morte", f(.6186f, .3281f)), Map.entry("vale", f(.4928f, .2533f)), Map.entry("chuva", f(.23f, .2068f)),
             Map.entry("myoboku", f(.7484f, .185f)), Map.entry("nevoa", f(.836f, .6968f)));
     private static final String[] ESTADO = {"pronta", "andamento", "feita", "concluida", "oculta"};

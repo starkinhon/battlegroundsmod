@@ -946,6 +946,54 @@ public final class ModPayloads {
         }
     }
 
+    // Server -> client: the incursion in Namek (universe/namek/Incursao): its phase (0 none), the game time the cutscene and the phase
+    // began, who is in it, Pain's and Freeza's entities, how much the crack has closed, how many want to skip and whether the tower stays.
+    public record IncursaoState(int fase, long cena, long desde, List<java.util.UUID> gente, int pain, int freeza, float racha, int votos, boolean torre)
+            implements CustomPacketPayload {
+        public static final Type<IncursaoState> TYPE = payloadType("incursao_state");
+        public static final StreamCodec<ByteBuf, IncursaoState> STREAM_CODEC = StreamCodec.of(
+                (buf, p) -> {
+                    buf.writeByte(p.fase);
+                    buf.writeLong(p.cena);
+                    buf.writeLong(p.desde);
+                    buf.writeByte(p.gente.size());
+                    for (java.util.UUID id : p.gente) {
+                        buf.writeLong(id.getMostSignificantBits());
+                        buf.writeLong(id.getLeastSignificantBits());
+                    }
+                    buf.writeInt(p.pain);
+                    buf.writeInt(p.freeza);
+                    buf.writeFloat(p.racha);
+                    buf.writeByte(p.votos);
+                    buf.writeBoolean(p.torre);
+                },
+                buf -> {
+                    int fase = buf.readByte();
+                    long cena = buf.readLong(), desde = buf.readLong();
+                    List<java.util.UUID> gente = new java.util.ArrayList<>();
+                    for (int i = buf.readByte(); i > 0; i--) {
+                        gente.add(new java.util.UUID(buf.readLong(), buf.readLong()));
+                    }
+                    return new IncursaoState(fase, cena, desde, gente, buf.readInt(), buf.readInt(), buf.readFloat(), buf.readByte(), buf.readBoolean());
+                });
+
+        @Override
+        public Type<IncursaoState> type() {
+            return TYPE;
+        }
+    }
+
+    // Client -> server: this player wants to skip the incursion's cutscene.
+    public record IncursaoPula() implements CustomPacketPayload {
+        public static final Type<IncursaoPula> TYPE = payloadType("incursao_pula");
+        public static final StreamCodec<ByteBuf, IncursaoPula> STREAM_CODEC = StreamCodec.unit(new IncursaoPula());
+
+        @Override
+        public Type<IncursaoPula> type() {
+            return TYPE;
+        }
+    }
+
     // Client -> server: the wish picked on Shenlong's menu.
     public record ShenlongWish(String wish) implements CustomPacketPayload {
         public static final Type<ShenlongWish> TYPE = payloadType("shenlong_wish");
@@ -3132,6 +3180,13 @@ public final class ModPayloads {
                 () -> com.starkinhon.battlegroundsmod.power.powers.sub.nr.SharinganMemory.receive(payload.power(), payload.slot(), payload.ticks())));
         registrar.playToClient(ShenlongState.TYPE, ShenlongState.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.state(payload)));
+        registrar.playToClient(IncursaoState.TYPE, IncursaoState.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene.state(payload)));
+        registrar.playToServer(IncursaoPula.TYPE, IncursaoPula.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.starkinhon.battlegroundsmod.universe.namek.Incursao.pula(player);
+            }
+        }));
         registrar.playToServer(ShenlongWish.TYPE, ShenlongWish.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 com.starkinhon.battlegroundsmod.universe.shenlong.ShenlongServer.pick(player, payload.wish());

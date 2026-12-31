@@ -27,7 +27,7 @@ public final class MissionJournal {
     static final String FOUND = "souls_descobertas";
     static final String TRACKED = "souls_rastreio";
 
-    public static final List<String> DB = List.of("kame", "capsula", "goku", "karin", "nave", "cell", "raditz", "babidi", "buu", "guru", "vila");
+    public static final List<String> DB = List.of("kame", "capsula", "goku", "karin", "nave", "cell", "raditz", "babidi", "buu", "guru", "vila", "incursao");
     public static final List<String> NARUTO = List.of("folha", "morte", "nevoa", "chuva", "vale", "myoboku");
 
     private MissionJournal() {
@@ -61,6 +61,9 @@ public final class MissionJournal {
             }
             if (StructureMissions.near(player, StructureMissions.VILLAGE, 32)) {
                 found(player, "vila", new BlockPos(StructureMissions.VILLAGE[0], 64, StructureMissions.VILLAGE[1]));
+            }
+            if (StructureMissions.near(player, new int[] {-75, -4}, 60) && com.starkinhon.battlegroundsmod.universe.namek.Incursao.existe(player.server)) {
+                found(player, "incursao", new BlockPos(-75, 64, -4));
             }
             return;
         }
@@ -275,6 +278,10 @@ public final class MissionJournal {
                     return of("andamento", 1);
                 }
                 return NarutoActivities.journalFree(player, "souls_vale_dia") ? of("pronta", 0) : of("feita", 1);
+            }
+            case "incursao" -> {
+                return GuidedPath.finished(player, "dragonball") ? of("concluida", 1, 1, 1)
+                        : com.starkinhon.battlegroundsmod.universe.namek.Incursao.dentro(player) ? of("andamento", 1, 0, 0) : of("pronta", 0, 0, 0);
             }
             case "myoboku" -> {
                 return tag.getBoolean("souls_pergaminho_sapo") ? of("concluida", 1, 1) : of("pronta", 0, 0);

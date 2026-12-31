@@ -46,6 +46,14 @@ public class NamekGenerator extends ChunkGenerator {
         super(biomes);
     }
 
+    // The world's y of NamekTerrain's y 0, for what is made outside this package (universe/namek).
+    public static final int ZERO = SEA;
+
+    // The y a body stands at on the untouched land of this column.
+    public static int standing(int x, int z) {
+        return NamekTerrain.ground(x, z) + SHIFT + 1;
+    }
+
     // The y of the ground's top block of a flat place, in the world.
     static int groundOf(NamekTerrain.Flat flat) {
         return flat.level() + SHIFT;

@@ -1,0 +1,33 @@
+# O segundo jogador da incursão em Namek: ver incursao-dois-a.
+espera gente 2 6000
+espera 100
+devc fechar
+devc janela 960 540
+gamemode creative
+execute in soulsbattlegrounds:namek run tp @s -24 118 56 135 0
+espera 300
+soul escolher vegeta
+soul tier 8
+espera 40
+soul desafios aceitar Dev
+gamemode survival
+espera 250
+espera 150
+devc print nk2/b1
+espera 170
+devc print nk2/b2-um-voto
+espera 330
+devc print nk2/b3-lado-a-lado
+espera 50
+devc tecla espaco 4
+espera 100
+devc print nk2/b4-luta
+espera 260
+devc print nk2/b6-caiu
+espera 200
+devc print nk2/b7
+espera 60
+devc print nk2/b8-fim
+espera 280
+devc print nk2/b9
+sair

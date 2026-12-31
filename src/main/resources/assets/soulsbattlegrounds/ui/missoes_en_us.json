@@ -387,6 +387,42 @@
     ]
    ],
    "dica": "On Namek, round houses near the water..."
+  },
+  {
+   "id": "incursao",
+   "lugar": "The Emperor's ship, on Namek",
+   "npc": null,
+   "mob": "freeza",
+   "quem": "Emperor of the Universe",
+   "tipo": "ONE TIME",
+   "nome": "Rain over Namek",
+   "fala": "The seven balls called the Emperor and, from the other side of the sky, they called someone else. The Rift opened over the ship and the Village of Rain showed up upside down. The master of Pain had a single wish: for the world to know his.",
+   "passos": [
+    [
+     "Reach the Emperor's ship, on Namek",
+     0,
+     1
+    ],
+    [
+     "Hold the invader until the Rift closes",
+     0,
+     1
+    ],
+    [
+     "Beat the Emperor",
+     0,
+     1
+    ]
+   ],
+   "rec": [
+    [
+     "__poder",
+     1,
+     "End of the path",
+     "Closes the Dragon Ball path"
+    ]
+   ],
+   "dica": "On Namek, in front of the Emperor's ship..."
   }
  ],
  "naruto": [

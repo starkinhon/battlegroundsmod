@@ -33,6 +33,10 @@ public abstract class ItemInHandLayerMixin {
             ci.cancel();
             return;
         }
+        if (com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene.maosVazias(entity)) {
+            ci.cancel();
+            return;
+        }
         // Jinwoo's hands are in his pockets
         if (com.starkinhon.battlegroundsmod.client.fx.jw.JwBolso.busy(entity)) {
             ci.cancel();

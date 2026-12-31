@@ -86,6 +86,8 @@ public final class GuidedPath {
     private static final String FINAL = "souls_cam_fim";
     private static final String MET = "souls_cam_viu_";
     private static final String RADAR = "souls_cam_radar";
+    // Freeza beaten in Namek, at the end of the incursion (universe/namek/Incursao)
+    private static final String NAMEK = "souls_cam_namek";
     private static final String INTERVIEW = "souls_cam_entrevista";
     private static final String YAGA_TALK = "souls_cam_yaga_perg";
     private static final String MAKI = "souls_cam_maki";
@@ -293,7 +295,9 @@ public final class GuidedPath {
                 case 3 -> flag(player, RADAR) && (DragonBallWorld.hasAnyBall(player) || DragonBallWorld.noneFree(player));
                 case 4 -> winsIn(player, uni) >= winsGoal(uni);
                 case 5 -> TimeChamber.entered(player);
-                default -> ChallengeArenas.wins(player).contains("freeza");
+                // Stark, 2026-12-31: the path ends in Namek itself; the book's Freeza only on a world whose Namek is the old one
+                default -> flag(player, NAMEK)
+                        || !com.starkinhon.battlegroundsmod.universe.namek.Incursao.existe(player.server) && ChallengeArenas.wins(player).contains("freeza");
             };
             case "naruto" -> switch (step) {
                 case 0 -> met(player, "kakashi") || EnergyControl.knows(player) || flag(player, MasterTraining.BELLS_DONE);
@@ -408,6 +412,28 @@ public final class GuidedPath {
             moved = true;
         }
         return moved;
+    }
+
+    // The incursion in Namek won: the last step closes there, without waiting to be back on Earth.
+    public static void namek(ServerPlayer player) {
+        player.getPersistentData().putBoolean(NAMEK, true);
+        if (started(player)) {
+            check(player, "dragonball", true);
+            sync(player);
+            DbQuests.sync(player);
+        }
+    }
+
+    // Tests: the path right at its last step (/soul incursao passo).
+    public static void testaNamek(ServerPlayer player) {
+        CompoundTag tag = player.getPersistentData();
+        tag.putBoolean(ON, true);
+        tag.putString(ACTIVE, "dragonball");
+        tag.putInt(STEP + "dragonball", STEPS - 1);
+        tag.remove(NAMEK);
+        announce(player);
+        sync(player);
+        DbQuests.sync(player);
     }
 
     private static void complete(ServerPlayer player, String uni, boolean shown) {
@@ -733,8 +759,9 @@ public final class GuidedPath {
         String key = switch (npc) {
             case "mestre_kame" -> db == 2 ? "kame.voo" : null;
             case "gohan" -> db == 3 ? "gohan.dragonball" : null;
-            case "bulma" -> db == 3 && flag(player, RADAR) ? "bulma.esfera" : db == 4 ? "bulma.livro" : db == 5 ? "bulma.karin" : null;
-            case "korin" -> db == 5 ? "korin.sala" : db == 6 ? "korin.freeza" : null;
+            case "bulma" -> db == 3 && flag(player, RADAR) ? "bulma.esfera" : db == 4 ? "bulma.livro" : db == 5 ? "bulma.karin"
+                    : db == 6 && com.starkinhon.battlegroundsmod.universe.namek.Incursao.existe(player.server) ? "bulma.namek" : null;
+            case "korin" -> db == 5 ? "korin.sala" : db == 6 ? com.starkinhon.battlegroundsmod.universe.namek.Incursao.existe(player.server) ? "korin.namek" : "korin.freeza" : null;
             case "kakashi" -> nr == 2 ? (nrBefore == 1 ? "kakashi.passou" : "kakashi.voo") : nr == 3 ? "kakashi.jiraiya" : null;
             case "jiraiya" -> nr == 4 ? "jiraiya.livro" : nr == 6 ? "jiraiya.madara" : null;
             case "yaga" -> jj == 2 ? "yaga.voo" : jj == 3 ? "yaga.aldeia" : jj == 4 ? "yaga.shoko" : jj == 6 ? "yaga.sukuna" : null;
@@ -959,6 +986,10 @@ public final class GuidedPath {
             case "cam_db6" -> orElse(npcNear(player, ModEntities.NPC_KORIN.get()),
                     () -> place(c -> WorldSites.locate(level, WorldSites.KARIN, from, c), 6),
                     () -> biome(player, ModWorldgen.TERRA_SAGRADA, from, 2400));
+            // the pad to Namek, in the yard of the Capsule Corp
+            case "cam_db7" -> com.starkinhon.battlegroundsmod.universe.namek.Incursao.existe(player.server) ? orElse(
+                    place(c -> WorldSites.namekPad(level, from, c), 6),
+                    () -> biome(player, ModWorldgen.TERRAS_DO_DRAGAO, from, 2400)) : null;
             case "cam_db6b" -> {
                 // the tower climbed: the arrow goes on to the Sala do Tempo's door, behind Kami's palace (Stark
                 // 2026-11-20: up at the palace the arrow still pointed back down at Korin)
@@ -1307,6 +1338,8 @@ public final class GuidedPath {
             sid = "cam_db4b";
         } else if (sid.equals("cam_db6") && StructureMissions.korinDone(player)) {
             sid = "cam_db6b";
+        } else if (sid.equals("cam_db7") && !com.starkinhon.battlegroundsmod.universe.namek.Incursao.existe(player.server)) {
+            sid = "cam_db7b";
         } else if (sid.equals("cam_nr2") && flag(player, MasterTraining.BELLS_DONE)) {
             // passed the bell test: now back to Kakashi, who teaches (Stark 2026-12-04: the corner still said "grab a bell")
             sid = "cam_nr2b";
@@ -1320,7 +1353,7 @@ public final class GuidedPath {
         if (!finished(player, uni)) {
             b = bar(player, uni, step(player, uni));
         }
-        String base = sid.equals("cam_db6b") || sid.equals("cam_db6") && upTheTower(player) ? "cam_db6b" : sid.replace("cam_db4b", "cam_db4").replace("cam_jj6b", "cam_jj6").replace("cam_nr2b", "cam_nr2").replace("cam_fim_tier", "cam_fim");
+        String base = sid.equals("cam_db6b") || sid.equals("cam_db6") && upTheTower(player) ? "cam_db6b" : sid.replace("cam_db4b", "cam_db4").replace("cam_jj6b", "cam_jj6").replace("cam_nr2b", "cam_nr2").replace("cam_fim_tier", "cam_fim").replace("cam_db7b", "cam_db7");
         BlockPos to = way(player, base);
         return new Hud(sid, b[0], b[1], to == null ? 0 : to.getX(), to == null ? 0 : to.getZ(), to != null);
     }
