@@ -1,0 +1,137 @@
+# A luta do X1 em vários tamanhos, com os cliques dados numa janela pequena, onde a página é encolhida.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=tamanhos-x1
+espera 60
+devc chat off
+devc janela 925 530
+gamemode survival
+soul escolher madara
+devc pausa
+espera 20
+devc alvo botao .x1
+devc clique
+espera alvo m1 200
+espera 10
+devc alvo m1
+devc clique
+espera 50
+devc alvo alma aizen
+espera 3
+devc clique
+espera 20
+devc alvo pronto
+espera 5
+devc clique
+espera 30
+devc alvo alma jinwoo
+devc clique
+espera 20
+devc alvo pronto
+devc clique
+espera 50
+devc alvo arena gojo
+devc clique
+espera 20
+devc print tam/yc-clique-0
+devc alvo lutar
+devc clique
+espera 60
+devc print tam/yc-clique-1
+espera fase 5 1500
+effect give @s minecraft:resistance 1000 5
+espera 5
+devc janela 925 530
+espera 3
+devc interface 0
+espera 14
+devc print tam/yd-lutax1-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 14
+devc print tam/yd-lutax1-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 14
+devc print tam/yd-lutax1-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 14
+devc print tam/yd-lutax1-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 14
+devc print tam/yd-lutax1-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 14
+devc print tam/yd-lutax1-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 14
+devc print tam/yd-lutax1-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 14
+devc print tam/yd-lutax1-7
+devc janela 925 530
+espera 3
+devc interface 0
+espera 6
+damage @e[type=soulsbattlegrounds:jinwoo,limit=1] 5000 minecraft:player_attack by @s
+espera 45
+devc print tam/yc-clique-2
+espera fase 5 600
+damage @e[type=soulsbattlegrounds:jinwoo,limit=1] 5000 minecraft:player_attack by @s
+espera fase 8 600
+espera 60
+devc janela 925 530
+espera 3
+devc interface 0
+espera 14
+devc print tam/ye-fim-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 14
+devc print tam/ye-fim-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 14
+devc print tam/ye-fim-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 14
+devc print tam/ye-fim-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 14
+devc print tam/ye-fim-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 14
+devc print tam/ye-fim-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 14
+devc print tam/ye-fim-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 14
+devc print tam/ye-fim-7
+devc janela 925 530
+espera 3
+devc interface 0
+espera 6
+sair

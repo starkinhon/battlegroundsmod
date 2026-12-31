@@ -124,6 +124,10 @@ public final class Roteiro {
                 TelaMouse.mover(Double.parseDouble(p[2]), Double.parseDouble(p[3]));
                 yield "mouse";
             }
+            case "interface" -> {
+                DevCliente.escala(Integer.parseInt(p[2]));
+                yield "interface " + p[2];
+            }
             case "janela" -> {
                 DevCliente.tamanho(Integer.parseInt(p[2]), Integer.parseInt(p[3]));
                 yield "janela " + p[2] + "x" + p[3];

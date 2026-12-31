@@ -288,6 +288,7 @@ final class JjFx {
             prune(now);
         }
         for (Fx f : SHOTS) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born);
             if (age < 0) {
                 continue;
@@ -369,6 +370,7 @@ final class JjFx {
             }
         }
         for (Fx f : TRACKED.values()) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born);
             float out = f.endAt < 0 ? 1 : 1 - smooth((float) (now - f.endAt) / fadeOut(f));
             if (out <= 0) {

@@ -195,6 +195,7 @@ final class Jj2Fx {
             }
         }
         for (Fx f : SHOTS) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born) + partial;
             if (age < 0) {
                 continue;
@@ -217,6 +218,7 @@ final class Jj2Fx {
             }
         }
         for (Fx f : TRACKED.values()) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born) + partial;
             float out = f.endAt < 0 ? 1 - Mth.clamp((age - span(f)) / fadeOut(f), 0, 1)
                     : 1 - Mth.clamp((float) (now - f.endAt + partial) / fadeOut(f), 0, 1);

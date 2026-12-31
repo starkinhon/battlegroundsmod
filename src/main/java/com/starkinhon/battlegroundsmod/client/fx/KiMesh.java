@@ -90,7 +90,7 @@ public final class KiMesh {
         }
     }
 
-    private record Cmd(Mesh mesh, Matrix4f model, P p, int sides, float dist, int order) {
+    private record Cmd(Mesh mesh, Matrix4f model, P p, int sides, float dist, int order, float dono) {
     }
 
     private static final List<Cmd> QUEUE = new ArrayList<>();
@@ -139,7 +139,7 @@ public final class KiMesh {
         if (q.alpha < 0.999f) {
             q.solid = false;
         }
-        QUEUE.add(new Cmd(mesh, new Matrix4f(model), q, sides, dist, order));
+        QUEUE.add(new Cmd(mesh, new Matrix4f(model), q, sides, dist, order, Mescla.dono()));
     }
 
     // How far a round piece reaches from its center (0: not round; tubes and squares are left alone).
@@ -231,6 +231,7 @@ public final class KiMesh {
             broken = true;
             com.starkinhon.battlegroundsmod.BattlegroundsMod.LOGGER.error("Dragon Ball 3D effects failed; they are off until restart", e);
         } finally {
+            Mescla.de(null);
             GL11.glCullFace(GL11.GL_BACK);
             RenderSystem.depthMask(true);
             RenderSystem.defaultBlendFunc();
@@ -240,6 +241,7 @@ public final class KiMesh {
 
     // One piece: back faces first, then front faces.
     private static void draw(ShaderInstance shader, Cmd c, boolean glow, Matrix4f view, Matrix4f proj) {
+        Mescla.poe(c.dono());
         set(shader, c, glow);
         VertexBuffer vbo = c.mesh().vbo;
         vbo.bind();

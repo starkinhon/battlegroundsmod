@@ -192,6 +192,7 @@ public final class SubFx {
             }
             case SubNet.SHIELD_HIT -> {
                 for (Fx f : TRACKED.values()) {
+                    Mescla.de(f.id);
                     if (f.kind == SubNet.SHIELD && f.endAt < 0 && f.pos.distanceToSqr(pos) < 16) {
                         f.hitAt = now;
                     }
@@ -281,6 +282,7 @@ public final class SubFx {
 
     private static void draw(Vec3 camera, double now, float partial, boolean glow) {
         for (Fx f : SHOTS) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born) + partial;
             if (age < 0) {
                 continue;
@@ -304,6 +306,7 @@ public final class SubFx {
             }
         }
         for (Fx f : TRACKED.values()) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born) + partial;
             float out = f.endAt < 0 ? 1 : 1 - smooth((float) (now - f.endAt + partial) / (f.kind == SubNet.GOKEI ? 24 : f.kind == SubNet.BANKAI_BYAKUYA ? 40 : 8));
             if (out <= 0) {

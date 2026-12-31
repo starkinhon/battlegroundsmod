@@ -266,7 +266,7 @@ public final class TjDivino {
                     Vec3 B = c.add(slamDir[0].scale(40));
                     Ruin.trench(level, A, B, 4, 4, 9, 0, Ruin.opts().base(street).seed(3));
                     Ruin.fissures(level, A.x, A.z, 4, 18, 2, 0, 3, Ruin.opts().width(0.07).seed(8));
-                    RuinNet.dust(level, A, 9, 7, 50, 8, Toji.DUST);
+                    RuinNet.de(caster, () -> RuinNet.dust(level, A, 9, 7, 50, 8, Toji.DUST));
                     RuinNet.ring(level, A, 36, 4, false, 30, Toji.DUST_LIGHT);
                     RuinNet.tremor(level, A, 1.0, 40, 45);
                     RuinNet.quake(level, A, 1.6, false, 0xFFFFFF);
@@ -297,7 +297,7 @@ public final class TjDivino {
                     double a = Toji.RNG.nextDouble() * Mth.TWO_PI, r = 5 + Toji.RNG.nextDouble() * 15;
                     int x = Mth.floor(c.x + Math.cos(a) * r), z = Mth.floor(c.z + Math.sin(a) * r);
                     int g = level.hasChunk(x >> 4, z >> 4) ? Ruin.ground(level, x, z) : street;
-                    RuinNet.dust(level, new Vec3(x + 0.5, g + 1, z + 0.5), 4 + Toji.RNG.nextDouble() * 3, 5, 32, 6, Toji.DUST);
+                    RuinNet.de(caster, () -> RuinNet.dust(level, new Vec3(x + 0.5, g + 1, z + 0.5), 4 + Toji.RNG.nextDouble() * 3, 5, 32, 6, Toji.DUST));
                 }
                 if (age % 10 == 0) {
                     RuinNet.quake(level, c, 0.5, false, 0xFFFFFF);
@@ -320,7 +320,7 @@ public final class TjDivino {
             if (age == 92) {
                 Toji.still(caster);
                 Ruin.bowl(level, c.x, c.z, 12, 4, 9, 0, Ruin.opts().rim(0.4).base(street).seed(5));
-                RuinNet.dust(level, c, 18, 10, 80, 10, Toji.DUST);
+                RuinNet.de(caster, () -> RuinNet.dust(level, c, 18, 10, 80, 10, Toji.DUST));
                 RuinNet.ring(level, c, 50, 5, false, 36, Toji.DUST_LIGHT);
                 RuinNet.ring(level, c.add(0, 4, 0), 36, 3, true, 20, 0xFFFFFF);
                 RuinNet.tremor(level, c, 1.4, 40, 55);
@@ -445,7 +445,7 @@ public final class TjDivino {
             }
             if (R > 12 && age % 3 == 0) {
                 double a = th[0] - 0.3 - Toji.RNG.nextDouble() * 0.8, r = R * (0.4 + Toji.RNG.nextDouble() * 0.6);
-                RuinNet.dust(level, new Vec3(c.x + Math.cos(a) * r, street + 1, c.z + Math.sin(a) * r), 4 + Toji.RNG.nextDouble() * 3, 4, 40, 6, Toji.DUST);
+                RuinNet.de(caster, () -> RuinNet.dust(level, new Vec3(c.x + Math.cos(a) * r, street + 1, c.z + Math.sin(a) * r), 4 + Toji.RNG.nextDouble() * 3, 4, 40, 6, Toji.DUST));
             }
             if (age % 5 == 0) {
                 Vec3 tipAt = new Vec3(c.x + Math.cos(th[0]) * R, c.y + sy, c.z + Math.sin(th[0]) * R);
@@ -689,8 +689,8 @@ public final class TjDivino {
             double d = Math.hypot(cx - G.x, cz - G.z);
             Toji.topple(level, caster, b, street, dirCode(cx - G.x, cz - G.z), 4 + (int) Math.round((d - 14) * 0.5), seed++);
         }
-        RuinNet.dust(level, G, 24, 14, 110, 12, 0x6A666E);
-        RuinNet.boom(level, G.add(0, 2, 0), 12, 26, 120, 34, RuinNet.MODE_DUST, RuinNet.SHAPE_MUSHROOM, 0, 0x57535B);
+        RuinNet.de(caster, () -> RuinNet.dust(level, G, 24, 14, 110, 12, 0x6A666E));
+        RuinNet.de(caster, () -> RuinNet.boom(level, G.add(0, 2, 0), 12, 26, 120, 34, RuinNet.MODE_DUST, RuinNet.SHAPE_MUSHROOM, 0, 0x57535B));
         RuinNet.ring(level, G, 100, 6, false, 48, Toji.DUST_LIGHT);
         RuinNet.ring(level, G.add(0, 14, 0), 70, 3, true, 28, 0xDCD8E4);
         RuinNet.debris(level, G, 16, 28, 0, 110, 1.3);

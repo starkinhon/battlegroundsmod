@@ -20,6 +20,8 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.starkinhon.battlegroundsmod.client.ScreenShake;
 import com.starkinhon.battlegroundsmod.client.fx.FxShaders;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
+import com.starkinhon.battlegroundsmod.client.fx.Mescla;
 import com.starkinhon.battlegroundsmod.client.fx.ScreenFx;
 import com.starkinhon.battlegroundsmod.client.fx.ult.HsMata;
 import com.starkinhon.battlegroundsmod.combat.RuinNet;
@@ -59,6 +61,7 @@ public final class EpicFx {
         float[] dust;
         double born;
         boolean ring;
+        int dono = -1;
     }
 
     private static final class Wave {
@@ -146,6 +149,7 @@ public final class EpicFx {
                 v.dust = rgb((int) c);
                 v.born = now;
                 v.seed = RNG.nextFloat() * 20;
+                v.dono = id > 0 ? id : -1;
                 add(v);
             }
             case RuinNet.RING -> {
@@ -437,7 +441,52 @@ public final class EpicFx {
             blocks(level, camera, now);
         }
         cedo = false;
-        volumes(camera, now);
+        volumes(camera, now, order(camera, v -> !fumaCedo || v.ring));
+        fumaCedo = false;
+    }
+
+    // ---------- somebody else's attack in the same place (Mescla) ----------
+
+    private static boolean fumaCedo;
+
+    // Has this one fire or smoke up?
+    public static boolean fuma(int id) {
+        for (Vol v : VOLS) {
+            if (!v.ring && v.dono == id && id > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean fuma() {
+        for (Vol v : VOLS) {
+            if (!v.ring) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // With anybody else's attack up the fire and smoke go in before all the other effects, one by one, each leaving where it
+    // begins: what is behind it then sinks in it and what is in front stays in front. Alone they go on as ever, in render.
+    public static void fumacas(Vec3 camera) {
+        if (!fuma() || FxShaders.boomVol == null || FxShaders.volComp == null || !UltCena.mistura(VOLS.stream().filter(v -> !v.ring).mapToInt(v -> v.dono).toArray())) {
+            return;
+        }
+        fumaCedo = true;
+        double now = now();
+        if (!cedo) {
+            // the flying blocks go under it, as ever
+            blocosCedo(camera);
+        }
+        for (Vol v : order(camera, v -> !v.ring)) {
+            Mescla.abre();
+            Mescla.de(v.dono);
+            volumes(camera, now, List.of(v));
+            Mescla.fecha();
+            UltCena.fumaca(halfLayer, v.dono);
+        }
     }
 
     // drawn already this frame, under the big ults' scene
@@ -607,9 +656,24 @@ public final class EpicFx {
         }
     }
 
-    private static void volumes(Vec3 camera, double now) {
+    private static List<Vol> order(Vec3 camera, java.util.function.Predicate<Vol> quais) {
+        // far ones first, so the near ones blend over them; the fire after the smoke and dust (Stark 2026-12-05: the smoke
+        // column has to rise out of the fire, not be drawn over it, until the fire fades and shows it whole)
+        List<Vol> order = new ArrayList<>(VOLS);
+        order.removeIf(quais.negate());
+        order.sort((p, q) -> {
+            boolean pf = !p.ring && p.mode == RuinNet.MODE_FIRE, qf = !q.ring && q.mode == RuinNet.MODE_FIRE;
+            if (pf != qf) {
+                return pf ? 1 : -1;
+            }
+            return Double.compare(q.at.distanceToSqr(camera), p.at.distanceToSqr(camera));
+        });
+        return order;
+    }
+
+    private static void volumes(Vec3 camera, double now, List<Vol> order) {
         ShaderInstance sh = FxShaders.boomVol;
-        if (sh == null || VOLS.isEmpty()) {
+        if (sh == null || order.isEmpty()) {
             return;
         }
         // Raymarched at half size into a layer of their own, with the scene's depth so walls and bodies still hide them,
@@ -635,18 +699,9 @@ public final class EpicFx {
                 GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         RenderSystem.enableDepthTest();
         RenderSystem.depthFunc(515);
-        RenderSystem.depthMask(false);
+        // (one alone also says where it begins)
+        RenderSystem.depthMask(fumaCedo && half && !order.get(0).ring);
         RenderSystem.disableCull();
-        // far ones first, so the near ones blend over them; the fire after the smoke and dust (Stark 2026-12-05: the smoke
-        // column has to rise out of the fire, not be drawn over it, until the fire fades and shows it whole)
-        List<Vol> order = new ArrayList<>(VOLS);
-        order.sort((p, q) -> {
-            boolean pf = !p.ring && p.mode == RuinNet.MODE_FIRE, qf = !q.ring && q.mode == RuinNet.MODE_FIRE;
-            if (pf != qf) {
-                return pf ? 1 : -1;
-            }
-            return Double.compare(q.at.distanceToSqr(camera), p.at.distanceToSqr(camera));
-        });
         for (Vol v : order) {
             float age = (float) (now - v.born), k = age / v.life;
             if (k >= 1 || age < 0) {

@@ -33,15 +33,6 @@ espera 20
 devc print irpg/06-sem-alma
 devc pausa
 espera 20
-devc alvo botao torneio
-espera 3
-devc clique
-espera 40
-devc print irpg/07-torneio
-devc fechar
-espera 10
-devc pausa
-espera 20
 devc print irpg/08-pausa-sem-alma
 devc fechar
 devc tecla o

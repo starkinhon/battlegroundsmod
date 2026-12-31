@@ -103,6 +103,7 @@ final class JwGl {
         final Map<String, Integer> slots = new HashMap<>(); // where the driver put each attribute
         int lModel, lModelView, lProj, lView, lNormal, lCam, lDepth, lRes, lNear, lFar, lCamF, lRo, lRoI, lRoS, lTm, lGlow, lPx, lDay;
         boolean depth, shell, failed;
+        final com.starkinhon.battlegroundsmod.client.fx.Mescla.Liga mescla = new com.starkinhon.battlegroundsmod.client.fx.Mescla.Liga();
         int linking; // the program while the driver is still building it
 
         int slot(String name) {
@@ -475,7 +476,7 @@ final class JwGl {
             #ifndef PESO
             #define PESO 1.
             #endif
-            void main(){ cenaMain(); if (uGlow > 0.) { float l = max(fragColor.r, max(fragColor.g, fragColor.b)); fragColor.rgb = min(fragColor.rgb, vec3(3.)) * smoothstep(.42, 1.05, l) * uGlow * PESO; } }
+            void peca_(){ cenaMain(); if (uGlow > 0.) { float l = max(fragColor.r, max(fragColor.g, fragColor.b)); fragColor.rgb = min(fragColor.rgb, vec3(3.)) * smoothstep(.42, 1.05, l) * uGlow * PESO; } }
             """;
 
     private static int compile(int type, String text) {
@@ -539,7 +540,7 @@ final class JwGl {
     static String fragmentText(Mat m) {
         String f = m.fs;
         int i = f.lastIndexOf("void main()");
-        return FRAG + f.substring(0, i) + "void cenaMain()" + f.substring(i + 11) + GLOW;
+        return com.starkinhon.battlegroundsmod.client.fx.Mescla.veste(FRAG + f.substring(0, i) + "void cenaMain()" + f.substring(i + 11) + GLOW, "uBrm.y");
     }
 
     // Hands a shader to the driver without asking how it went, which would wait for it.
@@ -966,6 +967,7 @@ final class JwGl {
                     scene = null;
                     GlStateManager._glUseProgram(m.program);
                     state(m);
+                    m.mescla.poe(m.program);
                     m4(m.lProj, proj);
                     if (m.lGlow >= 0) {
                         GL20.glUniform1f(m.lGlow, glow ? 1 : 0);

@@ -182,6 +182,11 @@ public final class DevCliente {
                             tamanho(w, h);
                             return ok(c, "janela " + w + "x" + h);
                         }))));
+        // o tamanho da interface, como em Opções de vídeo (0 = automático)
+        root.then(Commands.literal("interface").then(Commands.argument("tamanho", IntegerArgumentType.integer(0, 12)).executes(c -> {
+            escala(IntegerArgumentType.getInteger(c, "tamanho"));
+            return ok(c, "interface " + Minecraft.getInstance().getWindow().getGuiScale());
+        })));
         root.then(Commands.literal("print")
                 .then(Commands.argument("nome", StringArgumentType.greedyString())
                         .executes(c -> ok(c, "print " + Gravador.print(StringArgumentType.getString(c, "nome"))))));
@@ -525,6 +530,12 @@ public final class DevCliente {
             Minecraft.getInstance().gui.getChat().clearMessages(false);
         }
         return r;
+    }
+
+    static void escala(int n) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.options.guiScale().set(n);
+        mc.resizeDisplay();
     }
 
     static void tamanho(int w, int h) {

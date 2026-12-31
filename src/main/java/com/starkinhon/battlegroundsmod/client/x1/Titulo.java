@@ -187,7 +187,7 @@ public final class Titulo implements Renderable {
         }
         itens.addAll(lista);
         itens.addAll(pe);
-        float k = (float) (p.S / Minecraft.getInstance().getWindow().getGuiScale());
+        float k = a.k();
         for (Item i : itens) {
             i.w.setRectangle(Math.round(i.l * k), Math.round(i.h * k), Math.round((i.x + a.OX) * k), Math.round((i.y + a.OY) * k));
             tela.renderables.remove(i.w);

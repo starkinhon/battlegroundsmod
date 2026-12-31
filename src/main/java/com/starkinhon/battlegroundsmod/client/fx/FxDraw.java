@@ -157,7 +157,7 @@ final class FxDraw {
     }
 
     private static void vertex(VertexConsumer out, Vector3f pos, float u, float v, int shape, int param, float[] rgb, float opacity) {
-        out.addVertex(pos.x, pos.y, pos.z).setUv(u, v).setColor(rgb[0], rgb[1], rgb[2], opacity).setUv2(shape, param);
+        out.addVertex(pos.x, pos.y, pos.z).setUv(u, v).setColor(rgb[0], rgb[1], rgb[2], opacity).setUv2(shape | Mescla.vaga(), param);
     }
 
     // Square facing the camera, turned by spin radians.

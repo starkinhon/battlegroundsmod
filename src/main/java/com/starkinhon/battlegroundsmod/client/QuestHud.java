@@ -178,9 +178,13 @@ public final class QuestHud {
         long now = System.currentTimeMillis();
         float d = Math.min(100, now - antes);
         antes = now;
-        boolean some = FxConfig.questHudHidden() || ocupada();
+        boolean x1 = com.starkinhon.battlegroundsmod.client.x1.X1Client.barras(), some = FxConfig.questHudHidden() || ocupada() || x1;
         fora = some ? Math.min(1, fora + d / 260) : Math.max(0, fora - d / 380);
-        if (fora < 1) {
+        if (x1) {
+            // the X1's bars have the top of the screen: no mission there, and the tips go under them
+            fora = 1;
+            bottom = com.starkinhon.battlegroundsmod.client.x1.X1Hud.embaixo();
+        } else if (fora < 1) {
             List<Beira.Tira> l = new ArrayList<>();
             corner(minecraft, l, -fora * fora * 260);
             tracked(l, -fora * fora * 300);

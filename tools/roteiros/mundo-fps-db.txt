@@ -1,0 +1,213 @@
+# Gerado por gera_mundo_fps.py
+espera 40
+/soul intro pular
+/devc fechar
+/dev preparar
+/devc janela 1920 1080
+/devc fps livre
+/gamemode creative
+/gamerule sendCommandFeedback false
+/devc vista primeira
+/tp @s ~ 200 ~
+espera 5
+/devc tecla espaco 2
+espera 3
+/devc tecla espaco 2
+espera 60
+/devc marca capsula
+/devc fps capsula chegada
+/execute in minecraft:overworld run tp @s 5 106 -158 -90 25
+espera 160
+/devc print mundo-fps/capsula
+/devc fps capsula parado
+espera 80
+/devc fps capsula voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/capsula-fim
+/devc marca cell
+/devc fps cell chegada
+/execute in minecraft:overworld run tp @s 150 105 131 -90 25
+espera 160
+/devc print mundo-fps/cell
+/devc fps cell parado
+espera 80
+/devc fps cell voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/cell-fim
+/devc marca goku
+/devc fps goku chegada
+/execute in minecraft:overworld run tp @s -474 102 -246 -90 25
+espera 160
+/devc print mundo-fps/goku
+/devc fps goku parado
+espera 80
+/devc fps goku voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/goku-fim
+/devc marca buu
+/devc fps buu chegada
+/execute in minecraft:overworld run tp @s 455 116 -250 -90 25
+espera 160
+/devc print mundo-fps/buu
+/devc fps buu parado
+espera 80
+/devc fps buu voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/buu-fim
+/devc marca karin
+/devc fps karin chegada
+/execute in minecraft:overworld run tp @s -866 101 713 -90 25
+espera 160
+/devc print mundo-fps/karin
+/devc fps karin parado
+espera 80
+/devc fps karin voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/karin-fim
+/devc marca babidi
+/devc fps babidi chegada
+/execute in minecraft:overworld run tp @s 1102 163 583 -90 25
+espera 160
+/devc print mundo-fps/babidi
+/devc fps babidi parado
+espera 80
+/devc fps babidi voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/babidi-fim
+/devc marca kame
+/devc fps kame chegada
+/execute in minecraft:overworld run tp @s 45 93 1212 -90 25
+espera 160
+/devc print mundo-fps/kame
+/devc fps kame parado
+espera 80
+/devc fps kame voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/kame-fim
+/devc marca terras
+/devc fps terras chegada
+/execute in minecraft:overworld run tp @s -310 134 300 -90 25
+espera 160
+/devc print mundo-fps/terras
+/devc fps terras parado
+espera 80
+/devc fps terras voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/terras-fim
+/devc marca norte
+/devc fps norte chegada
+/execute in minecraft:overworld run tp @s -960 226 -900 -90 25
+espera 160
+/devc print mundo-fps/norte
+/devc fps norte parado
+espera 80
+/devc fps norte voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/norte-fim
+/devc marca picos
+/devc fps picos chegada
+/execute in minecraft:overworld run tp @s 340 215 -450 -90 25
+espera 160
+/devc print mundo-fps/picos
+/devc fps picos parado
+espera 80
+/devc fps picos voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/picos-fim
+/devc marca deserto
+/devc fps deserto chegada
+/execute in minecraft:overworld run tp @s 840 129 450 -90 25
+espera 160
+/devc print mundo-fps/deserto
+/devc fps deserto parado
+espera 80
+/devc fps deserto voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/deserto-fim
+/devc marca mar_do_sul
+/devc fps mar_do_sul chegada
+/execute in minecraft:overworld run tp @s -60 93 1150 -90 25
+espera 160
+/devc print mundo-fps/mar_do_sul
+/devc fps mar_do_sul parado
+espera 80
+/devc fps mar_do_sul voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/mar_do_sul-fim
+/devc marca terra_sagrada
+/devc fps terra_sagrada chegada
+/execute in minecraft:overworld run tp @s -960 103 1200 -90 25
+espera 160
+/devc print mundo-fps/terra_sagrada
+/devc fps terra_sagrada parado
+espera 80
+/devc fps terra_sagrada voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/terra_sagrada-fim
+/devc marca paozu
+/devc fps paozu chegada
+/execute in minecraft:overworld run tp @s -1760 139 -250 -90 25
+espera 160
+/devc print mundo-fps/paozu
+/devc fps paozu parado
+espera 80
+/devc fps paozu voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/paozu-fim
+sair

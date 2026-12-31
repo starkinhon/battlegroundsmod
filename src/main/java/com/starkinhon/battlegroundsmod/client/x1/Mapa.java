@@ -125,6 +125,15 @@ final class Mapa {
         alvo[1] = Mth.clamp(alvo[1], Math.min(.5f, my), Math.max(.5f, 1 - my));
     }
 
+    // The window may grow with a mission open: the sea never ends before its bottom.
+    private void cabeNaJanela() {
+        for (float[] v : new float[][] {alvo, vista}) {
+            v[2] = Math.max(v[2], minimo());
+            float my = (a.y1 - a.y0) / 2f / (GW * v[2] * ALT);
+            v[1] = Mth.clamp(v[1], Math.min(.5f, my), Math.max(.5f, 1 - my));
+        }
+    }
+
     private float[] tela(float x, float y) {
         float w = GW * vista[2];
         return f((x - vista[0]) * w + GW / 2f, (y - vista[1]) * w * ALT + GH / 2f);
@@ -304,6 +313,7 @@ final class Mapa {
         float q = d.te;
         boolean im = temMapa();
         if (im) {
+            cabeNaJanela();
             float w = GW * vista[2], h = w * ALT;
             a.cobre(0x1E629A, 1);
             ResourceLocation rl = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/gui/mapa_" + PathClient.UNIS.get(u) + ".png");
@@ -426,7 +436,7 @@ final class Mapa {
             for (Mission m : l) {
                 achados += estado(m) != 4 ? 1 : 0;
             }
-            float v = d.on(id), w = 118, y = 6 + a.fora - (1 - sai(d.tempo(60 + j * 50, 260))) * 50 - pagina * 60;
+            float v = d.on(id), w = 118, y = 6 + a.fora - (1 - sai(d.tempo(60 + j * 50, 260))) * 50 - pagina * (60 - a.y0);
             x -= w + 3;
             a.placa(x, y, w, 28, o ? r[5] : TINTA, 1, .2f);
             a.placa(x + 2, y + 2, w - 4, 24, o ? mist(r[2], r[3], .5f) : mist(TINTA, r[2], v), 1, .2f);

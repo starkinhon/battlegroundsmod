@@ -1,0 +1,249 @@
+# Cada tela fora do mundo em oito tamanhos de janela e de interface (gerado, 31/12).
+# gradlew runClient -Pmundo=menu -Proteiro=tamanhos-menu
+espera 40
+devc janela 925 530
+espera 3
+devc interface 0
+espera 30
+devc print tam/a-titulo-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 30
+devc print tam/a-titulo-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 30
+devc print tam/a-titulo-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 30
+devc print tam/a-titulo-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 30
+devc print tam/a-titulo-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 30
+devc print tam/a-titulo-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 30
+devc print tam/a-titulo-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 30
+devc print tam/a-titulo-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc alvo botao .x1
+devc clique
+espera 40
+devc janela 925 530
+espera 3
+devc interface 0
+espera 30
+devc print tam/b-modo-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 30
+devc print tam/b-modo-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 30
+devc print tam/b-modo-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 30
+devc print tam/b-modo-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 30
+devc print tam/b-modo-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 30
+devc print tam/b-modo-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 30
+devc print tam/b-modo-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 30
+devc print tam/b-modo-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc alvo m1
+devc clique
+espera 40
+devc janela 925 530
+espera 3
+devc interface 0
+espera 30
+devc print tam/c-almas-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 30
+devc print tam/c-almas-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 30
+devc print tam/c-almas-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 30
+devc print tam/c-almas-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 30
+devc print tam/c-almas-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 30
+devc print tam/c-almas-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 30
+devc print tam/c-almas-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 30
+devc print tam/c-almas-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc alvo alma goku
+devc clique
+espera 14
+devc alvo pronto
+devc clique
+espera 30
+devc alvo alma pain
+devc clique
+espera 14
+devc alvo pronto
+devc clique
+espera 40
+devc janela 925 530
+espera 3
+devc interface 0
+espera 30
+devc print tam/d-arena-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 30
+devc print tam/d-arena-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 30
+devc print tam/d-arena-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 30
+devc print tam/d-arena-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 30
+devc print tam/d-arena-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 30
+devc print tam/d-arena-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 30
+devc print tam/d-arena-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 30
+devc print tam/d-arena-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc tecla escape
+espera 40
+devc tecla escape
+espera 40
+devc alvo m2
+devc clique
+espera 40
+devc janela 925 530
+espera 3
+devc interface 0
+espera 30
+devc print tam/e-times-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 30
+devc print tam/e-times-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 30
+devc print tam/e-times-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 30
+devc print tam/e-times-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 30
+devc print tam/e-times-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 30
+devc print tam/e-times-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 30
+devc print tam/e-times-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 30
+devc print tam/e-times-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+sair

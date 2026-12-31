@@ -180,6 +180,7 @@ public final class CargaFx {
 
     static void draw(Vec3 camera, float partial, boolean render) {
         for (Fx f : ALL.values()) {
+            Mescla.de(f.id);
             if (fora(f)) {
                 continue;
             }
@@ -201,6 +202,7 @@ public final class CargaFx {
         BlockRenderDispatcher blocks = mc.getBlockRenderer();
         PoseStack pose = new PoseStack();
         for (Fx f : ALL.values()) {
+            Mescla.de(f.id);
             if (fora(f)) {
                 continue;
             }
@@ -212,6 +214,7 @@ public final class CargaFx {
     static GokuFx.Light light(float partial) {
         GokuFx.Light best = null;
         for (Fx f : ALL.values()) {
+            Mescla.de(f.id);
             if (fora(f)) {
                 continue;
             }
@@ -233,6 +236,7 @@ public final class CargaFx {
             return;
         }
         for (Fx f : ALL.values()) {
+            Mescla.de(f.id);
             if (fora(f)) {
                 continue;
             }
@@ -287,6 +291,7 @@ public final class CargaFx {
         LivingEntity e = event.getEntity();
         float s = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.incha(e.getId());
         for (Fx f : ALL.values()) {
+            Mescla.de(f.id);
             if (fora(f)) {
                 continue;
             }
