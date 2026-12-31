@@ -174,6 +174,11 @@ abstract class UltAto {
         return naFila();
     }
 
+    // A small one that lasts (Byakuya's storm): it isn't the first to go when there are too many.
+    boolean dura() {
+        return false;
+    }
+
     // It still goes on but touches nothing of the world now: only its pieces are drawn, straight on the game's picture.
     boolean quieto() {
         return false;
