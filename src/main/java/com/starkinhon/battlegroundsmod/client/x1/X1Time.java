@@ -72,7 +72,7 @@ final class X1Time {
     }
 
     private static int vagas() {
-        return X1Client.tam * 2;
+        return X1Client.gauntlet ? X1Client.gente : X1Client.tam * 2;
     }
 
     private static boolean dono() {
@@ -511,13 +511,17 @@ final class X1Time {
 
     // The tournament comes in here once it exists: who opens it.
     static Runnable torneio;
-    private final float[] larguras = {1, 1, 1, 1};
+    static Runnable gauntlet;
+    private final float[] larguras = {1, 1, 1, 1, 1};
 
     private static List<Fatia> fatias() {
         List<Fatia> l = new ArrayList<>(List.of(new Fatia("m1", "1V1", "saitama", new String[] {"saitama"}), new Fatia("m2", "2V2", "gojo", new String[] {"gojo", "itadori"}),
                 new Fatia("m3", "3V3", "sukuna", new String[] {"sukuna", "bills", "pain"})));
         if (torneio != null) {
             l.add(new Fatia("m4", "", "gilgamesh", new String[] {"gilgamesh"}));
+        }
+        if (gauntlet != null) {
+            l.add(new Fatia("m5", "", "madara", new String[] {"madara", "naruto", "goku", "itadori", "sasuke", "vegeta"}));
         }
         return l;
     }
@@ -532,7 +536,7 @@ final class X1Time {
         }
         float tot = 0, ac = 0, u;
         for (int j = 0; j < m; j++) {
-            larguras[j] += ((j == 0 || j == m - 1 ? 1.3f : 1) + (x.hv(l.get(j).id) ? .45f : 0) - larguras[j]) * .16f;
+            larguras[j] += ((j == 0 || j == m - 1 ? m > 4 ? 1.5f : 1.3f : 1) + (x.hv(l.get(j).id) ? .45f : 0) - larguras[j]) * .16f;
             tot += larguras[j];
         }
         u = (GW + 86) / tot;
@@ -570,8 +574,21 @@ final class X1Time {
             }
             float up = -a.fora;
             a.entre(j == 0 ? -100 : X[j], j == 0 ? -100 : X[j] - 86, j == m - 1 ? GW + 100 : X[j + 1], j == m - 1 ? GW + 100 : X[j + 1] - 86, () -> {
+                if (q.id.equals("m5")) {
+                    contra(q.gente, meio(b0, b1, 232), dy + up, hv);
+                    return;
+                }
                 if (q.letras.isEmpty()) {
-                    chave(meio(b0, b1, 232), dy + up, r, hv);
+                    // the bracket is 160 wide: it shrinks to its slice when there are five of them
+                    float mc = meio(b0, b1, 200), ck = Math.min(1, (float) (b1.applyAsDouble(200) - b0.applyAsDouble(200) - 10) / 166);
+                    a.p.solta();
+                    a.p.ps.pushPose();
+                    a.p.ps.translate(mc, 238 + dy + up, 0);
+                    a.p.ps.scale(ck, ck, 1);
+                    a.p.ps.translate(-mc, -238 - dy - up, 0);
+                    chave(mc, dy + up, r, hv);
+                    a.p.solta();
+                    a.p.ps.popPose();
                     return;
                 }
                 float z = hv ? 1.07f : 1;
@@ -584,8 +601,9 @@ final class X1Time {
             // the name of the mode
             float my = 274 + dy + up, mx = meio(b0, b1, 290) - 3;
             String t = tr("modo_" + q.id), desc = tr("modo_" + q.id + "_d");
+            float cabe = (float) (Math.min(GW, b1.applyAsDouble(290)) - Math.max(0, b0.applyAsDouble(290))) - 12;
             if (q.letras.isEmpty()) {
-                a.titulo(t, mx + 4, my + 14, a.cabe(t, 150, hv ? 11 : 10, 6), OURO, 0xFFF0AA, PAPEL, 1);
+                a.titulo(t, mx + 4, my + 14, a.cabe(t, Math.min(150, cabe - 6), hv ? 11 : 10, 4), OURO, 0xFFF0AA, PAPEL, 1);
             } else {
                 float k = hv ? .84f : .68f;
                 // side by side by how wide each one is: the 1 is narrower than the others
@@ -593,14 +611,16 @@ final class X1Time {
                 for (int n = 0; n < 3; n++) {
                     larg += (q.letras.charAt(n) == '1' ? 37 : 50) + 8;
                 }
+                k = Math.min(k, cabe / larg);
                 float lx = mx + 4 - larg * k / 2;
                 for (int n = 0; n < 3; n++) {
                     a.letrao(q.letras.charAt(n), lx + 26 * k, my + 14, k, mist(PAPEL, OURO, .5f), BRANCO, TINTA, 1);
                     lx += ((q.letras.charAt(n) == '1' ? 37 : 50) + 8) * k;
                 }
-                float w = a.p.larg(t, 4, true) + 18;
+                int tt = a.p.larg(t, 4, true) + 18 > cabe + 6 ? 3 : 4;
+                float w = a.p.larg(t, tt, true) + 18;
                 a.placa(mx - w / 2 + 2, my + 42, w, 17, TINTA);
-                a.esc(t, mx + 4, my + 46.5f, PAPEL, 4, 0, 1, true, -1);
+                a.esc(t, mx + 4, my + 46.5f + (4 - tt), PAPEL, tt, 0, 1, true, -1);
             }
             if (hv) {
                 a.esc(desc, mx - 1, my + 66, BRANCO, 3, 0, 1, false, TINTA);
@@ -620,6 +640,14 @@ final class X1Time {
 
     private float meio(java.util.function.IntToDoubleFunction b0, java.util.function.IntToDoubleFunction b1, int y) {
         return (float) (Math.max(0, b0.applyAsDouble(y)) + Math.min(GW, b1.applyAsDouble(y))) / 2;
+    }
+
+    // The Gauntlet's slice: the villain, enormous, and the small ones who came for him.
+    private void contra(String[] l, float cx, float dy, boolean hv) {
+        a.parado(X1Arte.indice(l[0]), 1, cx + 6, 262 + dy, hv ? 7.2f : 6.8f, -14, new Modo().semFx());
+        for (int k = 1; k < l.length; k++) {
+            a.parado(X1Arte.indice(l[k]), 0, cx + (k - 3) * 27 - (k - 3) * 3, 268 + dy + k % 2 * 5, hv ? 1.9f : 1.75f, 150, new Modo().semFx());
+        }
     }
 
     // The bracket of the tournament's slice.
@@ -1237,6 +1265,7 @@ final class X1Time {
                         }
                     }
                     case "m4" -> torneio.run();
+                    case "m5" -> gauntlet.run();
                     case "voltar" -> x.sair();
                     default -> {
                     }

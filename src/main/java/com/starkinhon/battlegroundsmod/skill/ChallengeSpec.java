@@ -91,8 +91,15 @@ public record ChallengeSpec(int raio, int altura, int subAlmasParaChefes, double
         return null;
     }
 
+    // An arena that is no challenge's: the standing Leaf Village, where the Gauntlet's Pain is fought. Far from the others' row.
+    public static final String VILA = "vila";
+    private static final int VILA_SLOT = 100;
+
     // The arena slot of the challenge: its own vaga, or its position across every book among the ones without one.
     public int slot(String challenge) {
+        if (VILA.equals(challenge)) {
+            return VILA_SLOT;
+        }
         int index = 0;
         for (Universe universe : universos) {
             for (Challenge c : universe.desafios()) {
@@ -109,6 +116,9 @@ public record ChallengeSpec(int raio, int altura, int subAlmasParaChefes, double
 
     // The challenge whose arena is in this slot, or null.
     public String atSlot(int slot) {
+        if (slot == VILA_SLOT) {
+            return VILA;
+        }
         int index = 0;
         for (Universe universe : universos) {
             for (Challenge c : universe.desafios()) {

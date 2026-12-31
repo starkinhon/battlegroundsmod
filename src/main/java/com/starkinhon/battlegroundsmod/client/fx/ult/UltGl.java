@@ -819,7 +819,7 @@ public final class UltGl {
     }
 
     // The previews' noise (fx.js ruido3): 48 cubed, 8 cells a turn, four independent channels, no seam.
-    private static int noise() {
+    public static int noise() {
         if (noise != 0) {
             return noise;
         }

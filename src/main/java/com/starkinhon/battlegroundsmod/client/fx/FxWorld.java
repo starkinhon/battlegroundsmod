@@ -155,7 +155,7 @@ public final class FxWorld {
         Warm.frame();
         ScreenFx.capture(event);
         boolean world = MalevolentShrineRenderer.active() || com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.active() || com.starkinhon.battlegroundsmod.client.fx.ult.G5Cena.active() || com.starkinhon.battlegroundsmod.client.fx.ult.HsMata.active() || !PIECES.isEmpty() || MeteorRenderer.hasTrails() || Aura.active() || KatonBallRenderer.active() || AshDeath.hasSparks() || SoulCeremonyFx.active()
-                || SpaceScene.active() || EsferaRenderer.active() || HakaiRenderer.active() || EnergyRenderer.active() || BlackBoxRenderer.active() || AzulRenderer.active() || VermelhoRenderer.active() || BlackFlashRenderer.active() || RoxoRenderer.active() || AizenFx.active() || AizenKit.active() || SwordFx.active() || MoonSlashRenderer.active() || MoonFormsRenderer.active() || PunchFxRenderer.active() || SubFx.active() || MakimaFx.active()
+                || SpaceScene.active() || EsferaRenderer.active() || GauntletFx.active() || HakaiRenderer.active() || EnergyRenderer.active() || BlackBoxRenderer.active() || AzulRenderer.active() || VermelhoRenderer.active() || BlackFlashRenderer.active() || RoxoRenderer.active() || AizenFx.active() || AizenKit.active() || SwordFx.active() || MoonSlashRenderer.active() || MoonFormsRenderer.active() || PunchFxRenderer.active() || SubFx.active() || MakimaFx.active()
                 || SphereRenderer.active() || SusanooArm.active() || DomainScene.active() || VoidFlashScene.active() || FugaRenderer.active() || DismantleRenderer.active() || SukunaCutsRenderer.active() || com.starkinhon.battlegroundsmod.client.fx.ult.Tinta.active() || com.starkinhon.battlegroundsmod.client.fx.ult.LuaPele.active() || com.starkinhon.battlegroundsmod.client.fx.ult.MakimaPele.active() || com.starkinhon.battlegroundsmod.client.fx.ult.LuffyPele.active() || SukunaDomainScene.active() || ShrineOpenScene.active() || ItadoriDomainScene.active()
                 || ClivarRenderer.active() || CravadaRenderer.active() || FlightFx.active() || OpmFx.active() || com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.active()
                 || com.starkinhon.battlegroundsmod.client.fx.hs.HsFx.active() || com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx.active() || TjFx.active() || MajinFx.active() || DespertarFx.active()
@@ -296,6 +296,7 @@ public final class FxWorld {
             SoulCeremonyFx.render(camera, now, partial);
             Mescla.de(Quem.BILLS);
             EsferaRenderer.render(camera, now, partial);
+            GauntletFx.render(camera, now, partial);
             HakaiRenderer.render(camera, now, partial);
             EnergyRenderer.render(camera, now, partial);
             Mescla.de(Quem.AIZEN);
