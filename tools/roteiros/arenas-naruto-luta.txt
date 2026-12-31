@@ -1,0 +1,93 @@
+# As seis arenas de Naruto refeitas: a luta de verdade em cada uma, ate vencer.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arenas-naruto-luta
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamerule sendCommandFeedback false
+espera 60
+/soul desafios ir naruto
+espera arena naruto 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print nr/naruto_luta1
+espera 240
+/devc print nr/naruto_luta2
+/damage @e[type=soulsbattlegrounds:naruto,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print nr/naruto_venceu
+espera 240
+/soul desafios ir sasuke
+espera arena sasuke 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print nr/sasuke_luta1
+espera 240
+/devc print nr/sasuke_luta2
+/damage @e[type=soulsbattlegrounds:sasuke,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print nr/sasuke_venceu
+espera 240
+/soul desafios ir kakashi
+espera arena kakashi 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print nr/kakashi_luta1
+espera 240
+/devc print nr/kakashi_luta2
+/damage @e[type=soulsbattlegrounds:kakashi,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print nr/kakashi_venceu
+espera 240
+/soul desafios ir shikamaru
+espera arena shikamaru 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print nr/shikamaru_luta1
+espera 240
+/devc print nr/shikamaru_luta2
+/damage @e[type=soulsbattlegrounds:shikamaru,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print nr/shikamaru_venceu
+espera 240
+/soul desafios ir ino
+espera arena ino 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print nr/ino_luta1
+espera 240
+/devc print nr/ino_luta2
+/damage @e[type=soulsbattlegrounds:ino,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print nr/ino_venceu
+espera 240
+/soul desafios ir gaara
+espera arena gaara 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print nr/gaara_luta1
+espera 240
+/devc print nr/gaara_luta2
+/damage @e[type=soulsbattlegrounds:gaara,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print nr/gaara_venceu
+espera 240
+sair

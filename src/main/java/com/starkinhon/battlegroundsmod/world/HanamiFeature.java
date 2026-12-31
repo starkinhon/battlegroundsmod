@@ -64,6 +64,7 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
         ChunkPos chunk = new ChunkPos(context.origin());
         int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ(), x1 = chunk.getMaxBlockX(), z1 = chunk.getMaxBlockZ();
         IntBinaryOperator ground = (x, z) -> LeafForestFeature.height(generator, level, random, worldKey, x, z) - 1;
+        IntBinaryOperator spot = (x, z) -> TerrainHeight.spot(generator, level, random, x, z) - 1; // for the searches
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int minY = level.getMinBuildHeight() + 1, maxY = level.getMaxBuildHeight() - 1;
 
@@ -86,7 +87,7 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
         int reach = HanamiGen.HEART_REACH + HanamiGen.TREE_REACH;
         for (int ci = Math.floorDiv(x0 - reach, CELL); ci <= Math.floorDiv(x1 + reach, CELL); ci++) {
             for (int cj = Math.floorDiv(z0 - reach, CELL); cj <= Math.floorDiv(z1 + reach, CELL); cj++) {
-                int[] s = site(ci, cj, worldKey, seed, sea, generator, random, ground, maxY);
+                int[] s = site(ci, cj, worldKey, seed, sea, generator, random, spot, maxY);
                 if (s != NONE) {
                     hearts.add(s);
                 }
@@ -221,7 +222,7 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
     // A cell's Heart spot, well inside the cell: good only on dry land with room for the colossal tree and the biome all
     // around as far as its crown reaches. {cx, cz, heartSeed} or NONE.
     private static int[] site(int ci, int cj, int worldKey, int seed, int sea, ChunkGenerator generator, RandomState random,
-            IntBinaryOperator ground, int maxY) {
+            IntBinaryOperator spot, int maxY) {
         try {
             return SITES.get(key(ci, cj, worldKey), () -> {
                 if (JjkGen.hash3(ci, 91, cj, seed) > 0.45) {
@@ -229,7 +230,7 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
                 }
                 int cx = ci * CELL + 110 + JjkGen.floor(JjkGen.hash3(ci, 92, cj, seed) * (CELL - 220));
                 int cz = cj * CELL + 110 + JjkGen.floor(JjkGen.hash3(ci, 93, cj, seed) * (CELL - 220));
-                int gy = ground.applyAsInt(cx, cz);
+                int gy = spot.applyAsInt(cx, cz);
                 if (gy < sea + 2 || gy + 90 > maxY || !biomeAt(generator, random, cx, gy, cz)) {
                     return NONE;
                 }
@@ -259,6 +260,21 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
             });
         } catch (ExecutionException e) {
             return null;
+        }
+    }
+
+    // The same search place() makes for a chunk, before its turn (Ahead): fills the caches.
+    static void ahead(Ahead.Place p) {
+        IntBinaryOperator ground = (x, z) -> p.height(x, z) - 1, spot = (x, z) -> p.spot(x, z) - 1;
+        int reach = HanamiGen.HEART_REACH;
+        for (int ci = Math.floorDiv(p.x0() - reach, CELL); ci <= Math.floorDiv(p.x1() + reach, CELL); ci++) {
+            for (int cj = Math.floorDiv(p.z0() - reach, CELL); cj <= Math.floorDiv(p.z1() + reach, CELL); cj++) {
+                int[] s = site(ci, cj, p.worldKey(), p.worldKey() ^ SALT, p.generator().getSeaLevel() - 1, p.generator(), p.random(), spot,
+                        p.maxY());
+                if (s != NONE) {
+                    heart(s, p.worldKey(), ground);
+                }
+            }
         }
     }
 

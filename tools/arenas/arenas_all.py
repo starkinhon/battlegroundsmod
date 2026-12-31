@@ -20,6 +20,9 @@ import arena_castelo  # noqa: E402
 import arena_cemiterio  # noqa: E402
 import arena_lugares  # noqa: E402
 import arena_esferas  # noqa: E402
+import arena_seireitei  # noqa: E402
+import arena_shinobi  # noqa: E402
+import arena_feiticeiros  # noqa: E402
 
 # Of the three places drawn for the Jinwoo (jinwoo.py) Stark picked Beru's cave (2026-12-25)
 ARENAS['jinwoo'] = lambda: arena_jinwoo.caverna()[:2]
@@ -32,3 +35,11 @@ ARENAS['makima'] = arena_cemiterio.cemiterio
 ARENAS.update(arena_lugares.LUGARES)
 # The six Dragon Ball souls, each in the place of its scene in the anime
 ARENAS.update(arena_esferas.ESFERAS)
+# Byakuya on Sokyoku Hill and Rukia in the city her Bankai froze (Stark 2026-12-31: "aprovadíssimas")
+ARENAS.update(arena_seireitei.BLEACH)
+# The six Naruto souls, each in the place of its scene
+ARENAS.update(arena_shinobi.SHINOBI)
+# The playable introduction still happens in the first Shibuya crossing and metro (ChallengeArenas.INTRO_ACTS)
+ARENAS['intro_shibuya'], ARENAS['intro_metro'] = ARENAS['itadori'], ARENAS['choso']
+# The seven Jujutsu souls, each in the place of its scene, larger
+ARENAS.update(arena_feiticeiros.FEITICEIROS)

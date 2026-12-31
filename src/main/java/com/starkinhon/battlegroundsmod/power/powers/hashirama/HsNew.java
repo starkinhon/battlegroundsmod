@@ -567,7 +567,8 @@ public final class HsNew {
             SubCommon.warn(caster, "no_target");
             return false;
         }
-        Vec3 to = SubCommon.flat(target.position().subtract(caster.position()));
+        // Not SubCommon.flat: that one is always 1 long, and he always came up 4 blocks behind the caster.
+        Vec3 to = target.position().subtract(caster.position()).multiply(1, 0, 1);
         double dist = to.length();
         Vec3 face = dist < 1.0E-3 ? Combat.flatLook(caster) : to.normalize();
         // between him and the target, ~17 blocks short of the target (the fist reaches there)

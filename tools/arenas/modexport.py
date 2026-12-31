@@ -70,11 +70,15 @@ def export(res, aid, v, m):
         meta[aid]['clara'] = True          # night with the preview's own sky and light (client/ArenaClient)
     if m.get('clara') and m.get('skyLight') == 0:
         meta[aid]['fechada'] = True        # a cave: no moon nor stars
+    if m.get('luzMinima'):
+        meta[aid]['luzMinima'] = m['luzMinima']    # the least light in there: the craters of the fight have none of their own
     if m.get('luz'):
         meta[aid]['luz'] = m['luz']        # colour of everything that does not glow (client/ArenaClient)
     json.dump(dict(sorted(meta.items())), open(meta_path, 'w'), ensure_ascii=False, indent=1)
     # the arena's own biome: sky, fog and tints exactly as the preview draws them
     tints = dict(mesher.TINT, **(m.get('tints') or {}))
+    if m.get('tomDaPagina'):               # the page multiplies the tint in linear light, the game in sRGB (as ArenaClient does with luz)
+        tints = {k: [round(255 * (c / 255) ** (1 / 2.2)) for c in v] for k, v in tints.items()}
     biome = {
         'has_precipitation': False, 'temperature': 0.8, 'downfall': 0.4,
         'effects': {

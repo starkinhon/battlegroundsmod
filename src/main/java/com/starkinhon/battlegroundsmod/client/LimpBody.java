@@ -118,6 +118,11 @@ public final class LimpBody {
         s.air = 0;
     }
 
+    // On its feet at once, with no getting up: a scene that opens on this body right now (a cut hides it).
+    public static void stand(int entityId) {
+        BODIES.remove(entityId);
+    }
+
     public static void clear() {
         BODIES.clear();
         TILTED.clear();

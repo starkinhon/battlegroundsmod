@@ -334,7 +334,8 @@ public final class HsEpic {
         Vec3 dir = Hashirama.aimDir(caster, target);
         double yaw = Hashirama.yawOf(dir);
         Vec3 o = SubCommon.ground(level, caster.position());
-        double dist = Math.max(20, Math.min(70, SubCommon.flat(target.position().subtract(o)).length()));
+        // Not SubCommon.flat: that one is always 1 long, so the three always burst out 20 blocks away, wherever the target was.
+        double dist = Math.max(20, Math.min(70, target.position().subtract(o).horizontalDistance()));
         SubCommon.pose(caster, "nr.selo_cruz");
         SubCommon.busy(caster, 20);
         MoveSound.own(level, o, ModSounds.HASHIRAMA_V_SELO);

@@ -5,6 +5,10 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "CompressionEncoderMixin",
+    "GeraDecoraMixin",
+    "GeraEtapaMixin",
+    "GeraFeatureMixin",
+    "GeraLongeMixin",
     "PacketEncoderMixin"
   ],
   "client": [
