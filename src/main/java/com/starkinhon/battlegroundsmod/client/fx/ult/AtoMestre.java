@@ -49,11 +49,6 @@ abstract class AtoMestre extends AtoGoku {
         n = (t - INI) * 20;
     }
 
-    // Draws this body another way while the act lasts (the pose is at its feet). True = it changed the pose.
-    boolean molda(LivingEntity e, com.mojang.blaze3d.vertex.PoseStack pose, float partial) {
-        return false;
-    }
-
     static float tk(float ticks) {
         return INI + ticks * .05f;
     }

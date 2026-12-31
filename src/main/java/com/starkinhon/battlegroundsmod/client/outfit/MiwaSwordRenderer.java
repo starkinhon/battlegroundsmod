@@ -46,6 +46,11 @@ public class MiwaSwordRenderer extends BlockEntityWithoutLevelRenderer {
         return true;
     }
 
+    // Its sculpture (MeshModel.data), for the light on the blade.
+    public static float[] malha() {
+        return ready() ? mesh.data() : null;
+    }
+
     public static void toThirdPerson(PoseStack poseStack) {
         poseStack.translate(0.5f, 0.5f, 0.5f);
         poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90f));
@@ -65,6 +70,7 @@ public class MiwaSwordRenderer extends BlockEntityWithoutLevelRenderer {
         poseStack.pushPose();
         if (context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) {
             toThirdPerson(poseStack);
+            com.starkinhon.battlegroundsmod.client.fx.ult.Olhos.espada(poseStack.last().pose());
         } else if (context.firstPerson()) {
             poseStack.translate(0.5f, 0.5f, 0.5f);
             poseStack.translate(0.43f, -0.06f, 0.25f);

@@ -5,6 +5,7 @@ package com.starkinhon.battlegroundsmod.client;
 import com.starkinhon.battlegroundsmod.skill.DefesaSpec;
 import com.starkinhon.battlegroundsmod.skill.StaminaSpec;
 
+import com.starkinhon.battlegroundsmod.client.x1.LutaArte;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -91,7 +92,7 @@ public final class GuardBar {
         StaminaSpec.Barra stamina = StaminaSpec.get().barra();
         int deep = fan ? GUNBAI_DEEP : ICE_DEEP;
         if (Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
-            under(graphics, fill, deep, broken, time);
+            LutaArte.guarda(graphics, shown, fill == ICE ? 0x7EC8FF : fill, broken, alpha);
         } else if (StaminaBar.captured) {
             float partial = deltaTracker.getGameTimeDeltaPartialTick(false);
             arc(graphics, player, player.getPosition(partial), stamina, fill, deep, broken, time);
@@ -100,32 +101,6 @@ public final class GuardBar {
 
     private static int a(int alphaByte, int rgb) {
         return GuiDraw.argb(Math.round(Mth.clamp(alphaByte * alpha, 0, 255)), rgb);
-    }
-
-    // First person: under the crosshair, emptying from both ends to the middle.
-    private static void under(GuiGraphics graphics, int fill, int deepTone, boolean broken, float time) {
-        float w = 40;
-        float h = 3;
-        float cx = graphics.guiWidth() / 2f;
-        float top = graphics.guiHeight() / 2f + 12;
-        float x0 = cx - w / 2;
-        float x1 = cx + w / 2;
-        if (flash > 0) {
-            GuiDraw.glow(graphics, cx, top + h / 2, w * 0.6f, BROKEN, flash * 0.5f * alpha);
-        }
-        GuiDraw.rect(graphics, x0 - 1, top - 1, x1 + 1, top + h + 1, a(160, OUTLINE));
-        GuiDraw.rect(graphics, x0, top, x1, top + h, a(broken ? 70 + Math.round(50 * (0.5f + 0.5f * Mth.sin(time * 14))) : 30,
-                broken ? BROKEN : 0xFFFFFF));
-        if (shown > 0.001f) {
-            float half = w / 2 * shown;
-            int deep = GuiDraw.mix(fill, deepTone, 0.5f);
-            GuiDraw.quad(graphics, cx - half, top, cx - half, top + h, cx + half, top + h, cx + half, top, a(255, deep), a(255, deep), a(255, deep),
-                    a(255, deep));
-            GuiDraw.rect(graphics, cx - half, top, cx + half, top + 1, a(255, fill));
-            // the lit ends
-            GuiDraw.rect(graphics, cx - half - 0.5f, top - 0.5f, cx - half + 0.5f, top + h + 0.5f, a(255, 0xFFFFFF));
-            GuiDraw.rect(graphics, cx + half - 0.5f, top - 0.5f, cx + half + 0.5f, top + h + 0.5f, a(255, 0xFFFFFF));
-        }
     }
 
     // Third person: the stamina's curve mirrored on the left of the body (filled from the bottom up).
