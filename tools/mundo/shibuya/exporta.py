@@ -25,6 +25,8 @@ for s in [p for p in pal if nome(p) in ('iron_bars', 'spruce_fence')]:
         X, Z = x + dx, z + dz; ok = (X >= 0) & (X < N) & (Z >= 0) & (Z < N); q = v[X.clip(0, N - 1), Z.clip(0, N - 1), y]; m |= (ok & (liga[q] | (q == k))).astype(int) << b
     est = np.array([novo('%s[east=%s,north=%s,south=%s,west=%s]' % (s, *(str(bool(j >> b & 1)).lower() for b in (1, 0, 2, 3)))) for j in range(16)]); v[x, z, y] = est[m]
 # ---- what the world keeps: the rock far from anything dug, and the open air
+import gente
+pessoas = gente.faz(v, pal, json.load(open(tmp + '/vox.bin.json'))['ruas'], R, Y0)
 solo = id_['stone']; ar = v == 0; perto = v != solo
 for e in (0, 1, 2):
     for _ in range(2):
@@ -66,7 +68,20 @@ with open(RES + 'data/%s/cidade/shibuya.bin' % NS, 'wb') as o:
     o.write(struct.pack('>i', len(chunks))); [o.write(struct.pack('>4i', *c)) for c in chunks]; o.write(dados)
 # ---- the client's part
 J = json.load(open(tmp + '/vox.bin.json')); J['placas'] = [list(map(int, l.split()[1:3] + l.split()[7:9])) for l in open(sb + '/placas.txt')]
+J['gente'] = pessoas
+def atras(p):
+    x, y, z, d, w, h = p[:6]; ux, uz, nx, nz = (-1, 0, 1, 0)[d], (0, -1, 0, 1)[d], (0, 1, 0, -1)[d], (-1, 0, 1, 0)[d]; n = t = 0
+    for i in range(int(w)):
+        for j in range(int(h)):
+            a, b, c = int(np.floor(x + ux * (i + .5) - nx * .5)) + R, int(np.floor(y + j + .5)) - Y0, int(np.floor(z + uz * (i + .5) - nz * .5)) + R; t += 1
+            n += 0 <= a < N and 0 <= c < N and 0 <= b < H and v[a, c, b] not in (0, KEEP)
+    return n / max(1, t)
+q = np.array([atras(p) for p in J['paineis']]); print('placas sem parede atras:', int((q < .7).sum()), 'de', len(q), [J['paineis'][i] for i in np.nonzero(q < .7)[0][:6]])
 os.makedirs(RES + 'assets/%s/cidade' % NS, exist_ok=True); json.dump(J, open(RES + 'assets/%s/cidade/shibuya.json' % NS, 'w'), separators=(',', ':'))
 os.makedirs(RES + 'assets/%s/textures/cidade' % NS, exist_ok=True); shutil.copy(sb + '/placas.png', RES + 'assets/%s/textures/cidade/placas.png' % NS)
+# the posters a screen may show, for its shader
+cz = [p for p in J['placas'] if p[0] >= 12 and p[1] >= 7]; W, Ht = __import__('PIL.Image', fromlist=['Image']).open(sb + '/placas.png').size
+os.makedirs(RES + 'assets/%s/shaders/include' % NS, exist_ok=True)
+open(RES + 'assets/%s/shaders/include/cidade_cartazes.glsl' % NS, 'w').write('// made by tools/mundo/shibuya/exporta.py: the posters of textures/cidade/placas.png (width and height in blocks, corner in pixels)\nconst vec2 PLACAS = vec2(%d., %d.);\nconst int CARTAZES = %d;\nconst vec4 CZ[%d] = vec4[](%s);\n' % (W, Ht, len(cz), len(cz), ', '.join('vec4(%s)' % ', '.join('%.1f' % q for q in p) for p in cz)))
 print(len(pal), 'estados,', nl, 'luzes,', len(chunks), 'chunks,', len(dados) >> 10, 'KB')
 json.dump(sorted({nome(s) for s in pal}), open(tmp + '/blocos.json', 'w'))

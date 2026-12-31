@@ -85,6 +85,11 @@ public final class ShibuyaCity {
         return c;
     }
 
+    // A world with this city (made with the new making of the land); an older one keeps ShibuyaGen's streets.
+    public static boolean in(ServerLevel level) {
+        return SoulsWorld.land(level) != null;
+    }
+
     // The scramble's middle for the city nearest to (x, z), {x, street y, z}, or null: a world of before, another dimension, no city near.
     public static int[] origin(ServerLevel level, int x, int z) {
         SoulsLand land = SoulsWorld.land(level);
