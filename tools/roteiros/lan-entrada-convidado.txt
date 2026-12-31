@@ -1,0 +1,44 @@
+# Entrada do convidado na arena do 2v2. No outro cliente: lan-entrada-anfitriao.
+# gradlew runClient -Pusuario=Convidado -PclienteDir=run-convidado -PservidorLocal -Proteiro=lan-entrada-convidado
+espera 20
+devc janela 640 360
+clear @s
+espera alvo chamada 4000
+devc pausa
+espera 20
+devc alvo convite 0
+espera 10
+devc clique
+espera fase 1 1000
+espera 60
+devc alvo alma madara
+devc clique
+espera 40
+devc alvo pronto
+devc clique
+espera fase 3 6000
+devc marca ENTRADA montando
+devc fps montagem
+espera fase 4 3000
+devc marca ENTRADA round
+devc fps parar
+devc fps round
+espera fase 5 1200
+devc marca ENTRADA luta
+devc print ent/g1
+devc fps parar
+devc fps luta1
+espera 100
+devc print ent/g2
+devc fps parar
+devc fps luta2
+espera 100
+devc print ent/g3
+devc fps parar
+devc fps luta3
+espera 300
+devc print ent/g4
+espera 600
+devc print ent/g5
+devc fps parar
+sair

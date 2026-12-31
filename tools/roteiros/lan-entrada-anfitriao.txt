@@ -1,0 +1,59 @@
+# Entrada do convidado na arena do 2v2 (quanto ele espera). No outro cliente: lan-entrada-convidado. O log marca ENTRADA a cada passo.
+# gradlew runClient -Pusuario=Anfitriao -Pmundo=LanTeste -Proteiro=lan-entrada-anfitriao
+espera 40
+devc janela 640 360
+clear @s
+give @s diamond 7
+devc lan
+devc marca lan aberta
+espera 100
+devc pausa
+espera 20
+devc alvo botao .x1
+devc clique
+espera alvo m2 1000
+espera 40
+devc alvo m2
+devc clique
+espera alvo quem:2 1000
+espera 60
+devc alvo quem 2
+devc clique
+espera alvo gente:Convidado 4000
+espera 200
+devc alvo gente Convidado
+devc clique
+espera 400
+devc print ent/h1
+devc alvo alma goku
+devc clique
+espera 40
+devc alvo pronto
+devc clique
+espera 40
+devc alvo alma vegeta
+devc clique
+espera 40
+devc alvo pronto
+devc clique
+espera 40
+devc alvo alma sasuke
+devc clique
+espera 40
+devc alvo pronto
+devc clique
+espera fase 2 3000
+espera 60
+devc print ent/h2
+devc marca ENTRADA escolheu
+devc alvo lutar
+devc clique
+espera fase 3 1000
+devc marca ENTRADA montando
+espera fase 4 3000
+devc marca ENTRADA round
+espera fase 5 1200
+devc marca ENTRADA luta
+espera 1200
+devc print ent/h3
+sair

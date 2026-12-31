@@ -42,6 +42,7 @@ public final class Warm {
     private static final long BUDGET = 1_500_000;
     // the same outside of a world, where nobody is fighting
     private static final long TITLE = 20_000_000;
+    private static final long LOADING = 6_000_000;
 
     private static final Set<String> SEEN = new HashSet<>();
     private static final Set<EntityType<?>> BOSSES = new HashSet<>();
@@ -111,6 +112,13 @@ public final class Warm {
     public static void soul(String power) {
         if (power != null && !power.isEmpty() && SEEN.add(power)) {
             start(power);
+        }
+    }
+
+    // The same for a character of the X1, told by its own name: Gojo's soul is "strongest" and Madara's is "uchiha_ghost".
+    public static void character(String id) {
+        if (id != null && !id.isEmpty()) {
+            soul(com.starkinhon.battlegroundsmod.boss.BossSpec.get(id).poder());
         }
     }
 
@@ -213,7 +221,8 @@ public final class Warm {
 
     // Once per frame, on the render thread.
     public static void frame() {
-        frame(BUDGET);
+        // (behind the X1's VS screen there is time to spare: less is left for the first seconds of the fight)
+        frame(com.starkinhon.battlegroundsmod.client.x1.X1Client.carregando() ? LOADING : BUDGET);
     }
 
     private static void frame(long budget) {

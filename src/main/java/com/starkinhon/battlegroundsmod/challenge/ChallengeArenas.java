@@ -99,8 +99,14 @@ public final class ChallengeArenas {
     // blocks per tick ate 200-460 ms per tick, mostly generating the void chunks on the main thread; now the chunks are
     // loaded first by a ticket (worker threads) and the placing stops after this much time.
     private static final long BUILD_NANOS = 12_000_000L;
+    // The same when everybody in the game is waiting for this arena: nobody is fighting, the tick still fits in its 50 ms, and they
+    // wait for less than half the time (Stark 2026-12-30, LAN: "demorava bastante pra ele entrar numa arena").
+    private static final long ALONE_NANOS = 35_000_000L;
     private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> ARENA_TICKET =
             net.minecraft.server.level.TicketType.create("soulsbattlegrounds_arena", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong));
+    // The chunks of an arena still being chosen (X1), let go soon after nobody looks at it any more.
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> AHEAD_TICKET =
+            net.minecraft.server.level.TicketType.create("soulsbattlegrounds_ahead", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 100);
     // The place each player goes home to, loaded before they go: taking a player to a spot whose chunks are not loaded
     // makes the whole server wait for them (2.5 to 8 s on Stark's LAN 2026-12-24, 4.6 s in the cloud test), and a guest
     // sees the game frozen. Asked for at the win, 12 s before the trip; it lapses by itself.
@@ -1007,6 +1013,20 @@ public final class ChallengeArenas {
         return true;
     }
 
+    // The players are looking at this arena in the X1's choice: its file is read and its chunks load on other threads, so less
+    // is left for after they choose it.
+    static void x1Ahead(MinecraftServer server, String arenaId) {
+        ArenaTemplate.Meta meta = ArenaTemplate.meta(arenaId);
+        int slot = ChallengeSpec.get().slot(arenaId);
+        ServerLevel arena = meta == null || slot < 0 || arenaTaken(arenaId) ? null : server.getLevel(levelOf(server, meta));
+        if (arena == null) {
+            return;
+        }
+        net.minecraft.Util.backgroundExecutor().execute(() -> ArenaTemplate.get(arenaId));
+        var at = new net.minecraft.world.level.ChunkPos(new BlockPos(slot * SPACING, floorY(meta), ROW_Z));
+        arena.getChunkSource().addRegionTicket(AHEAD_TICKET, at, Math.min(32, (meta.raio() + 3 >> 4) + 2), at);
+    }
+
     // Whether that arena exists (its generated file is there).
     static boolean x1Arena(String arenaId) {
         return ChallengeSpec.get().slot(arenaId) >= 0 && ArenaTemplate.meta(arenaId) != null;
@@ -1239,6 +1259,12 @@ public final class ChallengeArenas {
             }
         }
         return list;
+    }
+
+    // Taken to an arena and not fighting yet: its map goes to them as fast as it can (ArenaChunksMixin).
+    public static boolean arriving(ServerPlayer player) {
+        Session s = SESSIONS.get(player.getUUID());
+        return s != null && (s.state == State.COUNTDOWN || s.state == State.X1 && s.x1.phase == X1.LOAD);
     }
 
     private static boolean anyoneIn(Session session) {
@@ -1530,7 +1556,7 @@ public final class ChallengeArenas {
             switch (session.state) {
                 case BUILDING -> {
                     long t0 = System.nanoTime();
-                    boolean ready = session.build.step(BUILD_NANOS);
+                    boolean ready = session.build.step(players.size() == server.getPlayerList().getPlayerCount() ? ALONE_NANOS : BUILD_NANOS);
                     if (!ready && session.x1 == null && (now - session.buildStart) % 20 == 19) {
                         for (ServerPlayer player : players) {
                             player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_building_pct", name(session.id),

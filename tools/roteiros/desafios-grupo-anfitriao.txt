@@ -9,6 +9,7 @@ effect give @s minecraft:resistance infinite 10 true
 devc janela 640 360
 item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
 devc lan
+devc marca lan aberta
 espera 20
 devc fechar
 devc tecla usar 2
