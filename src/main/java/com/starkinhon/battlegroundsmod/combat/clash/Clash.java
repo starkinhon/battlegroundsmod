@@ -530,10 +530,13 @@ public final class Clash {
         if (s.ball.clashStreamed()) {
             double r = s.ball.radius();
             Vec3 at = duel.point.add(duel.axis.scale((s == duel.a ? -1 : 1) * r * 0.97));
-            // a big one never sinks into the floor
-            double floor = DbCommon.groundY(duel.level, at) + r * 0.95;
-            if (r > 1 && at.y < floor && floor - at.y < r) {
-                at = new Vec3(at.x, floor, at.z);
+            // a big one never sinks into the floor: it rides up over the point, still touching it. With no floor below
+            // (high up), groundY gives back at itself.
+            double ground = DbCommon.groundY(duel.level, at), floor = ground + r * 0.95;
+            if (r > 1 && ground != at.y && at.y < floor && floor - at.y < r) {
+                double up = floor - duel.point.y, side = Math.sqrt(Math.max(0, r * r * 0.94 - up * up));
+                Vec3 flat = new Vec3(at.x - duel.point.x, 0, at.z - duel.point.z).normalize().scale(side);
+                at = new Vec3(duel.point.x + flat.x, floor, duel.point.z + flat.z);
             }
             s.ball.move(at);
             s.ball.clashDrawAt(at);
