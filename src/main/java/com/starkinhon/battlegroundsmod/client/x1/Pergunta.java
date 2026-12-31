@@ -52,6 +52,7 @@ public final class Pergunta extends Folha {
 
     // One of the three places, torn on its sides, painted once.
     private Pincel.Alvo fatia(int k) {
+        // the picture covers the whole height, also in a tall window
         int L = a.x1 - a.x0, h = a.y1 - a.y0;
         String chave = "ato" + k + L + h;
         Pincel.Alvo o = a.fotos.get(chave);
@@ -63,7 +64,7 @@ public final class Pergunta extends Folha {
                 float w = GW / 3f;
                 for (int y = a.y0; y < a.y1; y += 2) {
                     float s = (180 - y) * .22f, x0 = k > 0 ? k * w + s + dente(y, k + 3) * 1.4f : a.x0, x1 = k < 2 ? (k + 1) * w + s + dente(y, k + 4) * 1.4f : a.x1, u0 = Math.max(0, (x0 / 4 + 40 + k * 22) / 320),
-                            u1 = Math.min(1, u0 + (x1 - x0) / 640), v0 = lim(y / 360f), v1 = lim((y + 2) / 360f);
+                            u1 = Math.min(1, u0 + (x1 - x0) / 640 * Math.min(1, 360f / h)), v0 = lim((y - a.y0) / (float) h), v1 = lim((y + 2 - a.y0) / (float) h);
                     l.add(new Pincel.Ponta(x0 - a.x0, y - a.y0, u0, v0, -1));
                     l.add(new Pincel.Ponta(x0 - a.x0, y + 2 - a.y0, u0, v1, -1));
                     l.add(new Pincel.Ponta(x1 - a.x0, y + 2 - a.y0, u1, v1, -1));

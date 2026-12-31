@@ -14,6 +14,7 @@ import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.challenge.ArenaParty;
 import com.starkinhon.battlegroundsmod.challenge.ChallengeArenas;
 import com.starkinhon.battlegroundsmod.client.livro.Alma;
+import com.starkinhon.battlegroundsmod.client.livro.Janela;
 import com.starkinhon.battlegroundsmod.client.livro.Boneco;
 import com.starkinhon.battlegroundsmod.client.livro.Ceu;
 import com.starkinhon.battlegroundsmod.client.livro.Chefe;
@@ -246,6 +247,8 @@ public class ChallengeScreen extends Screen {
 
     // ---------------------------------------------------------------- setup
 
+    private Janela janela;
+
     @Override
     protected void init() {
         String l = minecraft.getLanguageManager().getSelected();
@@ -254,8 +257,8 @@ public class ChallengeScreen extends Screen {
             monta();
         }
         nomes.clear();
-        com.mojang.blaze3d.platform.Window w = minecraft.getWindow();
-        int s = Math.max(1, Math.min(w.getWidth() / 620, w.getHeight() / 336));
+        janela = Janela.pagina();
+        int s = janela.S();
         if (s != S || corpo == null) {
             S = s;
             p.S = S;
@@ -273,7 +276,7 @@ public class ChallengeScreen extends Screen {
             correntes = new Correntes(p, chefe);
             poses = new Poses(p);
         }
-        mede(Mth.ceil(w.getWidth() / (float) S), Mth.ceil(w.getHeight() / (float) S));
+        mede(Mth.ceil(janela.w() / (float) S), Mth.ceil(janela.h() / (float) S));
     }
 
     // The preview's 640 x 360, stretched or tightened to this window: pieces keep their size, the space between them changes.
@@ -895,9 +898,8 @@ public class ChallengeScreen extends Screen {
         long agora = Util.getMillis();
         float d = antes < 0 ? 0 : Math.min(50, agora - antes);
         antes = agora;
-        com.mojang.blaze3d.platform.Window w = minecraft.getWindow();
-        mx = (float) (minecraft.mouseHandler.xpos() * w.getWidth() / w.getScreenWidth() / S);
-        my = (float) (minecraft.mouseHandler.ypos() * w.getHeight() / w.getScreenHeight() / S);
+        mx = janela.mouseX();
+        my = janela.mouseY();
         if (arrasta) {
             giro = arrG + (mx - arrX) * 2.2f;
         }
@@ -916,10 +918,10 @@ public class ChallengeScreen extends Screen {
         }
         areas.clear();
         depois.clear();
-        float k = (float) (S / w.getGuiScale());
+        float k = janela.k();
         g.pose().pushPose();
         g.pose().scale(k, k, 1);
-        p.comeca(g, S);
+        p.comeca(g, janela);
         try {
             quadro(g);
         } finally {
@@ -2118,7 +2120,7 @@ public class ChallengeScreen extends Screen {
             pulaCena();
             return true;
         }
-        float k = (float) (minecraft.getWindow().getGuiScale() / S);
+        float k = 1 / janela.k();
         mx = (float) mouseX * k;
         my = (float) mouseY * k;
         String a = hov = acha(mx, my);

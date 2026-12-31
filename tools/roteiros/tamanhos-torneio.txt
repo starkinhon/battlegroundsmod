@@ -1,0 +1,173 @@
+# O torneio em vários tamanhos, com os cliques dados numa janela pequena.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=tamanhos-torneio
+espera 60
+devc chat off
+devc janela 925 530
+gamerule soulsBlockDestruction false
+soul escolher madara
+devc pausa
+espera 20
+devc alvo botao .x1
+devc clique
+espera alvo m4 200
+espera 10
+devc alvo m4
+devc clique
+espera 60
+devc alvo alma kuririn
+devc clique
+espera 20
+devc alvo ok
+devc clique
+espera 20
+devc alvo tam 32
+devc clique
+devc alvo rounds
+devc clique
+espera 30
+devc janela 925 530
+espera 3
+devc interface 0
+espera 14
+devc print tam/za-tamanho-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 14
+devc print tam/za-tamanho-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 14
+devc print tam/za-tamanho-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 14
+devc print tam/za-tamanho-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 14
+devc print tam/za-tamanho-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 14
+devc print tam/za-tamanho-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 14
+devc print tam/za-tamanho-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 14
+devc print tam/za-tamanho-7
+devc janela 925 530
+espera 3
+devc interface 0
+espera 6
+devc alvo sortear
+devc clique
+espera alvo lutar 300
+espera 20
+devc janela 925 530
+espera 3
+devc interface 0
+espera 14
+devc print tam/zb-chave-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 14
+devc print tam/zb-chave-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 14
+devc print tam/zb-chave-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 14
+devc print tam/zb-chave-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 14
+devc print tam/zb-chave-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 14
+devc print tam/zb-chave-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 14
+devc print tam/zb-chave-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 14
+devc print tam/zb-chave-7
+devc janela 925 530
+espera 3
+devc interface 0
+espera 6
+devc alvo lutar
+devc clique
+espera fase 5 1500
+espera 15
+damage @s 5000 minecraft:mob_attack
+espera fase 8 600
+espera 50
+espera alvo segue 600
+espera 15
+devc janela 925 530
+espera 3
+devc interface 0
+espera 14
+devc print tam/zc-fora-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 14
+devc print tam/zc-fora-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 14
+devc print tam/zc-fora-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 14
+devc print tam/zc-fora-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 14
+devc print tam/zc-fora-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 14
+devc print tam/zc-fora-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 14
+devc print tam/zc-fora-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 14
+devc print tam/zc-fora-7
+devc janela 925 530
+espera 3
+devc interface 0
+espera 6
+sair

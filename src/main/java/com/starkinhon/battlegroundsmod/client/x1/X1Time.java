@@ -564,14 +564,19 @@ final class X1Time {
                     a.p.caixa(TINTA, c - 3, Y, 7, 1);
                 }
                 if (hv) {
-                    a.p.caixa(PAPEL, c + 3, Y, 3, 1);
-                    a.p.caixa(PAPEL, d - 6, Y, 3, 1);
+                    // only where there is another slice beside it, never on the edge of the window
+                    if (j > 0) {
+                        a.p.caixa(PAPEL, c + 3, Y, 3, 1);
+                    }
+                    if (j < m - 1) {
+                        a.p.caixa(PAPEL, d - 6, Y, 3, 1);
+                    }
                 }
             }
             float up = -a.fora;
             a.entre(j == 0 ? -100 : X[j], j == 0 ? -100 : X[j] - 86, j == m - 1 ? GW + 100 : X[j + 1], j == m - 1 ? GW + 100 : X[j + 1] - 86, () -> {
                 if (q.letras.isEmpty()) {
-                    chave(meio(b0, b1, 232), dy + up, r, hv);
+                    chave(meio(b0, b1, 232), vao(b0, b1, 232), dy + up, r, hv);
                     return;
                 }
                 float z = hv ? 1.07f : 1;
@@ -598,9 +603,9 @@ final class X1Time {
                     a.letrao(q.letras.charAt(n), lx + 26 * k, my + 14, k, mist(PAPEL, OURO, .5f), BRANCO, TINTA, 1);
                     lx += ((q.letras.charAt(n) == '1' ? 37 : 50) + 8) * k;
                 }
-                float w = a.p.larg(t, 4, true) + 18;
-                a.placa(mx - w / 2 + 2, my + 42, w, 17, TINTA);
-                a.esc(t, mx + 4, my + 46.5f, PAPEL, 4, 0, 1, true, -1);
+                float tk = a.cabe(t, vao(b0, b1, 322) - 26, 4, 2), w = a.p.larg(t, tk, true) + 18, tx = meio(b0, b1, 322);
+                a.placa(tx - w / 2 - 2, my + 42, w, 17, TINTA);
+                a.esc(t, tx, my + 46.5f + (4 - tk) * 1.5f, PAPEL, tk, 0, 1, true, -1);
             }
             if (hv) {
                 a.esc(desc, mx - 1, my + 66, BRANCO, 3, 0, 1, false, TINTA);
@@ -622,10 +627,15 @@ final class X1Time {
         return (float) (Math.max(0, b0.applyAsDouble(y)) + Math.min(GW, b1.applyAsDouble(y))) / 2;
     }
 
-    // The bracket of the tournament's slice.
-    private void chave(float cx, float dy, int[] r, boolean hv) {
+    // How much of a slice shows in a row.
+    private float vao(java.util.function.IntToDoubleFunction b0, java.util.function.IntToDoubleFunction b1, int y) {
+        return (float) (Math.min(GW, b1.applyAsDouble(y)) - Math.max(0, b0.applyAsDouble(y)));
+    }
+
+    // The bracket of the tournament's slice, tighter while the slice is narrow.
+    private void chave(float cx, float vao, float dy, int[] r, boolean hv) {
         String[] l = {"gilgamesh", "jinwoo", "kokushibo", "vegeta", "makima", "naruto", "aizen", "freeza"};
-        int w = 20, P = 30, x0 = Math.round(cx - w * 4 + 2), c = hv ? PAPEL : r[5];
+        int w = Math.clamp((int) ((vao - 8) / 8), 16, 20), P = 30, x0 = Math.round(cx - w * 4 + 2), c = hv ? PAPEL : r[5];
         float yb = 226 + dy;
         List<float[]> riscos = new ArrayList<>();
         List<Integer> cores = new ArrayList<>();
