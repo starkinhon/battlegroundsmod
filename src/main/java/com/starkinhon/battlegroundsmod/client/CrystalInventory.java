@@ -14,46 +14,26 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.client.fx.FxConfig;
+import com.starkinhon.battlegroundsmod.client.x1.BolsaArte;
 
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.Slot;
 
-// The player inventory in the color of the soul the player is wearing (Stark 2026-11-21, approved in the web preview
-// "Interface sem cristais"): no crystals any more. A plate with cut corners in the soul's shades, a double frame with
-// L shaped corner pieces, the player in a sunken window with a radial glow, glass slots with a soul colored rim, a glow
-// breathing behind, a band of light sweeping the frame, motes rising, little stars blinking and the aura dots circling
-// the player. "Escuro" and "Claro" are dark and light versions of the plate; "Minecraft" is vanilla's inventory.
-// Slot positions are vanilla's, so every mod that adds buttons or reads the menu keeps working. The plate is built once
-// per soul and style into a texture; the moving parts are plain fills each frame. Anything that fails turns the whole
-// thing off and the vanilla inventory comes back.
+// Which inventory the player sees (Stark 2026-11-21, redone 2026-12-31 from the preview "Interface nova"): "Escuro" and
+// "Claro" are the torn panel with the soul's field (x1/BolsaArte); "Minecraft" is vanilla's, and so is everybody's without a
+// soul. Slot positions are vanilla's, so every mod that adds buttons or reads the menu keeps working. Anything that fails
+// turns the whole thing off and the vanilla inventory comes back. The shades of a soul and the plates with cut corners that
+// other parts of the interface use are here too.
 public final class CrystalInventory {
-    // Room around the 176x166 vanilla box for the glow behind it.
-    private static final int PAD_X = 75;
-    private static final int PAD_Y = 60;
-    private static final int W = 176 + PAD_X * 2;
-    private static final int H = 166 + PAD_Y * 2;
     static final float NO_SOUL_HUE = 265f;
 
     private static boolean broken;
-    private static String builtFor;
     // True while the soul inventory is the one on screen (set every frame by renderBg).
     private static boolean drawing;
-    private static int[] ramp;
-    private static float hue;
-    private static boolean light;
-    private static ResourceLocation baseTex;
-    private static ResourceLocation glowTex;
-    // Lit frame pixels (y << 16 | x, relative to the inventory box) for the sweeping light band.
-    private static int[] lit;
-    // Frame pixels where the little stars may blink.
-    private static int[] spots;
 
     static final Map<String, Float> SOUL_HUES = new HashMap<>();
 
@@ -61,20 +41,13 @@ public final class CrystalInventory {
     }
 
     public static boolean active() {
-        return drawing && !broken && ramp != null;
+        return drawing && !broken;
     }
 
-    // The shades, hue and style of the plate on screen (for the tier tag on top of it, TierInventoryInfo).
-    static int[] currentRamp() {
-        return ramp;
-    }
-
-    static float currentHue() {
-        return hue;
-    }
-
-    static boolean currentLight() {
-        return light;
+    // The soul inventory is the one this player will see.
+    public static boolean wanted() {
+        Player player = Minecraft.getInstance().player;
+        return !broken && FxConfig.inventoryStyle() != 2 && player != null && !soulOf(player).isEmpty();
     }
 
     // The player's soul id, or "" without one (Humano). No soul = Minecraft's own inventory and hotbar (Stark 2026-11-19).
@@ -83,102 +56,21 @@ public final class CrystalInventory {
         return data.hasPower() ? data.power : "";
     }
 
-    // Text color for the "Crafting" title: light on the dark plate, dark on the light one.
-    public static int labelColor() {
-        return ramp == null ? 0xFFFFFFFF : light ? ramp[1] : ramp[6];
-    }
-
-    public static boolean labelShadow() {
-        return !light;
-    }
-
     // Called from InventoryScreen.renderBg (mixin). Returns false to let vanilla draw its own background.
     public static boolean renderBg(GuiGraphics g, int left, int top, int mouseX, int mouseY, AbstractContainerMenu menu) {
         drawing = false;
-        int style = FxConfig.inventoryStyle();
-        if (broken || style == 2) {
-            return false;
-        }
-        Minecraft mc = Minecraft.getInstance();
-        Player player = mc.player;
-        if (player == null) {
+        if (!wanted()) {
             return false;
         }
         try {
-            String soul = soulOf(player);
-            if (soul.isEmpty()) {
-                return false;
-            }
-            String key = soul + "|" + style + "|" + SoulColors.hud(soul);
-            if (!key.equals(builtFor)) {
-                build(soul, style == 1, key);
-            }
-            draw(g, left, top, mouseX, mouseY, menu, player);
+            BolsaArte.desenha(g, left, top, mouseX, mouseY, menu, Minecraft.getInstance().player, FxConfig.inventoryStyle() == 1);
             drawing = true;
             return true;
         } catch (Exception e) {
             broken = true;
-            builtFor = null;
             BattlegroundsMod.LOGGER.error("Soul inventory failed, going back to the vanilla one", e);
             return false;
         }
-    }
-
-    // ---------------------------------------------------------------- drawing each frame
-
-    private static void draw(GuiGraphics g, int left, int top, int mouseX, int mouseY, AbstractContainerMenu menu, Player player) {
-        float t = (Util.getMillis() % 3_600_000L) / 1000f;
-        int ox = left - PAD_X;
-        int oy = top - PAD_Y;
-        int[] R = ramp;
-
-        RenderSystem.enableBlend();
-        // Glow behind the plate, breathing slowly.
-        g.setColor(1, 1, 1, 0.75f + 0.25f * (float) Math.sin(t * 1.3));
-        g.blit(glowTex, ox, oy, 0, 0, W, H, W, H);
-        g.setColor(1, 1, 1, 1);
-
-        Random rnd = new Random(builtFor.hashCode() * 31L + 7);
-        motes(g, left - 60, top - 50, 176 + 120, 166 + 90, t, rnd, light ? R[5] : R[6], 22);
-
-        g.blit(baseTex, ox, oy, 0, 0, W, H, W, H);
-        sweep(g, lit, left, top, t, 176, 166, light ? 0xFFFFFFFF : R[6]);
-
-        // Aura dots circling the player, a soft floor under the feet, then the player itself, same place and size as vanilla.
-        for (int k = 0; k < 12; k++) {
-            double a = t * 1.2 + k * 0.52;
-            int x = left + 50 + (int) Math.round(Math.cos(a) * 20);
-            int y = top + 46 + (int) Math.round(Math.sin(a) * 32);
-            px(g, x, y, argb(R[6], 0.5f + 0.5f * (float) Math.sin(t * 3 + k)));
-        }
-        g.fill(left + 36, top + 74, left + 64, top + 76, argb(R[5], 0.35f));
-        g.fill(left + 40, top + 73, left + 60, top + 74, argb(R[5], 0.35f));
-        InventoryScreen.renderEntityInInventoryFollowsMouse(g, left + 26, top + 8, left + 75, top + 78, 30, 0.0625f, mouseX, mouseY, player);
-
-        // Slots: dark (or light) glass with a soul colored rim. The crafting result (slot 0) gets a slightly bigger frame.
-        GuiBatch.run(g, () -> {
-            for (Slot slot : menu.slots) {
-                if (!slot.isActive()) {
-                    continue;
-                }
-                int x = left + slot.x;
-                int y = top + slot.y;
-                if (slot.index == 0) {
-                    slotFrame(g, x - 1, y - 1, 18, R, hue, light);
-                } else {
-                    slotFrame(g, x, y, 16, R, hue, light);
-                }
-            }
-        });
-        // Arrow between the crafting grid and the result.
-        int arrow = argb(light ? R[2] : R[6], 0.9f);
-        g.fill(left + 136, top + 31, left + 146, top + 35, arrow);
-        for (int k = 0; k < 5; k++) {
-            g.fill(left + 146 + k, top + 28 + k, left + 147 + k, top + 38 - k, arrow);
-        }
-
-        stars(g, spots, left, top, t, rnd, R, light, 16);
-        RenderSystem.disableBlend();
     }
 
     // A slot of inner size s at (x, y): soul colored halo, dark edge, glass with a light top/left and a shaded bottom/right.
@@ -281,11 +173,6 @@ public final class CrystalInventory {
 
     // ---------------------------------------------------------------- style buttons
 
-    // Width of one style button and the gap between them; the row sits centered under the inventory.
-    private static final int BUTTON_W = 50;
-    private static final int BUTTON_H = 14;
-    private static final int BUTTON_GAP = 4;
-
     public static List<StyleButton> makeButtons() {
         List<StyleButton> list = new ArrayList<>();
         for (int i = 0; i < 3; i++) {
@@ -299,21 +186,22 @@ public final class CrystalInventory {
     public static void placeButtons(List<StyleButton> buttons, int screenWidth) {
         Player player = Minecraft.getInstance().player;
         boolean show = player != null && !soulOf(player).isEmpty();
-        int x = 6;
+        int x = 8;
         for (StyleButton button : buttons) {
-            button.setPosition(x + button.style * (BUTTON_W + BUTTON_GAP), 6);
+            button.setPosition(x, 8);
             button.visible = show;
+            x += button.getWidth() + 4;
         }
     }
 
-    // "Escuro", "Claro", "Minecraft": the look of the survival inventory and hotbar, saved in the client config. In
-    // the soul's colors while the soul inventory is on, plain gray on Minecraft's default.
+    // "Escuro", "Claro", "Minecraft": the look of the survival inventory and hotbar, saved in the client config.
     public static final class StyleButton extends net.minecraft.client.gui.components.AbstractButton {
         final int style;
 
         StyleButton(int style) {
-            super(0, 0, BUTTON_W, BUTTON_H, net.minecraft.network.chat.Component.translatable("gui.soulsbattlegrounds.inventory_style." + style));
+            super(0, 0, 50, 15, net.minecraft.network.chat.Component.translatable("gui.soulsbattlegrounds.inventory_style." + style));
             this.style = style;
+            setWidth(Minecraft.getInstance().font.width(getMessage()) + 14);
         }
 
         @Override
@@ -323,20 +211,12 @@ public final class CrystalInventory {
 
         @Override
         protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-            boolean picked = FxConfig.inventoryStyle() == style;
-            boolean crystal = active() && ramp != null;
-            int rim = crystal ? ramp[4] : 0xFFA0A0A0;
-            int dark = crystal ? ramp[0] : 0xFF202020;
-            int fill = crystal ? (picked ? ramp[2] : mix(ramp[1], ramp[0], 0.45f)) : (picked ? 0xFF6E6E6E : 0xFF3A3A3A);
-            int x = getX();
-            int y = getY();
-            RenderSystem.enableBlend();
-            g.fill(x - 1, y - 1, x + width + 1, y + height + 1, argb(rim, picked || isHoveredOrFocused() ? 0.9f : 0.45f));
-            g.fill(x, y, x + width, y + height, argb(dark, 0.95f));
-            g.fill(x + 1, y + 1, x + width - 1, y + height - 1, argb(fill, 0.95f));
-            g.fill(x + 1, y + 1, x + width - 1, y + 2, argb(crystal ? ramp[5] : 0xFFFFFFFF, picked ? 0.6f : 0.25f));
-            int text = picked ? 0xFFFFFFFF : crystal ? ramp[5] : 0xFFC8C8C8;
-            g.drawCenteredString(Minecraft.getInstance().font, getMessage(), x + width / 2, y + 3, text);
+            BolsaArte.botao(g, getMessage().getString(), getX(), getY(), getWidth(), FxConfig.inventoryStyle() == style, isHoveredOrFocused());
+        }
+
+        @Override
+        public void playDownSound(net.minecraft.client.sounds.SoundManager sounds) {
+            BolsaArte.toca("clica", -6);
         }
 
         @Override
@@ -356,30 +236,6 @@ public final class CrystalInventory {
             return SoulColors.hue(soul);
         }
         return soul.isEmpty() ? NO_SOUL_HUE : SOUL_HUES.computeIfAbsent(soul, CrystalInventory::readHue);
-    }
-
-    private static void build(String soul, boolean lightStyle, String key) {
-        Minecraft mc = Minecraft.getInstance();
-        hue = hueFor(SoulColors.hud(soul));
-        ramp = rampFor(SoulColors.hud(soul));
-        light = lightStyle;
-        int[] R = ramp;
-        int[] buf = new int[W * H];
-        List<Integer> litList = new ArrayList<>();
-        List<Integer> spotList = new ArrayList<>();
-        plate(buf, W, PAD_X, PAD_Y, 176, 166, 5, R, hue, light, true, litList, spotList);
-        playerWindow(buf, W, PAD_X + 26, PAD_Y + 8, 49, 70, R, hue, light);
-        lit = toRelative(litList, PAD_X, PAD_Y);
-        spots = toRelative(spotList, PAD_X, PAD_Y);
-
-        ResourceLocation baseLoc = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "dyn/soul_inventory_base");
-        ResourceLocation glowLoc = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "dyn/soul_inventory_glow");
-        // register() closes the texture it replaces.
-        mc.getTextureManager().register(baseLoc, new DynamicTexture(image(buf, W, H)));
-        mc.getTextureManager().register(glowLoc, new DynamicTexture(glow(W, H, light ? R[5] : R[4], light ? 0.38f : 0.55f)));
-        baseTex = baseLoc;
-        glowTex = glowLoc;
-        builtFor = key;
     }
 
     static int[] toRelative(List<Integer> pixels, int dx, int dy) {
@@ -492,32 +348,6 @@ public final class CrystalInventory {
             spots.add(frame.get(n));
         }
         lit.addAll(frame);
-    }
-
-    // The window behind the player: sunken frame, radial gradient in the soul's color, a few faint dots.
-    private static void playerWindow(int[] buf, int bw, int x0, int y0, int w, int h, int[] R, float hue, boolean light) {
-        int inner = light ? R[4] : R[3];
-        int outer = light ? R[2] : R[0];
-        Random rnd = new Random((long) (hue * 100));
-        for (int j = -1; j <= h; j++) {
-            for (int i = -1; i <= w; i++) {
-                int c;
-                if (j == -1 || i == -1 || j == h || i == w) {
-                    c = light ? R[2] : R[0];
-                } else if (j == 0 || i == 0) {
-                    c = light ? R[3] : R[0];
-                } else if (j == h - 1 || i == w - 1) {
-                    c = light ? 0xFFFFFFFF : R[4];
-                } else {
-                    double d = Math.min(1, Math.hypot((i - w / 2.0) / (w * 0.75), (j - h * 0.85) / (h * 0.95)));
-                    c = mix(inner, outer, (float) (Math.floor(d * 6) / 6));
-                    if (rnd.nextFloat() < 0.012f) {
-                        c = mix(c, R[6], 0.6f);
-                    }
-                }
-                put(buf, bw, x0 + i, y0 + j, c);
-            }
-        }
     }
 
     private static void put(int[] buf, int bw, int x, int y, int c) {

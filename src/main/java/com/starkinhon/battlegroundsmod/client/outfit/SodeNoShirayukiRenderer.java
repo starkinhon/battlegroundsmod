@@ -46,6 +46,11 @@ public class SodeNoShirayukiRenderer extends BlockEntityWithoutLevelRenderer {
         return true;
     }
 
+    // The blade's own numbers (MeshModel), for the ice that grows on it. null = it could not be read
+    public static float[] malha() {
+        return ready() ? mesh.data() : null;
+    }
+
     public static void toThirdPerson(PoseStack poseStack) {
         poseStack.translate(0.5f, 0.5f, 0.5f);
         poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90f));

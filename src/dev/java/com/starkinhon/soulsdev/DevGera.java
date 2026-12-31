@@ -66,6 +66,11 @@ public final class DevGera {
             event.getServer().halt(false);
             return;
         }
+        if ("mapa".equals(quais)) {
+            mapa(event.getServer().overworld(), event.getServer().getServerDirectory());
+            event.getServer().halt(false);
+            return;
+        }
         if (quais == null || quais.isBlank()) {
             return;
         }
@@ -117,6 +122,43 @@ public final class DevGera {
         SoulsDev.log("gera: " + FILA.size() + " lugares");
         espera = 100;
         ativo = true;
+    }
+
+    // -Dsoulsdev.gera=mapa: o mundo visto de cima sem gerar nada, em soulsdev_mapa.txt (nomes dos biomas, uma linha) e
+    // soulsdev_mapa.bin (por ponto, x depois z: 1 byte do bioma, 2 da altura do chão). -Dsoulsdev.geraRaio = blocos pra cada
+    // lado e -Dsoulsdev.geraLugares = passo.
+    private static void mapa(ServerLevel level, Path pasta) {
+        int lado = Integer.getInteger("soulsdev.geraRaio", 4096), passo = Integer.getInteger("soulsdev.geraLugares", 16);
+        int n = 2 * lado / passo;
+        var gen = level.getChunkSource().getGenerator();
+        var state = level.getChunkSource().randomState();
+        java.util.concurrent.ConcurrentHashMap<String, Integer> nomes = new java.util.concurrent.ConcurrentHashMap<>();
+        byte[] out = new byte[n * n * 3];
+        java.util.stream.IntStream.range(0, n).parallel().forEach(i -> {
+            for (int j = 0; j < n; j++) {
+                int x = -lado + i * passo, z = -lado + j * passo;
+                String nome = gen.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(160), QuartPos.fromBlock(z), state.sampler())
+                        .unwrapKey().map(k -> k.location().getPath()).orElse("?");
+                int b;
+                synchronized (nomes) {
+                    b = nomes.computeIfAbsent(nome, k -> nomes.size());
+                }
+                int y = com.starkinhon.battlegroundsmod.world.TerrainHeight.spot(gen, level, state, x, z);
+                int o = (i * n + j) * 3;
+                out[o] = (byte) b;
+                out[o + 1] = (byte) (y >> 8);
+                out[o + 2] = (byte) y;
+            }
+        });
+        String[] lista = new String[nomes.size()];
+        nomes.forEach((k, v) -> lista[v] = k);
+        try {
+            Files.write(pasta.resolve("soulsdev_mapa.bin"), out);
+            Files.writeString(pasta.resolve("soulsdev_mapa.txt"), n + " " + passo + "\n" + String.join(" ", lista) + "\n");
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        SoulsDev.log("gera: mapa de " + n + " x " + n);
     }
 
     // -Dsoulsdev.gera=prova: a altura do chão e o bioma em milhares de pontos sorteados, num número só. Tem que dar igual

@@ -88,13 +88,22 @@ public final class UltGl {
             "fs_agulha", "fs_casca", "fs_fumo", "fs_centelha", "fs_raio", "fs_bola", "fs_disco", "fs_rastro", "fs_contorno", "fs_faisca", "fs_sol", "fs_arco",
             "fz_fio", "fz_brasa", "fz_orbe", "fz_cauda", "fz_foice", "fz_estouro", "fz_disco", "fz_halo", "fz_feixe", "fz_coluna", "fz_aura", "fz_marca", "fz_mira",
             "vg_aneis", "vg_coroa", "vg_sopro", "vg_geiser", "vg_petala", "vg_gota", "vg_bola", "vg_raio", "vg_fumo", "vg_faisca", "vg_clarao", "vg_domo", "vg_cortina", "vg_fio", "vg_haste", "vg_semente", "vg_fantasma",
+            "sk_relampago", "sk_miolo", "sk_clarao", "sk_fagulha", "sk_labareda", "sk_bola", "sk_vulto", "sk_corrente", "sk_marca", "sk_olho", "sk_nuvem", "sk_rastro", "sk_coluna", "sk_agulha", "sk_dragao",
             "hs_galho", "hs_folha", "hs_lasca", "hs_petala", "hs_polen",
+            "ch_gota", "ch_poeira", "ch_espinho", "ch_lencol", "ch_jato", "ch_bola", "ch_fios", "ch_poca", "ch_orbes", "ch_agulha", "ch_corda", "ch_garra", "ch_cortina", "ch_meteoro", "ch_rabo", "ch_marca",
+            "nn_regua", "nn_caco", "nn_fenda", "nn_risco", "nn_corte", "nn_racha", "nn_saia", "nn_pano", "nn_placa", "nn_beira",
             "nr_rasengan", "nr_fita", "nr_uzumaki", "nr_fumo", "nr_lamina", "nr_esfera", "nr_agulha", "nr_folha", "nr_fuuma",
-            "nn_regua", "nn_caco", "nn_fenda", "nn_risco", "nn_corte", "nn_racha", "nn_saia", "nn_pano", "nn_placa", "nn_beira"};
+            "it_luz", "it_brilho", "it_raio", "it_nucleo", "it_anel", "it_tesoura", "it_costura", "it_sangue", "it_bola", "it_alma", "it_veia", "it_saia", "it_torrao",
+            "mw_agua", "mw_beirada", "mw_talho", "mw_fio", "mw_esteira", "mw_corte", "mw_vaza", "mw_bainha", "mw_gota", "mw_reflexo", "mw_lamina",
+            "kk_veia", "kk_nucleo", "kk_fumo", "kk_caco", "kk_fantasma", "kk_selo", "kk_vortice", "kk_brilho",
+            "shk_faixa", "shk_garra", "shk_kunai", "shk_fio", "shk_papel", "shk_fumo", "shk_cinza", "shk_selo", "shk_estrela", "shk_clarao", "shk_mar", "shk_homem", "shk_gota", "shk_farpa",
+            "in_clarao", "in_losango", "in_espirito", "in_rastro", "in_cabelo", "in_fio", "in_espiral", "in_novelo", "in_petala", "in_ponto", "in_flor", "in_nuvem", "in_cortina", "in_mao", "in_vidro", "in_corpo", "in_olho",
+            "by_rio", "by_veia", "by_solta", "by_esfera", "by_ema", "by_lamina", "by_espada", "by_rastro", "by_onda", "by_flor", "by_talho", "by_risco", "by_raio", "by_parede", "by_asa", "by_coroa",
+            "rk_anel", "rk_barras", "rk_branco", "rk_bruma", "rk_caco", "rk_coluna", "rk_cristal", "rk_dupla", "rk_espada", "rk_estaca", "rk_estatua", "rk_fagulha", "rk_feixe", "rk_fita", "rk_flor", "rk_frente", "rk_geada", "rk_halo", "rk_jardim", "rk_laco", "rk_lanca", "rk_manga", "rk_neve", "rk_onda", "rk_orbes", "rk_roda", "rk_saia", "rk_veu"};
     // Whole-screen ones that don't come in a pair of scene and volume.
     private static final String[] AVULSAS = {"cena_aizen", "vol_caixa", "vol_sokatsui", "vol_raikoho", "vol_pressao", "vol_hogyoku", "vol_fragor", "vol_hado99", "vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "cena_luffy", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao", "vol_grito",
             "cena_saitama", "vol_sa_socos", "vol_sa_normal", "vol_sa_gancho", "vol_sa_chute", "vol_sa_pulo", "vol_sa_counter", "vol_sa_modo", "vol_sa_omni", "vol_sa_mesa", "vol_sa_espirro", "cena_hakai", "vol_esfera", "vol_makima", "makima_cinza", "cena_freeza", "vol_fz_fogo", "vol_fz_fila",
-            "cena_hashirama", "vol_hs_terra", "cena_goku", "vol_kame", "cena_vegeta"};
+            "cena_hashirama", "vol_hs_terra", "cena_goku", "vol_kame", "cena_vegeta", "cena_sasuke", "cena_ino", "vol_kk_nevoa", "vol_kk_chakra"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"}, {3, "aA"}, {3, "aU"},
             {4, "aV"}, {4, "aT"}, {4, "aM"}, {4, "aC"}, {4, "aD"}, {4, "aE"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {5, "aB"}, {8, "instanceMatrix"},
@@ -496,6 +505,11 @@ public final class UltGl {
 
     // A mesh in the world. count: how many copies of it (0 = it has no instances).
     static void mesh(String shader, Mesh mesh, int count, int mode, Vals common, Vals own) {
+        alheia(shader, mode, common, own, () -> mesh.draw(count));
+    }
+
+    // The same with a mesh that isn't one of ours (a sculpture's part): desenho binds it and draws it.
+    static void alheia(String shader, int mode, Vals common, Vals own, Runnable desenho) {
         if (!use(shader, shader, common, own)) {
             return;
         }
@@ -518,7 +532,7 @@ public final class UltGl {
         }
         if (mode == DUAS) {
             GL11.glCullFace(GL11.GL_FRONT);
-            mesh.draw(count);
+            desenho.run();
             GL11.glCullFace(GL11.GL_BACK);
         }
         if (mode == FUNDO) {
@@ -527,7 +541,7 @@ public final class UltGl {
             RenderSystem.enablePolygonOffset();
             RenderSystem.polygonOffset(mode == COLA ? -.2f : -4, mode == COLA ? -14 : -4);
         }
-        mesh.draw(count);
+        desenho.run();
         if (mode == FUNDURA) {
             RenderSystem.colorMask(true, true, true, true);
         }
@@ -759,6 +773,7 @@ public final class UltGl {
         private final int[] index;
         private final Map<Integer, Buffer> buffers = new HashMap<>();
         private int vao, ibo;
+        private boolean outras;
         // how many of the indices to draw, from the first (-1 = all)
         int usa = -1;
 
@@ -817,6 +832,12 @@ public final class UltGl {
             b.floats = floats;
         }
 
+        // Its faces are others now, this many of the same array.
+        void muda(int quantos) {
+            usa = quantos;
+            outras = true;
+        }
+
         // Puts it on the card ahead of its first use.
         void sobe() {
             if (vao == 0) {
@@ -841,13 +862,12 @@ public final class UltGl {
                 vao = GlStateManager._glGenVertexArrays();
                 ibo = GlStateManager._glGenBuffers();
                 GlStateManager._glBindVertexArray(vao);
-                GlStateManager._glBindBuffer(GL15.GL_ELEMENT_ARRAY_BUFFER, ibo);
-                IntBuffer ib = MemoryUtil.memAllocInt(index.length);
-                ib.put(index).flip();
-                GL15.glBufferData(GL15.GL_ELEMENT_ARRAY_BUFFER, ib, GL15.GL_STATIC_DRAW);
-                MemoryUtil.memFree(ib);
+                mandaFaces();
             } else {
                 GlStateManager._glBindVertexArray(vao);
+                if (outras) {
+                    mandaFaces();
+                }
             }
             for (Map.Entry<Integer, Buffer> e : buffers.entrySet()) {
                 Buffer b = e.getValue();
@@ -876,6 +896,16 @@ public final class UltGl {
                     }
                 }
             }
+        }
+
+        private void mandaFaces() {
+            GlStateManager._glBindBuffer(GL15.GL_ELEMENT_ARRAY_BUFFER, ibo);
+            int n = outras ? usa : index.length;
+            IntBuffer ib = MemoryUtil.memAllocInt(Math.max(1, n));
+            ib.put(index, 0, n).flip();
+            GL15.glBufferData(GL15.GL_ELEMENT_ARRAY_BUFFER, ib, outras ? GL15.GL_STREAM_DRAW : GL15.GL_STATIC_DRAW);
+            MemoryUtil.memFree(ib);
+            outras = false;
         }
 
         private static void divisor(int at) {

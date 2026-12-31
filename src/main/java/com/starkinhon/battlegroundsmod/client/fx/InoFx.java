@@ -20,7 +20,10 @@ import org.joml.Vector3f;
 
 import com.starkinhon.battlegroundsmod.client.InoClient;
 import com.starkinhon.battlegroundsmod.client.ScreenShake;
+import com.starkinhon.battlegroundsmod.client.fx.ult.AtoMentes;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
+import com.starkinhon.battlegroundsmod.power.powers.sub.nr.InoNet;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -111,6 +114,7 @@ public final class InoFx {
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
         double now = ScreenFx.now();
+        novo(kind, id, pos, dir, a, b, c);
         if (kind == SubNet.INO_BODY_AURA) {
             double[] st = BODY_AURAS.get(id);
             if (a > 0.5f) {
@@ -176,6 +180,34 @@ public final class InoFx {
         SHOTS.add(new Fx(kind, id, pos, dir, a, b, c, now));
     }
 
+    // The new look (client/fx/ult/AtoMentes) hears the same messages; draw() leaves out what it takes the place of.
+    private static void novo(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        if (!UltCena.freeza()) {
+            return;
+        }
+        switch (kind) {
+            case SubNet.INO_SPIRAL -> AtoMentes.confunde(id, a, (int) b);
+            case SubNet.INO_FIELD -> AtoMentes.canteiro(id, pos, a, b, (float) dir.x, c == 1);
+            case SubNet.INO_MARK -> AtoMentes.polen(id, c != 1);
+            case SubNet.INO_POLLEN -> AtoMentes.pisa(id, pos);
+            case SubNet.INO_READ -> AtoMentes.le(id);
+            case SubNet.INO_SEEDS -> UltCena.goku(id, InoNet.FLORES, 0, pos, dir, 0, 0);
+            case SubNet.INO_HIT -> {
+                if ((int) b == 0 && a > 0) {
+                    AtoMentes.faisca(pos, a);
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    // One of the streams (the spirit, for one) between two of the server's ticks; null = there is none.
+    public static Vec3 ponto(int kind, int id) {
+        Fx f = TRACKED.get(key(kind, id));
+        return f == null || f.endAt >= 0 ? null : f.at(ScreenFx.now() + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+    }
+
     // The damage share running along an Elo thread: lit on the thread it runs on.
     private static boolean pulse(Vec3 from, Vec3 d, double now) {
         Vec3 to = from.add(d);
@@ -206,24 +238,30 @@ public final class InoFx {
         }
     }
 
+    private static void quadro(int[] quais, Vec3 pos) {
+        if (!UltCena.freeza()) {
+            ScreenFx.impactFrame(quais, 1, TINT, pos, 0);
+        }
+    }
+
     // The page's hitstop/shake/impact frame for each kind of mind hit (b).
     private static void screen(int which, Vec3 pos) {
         switch (which) {
             case 1 -> {
                 near(pos, 0.35f, 8);
-                ScreenFx.impactFrame(new int[] {1, 0}, 1, TINT, pos, 0);
+                quadro(new int[] {1, 0}, pos);
             }
             case 2 -> {
                 near(pos, 0.7f, 12);
-                ScreenFx.impactFrame(new int[] {1, 0, 1}, 1, TINT, pos, 0);
+                quadro(new int[] {1, 0, 1}, pos);
             }
             case 3 -> {
                 near(pos, 0.6f, 12);
-                ScreenFx.impactFrame(new int[] {1, 0}, 1, TINT, pos, 0);
+                quadro(new int[] {1, 0}, pos);
             }
             case 4 -> {
                 near(pos, 1.2f, 20);
-                ScreenFx.impactFrame(new int[] {1, 0, 1, 0, 1}, 1, TINT, pos, 0);
+                quadro(new int[] {1, 0, 1, 0, 1}, pos);
             }
             default -> {
             }
@@ -289,6 +327,15 @@ public final class InoFx {
         }
         boolean mesh = KiMesh.ready();
         bodyAuras(now, partial);
+        if (UltCena.freeza()) {
+            // her aura stays as it is
+            for (Fx f : TRACKED.values()) {
+                if (f.kind == SubNet.INO_THEATER) {
+                    aura(f, sec((float) (now - f.born)), f.endAt < 0 ? 1 : 1 - smooth((float) (now - f.endAt) / fadeOut(f)));
+                }
+            }
+            return;
+        }
         for (Fx f : SHOTS) {
             float age = (float) (now - f.born);
             if (age < 0) {
@@ -741,7 +788,7 @@ public final class InoFx {
     }
 
     // The top of the ground under (x, z) near height y (the flowers stand on the real ground).
-    private static float groundAt(Level level, double x, double y, double z) {
+    public static float groundAt(Level level, double x, double y, double z) {
         int bx = Mth.floor(x), bz = Mth.floor(z), top = Mth.floor(y) + 2;
         for (int by = top; by >= top - 6; by--) {
             BlockPos pos = new BlockPos(bx, by, bz);
@@ -861,9 +908,25 @@ public final class InoFx {
 
     // ---------- V: Teatro Mental ----------
 
-    // dir.x: the dome's alpha, dir.y: her aura, a: the dome's radius, b: the sky.
+    // dir.x: the dome's alpha, dir.y: her aura, a: the dome's radius.
     private static void theater(Fx f, float age, double now, float out, boolean mesh) {
         float t = sec(age);
+        aura(f, t, out);
+        if (!DbFx.pass || !mesh) {
+            return;
+        }
+        float dome = (float) f.dir.x * out;
+        if (dome > 0.002f && f.a > 0.05f) {
+            KiMesh.P p = KiMesh.p(KiMesh.INO_DOME);
+            p.alpha = dome;
+            p.time = t;
+            Matrix4f m = KiMesh.sphere(rel(f.pos), f.a);
+            KiMesh.queue(KiMesh.Mesh.DOME, m, p, KiMesh.BACK, 4);
+            KiMesh.queue(KiMesh.Mesh.DOME, m, p, KiMesh.FRONT, 5);
+        }
+    }
+
+    private static void aura(Fx f, float t, float out) {
         Vec3 center = f.pos;
         Vector3f c = rel(center);
         float aura = (float) f.dir.y * out;
@@ -877,30 +940,6 @@ public final class InoFx {
             if (f.dir.z > 0.5 && DbFx.pass && mc.level != null) {
                 InoRim.touch((int) Math.round(f.dir.z) - 1, aura, mc.level.getGameTime() + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
             }
-        }
-        if (!DbFx.pass || !mesh) {
-            return;
-        }
-        float sky = f.b * out;
-        if (sky > 0.002f) {
-            // Seen from far outside its 80 blocks it would be a purple ball: it fades out past 60.
-            float far = 1 - smooth((c.length() - 60) / 20);
-            KiMesh.P p = KiMesh.p(KiMesh.INO_SKY);
-            p.alpha = sky * far;
-            p.time = t;
-            p.glow = false;
-            if (p.alpha > 0.002f) {
-                KiMesh.queue(KiMesh.Mesh.DOME, KiMesh.sphere(c, 80), p, KiMesh.BACK, -5);
-            }
-        }
-        float dome = (float) f.dir.x * out;
-        if (dome > 0.002f && f.a > 0.05f) {
-            KiMesh.P p = KiMesh.p(KiMesh.INO_DOME);
-            p.alpha = dome;
-            p.time = t;
-            Matrix4f m = KiMesh.sphere(c, f.a);
-            KiMesh.queue(KiMesh.Mesh.DOME, m, p, KiMesh.BACK, 4);
-            KiMesh.queue(KiMesh.Mesh.DOME, m, p, KiMesh.FRONT, 5);
         }
     }
 

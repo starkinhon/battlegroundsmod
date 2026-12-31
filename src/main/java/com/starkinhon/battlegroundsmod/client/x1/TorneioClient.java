@@ -83,6 +83,14 @@ public final class TorneioClient {
         manda(act, "", 0);
     }
 
+    // Straight from the pause menu.
+    static void menu() {
+        if (passo == 0) {
+            clear();
+        }
+        Minecraft.getInstance().setScreen(new TorneioScreen(true));
+    }
+
     // The tournament's slice in the choice of the mode: that screen's ink closes, and this one is under it.
     private static void abre() {
         X1Screen x = X1Client.ultima;

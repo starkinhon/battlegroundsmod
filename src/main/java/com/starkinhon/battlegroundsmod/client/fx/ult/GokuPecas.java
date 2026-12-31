@@ -303,6 +303,7 @@ final class GokuPecas {
         private final float yaw, luz;
         private final int pele;
         private Mesh m;
+        private boolean cantos;
 
         private Corpo(LivingEntity e, float partial) {
             onde = e.getPosition(partial);
@@ -378,6 +379,51 @@ final class GokuPecas {
             return m;
         }
 
+        // Ice over it (Rukia): each corner of the body also says which way is out of it, so the ice has a thickness.
+        void gelo(UltAto a, Vals u) {
+            Mesh q = malha();
+            if (!cantos) {
+                cantos = true;
+                int n = l.size() / 4 * 4;
+                float[] c = new float[n * 3];
+                // a box is 24 corners in a row, three of them at each of its points: the way out is the three faces' ways together
+                for (int i = 0; i < n; i++) {
+                    float[] p = l.get(i);
+                    for (int j = i / 24 * 24; j < Math.min(n, i / 24 * 24 + 24); j++) {
+                        float[] o = l.get(j);
+                        if (Math.abs(o[0] - p[0]) + Math.abs(o[1] - p[1]) + Math.abs(o[2] - p[2]) < 1.0e-3f) {
+                            c[i * 3] += o[3];
+                            c[i * 3 + 1] += o[4];
+                            c[i * 3 + 2] += o[5];
+                        }
+                    }
+                }
+                q.data(3, 3, c);
+            }
+            a.desenha("rk_estatua", q, 0, UltGl.VEU, u.mat("modelMatrix", new Matrix4f().translation(a.rel(onde))));
+        }
+
+        // The body gone white with the cold, from the feet up: k how far.
+        void branco(UltAto a, float k) {
+            UltGl.texture("uSkin", pele);
+            a.desenha("rk_branco", malha(), 0, UltGl.COLA, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uBranco", k));
+        }
+
+        // Him in another shader, wherever m puts him (the points are from his feet).
+        void outro(UltAto a, String shader, int modo, Matrix4f m, Vals own) {
+            UltGl.texture("uSkin", pele);
+            a.desenha(shader, malha(), 0, modo, own.mat("modelMatrix", m));
+        }
+
+        Vec3 onde() {
+            return onde;
+        }
+
+        // which way his body faced, in degrees
+        float vira() {
+            return yaw;
+        }
+
         // The red image: k 0 whole, 1 gone.
         void fantasma(UltAto a, float k) {
             if (k <= 0 || k >= 1) {
@@ -422,10 +468,130 @@ final class GokuPecas {
             RenderSystem.disablePolygonOffset();
         }
 
+        // The soul of Itadori's B: the same body made of light. des: how far out of him it is; fo: how strong; onda: how much it
+        // ripples; puxa: which way its threads are pulled; miolo: how solid its middle is.
+        void alma(UltAto a, float t, Vector3f des, float fo, float onda, Vector3f puxa, float miolo) {
+            if (fo > .01f) {
+                UltGl.texture("uSkin", pele);
+                a.desenha("it_alma", malha(), 0, UltGl.VEU, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uK", t).set("uDz", des.x, des.y, des.z).set("uFo", fo).set("uOd", onda)
+                        .set("uPuxa", puxa.x, puxa.y, puxa.z).set("uMi", miolo));
+            }
+        }
+
+        // Itadori's veins under the skin: bat how far from the heart the beat has gone, bracos only the arms.
+        void veias(UltAto a, float bat, float fo, boolean bracos) {
+            if (fo <= .01f) {
+                return;
+            }
+            Mesh m = malha();
+            if (!parado) {
+                parado = true;
+                m.data(3, 3, repouso());
+            }
+            UltGl.texture("uSkin", pele);
+            RenderSystem.enablePolygonOffset();
+            RenderSystem.polygonOffset(-.2f, -14);
+            a.desenha("it_veia", m, 0, UltGl.ALFA, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uBat", bat).set("uFo", fo).set("uSoMao", bracos ? 1 : 0));
+            RenderSystem.polygonOffset(0, 0);
+            RenderSystem.disablePolygonOffset();
+        }
+
+        // where each box of a player's skin starts on it, its size, and the corner of the body it stands on (pixels, x to the left)
+        private static final int[][] CAIXAS = {{0, 0, 8, 8, 8, -4, 32, -4}, {32, 0, 8, 8, 8, -4, 32, -4}, {16, 16, 8, 12, 4, -4, 24, -2}, {16, 32, 8, 12, 4, -4, 24, -2}, {40, 16, 4, 12, 4, -8, 24, -2}, {40, 32, 4, 12, 4, -8, 24, -2},
+                {32, 48, 4, 12, 4, 4, 24, -2}, {48, 48, 4, 12, 4, 4, 24, -2}, {0, 16, 4, 12, 4, -4, 12, -2}, {0, 32, 4, 12, 4, -4, 12, -2}, {16, 48, 4, 12, 4, 0, 12, -2}, {0, 48, 4, 12, 4, 0, 12, -2}};
+        private boolean parado;
+
+        // What point of the body standing still each corner is, read from its place on the skin.
+        private float[] repouso() {
+            float[] r = new float[l.size() / 4 * 12];
+            for (int i = 0; i < r.length / 12; i++) {
+                float mu = 0, mv = 0;
+                for (int k = 0; k < 4; k++) {
+                    mu += l.get(i * 4 + k)[6] * 16;
+                    mv += l.get(i * 4 + k)[7] * 16;
+                }
+                int[] c = CAIXAS[2];
+                for (int[] x : CAIXAS) {
+                    c = mu > x[0] && mu < x[0] + 2 * (x[2] + x[4]) && mv > x[1] && mv < x[1] + x[3] + x[4] ? x : c;
+                }
+                for (int k = 0; k < 4; k++) {
+                    float u = l.get(i * 4 + k)[6] * 64 - c[0], v = l.get(i * 4 + k)[7] * 64 - c[1], w = c[2], p = c[4], x, y, z;
+                    if (mv - c[1] < p) {
+                        // top and bottom
+                        boolean cima = mu - c[0] < p + w;
+                        x = u - p - (cima ? 0 : w);
+                        y = cima ? 0 : c[3];
+                        z = v;
+                    } else {
+                        y = v - p;
+                        x = u < p ? 0 : u < p + w ? u - p : u < 2 * p + w ? w : 2 * w + 2 * p - u;
+                        z = u < p ? u : u < p + w ? p : u < 2 * p + w ? 2 * p + w - u : 0;
+                    }
+                    int o = (i * 4 + k) * 3;
+                    r[o] = (c[5] + x) * .0586f;
+                    r[o + 1] = (c[6] - y) * .0586f;
+                    r[o + 2] = (c[7] + z) * .0586f;
+                }
+            }
+            return r;
+        }
+
+        // The copy the Sharingan leaves (Sasuke), moved by desloca: k 0 whole, 1 gone, torn from corte on.
+        void vulto(UltAto a, float k, float forte, Vector3f corte, Vector3f desloca) {
+            if (k <= 0 || k >= 1) {
+                return;
+            }
+            UltGl.texture("uSkin", pele);
+            a.desenha("sk_vulto", malha(), 0, UltGl.VEU, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde).add(desloca))).set("uVida", k).set("uForte", forte)
+                    .set("uCorte", corte.x, corte.y, corte.z).set("uCorA", .34f, .015f, .03f).set("uCorB", 1.25f, .10f, .12f));
+        }
+
+        // Current running over the skin; so: only round this point (x, y, z, radius), 0 = all of him.
+        void corrente(UltAto a, float t, float k, float gor, float... so) {
+            if (k > .01f) {
+                UltGl.texture("uSkin", pele);
+                a.desenha("sk_corrente", malha(), 0, UltGl.ALFA, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uGor", gor).set("uForte", k).set("uK", t)
+                        .set("uSo", so.length == 4 ? so : new float[4]));
+            }
+        }
+
+        // Miwa's image in the water: q since it was hit, how strong the ripple, how far gone.
+        void agua(UltAto a, float q, float onda, float some) {
+            UltGl.texture("uSkin", pele);
+            a.desenha("mw_reflexo", malha(), 0, UltGl.VEU, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uRf", q, onda, 0, some));
+        }
+
+        // The thin red line round whoever the Sharingan read.
+        void marca(UltAto a, float t, float k) {
+            if (k > .01f) {
+                UltGl.texture("uSkin", pele);
+                a.desenha("sk_marca", malha(), 0, UltGl.ALFA, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uGor", .028f).set("uForte", k).set("uK", t));
+            }
+        }
+
         // A line of light round him: the same body a little bigger, only what sticks out behind it.
         void borda(UltAto a, float grossa, float... cor) {
             Vector3f p = a.rel(onde);
             a.desenha("km_borda", malha(), 0, UltGl.FUNDO, new Vals().mat("modelMatrix", new Matrix4f().translation(p)).set("uG", grossa).set("uCor", cor));
+        }
+
+        // The same body by any shader that takes its skin and modelMatrix: longe, how far from him (null = on him); cola, over the very
+        // faces the game drew.
+        void veste(UltAto a, String shader, int modo, Vector3f longe, boolean cola, Vals u) {
+            UltGl.texture("uSkin", pele);
+            Vector3f p = a.rel(onde);
+            if (longe != null) {
+                p.add(longe);
+            }
+            if (cola) {
+                RenderSystem.enablePolygonOffset();
+                RenderSystem.polygonOffset(-.2f, -14);
+            }
+            a.desenha(shader, malha(), 0, modo, u.mat("modelMatrix", new Matrix4f().translation(p)));
+            if (cola) {
+                RenderSystem.polygonOffset(0, 0);
+                RenderSystem.disablePolygonOffset();
+            }
         }
 
         float yaw() {

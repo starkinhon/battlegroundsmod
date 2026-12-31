@@ -169,6 +169,17 @@ public final class DevComandos {
                                         .executes(c -> acertar(c, true))))
                         .then(Commands.argument("alvo", EntityArgument.entity())
                                 .executes(c -> acertar(c, false)))));
+        // o alvo "usou" o golpe (0 a 4) dessa alma: todo Sharingan perto viu, pra testar a cópia do Kakashi sozinho
+        root.then(Commands.literal("mostrar").then(Commands.argument("alvo", EntityArgument.entity())
+                .then(Commands.argument("alma", StringArgumentType.word())
+                        .then(Commands.argument("golpe", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 4)).executes(c -> {
+                            if (!(EntityArgument.getEntity(c, "alvo") instanceof net.minecraft.world.entity.LivingEntity e)) {
+                                return 0;
+                            }
+                            com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon.recordCast(e, StringArgumentType.getString(c, "alma"),
+                                    com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "golpe"));
+                            return 1;
+                        })))));
         root.then(Commands.literal("atordoar")
                 .then(Commands.argument("alvos", EntityArgument.entities())
                         .executes(c -> atordoar(c.getSource(), EntityArgument.getEntities(c, "alvos"), 60))

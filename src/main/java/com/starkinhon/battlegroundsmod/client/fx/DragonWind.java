@@ -66,6 +66,12 @@ public final class DragonWind {
     // 1 in the Montanhas Paozu.
     private static float hills;
     private static float lastHills;
+    // 1 in the Terras do Dragão and the Picos beside them.
+    private static float lands;
+    private static float lastLands;
+    // 1 in the Terra Sagrada de Karin.
+    private static float forest;
+    private static float lastForest;
     // 1 on Namek.
     private static float namek;
     private static float lastNamek;
@@ -84,6 +90,8 @@ public final class DragonWind {
         lastSea = sea;
         lastCold = cold;
         lastHills = hills;
+        lastLands = lands;
+        lastForest = forest;
         lastNamek = namek;
         lastOpen = open;
         if (mc.level == null || mc.player == null) {
@@ -105,6 +113,8 @@ public final class DragonWind {
         sea = Mth.clamp(sea + (inside && BiomeAura.in("mar_do_sul", b -> b.is(ModWorldgen.MAR_DO_SUL)) ? 0.012f : -0.015f), 0, 1);
         cold = Mth.clamp(cold + (inside && BiomeAura.in("norte_gelado", b -> b.is(ModWorldgen.NORTE_GELADO)) ? 0.01f : -0.015f), 0, 1);
         hills = Mth.clamp(hills + (inside && BiomeAura.in("montanhas_paozu", b -> b.is(ModWorldgen.MONTANHAS_PAOZU)) ? 0.01f : -0.015f), 0, 1);
+        lands = Mth.clamp(lands + (inside && BiomeAura.in("terras_do_dragao", b -> b.is(ModWorldgen.TERRAS_DO_DRAGAO) || b.is(ModWorldgen.PICOS_DO_DRAGAO)) ? 0.01f : -0.015f), 0, 1);
+        forest = Mth.clamp(forest + (inside && BiomeAura.in("terra_sagrada", b -> b.is(ModWorldgen.TERRA_SAGRADA)) ? 0.01f : -0.015f), 0, 1);
         strength = Mth.clamp(strength + (inside ? 0.012f : -0.02f), 0, 1);
         boolean sky = mc.level.canSeeSky(net.minecraft.core.BlockPos.containing(mc.player.getEyePosition()).above());
         open = Mth.clamp(open + (sky ? 0.05f : -0.1f), 0, 1);
@@ -281,7 +291,7 @@ public final class DragonWind {
         buffers.endBatch(FxRenderTypes.AREA);
     }
 
-    // The skies of the preview (Stark 2026-12-31) over the Mar do Sul and the Montanhas Paozu.
+    // The skies of the preview (Stark 2026-12-31) over the lands of the Earth.
     private static void skies(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
@@ -292,6 +302,9 @@ public final class DragonWind {
         float ticks = event.getRenderTick() + partial;
         ArenaSky.over("kame", ticks, event.getModelViewMatrix(), event.getProjectionMatrix(), day * Mth.lerp(partial, lastSea, sea));
         ArenaSky.over("paozu", ticks, event.getModelViewMatrix(), event.getProjectionMatrix(), day * Mth.lerp(partial, lastHills, hills));
+        ArenaSky.over("terras", ticks, event.getModelViewMatrix(), event.getProjectionMatrix(), day * Mth.lerp(partial, lastLands, lands));
+        ArenaSky.over("karin", ticks, event.getModelViewMatrix(), event.getProjectionMatrix(), day * Mth.lerp(partial, lastForest, forest));
+        ArenaSky.over("deserto", ticks, event.getModelViewMatrix(), event.getProjectionMatrix(), day * Mth.lerp(partial, lastDesert, desert));
     }
 
     // Where the sun is: straight up at noon, rising in the east (+x), setting in the west (as the sky draws it).
@@ -577,7 +590,7 @@ public final class DragonWind {
         }
     }
 
-    // The sand haze of the desert: the fog comes closer (not thick: the far hills still show) and takes the dust's color,
+    // The sand haze of the desert: the fog comes a little closer (not thick: the far hills still show) and takes the dust's color,
     // darker at night with the sky.
     public static void onFog(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog event) {
         // (strength eased between ticks like the rest: taken as it was at the tick, the haze moved in steps)
@@ -598,9 +611,9 @@ public final class DragonWind {
         }
         float far = event.getFarPlaneDistance();
         float near = event.getNearPlaneDistance();
-        float sandFar = Mth.lerp(d, far, Math.max(56, far * 0.42f));
+        float sandFar = Mth.lerp(d, far, Math.max(56, far * 0.85f));
         // the blizzard closes in much more than the sand haze
-        event.setNearPlaneDistance(Mth.lerp(Math.max(d, white), near, 0));
+        event.setNearPlaneDistance(Mth.lerp(Math.max(d * 0.6f, white), near, 0));
         event.setFarPlaneDistance(Math.min(sandFar, Mth.lerp(white, far, Math.max(26, far * 0.22f))));
         event.setCanceled(true);
     }
@@ -644,9 +657,9 @@ public final class DragonWind {
         }
         float lum = Mth.clamp((event.getRed() + event.getGreen() + event.getBlue()) / 3f / 0.7f, 0.08f, 1.2f);
         float k = 0.6f * d;
-        event.setRed(Mth.lerp(k, event.getRed(), 0.88f * lum));
-        event.setGreen(Mth.lerp(k, event.getGreen(), 0.56f * lum));
-        event.setBlue(Mth.lerp(k, event.getBlue(), 0.30f * lum));
+        event.setRed(Mth.lerp(k, event.getRed(), 0.965f * lum));
+        event.setGreen(Mth.lerp(k, event.getGreen(), 0.85f * lum));
+        event.setBlue(Mth.lerp(k, event.getBlue(), 0.68f * lum));
     }
 
     private static int mix(int a, int b, float t) {

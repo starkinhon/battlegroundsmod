@@ -8,6 +8,7 @@ import com.starkinhon.battlegroundsmod.power.Powers;
 import com.starkinhon.battlegroundsmod.skill.ChargeSpec;
 import com.starkinhon.battlegroundsmod.skill.StaminaSpec;
 
+import com.starkinhon.battlegroundsmod.client.x1.LutaArte;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -71,7 +72,7 @@ public final class ChargeBar {
         float pulse = charging && wasFull ? 0.5f + 0.5f * Mth.sin(time * 10) : 0;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.options.getCameraType().isFirstPerson()) {
-            side(graphics, spec, stamina, colors, pulse);
+            LutaArte.carga(graphics, shown, charging && wasFull, flash, StatusBars.soulRamp(data.power), alpha);
         } else if (StaminaBar.captured) {
             float partial = deltaTracker.getGameTimeDeltaPartialTick(false);
             arc(graphics, player, player.getPosition(partial), spec, stamina, colors, pulse);
@@ -86,28 +87,6 @@ public final class ChargeBar {
     private static int at(int[] colors, float f, float pulse) {
         int c = GuiDraw.mix(colors[0], colors[1], Mth.clamp(f, 0, 1));
         return GuiDraw.mix(c, 0xFFFFFF, pulse * 0.22f + flash * 0.6f);
-    }
-
-    // First person: right of the stamina bar, as tall as it, filled from the bottom.
-    private static void side(GuiGraphics graphics, ChargeSpec spec, StaminaSpec.Barra stamina, int[] colors, float pulse) {
-        float h = stamina.primeiraPessoaAltura();
-        float w = Math.max(1, spec.larguraPrimeiraPessoa());
-        float x = stamina.primeiraPessoaX() + stamina.primeiraPessoaLargura() + Math.max(0, spec.espacoPrimeiraPessoa());
-        float top = graphics.guiHeight() / 2f - h / 2;
-        float bottom = top + h;
-        if (charging && wasFull || flash > 0) {
-            GuiDraw.glow(graphics, x + w / 2, top + h / 2, h * 0.45f, colors[1], (0.18f + 0.15f * pulse + 0.4f * flash) * alpha);
-        }
-        GuiDraw.rect(graphics, x - 1, top - 1, x + w + 1, bottom + 1, a(200, 0x0A0510));
-        GuiDraw.rect(graphics, x, top, x + w, bottom, a(110, GuiDraw.mix(colors[0], 0x202020, 0.5f)));
-        if (shown > 0) {
-            float y = bottom - h * shown;
-            int tip = at(colors, shown, pulse);
-            int base = at(colors, 0, pulse);
-            GuiDraw.quad(graphics, x, y, x, bottom, x + w, bottom, x + w, y, a(255, tip), a(255, base), a(255, base), a(255, tip));
-            // A bright edge on the tip.
-            GuiDraw.rect(graphics, x, y, x + w, Math.min(bottom, y + 1), a(230, GuiDraw.mix(colors[1], 0xFFFFFF, 0.6f)));
-        }
     }
 
     // Third person: a curve like the stamina's, a little closer to the body.
