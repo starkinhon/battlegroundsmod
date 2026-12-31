@@ -98,5 +98,9 @@ gradlew runClient -Pusuario=Convidado -PclienteDir=run-convidado -PservidorLocal
 ```
 (o segundo só depois do `lan aberta` no log do primeiro)
 
+Dois jogadores num servidor dedicado (clash entre eles, ult contra ult): um `runServer -PnoDevMods -PsoDev -PservidorDir=<pasta>` com os dois
+no `ops.json` e `online-mode=false`, e dois `runClient -PnoDevMods -PsoDev -PservidorLocal -Pusuario=<Dev|Rival> -PclienteDir=<pasta>` com
+`-Proteiro=clash-dois-a` e `clash-dois-b`. `espera gente 2 6000` segura os dois até o outro entrar.
+
 Montar vídeo dos quadros (na nuvem):
 `ffmpeg -framerate 30 -pattern_type glob -i 'f*.png' -pix_fmt yuv420p video.mp4`
