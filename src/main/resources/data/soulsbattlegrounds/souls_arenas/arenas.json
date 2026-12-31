@@ -153,26 +153,32 @@
   ]
  },
  "gaara": {
-  "R": 63,
-  "altura": 40,
+  "R": 110,
+  "altura": 90,
   "jogador": [
    0,
    1,
-   26
+   28
   ],
   "desafiante": [
    0,
    1,
-   -24
+   -28
   ],
   "neblina": [
-   60,
-   220
+   170,
+   460
   ],
   "noite": false,
-  "minY": -37,
-  "maxY": 54,
-  "nome": "Deserto de Suna"
+  "minY": -42,
+  "maxY": 65,
+  "nome": "Vila da Areia de noite",
+  "queda": -48,
+  "luz": [
+   0.3,
+   0.47,
+   0.95
+  ]
  },
  "gilgamesh": {
   "R": 99,
@@ -249,26 +255,27 @@
   "queda": -56
  },
  "ino": {
-  "R": 45,
-  "altura": 28,
+  "R": 110,
+  "altura": 90,
   "jogador": [
    0,
    1,
-   22
+   28
   ],
   "desafiante": [
    0,
    1,
-   -20
+   -28
   ],
   "neblina": [
-   140,
-   280
+   170,
+   460
   ],
   "noite": false,
-  "minY": -34,
-  "maxY": 31,
-  "nome": "Salão das preliminares"
+  "minY": -42,
+  "maxY": 63,
+  "nome": "Jardim da Floricultura Yamanaka",
+  "queda": -48
  },
  "intro_metro": {
   "R": 39,
@@ -423,26 +430,32 @@
   ]
  },
  "kakashi": {
-  "R": 57,
-  "altura": 34,
+  "R": 110,
+  "altura": 90,
   "jogador": [
    0,
    1,
-   24
+   28
   ],
   "desafiante": [
    0,
    1,
-   -18
+   -28
   ],
   "neblina": [
-   70,
-   220
+   170,
+   460
   ],
   "noite": false,
-  "minY": -36,
-  "maxY": 45,
-  "nome": "Campo de treino 3"
+  "minY": -42,
+  "maxY": 33,
+  "nome": "Terceiro Campo de Treino",
+  "queda": -48,
+  "luz": [
+   1.0,
+   0.86,
+   0.68
+  ]
  },
  "kame": {
   "R": 88,
@@ -631,26 +644,27 @@
   ]
  },
  "naruto": {
-  "R": 60,
-  "altura": 40,
+  "R": 110,
+  "altura": 90,
   "jogador": [
    0,
    1,
-   26
+   28
   ],
   "desafiante": [
    0,
    1,
-   -24
+   -28
   ],
   "neblina": [
-   80,
-   220
+   170,
+   460
   ],
   "noite": false,
-  "minY": -33,
-  "maxY": 51,
-  "nome": "Estádio das finais"
+  "minY": -42,
+  "maxY": 70,
+  "nome": "Estádio do Exame Chunin",
+  "queda": -48
  },
  "nobara": {
   "R": 110,
@@ -771,26 +785,32 @@
   "queda": -48
  },
  "sasuke": {
-  "R": 57,
-  "altura": 40,
+  "R": 110,
+  "altura": 90,
   "jogador": [
    0,
    1,
-   26
+   28
   ],
   "desafiante": [
    0,
    1,
-   -18
+   -28
   ],
   "neblina": [
-   40,
-   160
+   140,
+   420
   ],
   "noite": false,
-  "minY": -34,
-  "maxY": 22,
-  "nome": "Esconderijo Uchiha"
+  "minY": -42,
+  "maxY": 52,
+  "nome": "Esconderijo Uchiha depois do Kirin",
+  "queda": -48,
+  "luz": [
+   0.76,
+   0.84,
+   1.0
+  ]
  },
  "shigaraki": {
   "R": 72,
@@ -815,26 +835,32 @@
   "nome": "Cidade Jaku em pó"
  },
  "shikamaru": {
-  "R": 54,
-  "altura": 34,
+  "R": 110,
+  "altura": 90,
   "jogador": [
    0,
    1,
-   24
+   28
   ],
   "desafiante": [
    0,
    1,
-   -22
+   -28
   ],
   "neblina": [
-   40,
-   130
+   90,
+   300
   ],
   "noite": false,
-  "minY": -35,
-  "maxY": 41,
-  "nome": "Floresta dos Nara"
+  "minY": -42,
+  "maxY": 77,
+  "nome": "Floresta do clã Nara",
+  "queda": -48,
+  "luz": [
+   0.7,
+   0.86,
+   0.88
+  ]
  },
  "sukuna": {
   "R": 110,
