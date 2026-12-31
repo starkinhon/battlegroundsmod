@@ -6,7 +6,8 @@ import numpy as np
 from ruido import Terra, onda, suave, h32, S
 from grid import cap, bent
 from arena_esferas import ball
-from furni import stairs, slab, trapdoor, sofa, chair, table, rug, hang, bed, door, pot, tv, bookshelf_wall, lamp_floor
+from furni import stairs, slab, trapdoor, sofa, rug, hang, bed, door, pot, tv, bookshelf_wall, lamp_floor
+from moveis import chair, table
 RK, RL, SD, GR = S + 'namek_rock', S + 'namek_rock_layer', S + 'namek_sand', S + 'namek_grass'
 BR, CZ, OLHO = 'smooth_quartz', 'quartz_bricks', 'dark_prismarine'
 LEAF = S + 'namek_leaves'                                 # a full block: the round crowns cost a tenth of see-through leaves
@@ -91,7 +92,7 @@ def nave_dentro(v, cx, y, cz):
         x, z = cx - 30, cz - 12 + i * 6; v.box(x - 1, f, z - 1, x + 1, f, z + 1, 'polished_andesite'); v.box(x - 1, f + 1, z - 1, x + 1, f + 4, z + 1, 'lime_stained_glass'); v.box(x, f + 1, z, x, f + 4, z, 'water[level=0]'); v.box(x - 1, f + 5, z - 1, x + 1, f + 5, z + 1, 'polished_andesite'); v.set(x + 2, f, z, 'polished_blackstone'); v.set(x + 2, f + 1, z, 'lime_carpet')
     for i in range(-3, 4):                                                                                        # the soldiers' bunks, east; the bridge, north
         z = cz + i * 4; bed(v, cx + 30, f, z, 'east', 'purple'); v.set(cx + 31, f, z + 1, 'barrel[facing=up,open=false]')
-        x = cx + i * 3; v.set(x, f, cz - 30, 'black_concrete'); v.set(x + 1, f, cz - 30, 'gray_concrete'); v.set(x, f + 1, cz - 31, 'light_blue_stained_glass'); v.set(x + 1, f + 1, cz - 31, 'magenta_stained_glass'); chair(v, x, f, cz - 28, 'north', 'purpur_stairs')
+        x = cx + i * 3; v.set(x, f, cz - 30, 'black_concrete'); v.set(x + 1, f, cz - 30, 'gray_concrete'); v.set(x, f + 1, cz - 31, 'light_blue_stained_glass'); v.set(x + 1, f + 1, cz - 31, 'magenta_stained_glass'); chair(v, x, f, cz - 28, 'north', 'cadeira_de_metal')
     for x, z in ((-14, -26), (14, -26), (26, 16)): v.set(cx + x, f, cz + z, 'chest[facing=south,type=single,waterlogged=false]')
 
 def capsula(g, cx, y, cz):
@@ -163,8 +164,8 @@ def planeta(raio=170):
     for i, (x, z, q, a, ch) in enumerate(CASAS + ((-190, 140, 14, .6, 0),)):                                       # each house lived in
         x, z = vx + x, vz + z; y = vy if ch else ty; fx, fz = math.cos(a), math.sin(a); e = q - 3; px = lambda u, w: (round(x - fx * u - fz * w), round(z - fz * u + fx * w))
         rug(v, x - 2, z - 2, x + 2, z + 2, y, 'light_blue' if i % 2 else 'cyan', 'white'); a_, b_ = px(e - 1, 0); v.set(a_, y, b_, 'smooth_quartz'); v.set(a_, y + 1, b_, 'potted_blue_orchid')
-        for w, s in ((-(e - 1), 'chest[facing=south,type=single,waterlogged=false]' if i % 2 == 0 else 'barrel[facing=up,open=false]'), (e - 1, 'decorated_pot[cracked=false,facing=south,waterlogged=false]')): a_, b_ = px(1, w); v.set(a_, y, b_, s)
-        if ch: table(v, x - 1, z - 1, x + 1, z + 1, y, 'birch_slab', 'birch_fence')
+        for w, s in ((-(e - 1), 'chest[facing=south,type=single,waterlogged=false]' if i % 2 == 0 else 'barrel[facing=up,open=false]'), (e - 1, 'potted_warped_fungus')): a_, b_ = px(1, w); v.set(a_, y, b_, s)
+        if ch: table(v, x - 1, z - 1, x + 1, z + 1, y); chair(v, x, y, z + 2, 'north'); chair(v, x, y, z - 2, 'south')
         else: v.box(x - 2, y, z - 1, x + 2, y, z + 1, 'smooth_quartz'); v.box(x - 1, y + 1, z, x + 1, y + 1, z, 'white_wool'); v.box(x - 2, y + 1, z - 1, x - 2, y + 5, z + 1, 'smooth_quartz')   # Guru's seat
         for u, w in ((-.6, .5), (-.6, -.5), (.6, .5), (.6, -.5)):
             a_, b_ = px(e * u, e * w); v.set(a_, y - 1, b_, 'sea_lantern'); t_ = [k for k in range(y + 3, y + 30) if v.get(a_, k, b_) not in (None, 'minecraft:air')]

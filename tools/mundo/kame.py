@@ -5,7 +5,8 @@ import numpy as np
 from ruido import Terra, onda, suave, h32
 from arena_esferas import ball, boulder, COCO, PALM, PALM2
 from grid import cap, bent
-from furni import stairs, slab, trapdoor, sofa, chair, table, rug, lamp_floor, hang, bed, door, pot, bookshelf_wall, tv, wardrobe, along
+from furni import stairs, slab, trapdoor, sofa, rug, lamp_floor, hang, bed, door, pot, bookshelf_wall, tv, wardrobe, along
+from moveis import chair, table
 S = 'soulsbattlegrounds:'
 PK, RD, WH = 'cherry_planks', 'red_concrete', 'smooth_quartz'
 W, D, Z1, MURO, PITCH = 12, 23, 7, 9, 1.3             # Stark, 31/12: the arena's size was too big beside a player; this one is two thirds of it
@@ -70,7 +71,7 @@ def dentro(v):
         v.set(x, y + 2, z, 'stripped_cherry_log[axis=%s]' % eixo); door(v, x, y, z, facing, 'cherry_door')
     y = A1 + 1; alto = A2 - 1                                                                                     # ---- ground floor
     door(v, DX, y, Z1, 'south', 'birch_door'); B(3, y, -6, W - 1, alto, -6, 'birch_planks'); vao(6, -6, y, 'x', 'north'); B(3, y, Z0 + 1, 3, alto, -7, 'cherry_planks'); B(3, y, -5, 3, alto, -4, 'birch_planks'); B(3, y, 3, 3, alto, 6, 'birch_planks'); B(3, alto, -3, 3, alto, 2, 'stripped_cherry_log[axis=z]')
-    rug(v, -10, -2, -4, 4, y, 'yellow', 'orange'); tv(v, -6, y, -4, 'south', 2); sofa(v, -5, y, 3, 'north', 4, 'crimson_stairs', 'crimson_trapdoor'); table(v, -8, 0, -6, 1, y, 'birch_slab', 'birch_fence'); v.set(-7, y + 1, 0, 'flower_pot'); lamp_floor(v, -10, y, 5); pot(v, 2, y, 5, 'bamboo'); lamp_floor(v, 2, y, -4)
+    rug(v, -10, -2, -4, 4, y, 'yellow', 'orange'); tv(v, -6, y, -4, 'south', 2); sofa(v, -5, y, 3, 'north', 4, 'crimson_stairs', 'crimson_trapdoor'); table(v, -8, 0, -6, 1, y, 'mesa_de_cerejeira'); v.set(-7, y + 1, 0, 'potted_pink_tulip'); lamp_floor(v, -10, y, 5); pot(v, 2, y, 5, 'bamboo'); lamp_floor(v, 2, y, -4)
     for z in range(MZ - 1, MZ + 2): v.set(-W, 2, z, stairs('birch_stairs', 'west'))
     bookshelf_wall(v, 2, 3, 2, 4, y, y + 1, facing='west'); v.set(2, y + 2, 3, 'potted_red_tulip'); v.set(2, y + 2, 4, 'turtle_egg[eggs=3,hatch=0]')
     for x, z in ((-7, 1), (-1, 0), (-7, -10), (0, -12)): hang(v, x, alto - 1, z, 1)
@@ -79,11 +80,11 @@ def dentro(v):
     for x in range(-10, 1): v.set(x, y, Z0 + 1, 'smoker[facing=south,lit=false]' if x in (-1, 0) else 'water_cauldron[level=3]' if x == -5 else ('barrel[facing=south,open=false]', 'smooth_quartz')[x % 2])
     v.set(-9, y + 1, Z0 + 1, 'potted_fern'); v.set(-2, y + 1, Z0 + 1, 'candle[candles=3,lit=false,waterlogged=false]'); [v.set(x, y + 3, Z0 + 1, 'barrel[facing=south,open=false]') for x in (-10, -9, 1)]; B(-1, y + 2, Z0 + 1, 0, y + 2, Z0 + 1, slab('smooth_stone_slab', 'top')); B(-1, y + 3, Z0 + 1, 0, alto, Z0 + 1, 'smooth_stone')
     B(1, y, Z0 + 1, 2, y + 2, Z0 + 1, 'quartz_block'); v.set(1, y + 1, Z0 + 2, 'lever[face=wall,facing=south,powered=false]')
-    table(v, -7, -11, -4, -10, y, 'spruce_slab', 'spruce_fence'); [chair(v, x, y, -12, 'south', 'birch_stairs') for x in (-6, -5)]; [chair(v, x, y, -9, 'north', 'birch_stairs') for x in (-6, -5)]; v.set(-5, y + 1, -10, 'cake[bites=2]')
+    table(v, -7, -11, -4, -10, y, 'mesa_de_cerejeira'); [chair(v, x, y, -12, 'south', 'cadeira_de_cerejeira') for x in (-6, -5)]; [chair(v, x, y, -9, 'north', 'cadeira_de_cerejeira') for x in (-6, -5)]; v.set(-5, y + 1, -10, 'cake[bites=2]')
     for x in range(4, W):                                                                                         # bathroom
         for z in range(Z0 + 1, -6): v.set(x, A1, z, 'light_blue_concrete' if (x + z) % 2 else 'white_concrete')
     B(8, y, -15, 11, y, -12, 'smooth_quartz'); B(9, y, -14, 10, y, -13, 'water[level=0]'); B(7, y, -14, 7, y, -13, stairs('smooth_quartz_stairs', 'east')); v.set(4, y, -12, 'smooth_quartz'); v.set(4, y, -11, 'water_cauldron[level=3]'); v.set(4, y + 2, -11, 'light_blue_stained_glass'); v.set(11, y, -8, stairs('quartz_stairs', 'east')); rug(v, 6, -10, 8, -8, y, 'light_blue', 'white'); hang(v, 7, alto - 1, -11)
-    rug(v, 6, 3, 8, 6, y, 'red'); v.set(4, y, 6, 'potted_cactus'); [chair(v, 4, y, z, 'east', 'spruce_stairs') for z in (4, 5)]; hang(v, 6, alto - 1, 1); hang(v, 6, alto - 1, -4); v.set(5, A1, -1, trapdoor('spruce_trapdoor', 'west', 'top'))
+    rug(v, 6, 3, 8, 6, y, 'red'); v.set(4, y, 6, 'potted_cactus'); [chair(v, 4, y, z, 'east') for z in (4, 5)]; hang(v, 6, alto - 1, 1); hang(v, 6, alto - 1, -4); v.set(5, A1, -1, trapdoor('spruce_trapdoor', 'west', 'top'))
     for i in range(6):                                                                                            # the staircase
         for x in (10, 11): B(x, A2 - 1, 4 - i, x, A2 + 4, 4 - i, 'air') if i < 5 else None; B(x, y, 4 - i, x, y + i - 1, 4 - i, 'spruce_planks') if i else None; v.set(x, y + i, 4 - i, stairs('spruce_stairs', 'north'))
         if i: B(9, y, 4 - i, 9, y + i - 1, 4 - i, 'birch_planks'); v.set(9, y + i, 4 - i, 'spruce_fence')
@@ -92,15 +93,15 @@ def dentro(v):
     for q in range(y, alto + 1): B(-hw(q), q, -5, 5, q, -5, 'cherry_planks'); B(5, q, Z0 + 1, 5, q, Z1 - 1, 'cherry_planks'); B(-1, q, -4, -1, q, Z1 - 1, 'cherry_planks')
     vao(5, -9, y, 'z', 'west'); vao(5, -2, y, 'z', 'west'); vao(-1, -3, y, 'z', 'west')
     B(0, y, Z1 - 1, 4, y, Z1 - 1, slab('spruce_slab', 'top')) if 0 else None
-    bed(v, 2, y, 6, 'south', 'red'); bed(v, 3, y, 6, 'south', 'red'); v.set(1, y, 6, 'barrel[facing=up,open=false]'); v.set(1, y + 1, 6, 'lantern[hanging=false,waterlogged=false]'); v.set(4, y, 6, 'chest[facing=north,type=single,waterlogged=false]'); tv(v, 2, y, -4, 'south', 1); rug(v, 0, 0, 4, 3, y, 'orange', 'red'); chair(v, 2, y, -1, 'north', 'crimson_stairs'); bookshelf_wall(v, 0, 3, 0, 5, y, y + 1, facing='east'); hang(v, 2, alto - 1, 1)
+    bed(v, 2, y, 6, 'south', 'red'); bed(v, 3, y, 6, 'south', 'red'); v.set(1, y, 6, 'barrel[facing=up,open=false]'); v.set(1, y + 1, 6, 'lantern[hanging=false,waterlogged=false]'); v.set(4, y, 6, 'chest[facing=north,type=single,waterlogged=false]'); tv(v, 2, y, -4, 'south', 1); rug(v, 0, 0, 4, 3, y, 'orange', 'red'); chair(v, 2, y, -1, 'north', 'cadeira_de_cerejeira'); bookshelf_wall(v, 0, 3, 0, 5, y, y + 1, facing='east'); hang(v, 2, alto - 1, 1)
     bed(v, -6, y, 6, 'south', 'pink'); v.set(-5, y, 6, 'barrel[facing=up,open=false]'); v.set(-5, y + 1, 6, 'potted_pink_tulip'); v.set(-7, y, 6, 'cherry_planks'); v.set(-7, y + 1, 6, 'lantern[hanging=false,waterlogged=false]'); wardrobe(v, -5, y, -4, 'south', 3, 'cherry'); rug(v, -8, -1, -4, 3, y, 'pink', 'white'); hang(v, -5, alto - 1, 1); pot(v, -9, y, 3, 'azalea_bush')
     for i, x in enumerate((-7, -4, -1, 2)): B(x, y, -13, x, y, -12, 'white_carpet'); v.set(x, y, -14, 'light_blue_carpet'); v.set(x, y, -11, ('orange', 'blue', 'orange', 'green')[i] + '_carpet')
-    v.set(4, y, -14, 'green_terracotta'); v.set(4, y + 1, -14, 'green_carpet'); v.set(4, y, -6, 'anvil[facing=north]'); v.set(3, y, -6, 'chest[facing=south,type=single,waterlogged=false]'); table(v, -6, -8, -4, -7, y, 'spruce_slab', 'spruce_fence'); hang(v, -5, alto - 1, -9); hang(v, 2, alto - 1, -10); hang(v, 7, alto - 1, 1); hang(v, 7, alto - 1, -9); rug(v, 6, -11, 7, 4, y, 'light_gray')
+    v.set(4, y, -14, 'green_terracotta'); v.set(4, y + 1, -14, 'green_carpet'); v.set(4, y, -6, 'anvil[facing=north]'); v.set(3, y, -6, 'chest[facing=south,type=single,waterlogged=false]'); table(v, -6, -8, -4, -7, y); hang(v, -5, alto - 1, -9); hang(v, 2, alto - 1, -10); hang(v, 7, alto - 1, 1); hang(v, 7, alto - 1, -9); rug(v, 6, -11, 7, 4, y, 'light_gray')
     for q in range(y, A3 + 1): v.set(7, q, -14, 'ladder[facing=south,waterlogged=false]'); v.set(7, q, -15, 'spruce_planks')
     y = A3 + 1                                                                                                    # ---- the attic
     for x in range(-4, 5):
         for z in range(-11, 3): v.set(x, A3, z, 'stripped_spruce_log[axis=%s]' % ('z' if x in (-4, 0, 4) else 'x') if x in (-4, 0, 4) or (z + 11) % 4 == 0 else S + 'tatame')
-    v.set(-9, y, MZ, 'spruce_fence'); v.set(-10, y + 1, MZ, 'end_rod[facing=west]'); v.set(-9, y + 1, MZ, 'polished_blackstone_wall[up=true,east=none,north=none,south=none,west=none,waterlogged=false]'); chair(v, -7, y, MZ, 'west', 'spruce_stairs'); v.set(-5, y, -13, 'chest[facing=east,type=single,waterlogged=false]'); v.set(-5, y, -12, 'barrel[facing=up,open=false]')
+    v.set(-9, y, MZ, 'spruce_fence'); v.set(-10, y + 1, MZ, 'end_rod[facing=west]'); v.set(-9, y + 1, MZ, 'polished_blackstone_wall[up=true,east=none,north=none,south=none,west=none,waterlogged=false]'); chair(v, -7, y, MZ, 'west'); v.set(-5, y, -13, 'chest[facing=east,type=single,waterlogged=false]'); v.set(-5, y, -12, 'barrel[facing=up,open=false]')
     for x in (-3, 3): v.set(x, y, 5, 'hay_block[axis=y]'); v.set(x, y + 1, 5, 'target[power=0]')
     for z in (-12, -4, 3): hang(v, 0, CUME - 7, z, 2)
     for x, z in ((6, -10), (6, 1), (-6, 2), (-6, -9)): v.set(x, y, z, 'lantern[hanging=false,waterlogged=false]')
