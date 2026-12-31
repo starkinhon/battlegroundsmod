@@ -15,7 +15,6 @@ import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -25,6 +24,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
@@ -59,6 +59,8 @@ public final class TodoPedras {
     private static final int SEMENTES = 6, PIXELS = 8, POR_LINHA = 16;
     private static final float[][] CANTOS = new float[6][];
     private static final Map<Integer, Forma> FORMAS = new HashMap<>();
+    // not one of the types the game keeps for the end of the entities: the cracks are added over the stone, so it has to be drawn before them
+    private static final RenderType PEDRA = RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS);
     private static final RandomSource SORTE = RandomSource.create(7);
 
     static {
@@ -179,7 +181,7 @@ public final class TodoPedras {
         TextureAtlasSprite[] s = lados(b);
         float lado = tam * .9f, c = lado / f.n(), c2 = Math.min(c, .99f);
         PoseStack.Pose p = pose.last();
-        VertexConsumer v = buffer.getBuffer(Sheets.solidBlockSheet());
+        VertexConsumer v = buffer.getBuffer(PEDRA);
         for (Face q : f.fora()) {
             TextureAtlasSprite x = s[q.d.ordinal()];
             float u0 = q.u0(c) * (1 - c2), v0 = q.v0(c) * (1 - c2);

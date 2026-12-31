@@ -186,12 +186,6 @@ final class AtoTodoPalmas {
             acabaEm(ABERTO + .8f);
         }
 
-        // after the wave there is no light of its own left, only the edge on them
-        @Override
-        boolean quieto() {
-            return t - INI > 1.6f;
-        }
-
         @Override
         void anda(float s) {
             if (s < .7f) {

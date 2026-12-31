@@ -51,6 +51,7 @@ abstract class AtoTodo extends AtoGoku {
     private final List<Raios> raios = new ArrayList<>();
     float alcance = 8, acaba = 1.0e9f;
     private Vec3 meio;
+    private boolean apagado;
 
     AtoTodo(int golpe, int dono, Vec3 pos, Vec3 dir, double agora) {
         super(golpe, dono, pos, dir, agora);
@@ -140,7 +141,7 @@ abstract class AtoTodo extends AtoGoku {
     void brilhaVermelho(Vector3f p, float f) {
         cor(VF);
         v.set("uTinge", 1);
-        luz(p, .3f, alcance, f * (1 + 1.2f * noite));
+        luz(p, .3f, alcance, f * (1.8f + .4f * noite));
     }
 
     void dobra(Vector3f p, float raio, float forca, float dura) {
@@ -223,6 +224,10 @@ abstract class AtoTodo extends AtoGoku {
 
     // The black lightning out of a point, with its black drops.
     void negro(Vector3f p, Vector3f rumo, float forca, int quantos, float puxa, float sobe, float fica) {
+        if (olhos()) {
+            // through his own eyes they would hide the whole fight
+            forca *= .55f;
+        }
         List<Raio> l = new ArrayList<>();
         Vector3f d0 = new Vector3f(rumo).normalize(), lado = new Vector3f(-d0.z, 0, d0.x);
         lado = lado.lengthSquared() < .1f ? new Vector3f(1, 0, 0) : lado.normalize();
@@ -273,6 +278,13 @@ abstract class AtoTodo extends AtoGoku {
         if (cortado()) {
             v.set("uCinza", v.get("uCinza") * corta);
         }
+        apagado = v.get("uLuz") < .02f && v.get("uCinza") < .01f && v.get("uOndaF") < .01f;
+    }
+
+    // With its light gone there is nothing to repaint in the world: the whole-screen pass, the heaviest part, stops there.
+    @Override
+    boolean quieto() {
+        return apagado;
     }
 
     @Override

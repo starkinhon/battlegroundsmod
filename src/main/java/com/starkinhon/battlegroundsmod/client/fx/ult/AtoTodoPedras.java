@@ -107,6 +107,11 @@ final class AtoTodoPedras {
         }
 
         @Override
+        boolean quieto() {
+            return terra == null && super.quieto();
+        }
+
+        @Override
         boolean terra() {
             float q = caiu < 0 ? -1 : t - INI - caiu;
             if (terra == null) {
@@ -159,11 +164,6 @@ final class AtoTodoPedras {
 
         @Override
         void fase(int fase, Vec3 pos, Vec3 dir, float b, float c) {
-        }
-
-        @Override
-        boolean quieto() {
-            return t - INI > 1.1f;
         }
 
         @Override

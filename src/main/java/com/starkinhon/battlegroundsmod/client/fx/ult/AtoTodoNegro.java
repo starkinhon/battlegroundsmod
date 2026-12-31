@@ -46,12 +46,7 @@ abstract class AtoTodoNegro extends AtoTodo {
             racha = null;
         }
         brilhaVermelho(p, 2.6f * exp(-b * 2.1f));
-        vinheta(p, 0x1A0003, .5f * exp(-b * 4));
-    }
-
-    @Override
-    boolean quieto() {
-        return estourou >= 0 && t - INI - estourou > 2.1f;
+        vinheta(p, 0x1A0003, .3f * exp(-b * 4));
     }
 
     void bola(float b) {
@@ -115,8 +110,9 @@ abstract class AtoTodoNegro extends AtoTodo {
                 float q = s - tocou;
                 v.set("uCinza", su(q / .03f) * corta);
                 brilhaVermelho(p, 1.5f * su(q / .12f) * (1 + .22f * sin(s * 47)));
-                vinheta(p, 0x0D0003, .55f * su(q / .2f));
-                Tinta.dobra(mundo(p), 4.2, 1.1 * su(q / .4f), 0, 0);
+                vinheta(p, 0x0D0003, .26f * su(q / .2f));
+                // light: any stronger and it smears the black ball into petals
+                Tinta.dobra(mundo(p), 4.2, .2 * su(q / .4f), 0, 0);
             } else if (trocou >= 0) {
                 brilha(mao, .8f * exp(-(s - trocou) * 8));
             } else {
@@ -240,9 +236,9 @@ abstract class AtoTodoNegro extends AtoTodo {
                 }
                 float pu = pulso(q);
                 brilhaVermelho(p, 1.1f + .9f * pu);
-                vinheta(p, 0x0F0003, .45f * su(q / .1f));
+                vinheta(p, 0x0F0003, .22f * su(q / .1f));
                 v.set("uCinza", .55f * su(q / .05f) * corta);
-                Tinta.dobra(mundo(p), 3.6, .9, 0, 0);
+                Tinta.dobra(mundo(p), 3.6, .18, 0, 0);
                 return;
             }
             Entity e = entidade();
