@@ -52,9 +52,12 @@ vec4 areia() {
 }
 vec4 contorno() { if (Mat > .5 && abs(vC.w - .5) > .465) discard; if (formado() < .05 || fbm3(vO * 2.1 + 5.3) * .5 + .5 < Desfaz + .02) discard; return vec4(vec3(.085, .044, .018) * Claro, 1.); }
 
+// the night on it, as on the sand round it (NrFx.gaHand)
+uniform vec3 Luar;
 void main() {
     int p = int(Pass + .5);
     vec4 c = p == 0 ? areia() : contorno();
+    c.rgb *= Luar;
     bool soma = c.a <= 0.;
     vec3 k = soma ? c.rgb : c.rgb * c.a;
     if (GlowPass > .5) {   // só o que é claro de verdade vaza luz, como no brilho da prévia

@@ -93,6 +93,7 @@ public final class UltGl {
             "nb_espinho", "nb_mancha", "nb_cometa", "nb_veia", "nb_lasca", "nb_risco", "nb_fio", "nb_prego", "nb_palha",
             "ch_gota", "ch_poeira", "ch_espinho", "ch_lencol", "ch_jato", "ch_bola", "ch_fios", "ch_poca", "ch_orbes", "ch_agulha", "ch_corda", "ch_garra", "ch_cortina", "ch_meteoro", "ch_rabo", "ch_marca",
             "nr_rasengan", "nr_fita", "nr_uzumaki", "nr_fumo", "nr_lamina", "nr_esfera", "nr_agulha", "nr_folha", "nr_fuuma",
+            "ga_corrida", "ga_lencol", "ga_lencolv", "ga_grao", "ga_redemoinho", "ga_saia", "ga_caixao", "ga_onda", "ga_queda", "ga_nuvem", "ga_fita",
             "it_luz", "it_brilho", "it_raio", "it_nucleo", "it_anel", "it_tesoura", "it_costura", "it_sangue", "it_bola", "it_alma", "it_veia", "it_saia", "it_torrao",
             "mw_agua", "mw_beirada", "mw_talho", "mw_fio", "mw_esteira", "mw_corte", "mw_vaza", "mw_bainha", "mw_gota", "mw_reflexo", "mw_lamina",
             "kk_veia", "kk_nucleo", "kk_fumo", "kk_caco", "kk_fantasma", "kk_selo", "kk_vortice", "kk_brilho",

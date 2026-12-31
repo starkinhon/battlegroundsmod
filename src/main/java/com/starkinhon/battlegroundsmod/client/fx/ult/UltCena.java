@@ -62,6 +62,8 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 // With the option off, a shader pack on or a card that refuses a shader, on() is false and every attack keeps the effects it
 // had before.
 public final class UltCena {
+    // Gaara's go on their own count: a quicksand waits up to 40 s for someone, and must not push a blow out nor be pushed
+    private static final int AREIA = 14;
     private static final int MAX = 8, MAP = 256, NIVEIS = 6;
     private static final List<UltAto> ATOS = new ArrayList<>();
     private static UltAto palco;
@@ -397,6 +399,28 @@ public final class UltCena {
         }
     }
 
+    // Gaara's sand (SubNet.GA_* and his shield's wall): each stream the server keeps sending is an act of its own.
+    public static void gaara(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        double now = agora();
+        AtoGaara g = null;
+        int quantos = 0;
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoGaara y) {
+                quantos++;
+                g = y.ouve(kind, id, dir) ? y : g;
+            }
+        }
+        if (g == null) {
+            if (c == 1 || quantos >= AREIA || !freeza() || (g = AtoGaara.novo(kind, id, pos, dir, a, b, c, now)) == null) {
+                return;
+            }
+            ATOS.add(g);
+            apagado = false;
+        }
+        g.tempo(now);
+        g.recebe(pos, dir, a, b, c);
+    }
+
     // Byakuya's (SubNet.BL_*). False = the old look takes it.
     public static boolean byakuya(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
         return AtoByakuya.recebe(kind, id, pos, dir, a, b, c, agora());
@@ -610,6 +634,28 @@ public final class UltCena {
             }
         }
         return null;
+    }
+
+    // Gaara's hand in the new look: how much higher than the server says it is drawn, how lit the place is and the colour of
+    // the night (null = it is the old look's).
+    public static float[] maoGaara(int id) {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoMao m && m.id == id && !apagado) {
+                return m.jeito();
+            }
+        }
+        return null;
+    }
+
+    // How thin Gaara's coffin squeezes this one.
+    static float apertaGaara(Entity e) {
+        float k = 1;
+        if (!ATOS.isEmpty() && !apagado && on()) {
+            for (UltAto a : ATOS) {
+                k = a instanceof AtoGaara g ? Math.min(k, g.aperta(e)) : k;
+            }
+        }
+        return k;
     }
 
     static AtoSabio sabio(int id) {
@@ -858,6 +904,7 @@ public final class UltCena {
                 ShigTenta.aquece();
                 ShigPecas.aquece();
             }
+            case "gaara" -> GaaraPecas.aquece();
             case "uchiha_ghost" -> Rocha.prepara();
             case "toji", "toji_divino" -> TojiPecas.VIDRO.aquece();
             default -> {
@@ -1870,11 +1917,14 @@ public final class UltCena {
     private static void poe(UltAto a) {
         ATOS.add(a);
         apagado = false;
-        while (ATOS.size() > MAX) {
+        while (ATOS.stream().filter(x -> !(x instanceof AtoGaara)).count() > MAX) {
             // the small ones go before a big attack does
-            int qual = ATOS.get(0).manda() ? 1 : 0;
+            int qual = 0;
+            while (ATOS.get(qual) instanceof AtoGaara || ATOS.get(qual).manda() && qual < ATOS.size() - 2) {
+                qual++;
+            }
             for (int i = ATOS.size() - 2; i >= 0; i--) {
-                qual = ATOS.get(i).camada() && !ATOS.get(i).dura() ? i : qual;
+                qual = ATOS.get(i).camada() && !ATOS.get(i).dura() && !(ATOS.get(i) instanceof AtoGaara) ? i : qual;
             }
             UltAto velho = ATOS.remove(qual);
             velho.livra();
