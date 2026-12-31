@@ -243,7 +243,8 @@ abstract class AtoGaara extends AtoNaruto {
 
     @Override
     boolean guarda(int kind, int id) {
-        return fluxo == kind && this.id == id;
+        // (the sculpted hand itself is still NrFx's to draw)
+        return fluxo == kind && kind != SubNet.GA_HAND && this.id == id;
     }
 
     @Override
