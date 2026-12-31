@@ -17,6 +17,7 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.starkinhon.battlegroundsmod.power.powers.aizen.AizenNet;
+import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.toji.TjNet;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.client.CutsceneCamera;
@@ -666,6 +667,85 @@ public final class UltCena {
         return false;
     }
 
+    // Rukia's moves (SubNet.BL_*), as the server sends them. true = her new look took this one.
+    public static boolean rukia(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        double now = agora();
+        if (c != 0 && kind != SubNet.BL_ICE) {
+            // what goes on belongs to whichever look began it
+            for (UltAto x : ATOS) {
+                if (x.dono == id && kind == SubNet.BL_SOREN && x instanceof AtoSoren s && !s.cortado() && !s.saiu()) {
+                    s.solta(pos, c, now);
+                    return true;
+                }
+                if (x.dono == id && kind == SubNet.BL_BANKAI && x instanceof AtoBankai k && !k.acabando()) {
+                    k.acaba(now);
+                    return true;
+                }
+            }
+            return false;
+        }
+        AtoEstatuas gelo = null;
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoEstatuas s && (s.cabe(pos) || c != 0)) {
+                gelo = s;
+                if (c == 1 && s.parte(id, now) || c == 2 && s.derrete(id, now)) {
+                    return true;
+                }
+            }
+        }
+        if (c != 0 || !freeza()) {
+            return false;
+        }
+        switch (kind) {
+            case SubNet.BL_TSUKI -> {
+                Entity ela = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity((int) b);
+                poe(new AtoTsukishiro((int) b, pos, ela == null ? null : pos.subtract(ela.position()), a, now));
+            }
+            case SubNet.BL_HAKUREN -> poe(new AtoHakuren(id, pos, dir, now));
+            case SubNet.BL_SHIRAFUNE -> poe(new AtoShirafune(id, pos, dir, a, (int) b, now));
+            case SubNet.BL_RIKU -> poe(new AtoRikujokoro((int) a, id, pos, now));
+            case SubNet.BL_SOREN -> poe(new AtoSoren(id, pos, now));
+            case SubNet.BL_BANKAI -> poe(new AtoBankai(id, pos, now));
+            case SubNet.BL_ICE, SubNet.BL_FLOWER -> {
+                boolean flor = kind == SubNet.BL_FLOWER;
+                int jeito = flor ? SubNet.ICE_FLOWER : (int) b >> 1;
+                // Tsukishiro's 49 ticks, the stake's 40, the flower's 43; the other two break with the move
+                float dura = flor ? 2.15f : jeito == SubNet.ICE_TSUKI ? 2.45f : 2;
+                Entity quem = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(id);
+                Vec3 onde = quem == null ? pos : quem.position();
+                for (UltAto x : ATOS) {
+                    if (jeito == SubNet.ICE_HAKUREN && x instanceof AtoHakuren h && AtoHakuren.TP - h.t > .4f && h.centro().distanceToSqr(onde) < 16 * 16) {
+                        dura = AtoHakuren.TP - h.t;
+                    } else if (jeito == SubNet.ICE_SHIRA && x instanceof AtoShirafune s) {
+                        float q = s.fere(pos);
+                        dura = q > 0 ? q : dura;
+                    }
+                }
+                if (gelo == null) {
+                    poe(gelo = new AtoEstatuas(onde, now));
+                }
+                gelo.gela(id, jeito, onde, pos, dura, now);
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Her sword is being drawn in her hand: one of her moves wants to know where.
+    public static void espada(LivingEntity e, net.minecraft.world.item.ItemStack stack, com.mojang.blaze3d.vertex.PoseStack pose) {
+        if (ATOS.isEmpty() || !(stack.getItem() instanceof com.starkinhon.battlegroundsmod.item.SodeNoShirayukiItem) || com.starkinhon.battlegroundsmod.client.compat.IrisCompat.shadowPassNow()) {
+            return;
+        }
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoRukia && a.dono == e.getId()) {
+                RukiaPecas.visto(e, stack, pose);
+                return;
+            }
+        }
+    }
+
     // Choso's blood (ChosoNet.daCena): his moves take the streams that are theirs; the pools, the claws that come out of them and what
     // bursts out of who is hit are nobody's. true = the new look took this one.
     public static boolean choso(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
@@ -799,6 +879,7 @@ public final class UltCena {
         FINDOS.clear();
         Olhos.limpa();
         LEVOU.clear();
+        RukiaPecas.esquece();
         palco = null;
         noiteG5 = null;
         vem = null;

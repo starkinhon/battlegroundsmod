@@ -53,6 +53,12 @@ final class KamePecas {
             return this;
         }
 
+        // Standing any other way (up a wall, bigger than the page).
+        Espaco poe(Matrix4f q) {
+            m.set(q).invert(volta);
+            return this;
+        }
+
         // The page's points a and b fall on these two; it leans with the way between them. What b's z has to be for that.
         float estica(Vector3f a, float by, Vector3f para, Vector3f alvo) {
             Vector3f d = new Vector3f(alvo).sub(para);
