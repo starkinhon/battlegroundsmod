@@ -359,7 +359,7 @@ public final class Build {
             if (in == null) {
                 throw new IllegalStateException("Construção não encontrada: " + file);
             }
-            CompoundTag tag = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
+            CompoundTag tag = NbtIo.read(new java.io.DataInputStream(com.starkinhon.battlegroundsmod.pacote.Pacote.stream(in)), NbtAccounter.unlimitedHeap());
             HolderGetter<Block> blocks = BuiltInRegistries.BLOCK.asLookup();
             ListTag palette = tag.getList("palette", Tag.TAG_COMPOUND);
             BlockState[] states = new BlockState[palette.size()];

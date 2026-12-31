@@ -2,7 +2,6 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.client.fx.hs;
 
-import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -13,11 +12,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.zip.GZIPInputStream;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.pacote.Pacote;
 
 // The wood that never changes shape (the forest, the prison, the flowers, the dome, the dragon's head and skin, the
 // Buddha and its thousand hands), exported from the approved page itself (tools/hashirama/bake.js runs the page and writes
@@ -78,7 +77,7 @@ public final class HsAssets {
                 BattlegroundsMod.LOGGER.error("Hashirama: missing {}", path);
                 return out;
             }
-            byte[] all = new DataInputStream(new GZIPInputStream(raw)).readAllBytes();
+            byte[] all = Pacote.bytes(raw);
             ByteBuffer bb = ByteBuffer.wrap(all).order(ByteOrder.LITTLE_ENDIAN);
             bb.position(4);
             int count = bb.getInt();

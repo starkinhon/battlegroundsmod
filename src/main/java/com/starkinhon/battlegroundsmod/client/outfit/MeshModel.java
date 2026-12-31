@@ -10,6 +10,7 @@ import java.nio.ByteOrder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.pacote.Pacote;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -28,7 +29,7 @@ public final class MeshModel {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "models/mesh/" + name + ".bin");
         // Read in one go: float by float on the raw resource stream took ~2 s for the Santuário's 3.5 MB (test 2026-11-09).
         try (InputStream raw = Minecraft.getInstance().getResourceManager().open(id)) {
-            ByteBuffer buf = ByteBuffer.wrap(raw.readAllBytes()).order(ByteOrder.BIG_ENDIAN);
+            ByteBuffer buf = ByteBuffer.wrap(Pacote.bytes(raw)).order(ByteOrder.BIG_ENDIAN);
             int count = buf.getInt();
             float[] data = new float[count * 8];
             buf.asFloatBuffer().get(data);

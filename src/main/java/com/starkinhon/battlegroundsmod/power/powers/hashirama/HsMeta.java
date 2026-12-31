@@ -10,11 +10,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.zip.GZIPInputStream;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.pacote.Pacote;
 
 // The server's read of the baked wood (assets/soulsbattlegrounds/hashirama/*.bin.gz, tools/hashirama/bake.js): only each
 // part's numbers (where a tree stands, when it grows), never the meshes, so the hits fall where the client draws.
@@ -51,7 +51,7 @@ public final class HsMeta {
                 BattlegroundsMod.LOGGER.error("Hashirama: {} is missing", name);
                 return out;
             }
-            DataInputStream in = new DataInputStream(new GZIPInputStream(raw, 1 << 16));
+            DataInputStream in = new DataInputStream(Pacote.stream(raw));
             byte[] magic = new byte[4];
             in.readFully(magic);
             int n = Integer.reverseBytes(in.readInt());
