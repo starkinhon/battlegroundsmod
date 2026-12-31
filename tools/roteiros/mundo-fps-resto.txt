@@ -1,0 +1,241 @@
+# Gerado por gera_mundo_fps.py
+espera 40
+/soul intro pular
+/devc fechar
+/dev preparar
+/devc janela 1920 1080
+/devc fps livre
+/gamemode creative
+/gamerule sendCommandFeedback false
+/devc vista primeira
+/tp @s ~ 200 ~
+espera 5
+/devc tecla espaco 2
+espera 3
+/devc tecla espaco 2
+espera 60
+/devc marca folha
+/devc fps folha chegada
+/execute in minecraft:overworld run tp @s -360 144 -2900 -90 25
+espera 160
+/devc print mundo-fps/folha
+/devc fps folha parado
+espera 80
+/devc fps folha voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/folha-fim
+/devc marca chuva
+/devc fps chuva chegada
+/execute in minecraft:overworld run tp @s -210 143 -1900 -90 25
+espera 160
+/devc print mundo-fps/chuva
+/devc fps chuva parado
+espera 80
+/devc fps chuva voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/chuva-fim
+/devc marca myoboku
+/devc fps myoboku chegada
+/execute in minecraft:overworld run tp @s -1260 158 -2250 -90 25
+espera 160
+/devc print mundo-fps/myoboku
+/devc fps myoboku parado
+espera 80
+/devc fps myoboku voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/myoboku-fim
+/devc marca nevoa
+/devc fps nevoa chegada
+/execute in minecraft:overworld run tp @s 1140 133 2050 -90 25
+espera 160
+/devc print mundo-fps/nevoa
+/devc fps nevoa parado
+espera 80
+/devc fps nevoa voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/nevoa-fim
+/devc marca vento
+/devc fps vento chegada
+/execute in minecraft:overworld run tp @s 2140 156 1250 -90 25
+espera 160
+/devc print mundo-fps/vento
+/devc fps vento parado
+espera 80
+/devc fps vento voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/vento-fim
+/devc marca morte
+/devc fps morte chegada
+/execute in minecraft:overworld run tp @s -1910 141 2250 -90 25
+espera 160
+/devc print mundo-fps/morte
+/devc fps morte parado
+espera 80
+/devc fps morte voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/morte-fim
+/devc marca vale
+/devc fps vale chegada
+/execute in minecraft:overworld run tp @s -2660 164 1150 -90 25
+espera 160
+/devc print mundo-fps/vale
+/devc fps vale parado
+espera 80
+/devc fps vale voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/vale-fim
+/devc marca shibuya
+/devc fps shibuya chegada
+/execute in minecraft:overworld run tp @s 2690 139 -1400 -90 25
+espera 160
+/devc print mundo-fps/shibuya
+/devc fps shibuya parado
+espera 80
+/devc fps shibuya voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/shibuya-fim
+/devc marca templos
+/devc fps templos chegada
+/execute in minecraft:overworld run tp @s 1640 192 -2250 -90 25
+espera 160
+/devc print mundo-fps/templos
+/devc fps templos parado
+espera 80
+/devc fps templos voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/templos-fim
+/devc marca kyoto
+/devc fps kyoto chegada
+/execute in minecraft:overworld run tp @s 1240 146 -1700 -90 25
+espera 160
+/devc print mundo-fps/kyoto
+/devc fps kyoto parado
+espera 80
+/devc fps kyoto voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/kyoto-fim
+/devc marca aldeia
+/devc fps aldeia chegada
+/execute in minecraft:overworld run tp @s 1590 139 -750 -90 25
+espera 160
+/devc print mundo-fps/aldeia
+/devc fps aldeia parado
+espera 80
+/devc fps aldeia voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/aldeia-fim
+/devc marca dagon
+/devc fps dagon chegada
+/execute in minecraft:overworld run tp @s 2090 133 -50 -90 25
+espera 160
+/devc print mundo-fps/dagon
+/devc fps dagon parado
+espera 80
+/devc fps dagon voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/dagon-fim
+/devc marca jogo
+/devc fps jogo chegada
+/execute in minecraft:overworld run tp @s -960 226 2400 -90 25
+espera 160
+/devc print mundo-fps/jogo
+/devc fps jogo parado
+espera 80
+/devc fps jogo voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/jogo-fim
+/devc marca hanami
+/devc fps hanami chegada
+/execute in minecraft:overworld run tp @s -210 140 2400 -90 25
+espera 160
+/devc print mundo-fps/hanami
+/devc fps hanami parado
+espera 80
+/devc fps hanami voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/hanami-fim
+/devc marca colonia
+/devc fps colonia chegada
+/execute in minecraft:overworld run tp @s -2160 141 -1700 -90 25
+espera 160
+/devc print mundo-fps/colonia
+/devc fps colonia parado
+espera 80
+/devc fps colonia voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/colonia-fim
+/devc marca floresta_negra
+/devc fps floresta_negra chegada
+/execute in minecraft:overworld run tp @s -2310 159 -800 -90 25
+espera 160
+/devc print mundo-fps/floresta_negra
+/devc fps floresta_negra parado
+espera 80
+/devc fps floresta_negra voo
+/devc tecla ctrl 200
+/devc tecla frente 200
+espera 200
+/dev voo
+/devc fps parar
+/devc print mundo-fps/floresta_negra-fim
+sair
