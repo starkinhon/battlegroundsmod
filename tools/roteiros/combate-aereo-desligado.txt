@@ -1,0 +1,114 @@
+# Regra soulsDesativarCombateAereo (menu O, aba Mundo): voando sem modo de combate continua no ar; com ele ativo, o jogador e o Vegeta
+# descem e lutam no chão. Confere pelas linhas [soulsdev] do /dev info (posição) e pelos prints em casd/.
+# gradlew runClient -Pmundo=SoulsAereo -Proteiro=combate-aereo-desligado
+espera 60
+/devc fechar
+/kill @e[type=!player]
+/dev preparar
+/gamemode survival
+/effect give @s resistance 99999 4 true
+/effect give @s saturation 99999 0 true
+/soul escolher goku
+/soul tier 6
+/soul semcooldown
+/dev tecnica voo
+/gamerule sendCommandFeedback false
+/gamerule soulsDesativarCombateAereo false
+/devc janela 1280 720
+espera 30
+# o botao no menu O: desligado, ligado e a descrição
+devc tecla o
+espera 24
+devc alvo aba 3
+devc clique
+espera 20
+devc alvo op 8
+espera 20
+devc print casd/01-menu-desligado
+devc clique
+espera 6
+devc print casd/02-menu-descendo
+espera 30
+devc print casd/03-menu-ligado
+/devc fechar
+espera 10
+/gamerule soulsDesativarCombateAereo
+# A: regra ligada, voando sem combate: fica no ar
+/devc vista terceira
+/devc chat off
+/devc tecla espaco 2
+espera 4
+/devc tecla espaco 2
+espera 8
+/devc tecla espaco 25
+espera 60
+/devc marca A-voando-sem-combate
+/dev voo
+devc print casd/04-voando
+# B: modo de combate (K): desce
+/devc tecla k
+espera 20
+/dev voo
+devc print casd/05-descendo
+espera 80
+/devc marca B-com-combate
+/dev voo
+devc print casd/06-no-chao
+# C: tenta decolar em combate: recusa
+/devc tecla espaco 2
+espera 4
+/devc tecla espaco 2
+espera 14
+devc print casd/07-recusado
+espera 30
+/devc marca C-tentou-decolar
+/dev voo
+# D: regra desligada: os dois lutam no ar
+/gamerule soulsDesativarCombateAereo false
+espera 40
+/devc tecla espaco 2
+espera 4
+/devc tecla espaco 2
+espera 8
+/devc tecla espaco 12
+espera 20
+/execute at @s run summon soulsbattlegrounds:vegeta ~ ~-6 ~10
+/dev imortal @e[type=soulsbattlegrounds:vegeta]
+/execute as @e[type=soulsbattlegrounds:vegeta] run damage @s 1 minecraft:player_attack by @p
+espera 60
+/devc marca D-regra-desligada-no-ar
+/dev voo
+/dev info @e[type=soulsbattlegrounds:vegeta]
+espera 30
+/dev info @e[type=soulsbattlegrounds:vegeta]
+devc print casd/08-luta-no-ar
+# E: liga no meio da luta: os dois descem
+/gamerule soulsDesativarCombateAereo true
+/execute as @e[type=soulsbattlegrounds:vegeta] run damage @s 1 minecraft:player_attack by @p
+espera 100
+/devc marca E-regra-ligada
+/dev voo
+/dev info @e[type=soulsbattlegrounds:vegeta]
+devc print casd/09-luta-no-chao
+espera 60
+/dev voo
+/dev info @e[type=soulsbattlegrounds:vegeta]
+espera 60
+/dev voo
+/dev info @e[type=soulsbattlegrounds:vegeta]
+# F: sai do combate: volta a voar (de cima do chão liso, longe da cratera)
+/tp @s 200 -60 200
+/kill @e[type=soulsbattlegrounds:vegeta]
+/devc tecla k
+espera 20
+/devc tecla espaco 2
+espera 4
+/devc tecla espaco 2
+espera 8
+/devc tecla espaco 20
+espera 40
+/devc marca F-fora-do-combate-voa-de-novo
+/dev voo
+espera 10
+/devc marca fim
+sair
