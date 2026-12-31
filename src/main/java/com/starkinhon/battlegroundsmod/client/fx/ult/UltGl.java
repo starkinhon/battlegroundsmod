@@ -89,6 +89,7 @@ public final class UltGl {
             "fz_fio", "fz_brasa", "fz_orbe", "fz_cauda", "fz_foice", "fz_estouro", "fz_disco", "fz_halo", "fz_feixe", "fz_coluna", "fz_aura", "fz_marca", "fz_mira",
             "vg_aneis", "vg_coroa", "vg_sopro", "vg_geiser", "vg_petala", "vg_gota", "vg_bola", "vg_raio", "vg_fumo", "vg_faisca", "vg_clarao", "vg_domo", "vg_cortina", "vg_fio", "vg_haste", "vg_semente", "vg_fantasma",
             "sk_relampago", "sk_miolo", "sk_clarao", "sk_fagulha", "sk_labareda", "sk_bola", "sk_vulto", "sk_corrente", "sk_marca", "sk_olho", "sk_nuvem", "sk_rastro", "sk_coluna", "sk_agulha", "sk_dragao",
+            "inu_onda", "inu_letra", "inu_cobra", "inu_selo", "inu_veia", "inu_gota", "inu_mega", "inu_poeira",
             "hs_galho", "hs_folha", "hs_lasca", "hs_petala", "hs_polen",
             "td_estalo", "td_vulto", "td_borda", "td_mao", "td_pedra", "td_rolo", "td_vento", "td_pancada", "td_clarao", "td_respingo", "td_raio", "td_miolo",
             "nb_espinho", "nb_mancha", "nb_cometa", "nb_veia", "nb_lasca", "nb_risco", "nb_fio", "nb_prego", "nb_palha",

@@ -524,6 +524,10 @@ public final class ClientHooks {
             // and Sasuke's these
             return;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.InumakiNet.daCena(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.inumaki(kind, id, a)) {
+            // and Inumaki's these
+            return;
+        }
         if (kind == com.starkinhon.battlegroundsmod.power.powers.sub.jj.Jj2Net.TODO_GRAY && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza()
                 || kind == com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.DASH_TRAIL && a > 0 && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(kind, id)) {
             // Todo's new look: his Black Flash takes the color out of the ground by itself, his dash has a wind of its own

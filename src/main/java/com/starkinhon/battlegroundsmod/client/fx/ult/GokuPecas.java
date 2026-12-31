@@ -565,6 +565,14 @@ final class GokuPecas {
             }
         }
 
+        // Veins of light that run under the skin (Inumaki's Explode): k how much of it.
+        void veias(UltAto a, float t, float k, int pal) {
+            if (k > .01f) {
+                UltGl.texture("uSkin", pele);
+                a.desenha("inu_veia", malha(), 0, UltGl.ALFA, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uFo", k).set("uK", t).set("uPal", pal));
+            }
+        }
+
         // Miwa's image in the water: q since it was hit, how strong the ripple, how far gone.
         void agua(UltAto a, float q, float onda, float some) {
             UltGl.texture("uSkin", pele);
