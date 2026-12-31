@@ -26,6 +26,7 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
+import com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon;
 
 import net.minecraft.core.BlockPos;
@@ -127,11 +128,25 @@ public final class Todo {
 
     // The preview's hitFx: flash at pos, shock ring, shake (and the manga frame when big). flags: TodoNet.HIT.
     private static void hit(ServerLevel level, Vec3 pos, boolean big, float shake, int flags) {
-        SubNet.send(level, TodoNet.HIT, 0, pos, Vec3.ZERO, big ? 1 : 0, shake, flags);
+        GokuNet.velho(() -> SubNet.send(level, TodoNet.HIT, 0, pos, Vec3.ZERO, big ? 1 : 0, shake, flags));
     }
 
     private static void shock(ServerLevel level, Vec3 pos, float pow, int color, float shake) {
-        SubNet.send(level, TodoNet.SHOCK, 0, pos, Vec3.ZERO, pow, color, shake);
+        GokuNet.velho(() -> SubNet.send(level, TodoNet.SHOCK, 0, pos, Vec3.ZERO, pow, color, shake));
+    }
+
+    // The old look's dust (TodoNet.DUST).
+    private static void dust(ServerLevel level, int which, Vec3 pos, Vec3 dir, int color, double k) {
+        GokuNet.velho(() -> SubNet.send(level, TodoNet.DUST, 0, pos, dir, which, color, (float) k));
+    }
+
+    // A moment of the new look (TodoNet says which).
+    private static void cena(ServerLevel level, LivingEntity caster, int move, int moment, Vec3 pos, Vec3 dir, float b, float c) {
+        GokuNet.cena(level, caster, move, moment, pos, dir, b, c);
+    }
+
+    private static void cut(ServerLevel level, LivingEntity caster, int move) {
+        cena(level, caster, move, GokuNet.CORTOU, caster.position(), Vec3.ZERO, 0, 0);
     }
 
     // The body copy left where a person stood before a swap (stones leave none), drifting off the way it came.
@@ -165,13 +180,17 @@ public final class Todo {
         after(level, b, pb, pa);
         put(a, pb);
         put(b, pa);
-        SubNet.send(level, TodoNet.SWAP, 0, pa, pb.subtract(pa), 0, 0, 0);
+        swapFx(level, pa, pb);
         hitstop(a, 1);
         hitstop(b, 1);
         if (lost) {
             lost(a);
             lost(b);
         }
+    }
+
+    private static void swapFx(ServerLevel level, Vec3 a, Vec3 b) {
+        GokuNet.velho(() -> SubNet.send(level, TodoNet.SWAP, 0, a, b.subtract(a), 0, 0, 0));
     }
 
     // A body put somewhere by a swap: a person keeps where it looks, a stone falls from there if it has to.
@@ -198,7 +217,7 @@ public final class Todo {
 
     // The same clap when the animation playing already has it (the stone move claps and punches in one).
     private static void clapFx(LivingEntity caster, ServerLevel level, boolean big, boolean fake) {
-        SubNet.send(level, TodoNet.CLAP, caster.getId(), DbCommon.hands(caster), caster.getLookAngle(), big ? 1 : 0, fake ? 1 : 0, 0);
+        GokuNet.velho(() -> SubNet.send(level, TodoNet.CLAP, 0, DbCommon.hands(caster), caster.getLookAngle(), big ? 1 : 0, fake ? 1 : 0, 0));
         MoveSound.loose(level, caster.position(), fake ? ModSounds.TODO_PALMA_FALSA : big ? ModSounds.TODO_PALMA_GRANDE : ModSounds.TODO_PALMA);
     }
 
@@ -297,6 +316,7 @@ public final class Todo {
                 MoveSound.release(level, voice[0]);
                 unmark(level, a);
                 unmark(level, cand[0]);
+                cut(level, caster, TodoNet.Z_HELD);
                 return true;
             }
             boolean holding = SubCommon.held(caster, age, 0) && age < max && a.isAlive();
@@ -304,6 +324,7 @@ public final class Todo {
                 if (age >= tap) {
                     if (age == tap) {
                         voice[0] = MoveSound.held(level, caster.position(), ModSounds.TODO_SEGURA, 1);
+                        cena(level, caster, TodoNet.Z_HELD, 0, a.position(), Vec3.ZERO, a.getId(), 0);
                     }
                     mark(level, a, 4, 1, false);
                     if ((age - tap) % 4 == 0) {
@@ -315,6 +336,7 @@ public final class Todo {
                         if (b != cand[0]) {
                             unmark(level, cand[0]);
                             cand[0] = b;
+                            cena(level, caster, TodoNet.Z_HELD, 1, caster.position(), Vec3.ZERO, b == null ? -1 : b.getId(), 0);
                         }
                         if (b != null) {
                             SubCommon.warn(caster, "todo.hold_swap", a.getDisplayName(), b.getDisplayName());
@@ -332,11 +354,15 @@ public final class Todo {
             unmark(level, a);
             unmark(level, cand[0]);
             if (!a.isAlive() || com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.locked(caster, a.position())) {
+                cut(level, caster, TodoNet.Z_HELD);
                 return true;
             }
             clap(caster, level, age >= tap, false);
             SubCommon.busy(caster, 4);
             Entity b = age >= tap ? swapAim(level, caster, 25) : null;
+            Entity other = b != null && b != a ? b : caster;
+            Vec3 was = a.position();
+            Vec3 to = other.position().subtract(was);
             if (b != null && b != a) {
                 swap(level, a, b, true);
             } else {
@@ -345,6 +371,11 @@ public final class Todo {
                 if (a instanceof Mob mob && mob.getTarget() == caster) {
                     Stun.apply(mob, 6);
                 }
+            }
+            if (age >= tap) {
+                cena(level, caster, TodoNet.Z_HELD, 2, was, to, other.getId(), 0);
+            } else {
+                cena(level, caster, TodoNet.Z, 0, DbCommon.hands(caster), caster.getLookAngle(), a.getId(), caster.getId());
             }
             return true;
         });
@@ -409,7 +440,8 @@ public final class Todo {
         BlockState earth = earth(level, c0);
         // the preview: hitFx big, shake 1.2, the white manga frame and the speed lines; the dust rolling out on the ground
         hit(level, c0.add(0, 0.3, 0), true, 1.2f, 1);
-        Smoke.groundWave(level, c0, Smoke.groundColor(level, c0), 0.45);
+        dust(level, TodoNet.WAVE, c0, Vec3.ZERO, Smoke.groundColor(level, c0), 0.45);
+        cena(level, caster, hitR <= 0 ? TodoNet.SHIFT_X : TodoNet.X, hitR <= 0 ? 1 : 0, c0, fwd, 0, 0);
         // hitR 0: the leap's, with the ring breaking open after it.
         MoveSound.loose(level, c0, hitR <= 0 ? ModSounds.TODO_SALTO_CAI : ModSounds.TODO_QC_SOCO);
         JjCommon.crater(level, c0, r, deep, 0);
@@ -550,7 +582,8 @@ public final class Todo {
         SubCommon.busy(caster, time + stop + 6);
         Freeze.hold(caster, time + stop + 2, x -> at[0]);
         // the push off: dust kicked back and a small dust shock under him
-        Smoke.kick(level, start, dir.scale(-1), color, 1.3, 1.1, 1.3, 14);
+        dust(level, TodoNet.KICK, start, dir.scale(-1), color, 1.3);
+        cena(level, caster, TodoNet.SHIFT_X, 0, start, dir, 0, 0);
         shock(level, start, 0.3f, DUST, 0.3f);
         MoveSound.own(level, start, ModSounds.TODO_SALTO_VOA);
         Tasks.add(age -> {
@@ -558,6 +591,9 @@ public final class Todo {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "todo.");
                 Freeze.free(caster);
+                if (down[0] < 0) {
+                    cut(level, caster, TodoNet.SHIFT_X);
+                }
                 return true;
             }
             if (down[0] < 0) {
@@ -570,7 +606,7 @@ public final class Todo {
                     next = land[0];
                 }
                 at[0] = next;
-                Smoke.dashTrail(level, at[0], dir, color, 99);
+                dust(level, TodoNet.DASH, at[0], dir, color, 99);
                 if (age == time - 3) {
                     SubCommon.pose(caster, "todo.soco_chao");
                 }
@@ -606,7 +642,7 @@ public final class Todo {
     private static void shockWave(LivingEntity caster, ServerLevel level, Vec3 c0) {
         java.util.Set<LivingEntity> hit = new java.util.HashSet<>();
         shock(level, c0.add(0, 0.3, 0), 1.0f, DUST, 1.3f);
-        Smoke.groundWave(level, c0, Smoke.groundColor(level, c0), 0.8);
+        dust(level, TodoNet.WAVE, c0, Vec3.ZERO, Smoke.groundColor(level, c0), 0.8);
         Tasks.add(age -> {
             double r0 = 1 + (WAVE_R - 1) * age / (double) WAVE_T;
             double r1 = 1 + (WAVE_R - 1) * Math.min(1, (age + 1) / (double) WAVE_T);
@@ -704,12 +740,13 @@ public final class Todo {
                 Freeze.free(caster);
                 if (tAt[0] != null) {
                     Freeze.free(target);
+                    cut(level, caster, TodoNet.SHIFT_Z);
                 }
                 return true;
             }
             if (age < run) {
                 at[0] = start.lerp(from, SubCommon.smooth((age + 1) / (float) run));
-                Smoke.dashTrail(level, at[0], fwd, color, age);
+                dust(level, TodoNet.DASH, at[0], fwd, color, age);
                 return false;
             }
             if (age == run) {
@@ -721,9 +758,10 @@ public final class Todo {
                 Vec3 tOld = target.position();
                 Vec3 spot = stone.position();
                 after(level, target, tOld, spot);
-                SubNet.send(level, TodoNet.SWAP, 0, tOld, spot.subtract(tOld), 0, 0, 0);
+                swapFx(level, tOld, spot);
                 stone.placeAt(tOld);
                 tAt[0] = spot;
+                cena(level, caster, TodoNet.SHIFT_Z, 0, DbCommon.hands(caster), fwd, target.getId(), 0);
                 NrCommon.teleport(target, spot, NrCommon.yawTo(spot, at[0]));
                 Freeze.hold(target, punchAt - swapAt + stop + 2, x -> tAt[0]);
                 lost(target);
@@ -741,6 +779,7 @@ public final class Todo {
                 Stun.apply(target, 25);
                 // the preview: hs 0.15, hitFx big, shake 1.4, the manga frame and the speed lines
                 hit(level, c, true, 1.4f, 1);
+                cena(level, caster, TodoNet.SHIFT_Z, 1, c, fwd, 0, 0);
                 hitstop(caster, stop);
                 hitstop(target, stop);
                 MoveSound.loose(level, c, ModSounds.TODO_SOCO);
@@ -799,6 +838,7 @@ public final class Todo {
                 SubCommon.cutPose(caster, "todo.");
                 FLASH.remove(caster.getUUID());
                 Freeze.free(caster);
+                cut(level, caster, TodoNet.V);
                 return true;
             }
             if (age == toss) {
@@ -810,6 +850,7 @@ public final class Todo {
                 stone.launch(new Vec3(off.x / flight, vy, off.z / flight), false);
                 // the preview: shake 0.4, a dust shock 0.3
                 shock(level, stone.position(), 0.3f, DUST, 0.4f);
+                cena(level, caster, TodoNet.V, 0, stone.position(), Vec3.ZERO, stone.getId(), 0);
                 return false;
             }
             if (age < toss + 2 || flash.swapped) {
@@ -819,6 +860,7 @@ public final class Todo {
                 // Too late: it smashes and the ult ends with no Black Flash.
                 FLASH.remove(caster.getUUID());
                 stone.crumble();
+                cena(level, caster, TodoNet.V, 5, stone.position(), Vec3.ZERO, 0, 0);
                 SubCommon.warn(caster, "todo.bf_perdeu");
                 return true;
             }
@@ -878,9 +920,10 @@ public final class Todo {
         Vec3[] tVel = {new Vec3(0, stone.getDeltaMovement().y, 0)};
         Vec3[] tAt = {overHead(level, caster, t, b.y - 1)};
         after(level, t, a, tAt[0]);
-        SubNet.send(level, TodoNet.SWAP, 0, a, b.subtract(a), 0, 0, 0);
+        swapFx(level, a, b);
         stone.placeAt(a);
         NrCommon.teleport(t, tAt[0], t.getYRot());
+        cena(level, caster, TodoNet.V, 1, tAt[0], Vec3.ZERO, t.getId(), 0);
         hitstop(caster, 1);
         hitstop(t, 1);
         int maxFall = 70;
@@ -905,6 +948,7 @@ public final class Todo {
                 Freeze.free(caster);
                 SubNet.send(level, TodoNet.SQUASH, t.getId(), t.position(), Vec3.ZERO, 0, 0, 0);
                 t.fallDistance = 0;
+                cut(level, caster, TodoNet.V);
                 return true;
             }
             t.fallDistance = 0;
@@ -923,6 +967,7 @@ public final class Todo {
                     cVel[0] = new Vec3(Mth.clamp(to.x * 0.25, -0.2, 0.2), 0.55, Mth.clamp(to.z * 0.25, -0.2, 0.2));
                     SubCommon.pose(caster, "todo.gancho");
                     MoveSound.own(level, cAt[0], ModSounds.TODO_BF_PULA);
+                    cena(level, caster, TodoNet.V, 2, cAt[0], Vec3.ZERO, 0, 0);
                     phase[0] = 1;
                     mark[0] = age;
                 }
@@ -949,6 +994,7 @@ public final class Todo {
                 phase[0] = 2;
                 mark[0] = age;
                 SubNet.send(level, Jj2Net.TODO_GRAY, caster.getId(), hitP[0], new Vec3(0, 1, 0), slow, 0, 0);
+                cena(level, caster, TodoNet.V, 3, hitP[0], Vec3.ZERO, slow, 0);
                 SubNet.send(level, TodoNet.SQUASH, t.getId(), hitP[0], Vec3.ZERO, slow, 0, 0);
                 hitstop(caster, slow);
                 hitstop(t, slow);
@@ -980,7 +1026,8 @@ public final class Todo {
                 Vec3 g = SubCommon.ground(level, cAt[0]);
                 shock(level, g, 1.2f, RED, 0);
                 JjCommon.crater(level, g, 4.6, 2.6, 24);
-                Smoke.groundWave(level, g, Smoke.groundColor(level, g), 0.6);
+                dust(level, TodoNet.WAVE, g, Vec3.ZERO, Smoke.groundColor(level, g), 0.6);
+                cena(level, caster, TodoNet.V, 4, hitP[0], g.subtract(hitP[0]), 0, 0);
                 hitstop(caster, stop);
                 hitstop(t, stop);
                 MoveSound.loose(level, hitP[0], ModSounds.TODO_BF_SOLTA);
@@ -1056,6 +1103,7 @@ public final class Todo {
             if (guard.broken() || !t.isAlive() || age > max) {
                 MoveSound.release(level, voice[0]);
                 Freeze.free(caster);
+                cut(level, caster, TodoNet.B);
                 return true;
             }
             if (age < kick) {
@@ -1070,6 +1118,7 @@ public final class Todo {
                 sAt[0] = stone.center();
                 // the preview: hs 0.07, shake 0.6, a dust shock 0.35
                 shock(level, stone.position(), 0.35f, DUST, 0.6f);
+                cena(level, caster, TodoNet.B, 0, stone.center(), dir, stone.getId(), t.getId());
                 hitstop(caster, 1);
                 MoveSound.loose(level, stone.position(), ModSounds.TODO_BB_CHUTA);
                 voice[0] = MoveSound.flying(level, stone.position().add(dir.scale(8)), ModSounds.TODO_BB_VOO, 1);
@@ -1078,11 +1127,12 @@ public final class Todo {
             if (swapAt[0] < 0) {
                 if (!stone.isAlive()) {
                     MoveSound.release(level, voice[0]);
+                    cut(level, caster, TodoNet.B);
                     return true;
                 }
                 // its trail while it flies, so it reads from far (Stark 29/11)
                 Vec3 sNow = stone.center();
-                Smoke.bulletTrail(level, sAt[0], sNow, dust, Math.max(0.8, stone.size()));
+                dust(level, TodoNet.TRAIL, sAt[0], sNow.subtract(sAt[0]), dust, Math.max(0.8, stone.size()));
                 sAt[0] = sNow;
                 double d = sNow.distanceTo(Combat.center(t));
                 boolean stopped = stone.resting() || stone.horizontalCollision || stone.position().distanceTo(kickedFrom) > 32;
@@ -1095,7 +1145,7 @@ public final class Todo {
                 Vec3 b = stone.position();
                 cVel[0] = stopped ? Combat.center(t).subtract(b).normalize().scale(speed) : stone.getDeltaMovement();
                 after(level, caster, a, b);
-                SubNet.send(level, TodoNet.SWAP, 0, a, b.subtract(a), 0, 0, 0);
+                swapFx(level, a, b);
                 stone.placeAt(a.add(0, 0.6, 0));
                 cAt[0] = b;
                 NrCommon.teleport(caster, b, NrCommon.yawTo(b, t.position()));
@@ -1103,6 +1153,7 @@ public final class Todo {
                 SubCommon.busy(caster, 26 + stop);
                 hitstop(caster, 1);
                 swapAt[0] = age;
+                cena(level, caster, TodoNet.B, 1, b, cVel[0].normalize(), t.getId(), 0);
                 return false;
             }
             // Flying on with the kick, a little drawn to the target; the punch on arrival.
@@ -1116,7 +1167,7 @@ public final class Todo {
             cAt[0] = next.y < floor.y ? new Vec3(next.x, floor.y, next.z) : next;
             // he flies on with the stone's trail
             double mid = caster.getBbHeight() * 0.5;
-            Smoke.bulletTrail(level, was.add(0, mid, 0), cAt[0].add(0, mid, 0), dust, 1.0);
+            dust(level, TodoNet.TRAIL, was.add(0, mid, 0), cAt[0].subtract(was), dust, 1.0);
             if (age - swapAt[0] == 2) {
                 SubCommon.pose(caster, "todo.voador");
             }
@@ -1125,6 +1176,7 @@ public final class Todo {
                 return false;
             }
             if (to.length() > reach + 1.2) {
+                cut(level, caster, TodoNet.B);
                 MoveSound.release(level, voice[0]);
                 SubCommon.cutPose(caster, "todo.");
                 Freeze.free(caster);
@@ -1143,7 +1195,8 @@ public final class Todo {
             Freeze.hold(t, stop + 2, x -> tAt[0]);
             // the preview: hs 0.15, hitFx big, shake 1.4, the manga frame and the speed lines; the dust under the target
             hit(level, c, true, 1.4f, 1);
-            Smoke.kick(level, t.position(), dir, Smoke.groundColor(level, t.position()), 1.2, 1.0, 1.2, 12);
+            dust(level, TodoNet.KICK, t.position(), dir, Smoke.groundColor(level, t.position()), 1.2);
+            cena(level, caster, TodoNet.B, 2, c, dir, t.getId(), 0);
             hitstop(caster, stop);
             hitstop(t, stop);
             MoveSound.release(level, voice[0]);
@@ -1162,10 +1215,12 @@ public final class Todo {
 
     private static boolean fakeClap(LivingEntity caster, ServerLevel level) {
         clap(caster, level, false, true);
+        cena(level, caster, TodoNet.C, 0, DbCommon.hands(caster), caster.getLookAngle(), 0, 0);
         SubCommon.busy(caster, 6);
         int fooled = 0;
         for (LivingEntity e : Combat.inRadius(level, caster.position(), 10, caster)) {
             SubCommon.setState(e, JjCommon.OPEN, 60);
+            cena(level, caster, TodoNet.C, 1, e.position(), Vec3.ZERO, e.getId(), 0);
             if (e instanceof Mob) {
                 int hold = JjCommon.control(caster, e, 20);
                 Freeze.hold(e, hold);
@@ -1205,12 +1260,14 @@ public final class Todo {
         Freeze.holdLookFree(caster, windup);
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, windup + 30, 3, false, false));
         MoveSound.own(level, caster.position(), ModSounds.TODO_BFG_CARGA);
+        cena(level, caster, TodoNet.SHIFT_V, 0, caster.position(), dir[0], 0, 0);
         Tasks.add(age -> {
             if (guard.broken()) {
                 MoveSound.release(level, voice[0]);
                 SubCommon.cutPose(caster, "todo.");
                 SubNet.send(level, SubNet.TODO_FLAME, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
                 unmark(level, locked[0]);
+                cut(level, caster, TodoNet.SHIFT_V);
                 return true;
             }
             if (age < windup) {
@@ -1223,7 +1280,8 @@ public final class Todo {
                     SubCommon.pose(caster, "todo.rush");
                     voice[0] = MoveSound.held(level, caster.position().add(dir[0].scale(12)), ModSounds.TODO_BFG_CORRE, 1);
                     // the push off: dust kicked back, the speed lines and a shake (no flash, no ring)
-                    Smoke.kick(level, caster.position(), dir[0].scale(-1), Smoke.groundColor(level, caster.position()), 1.4, 1.2, 1.5, 16);
+                    dust(level, TodoNet.KICK, caster.position(), dir[0].scale(-1), Smoke.groundColor(level, caster.position()), 1.4);
+                    cena(level, caster, TodoNet.SHIFT_V, 1, caster.position(), dir[0], 0, 0);
                     hit(level, Combat.center(caster), false, 0.4f, 1 | 8 | 16);
                 }
                 // Steered by the aim, a little up or down too.
@@ -1243,6 +1301,7 @@ public final class Todo {
                     if (aim != locked[0]) {
                         unmark(level, locked[0]);
                         locked[0] = aim;
+                        cena(level, caster, TodoNet.SHIFT_V, 2, caster.position(), dir[0], aim == null ? -1 : aim.getId(), 0);
                     }
                 }
                 if (locked[0] != null && locked[0].isAlive()) {
@@ -1261,6 +1320,7 @@ public final class Todo {
                         MoveSound.release(level, voice[0]);
                         unmark(level, locked[0]);
                         SubCommon.cutPose(caster, "todo.");
+                        cena(level, caster, TodoNet.SHIFT_V, 5, caster.position(), dir[0], 0, 0);
                         SubCommon.warn(caster, "todo.dash_miss");
                         return true;
                     }
@@ -1284,7 +1344,9 @@ public final class Todo {
                 Itadori.sendFlash(level, new ModPayloads.BlackFlash(21, caster.getId(), contact[0], dir[0], 1f, fit));
                 // the preview: hs 0.38, a red shock 1.1, shake 1.6, the speed lines
                 shock(level, contact[0], 1.1f, RED, 1.6f);
-                DbCommon.screen(level, contact[0], 61);
+                Vec3 at = contact[0];
+                GokuNet.velho(() -> DbCommon.screen(level, at, 61));
+                cena(level, caster, TodoNet.SHIFT_V, 3, at, dir[0], t.getId(), fit);
                 hitstop(caster, 8);
                 hitstop(t, 8);
                 Defense.breakGuard(t, caster);
@@ -1306,6 +1368,7 @@ public final class Todo {
                 Freeze.free(caster);
                 SubNet.send(level, SubNet.TODO_FLAME, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
                 if (!t.isAlive()) {
+                    cut(level, caster, TodoNet.SHIFT_V);
                     return true;
                 }
                 Itadori.sendFlash(level, new ModPayloads.BlackFlash(22, caster.getId(), contact[0], dir[0], 1f, 0));
@@ -1314,6 +1377,7 @@ public final class Todo {
                 t.setDeltaMovement(dir[0].scale(2.6).add(0, 0.6, 0));
                 t.hurtMarked = true;
                 JjCommon.crater(level, SubCommon.ground(level, contact[0]), 4.2, 2.4, 34);
+                cena(level, caster, TodoNet.SHIFT_V, 4, contact[0], dir[0], 0, 0);
                 MoveSound.loose(level, contact[0], ModSounds.TODO_BFG_SOLTA);
                 return true;
             }
