@@ -10,7 +10,7 @@ A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/main/res
 MADEIRAS = {'cadeira_de_carvalho': ('stripped_oak_log', 'oak_planks'), 'cadeira_de_cerejeira': ('stripped_cherry_log', 'cherry_planks'), 'cadeira_de_metal': ('polished_blackstone', 'purple_concrete')}
 # (from, to, texture), the sitter looking north: four legs, the seat, the two posts and the two rails of the back
 PARTES = [((3, 0, 3), (5, 7, 5), 'perna'), ((11, 0, 3), (13, 7, 5), 'perna'), ((3, 0, 12), (5, 21, 14), 'perna'), ((11, 0, 12), (13, 21, 14), 'perna'),
-          ((2.5, 7, 2.5), (13.5, 9, 14), 'tabua'), ((5, 16, 12.5), (11, 20, 13.5), 'tabua'), ((5, 11, 12.5), (11, 14, 13.5), 'tabua')]
+          ((2.5, 7, 2.5), (13.5, 9, 13.5), 'tabua'), ((5, 16, 12.5), (11, 20, 13.5), 'tabua'), ((5, 11, 12.5), (11, 14, 13.5), 'tabua')]
 
 
 def modelo(perna, tabua):
