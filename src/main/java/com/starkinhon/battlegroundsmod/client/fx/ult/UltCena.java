@@ -2595,7 +2595,7 @@ public final class UltCena {
             return;
         }
         int w = telaW / p, h = telaH / p;
-        boolean deixa = mistura && DEIXAM.contains(shader) && LuaPele.active();
+        boolean deixa = mistura() && DEIXAM.contains(shader) && LuaPele.active();
         Map<Integer, TextureTarget> onde2 = deixa ? FUNDAS : FUMACAS;
         TextureTarget fumaca = UltGl.fit(onde2.get(p), w, h, deixa);
         onde2.put(p, fumaca);
@@ -2634,6 +2634,10 @@ public final class UltCena {
         UltGl.screen("nevoa", new Vals(), new Vals().set("uDono", quem(dono)), false, true, org.lwjgl.opengl.GL11.GL_LEQUAL);
     }
 
+    static boolean mistura() {
+        return mistura && FxConfig.attackBlend();
+    }
+
     // Whose it is, as a number a half float holds exactly.
     static float quem(int dono) {
         return dono < 0 ? 2047 : dono % 2000;
@@ -2642,7 +2646,7 @@ public final class UltCena {
     // For pieces about to be drawn: is there smoke for them to sink into this frame? Leaves in c what they ask (UltGl.NEVOA).
     static boolean nevoa(Vals c, boolean copia) {
         c.set("uNev", 0, 0, 1, 0);
-        if (!temNevoa || coberto || !mistura) {
+        if (!temNevoa || coberto || !mistura()) {
             return false;
         }
         c.set("uNev", 1, 0, 1, 0);
