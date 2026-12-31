@@ -383,7 +383,10 @@ public final class AirCombat {
             send();
             return;
         }
-        boolean up = airborne(target);
+        // The air combat turned off in this world (BossFlightLock.AIR_COMBAT_OFF): the target counts as on the ground, so
+        // it never takes off, and whoever was already up dives down like when the target lands. Not in the introduction.
+        boolean grounded = BossFlightLock.airCombatOff(level) && !boss.introHold && boss.introMoves == null;
+        boolean up = !grounded && airborne(target);
         airT = up ? airT + DT : 0;
         gndT = !up ? gndT + DT : 0;
         t += DT;
@@ -398,7 +401,7 @@ public final class AirCombat {
         // Its own techniques only between its moves: a technique fired mid-run wiped the run (and the CHOQUE that
         // answers the player's dash), so the punch exchange in the sky almost never happened (Stark 2026-12-02).
         boolean free = act == Act.NONE && knocked <= 0 && !AirFight.exchanging(boss);
-        if (!falling && (held() || st == St.AR && free && kit(target))) {
+        if (!falling && (held() || st == St.AR && free && !grounded && kit(target))) {
             hoverCasting(target);
             send();
             return;

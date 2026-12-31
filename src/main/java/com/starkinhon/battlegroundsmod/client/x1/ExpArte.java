@@ -495,9 +495,9 @@ public final class ExpArte {
             }
         }
         // you
-        boolean so = SO.contains(k), clash = k.equals("rule_clash"), tele = k.equals("teleport");
+        boolean so = SO.contains(k), clash = k.equals("rule_clash"), tele = k.equals("teleport"), aereo = k.equals("rule_aircombat");
         X1Arte.Ficha koku = k.equals("kanji") || k.equals("rule_kokushibo") ? X1Arte.ficha(X1Arte.indice("kokushibo")) : null;
-        float at = so || tele ? -1 : q, y = 0, x = mx, al = 1;
+        float at = so || tele || aereo ? -1 : q, y = 0, x = mx, al = 1;
         Poses.P P = Poses.GUARDA.respira(sen(pt / 300) * .6f), G = P;
         if (at >= 0) {
             P = at < A ? Poses.mistura(P, PUXA, vai((at - 250) / 380)) : at < B + 500 ? Poses.mistura(PUXA, SOCO, passa((at - A) / 110, 2)) : Poses.mistura(SOCO, G, vai((at - B - 500) / 350));
@@ -509,6 +509,12 @@ public final class ExpArte {
             } else {
                 y = -Math.abs(sen(pt / 420)) * 14 * zo;
             }
+        }
+        // the air combat: both up there, or (turned off) coming down to fight on the ground
+        float desce = aereo ? on(k) ? vai(q / 800) : 0 : 1;
+        if (aereo) {
+            P = Poses.mistura(VOA, P, desce);
+            y = (-34 + sen(pt / 420) * 5) * zo * (1 - desce);
         }
         if (k.equals("reverse") && on("reverse")) {
             P = CURA;
@@ -533,6 +539,10 @@ public final class ExpArte {
         // the training dummy
         float ix = ex0, iy = 0, br = 0;
         Poses.P IP = Poses.mistura(Poses.GUARDA, PUXA, .04f + .03f * sen(pt / 340));
+        if (aereo) {
+            IP = Poses.mistura(VOA, IP, desce);
+            iy = (-34 + sen(pt / 420 + 2) * 5) * zo * (1 - desce);
+        }
         boolean acerto = at >= 0 && !clash && !k.equals("rule_bots");
         if (acerto && d > 0) {
             IP = Poses.mistura(LEVA, Poses.GUARDA, vai((d - 900) / 500));
@@ -840,6 +850,12 @@ public final class ExpArte {
                 for (int i = 0; i < 10 && on(k); i++) {
                     float v = (pt / 700 + i / 10f) % 1;
                     p.caixa(BRANCO, mx - 18 + hash(i, 63) * 36, CH + y - 4 + v * 36, 2, 6 * (1 - v), .8f * (1 - v));
+                }
+            }
+            case "rule_aircombat" -> {
+                for (int i = 0; i < 20 && !on(k); i++) {
+                    float v = (pt / 700 + i / 20f) % 1, x = i % 2 == 0 ? mx : X(232);
+                    p.caixa(BRANCO, x - 18 + hash(i, 63) * 36, CH - 38 + v * 36, 2, 6 * (1 - v), .8f * (1 - v));
                 }
             }
             case "rule_tier0" -> {

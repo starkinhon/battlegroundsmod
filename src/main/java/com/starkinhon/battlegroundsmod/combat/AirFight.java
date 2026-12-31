@@ -125,7 +125,9 @@ public final class AirFight {
     public static LivingEntity target(LivingEntity entity) {
         if (entity instanceof ServerPlayer player) {
             Integer id = LOCK.get(player.getUUID());
-            if (id == null || !Flight.flying(player) || !CombatMode.in(player)) {
+            if (id == null || !Flight.flying(player) || !CombatMode.in(player)
+                    || com.starkinhon.battlegroundsmod.boss.BossFlightLock.airCombatOff(player.level())
+                    && !com.starkinhon.battlegroundsmod.intro.Intro.active(player)) {
                 return null;
             }
             if (player.level().getEntity(id) instanceof LivingEntity t && Combat.isTarget(t, player)
