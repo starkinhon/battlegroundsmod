@@ -23,6 +23,8 @@ public final class GokuNet {
     // The new look of his moves (client/fx/ult/AtoGoku, forja/goku-remake): id = who, a = move + 100 * moment, pos, dir, b and c as
     // each move says. Moment 0 starts it.
     public static final int CENA = 682;
+    // Moves 100 to 199 (there was no room left under 100): the same, a = move - 100 + 100 * moment. 100 to 104 Miwa, jj/MiwaNet.
+    public static final int CENA2 = 683;
     public static final int KAME = 0, KAME_KAIO = 1, TELE = 2, RUSH = 3, KAIO = 4, MINI = 5;
     // Kuririn's moves go the same way (client/fx/ult/AtoKuririn, forja/kuririn-remake).
     public static final int KIENZAN = 30, GUIADO = 31, TAIYOKEN = 32, KAKUSAN = 33;
@@ -32,7 +34,7 @@ public final class GokuNet {
     public static final int SUIKEN = 20, PALMA = 21, FORCA = 22, KAME_MAX = 23, CHOQUE = 24, MAFUBA = 25;
     // Piccolo's go the same way (client/fx/ult/AtoPiccolo, forja/piccolo-remake).
     public static final int MASENKO = 40, BRACO = 41, HELLZONE = 42, MAKANKO = 43;
-    // (50 to 55 Vegeta, VegetaNet; 60 to 68 Naruto, nr/NarutoNet; 70 to 74 Sasuke, nr/SasukeNet.)
+    // (50 to 55 Vegeta, VegetaNet; 60 to 68 Naruto, nr/NarutoNet; 70 to 74 Sasuke, nr/SasukeNet; 44 to 49 and 56 Itadori, jj/ItadoriNet.)
     // Kakashi's, 80 to 89, are in sub/nr/KakashiNet (client/fx/ult/AtoKakashi, forja/kakashi-remake).
     // The moment that says the move was cut short.
     public static final int CORTOU = 9;
@@ -54,6 +56,6 @@ public final class GokuNet {
     }
 
     public static void cena(ServerLevel level, LivingEntity dono, int golpe, int momento, Vec3 pos, Vec3 dir, float b, float c) {
-        SubNet.send(level, CENA, dono.getId(), pos, dir, golpe + 100 * momento, b, c);
+        SubNet.send(level, golpe < 100 ? CENA : CENA2, dono.getId(), pos, dir, golpe % 100 + 100 * momento, b, c);
     }
 }

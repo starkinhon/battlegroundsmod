@@ -125,7 +125,7 @@ public final class Byakuya {
         SubCommon.pose(caster, "byakuya.senbonzakura");
         MoveSound.own(level, caster.position(), ModSounds.BYAKUYA_SENBON_SOLTA);
         int river = MoveSound.held(level, caster.position(), ModSounds.BYAKUYA_SENBON_RIO, 1);
-        SubNet.send(level, SubNet.BL_SENBON, caster.getId(), hand(caster), Vec3.ZERO, 0, 0, 0);
+        SubNet.send(level, SubNet.BL_SENBON, caster.getId(), hand(caster), Vec3.ZERO, 0, big ? 1 : 0, 0);
         int[] back = {-1};
         Map<Integer, Integer> lastHit = new HashMap<>();
         int[] chase = {-1};
@@ -193,7 +193,7 @@ public final class Byakuya {
                     for (LivingEntity t : Combat.inRadius(level, Combat.center(tgt), 1.6, caster)) {
                         t.invulnerableTime = 0;
                         Combat.hurt(caster, t, damage * 0.5f);
-                        SubNet.send(level, SubNet.BL_CUT, 0, Combat.center(t), Vec3.ZERO, 0, 0, 0);
+                        SubNet.send(level, SubNet.BL_CUT, caster.getId(), Combat.center(t), Vec3.ZERO, 0, 0, 0);
                         if (MoveSound.paced(level, caster, "byakuya_corta", 3)) {
                             MoveSound.loose(level, Combat.center(t), ModSounds.BYAKUYA_SENBON_CORTA, 0.7f, MoveSound.vary());
                         }
@@ -221,7 +221,7 @@ public final class Byakuya {
                     t.invulnerableTime = 0;
                     Combat.hurt(caster, t, damage * 0.5f);
                     t.setDeltaMovement(t.getDeltaMovement().add(aim.scale(0.03)));
-                    SubNet.send(level, SubNet.BL_CUT, 0, c, Vec3.ZERO, 0, 0, 0);
+                    SubNet.send(level, SubNet.BL_CUT, caster.getId(), c, Vec3.ZERO, 0, 0, 0);
                     if (MoveSound.paced(level, caster, "byakuya_corta", 3)) {
                         MoveSound.loose(level, c, ModSounds.BYAKUYA_SENBON_CORTA, 0.7f, MoveSound.vary());
                     }
@@ -248,12 +248,12 @@ public final class Byakuya {
         Vec3 spot = target.position();
         SubCommon.pose(caster, "byakuya.gokei");
         int closing = MoveSound.held(level, center, ModSounds.BYAKUYA_GOKEI_FECHA, 1);
-        SubNet.send(level, SubNet.BL_GOKEI, id, center, Vec3.ZERO, 0, 0, 0);
+        SubNet.send(level, SubNet.BL_GOKEI, id, center, Vec3.ZERO, caster.getId(), 0, 0);
         Tasks.add(age -> {
             if (guard.broken()) {
                 MoveSound.release(level, closing);
                 SubCommon.cutPose(caster, "byakuya.gokei");
-                SubNet.send(level, SubNet.BL_GOKEI, id, center, Vec3.ZERO, 0, 0, 1);
+                SubNet.send(level, SubNet.BL_GOKEI, id, center, Vec3.ZERO, caster.getId(), 1, 1);
                 return true;
             }
             SubCommon.busy(caster, 2);
@@ -269,7 +269,7 @@ public final class Byakuya {
                 return false;
             }
             SubCommon.letGo(caster, "byakuya.gokei");
-            SubNet.send(level, SubNet.BL_GOKEI, id, center, Vec3.ZERO, 0, 0, 1);
+            SubNet.send(level, SubNet.BL_GOKEI, id, center, Vec3.ZERO, caster.getId(), 0, 1);
             // the crush lands 0.16 s after letting go: 40% to 100% of the damage as it closed
             float damage = (8 + 14 * closed) * (big ? 1.35f : 1);
             Tasks.later(3, () -> {
@@ -370,7 +370,7 @@ public final class Byakuya {
         Vec3 at = target != null ? Combat.center(target) : Combat.raycastPoint(caster, 30);
         SubCommon.pose(caster, "byakuya.byakurai");
         SubCommon.busy(caster, 8);
-        SubNet.send(level, SubNet.BL_BYAKURAI, caster.getId(), at, Vec3.ZERO, 0, 0, 0);
+        SubNet.send(level, SubNet.BL_BYAKURAI, caster.getId(), at, Vec3.ZERO, target == null ? 0 : target.getId(), 0, 0);
         // (the bolt leaving at 4 is in it)
         MoveSound.own(level, caster.position(), ModSounds.BYAKUYA_BYAKURAI);
         // the bolt leaves his finger at 0.15 s and is there in 0.04 s
@@ -448,7 +448,7 @@ public final class Byakuya {
                     lastHit.put(t.getId(), age);
                     t.invulnerableTime = 0;
                     Combat.hurt(caster, t, 1.5f);
-                    SubNet.send(level, SubNet.BL_CUT, 0, Combat.center(t), Vec3.ZERO, 0, 0, 0);
+                    SubNet.send(level, SubNet.BL_CUT, caster.getId(), Combat.center(t), Vec3.ZERO, 0, 0, 0);
                     if (MoveSound.paced(level, caster, "byakuya_corta", 3)) {
                         MoveSound.loose(level, Combat.center(t), ModSounds.BYAKUYA_SENBON_CORTA, 0.6f, MoveSound.vary());
                     }
@@ -525,6 +525,7 @@ public final class Byakuya {
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "byakuya.hakuteiken");
+                SubNet.send(level, SubNet.BL_HAKUTEI, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
                 return true;
             }
             // the page: he rises 1.6 (0.4 s to 0.9 s), flies to the target (to 1.15 s), cuts, comes down
