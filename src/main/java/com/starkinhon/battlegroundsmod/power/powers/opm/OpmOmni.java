@@ -69,7 +69,8 @@ public final class OpmOmni {
         Vec3 dir = SubCommon.flat(want.position().subtract(home));
         Freeze.face(caster, (float) (Math.atan2(-dir.x, dir.z) * 180 / Math.PI), caster.getXRot());
         // the slam lands a few blocks ahead of him, between him and the target
-        double ahead = Math.min(3.3, Math.max(1.5, SubCommon.flat(want.position().subtract(home)).length() * 0.5));
+        // (not SubCommon.flat: that one is always 1 long, and the slam always landed at his feet)
+        double ahead = Math.min(3.3, Math.max(1.5, want.position().subtract(home).horizontalDistance() * 0.5));
         Vec3 slam = SubCommon.ground(level, home.add(dir.scale(ahead)));
         boolean breaks = BlockRules.canBreak(level);
         SubNet.send(level, SubNet.OPM_OMNI, caster.getId(), slam, dir, seed, -1, 0);
