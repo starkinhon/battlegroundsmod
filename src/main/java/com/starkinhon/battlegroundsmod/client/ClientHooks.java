@@ -504,6 +504,10 @@ public final class ClientHooks {
             // and Sasuke's these
             return;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.InumakiNet.daCena(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.inumaki(kind, id, a)) {
+            // and Inumaki's these
+            return;
+        }
         com.starkinhon.battlegroundsmod.client.fx.SubFx.receive(kind, id, pos, dir, a, b, c);
     }
 

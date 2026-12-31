@@ -32,7 +32,9 @@ public final class GokuNet {
     public static final int SUIKEN = 20, PALMA = 21, FORCA = 22, KAME_MAX = 23, CHOQUE = 24, MAFUBA = 25;
     // Piccolo's go the same way (client/fx/ult/AtoPiccolo, forja/piccolo-remake).
     public static final int MASENKO = 40, BRACO = 41, HELLZONE = 42, MAKANKO = 43;
-    // (50 to 55 Vegeta, VegetaNet; 60 to 68 Naruto, nr/NarutoNet; 70 to 74 Sasuke, nr/SasukeNet.)
+    // The same for moves from 100 to 199 (a = move - 100 + 100 * moment): the numbers under 100 ran out.
+    public static final int CENA2 = 683;
+    // (50 to 55 Vegeta, VegetaNet; 60 to 68 Naruto, nr/NarutoNet; 70 to 74 Sasuke, nr/SasukeNet; 120 to 125 Inumaki, jj/InumakiNet.)
     // The moment that says the move was cut short.
     public static final int CORTOU = 9;
     // What goes in the id of the effects the new look takes the place of (as FzNet.SELO): with it off they are drawn as before.
@@ -53,6 +55,6 @@ public final class GokuNet {
     }
 
     public static void cena(ServerLevel level, LivingEntity dono, int golpe, int momento, Vec3 pos, Vec3 dir, float b, float c) {
-        SubNet.send(level, CENA, dono.getId(), pos, dir, golpe + 100 * momento, b, c);
+        SubNet.send(level, golpe >= 100 ? CENA2 : CENA, dono.getId(), pos, dir, golpe % 100 + 100 * momento, b, c);
     }
 }
