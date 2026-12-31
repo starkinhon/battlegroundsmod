@@ -504,6 +504,10 @@ public final class ClientHooks {
             // and Sasuke's these
             return;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.MiwaNet.antigo(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza()) {
+            // Miwa's old ones: her new look has its own
+            return;
+        }
         com.starkinhon.battlegroundsmod.client.fx.SubFx.receive(kind, id, pos, dir, a, b, c);
     }
 

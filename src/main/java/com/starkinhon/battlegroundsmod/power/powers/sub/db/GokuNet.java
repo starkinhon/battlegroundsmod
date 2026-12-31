@@ -23,6 +23,8 @@ public final class GokuNet {
     // The new look of his moves (client/fx/ult/AtoGoku, forja/goku-remake): id = who, a = move + 100 * moment, pos, dir, b and c as
     // each move says. Moment 0 starts it.
     public static final int CENA = 682;
+    // Moves 100 to 199 (there was no room left under 100): the same, a = move - 100 + 100 * moment. 100 to 104 Miwa, jj/MiwaNet.
+    public static final int CENA2 = 683;
     public static final int KAME = 0, KAME_KAIO = 1, TELE = 2, RUSH = 3, KAIO = 4, MINI = 5;
     // Kuririn's moves go the same way (client/fx/ult/AtoKuririn, forja/kuririn-remake).
     public static final int KIENZAN = 30, GUIADO = 31, TAIYOKEN = 32, KAKUSAN = 33;
@@ -53,6 +55,6 @@ public final class GokuNet {
     }
 
     public static void cena(ServerLevel level, LivingEntity dono, int golpe, int momento, Vec3 pos, Vec3 dir, float b, float c) {
-        SubNet.send(level, CENA, dono.getId(), pos, dir, golpe + 100 * momento, b, c);
+        SubNet.send(level, golpe < 100 ? CENA : CENA2, dono.getId(), pos, dir, golpe % 100 + 100 * momento, b, c);
     }
 }
