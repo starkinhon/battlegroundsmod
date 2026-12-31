@@ -325,6 +325,20 @@ public final class DevComandos {
             return 1;
         })));
         root.then(Commands.literal("voo").executes(c -> voo(c.getSource())));
+        // /dev shibuya x y z yaw pitch: contado do meio do cruzamento da cidade mais perto (a altura, da rua), em qualquer seed
+        root.then(Commands.literal("shibuya").then(Commands.argument("onde", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(c -> {
+            var p = c.getSource().getPlayerOrException();
+            int[] o = com.starkinhon.battlegroundsmod.world.ShibuyaCity.origin(p.serverLevel(), p.getBlockX(), p.getBlockZ());
+            String[] v = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "onde").trim().split(" +");
+            if (o == null || v.length != 5) {
+                SoulsDev.log("shibuya: sem cidade perto, ou faltou numero");
+                return 0;
+            }
+            p.teleportTo(p.serverLevel(), o[0] + Double.parseDouble(v[0]), o[1] + Double.parseDouble(v[1]), o[2] + Double.parseDouble(v[2]),
+                    Float.parseFloat(v[3]), Float.parseFloat(v[4]));
+            SoulsDev.log("shibuya: meio em " + o[0] + " " + o[1] + " " + o[2]);
+            return 1;
+        })));
         root.then(Commands.literal("irbioma")
                 .then(Commands.argument("bioma", net.minecraft.commands.arguments.ResourceLocationArgument.id())
                         .executes(c -> irBioma(c.getSource(), net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "bioma"), 0))
