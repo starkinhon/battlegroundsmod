@@ -83,6 +83,8 @@ public final class BloodFx {
     private static final class Drop {
         double x, y, z, xo, yo, zo, vx, vy, vz;
         int size, band, color, age;
+        // the radius in pixels of the puddle it makes where it lands (0 = only its own pixels)
+        float poca;
     }
 
     // A stain pixel: which face (axis 0 x, 1 y, 2 z; sign = the face's normal), the plane and the pixel on it.
@@ -471,12 +473,81 @@ public final class BloodFx {
         }
     }
 
+    // Itadori's splashes (forja/itadori-remake, Stark 2026-12-31: "vc pode bnotar mais sangue respingando"): n drops out of a
+    // point, more to one side, each one with two more behind it, and little puddles where the big ones land. dir: which way; force:
+    // blocks a second; size: how big (.03 to .1); spread: how far apart. They come a few ticks apart when there are many, and have
+    // room of their own over the caps of the common blows.
+    private static final int SPLASH_DROPS = 900;
+    private static final int SPLASH_PER_TICK = 260;
+
+    public static void splash(Vec3 at, Vec3 dir, int n, float force, float size, float spread, int color) {
+        int amount = FxConfig.blood();
+        Minecraft mc = Minecraft.getInstance();
+        if (amount <= 0 || color == 0 || mc.level == null
+                || at.distanceTo(mc.gameRenderer.getMainCamera().getPosition()) > Math.min(MAX_DISTANCE, FxConfig.effectRange())) {
+            return;
+        }
+        int k = Math.max(1, Math.round(n * levelMult(amount) / MORE * (FxConfig.effectQuality() < 2 ? 0.6f : 1)));
+        for (int from = 0, wait = 0; from < k; from += SPLASH_PER_TICK / 3, wait++) {
+            int many = Math.min(k - from, SPLASH_PER_TICK / 3);
+            if (wait == 0) {
+                rows(at, dir, many, force, size, spread, color);
+            } else {
+                LATER.add(new Later(tick + wait, () -> rows(at, dir, many, force, size, spread, color)));
+            }
+        }
+    }
+
+    private static void rows(Vec3 at, Vec3 dir, int n, float force, float size, float spread, int color) {
+        for (int i = 0; i < n; i++) {
+            Vec3 e = around(spread).add(dir).normalize();
+            double f = force * rnd(0.35, 1.25);
+            Vec3 p = at.add(around(0.12)), v = e.scale(f).add(0, 1.5 * R.nextDouble(), 0);
+            float s = size * (0.45f + 1.1f * R.nextFloat() * R.nextFloat());
+            for (int k = 0; k < 3; k++) {
+                if (DROPS.size() >= SPLASH_DROPS) {
+                    return;
+                }
+                float w = s * (1 - 0.12f * k), h = R.nextFloat();
+                Vec3 pk = k == 0 ? p : p.add(rnd(-0.05, 0.05), rnd(-0.05, 0.05), rnd(-0.05, 0.05));
+                Vec3 vk = k == 0 ? v : v.scale(1 - 0.13 * k + rnd(-0.05, 0.05)).add(rnd(-0.35, 0.35), rnd(-0.35, 0.35), rnd(-0.35, 0.35));
+                Drop d = born(pk, vk.scale(1 / 20.0), w < 0.05f ? (h < 0.7f ? 1 : 2) : h < 0.4f ? 1 : h < 0.9f ? 2 : 3, R.nextFloat() < 0.55f ? 0 : 1, color);
+                if (k == 0 && w > 0.05f && R.nextFloat() < 0.6f) {
+                    d.poca = 1.6f + Math.min(w, 0.12f) * 22 * R.nextFloat();
+                }
+            }
+        }
+    }
+
+    private static Vec3 around(double radius) {
+        double a = R.nextDouble() * Math.PI * 2, y = R.nextDouble() * 2 - 1, q = Math.sqrt(1 - y * y);
+        return new Vec3(Math.cos(a) * q, y, Math.sin(a) * q).scale(radius);
+    }
+
+    // A puddle of a few pixels where a drop landed.
+    private static void puddle(ClientLevel level, int axis, int sign, double plane, Vec3 p, float radius, int band, int color) {
+        long a = Mth.floor(coord(axisA(axis), p.x, p.y, p.z) * 16), b = Mth.floor(coord(axisB(axis), p.x, p.y, p.z) * 16);
+        float seed = R.nextFloat() * 100;
+        for (int i = -5; i <= 5; i++) {
+            for (int j = -5; j <= 5; j++) {
+                float d = Mth.sqrt(i * i + j * j) + hash(i + seed, j) * 1.5f + Mth.sin((float) Math.atan2(j, i) * 3 + seed) * 0.7f;
+                if (d < radius) {
+                    paint(level, axis, sign, plane, a + i, b + j, d < radius * 0.45f ? band : band + 1, color, d < radius * 0.25f && R.nextFloat() < 0.4f);
+                }
+            }
+        }
+    }
+
     private static void drop(Vec3 p, Vec3 v, int size, int band, int color) {
         int cap = FxConfig.effectQuality() == 0 ? MAX_DROPS / 2 : MAX_DROPS;
         if (DROPS.size() >= cap || bornThisTick >= MAX_BORN_PER_TICK) {
             return;
         }
         bornThisTick++;
+        born(p, v, size, band, color);
+    }
+
+    private static Drop born(Vec3 p, Vec3 v, int size, int band, int color) {
         Drop d = new Drop();
         d.x = d.xo = p.x;
         d.y = d.yo = p.y;
@@ -488,6 +559,7 @@ public final class BloodFx {
         d.band = band;
         d.color = color;
         DROPS.add(d);
+        return d;
     }
 
     private static void bit(Vec3 p, Vec3 v, int color) {
@@ -790,6 +862,9 @@ public final class BloodFx {
                     if (!hit.water()) {
                         Vec3 at = point(hit.axis(), hit.plane(), coord(axisA(hit.axis()), p.x, p.y, p.z), coord(axisB(hit.axis()), p.x, p.y, p.z));
                         splat(level, hit.axis(), hit.sign(), hit.plane(), at, new Vec3(d.vx, d.vy, d.vz), d.size, d.band, d.color);
+                        if (d.poca > 0) {
+                            puddle(level, hit.axis(), hit.sign(), hit.plane(), at, d.poca, d.band, d.color);
+                        }
                     }
                     dead = true;
                 }

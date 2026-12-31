@@ -56,13 +56,17 @@ public final class NarutoCorpo {
         }
         Quaternionf gira = UltCena.giraNaruto(e, event.getPartialTick());
         Vector3f treme = UltCena.tremeNaruto(e);
-        if (gira == null && treme == null) {
+        float fino = UltCena.apertaGaara(e);
+        if (gira == null && treme == null && fino >= 1) {
             return;
         }
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
         if (treme != null) {
             pose.translate(treme.x, treme.y, treme.z);
+        }
+        if (fino < 1) {
+            pose.scale(fino, 1, fino);
         }
         if (gira != null) {
             float meio = e.getBbHeight() * .5f;

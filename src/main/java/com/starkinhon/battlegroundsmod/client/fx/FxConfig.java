@@ -74,6 +74,10 @@ public final class FxConfig {
     public static final ModConfigSpec.BooleanValue ATTACK_LIGHT = BUILDER
             .comment("Charging attacks light up the place round them (the Kamehameha and the Genki Dama turn it blue). Always off with a shader pack.")
             .define("attackLight", true);
+    // Attacks of two people in the same place sink into each other's smoke (client/fx/ult/UltCena.mistura). Each one's own choice.
+    public static final ModConfigSpec.BooleanValue ATTACK_BLEND = BUILDER
+            .comment("Attacks sink into the smoke and fire of another person's attack instead of showing whole on top of it. Off with a shader pack, on low effects quality or with attackLight off.")
+            .define("attackBlend", true);
     // The light camera of the big ults (client/fx/ult/UltCena): it opens and tilts up while yours is on, and comes back at once
     // when you are hit. Only for whoever used the attack.
     public static final ModConfigSpec.BooleanValue ULT_CAMERA = BUILDER
@@ -289,6 +293,10 @@ public final class FxConfig {
 
     public static boolean attackLight() {
         return on(ATTACK_LIGHT);
+    }
+
+    public static boolean attackBlend() {
+        return on(ATTACK_BLEND);
     }
 
     public static boolean autoNightVision() {

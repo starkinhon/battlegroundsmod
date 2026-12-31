@@ -1,0 +1,293 @@
+espera 40
+/devc fechar
+/devc janela 854 480
+/dev preparar
+/gamemode creative
+/gamerule soulsProgressao false
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+/devc chat off
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 0 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 0 0 0 3 false @s
+/soul escolher moon_demon
+/item replace entity @s weapon.mainhand with soulsbattlegrounds:kokushibo_sword
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc olhar 0 -8
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:bills ^ ^ ^46 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 40
+/dev travar @e[tag=alvo]
+espera 5
+/soul carregar
+/tick rate 20
+espera 3
+/devc mistura desliga
+/devc fps livre
+/devc tecla h 2
+espera 45
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 40
+/dev skill c @e[tag=alvo]
+/devc camera lado 60 14
+espera 86
+/devc tecla v 2
+espera 30
+/devc fps sem0_fogo
+espera 45
+/devc fps sem0_fumaca
+espera 40
+/devc fps sem0_segunda
+espera 70
+/devc fps parar
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 300 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 300 0 0 3 false @s
+/soul escolher moon_demon
+/item replace entity @s weapon.mainhand with soulsbattlegrounds:kokushibo_sword
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc olhar 0 -8
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:bills ^ ^ ^46 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 40
+/dev travar @e[tag=alvo]
+espera 5
+/soul carregar
+/tick rate 20
+espera 3
+/devc mistura liga
+/devc fps livre
+/devc tecla h 2
+espera 45
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 40
+/dev skill c @e[tag=alvo]
+/devc camera lado 60 14
+espera 86
+/devc tecla v 2
+espera 30
+/devc fps com0_fogo
+espera 45
+/devc fps com0_fumaca
+espera 40
+/devc fps com0_segunda
+espera 70
+/devc fps parar
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 600 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 600 0 0 3 false @s
+/soul escolher moon_demon
+/item replace entity @s weapon.mainhand with soulsbattlegrounds:kokushibo_sword
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc olhar 0 -8
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:bills ^ ^ ^46 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 40
+/dev travar @e[tag=alvo]
+espera 5
+/soul carregar
+/tick rate 20
+espera 3
+/devc mistura desliga
+/devc fps livre
+/devc tecla h 2
+espera 45
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 40
+/dev skill c @e[tag=alvo]
+/devc camera lado 60 14
+espera 86
+/devc tecla v 2
+espera 30
+/devc fps sem1_fogo
+espera 45
+/devc fps sem1_fumaca
+espera 40
+/devc fps sem1_segunda
+espera 70
+/devc fps parar
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 900 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 900 0 0 3 false @s
+/soul escolher moon_demon
+/item replace entity @s weapon.mainhand with soulsbattlegrounds:kokushibo_sword
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc olhar 0 -8
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:bills ^ ^ ^46 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 40
+/dev travar @e[tag=alvo]
+espera 5
+/soul carregar
+/tick rate 20
+espera 3
+/devc mistura liga
+/devc fps livre
+/devc tecla h 2
+espera 45
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 40
+/dev skill c @e[tag=alvo]
+/devc camera lado 60 14
+espera 86
+/devc tecla v 2
+espera 30
+/devc fps com1_fogo
+espera 45
+/devc fps com1_fumaca
+espera 40
+/devc fps com1_segunda
+espera 70
+/devc fps parar
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 1200 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 1200 0 0 3 false @s
+/soul escolher moon_demon
+/item replace entity @s weapon.mainhand with soulsbattlegrounds:kokushibo_sword
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc olhar 0 -8
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:bills ^ ^ ^46 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 40
+/dev travar @e[tag=alvo]
+espera 5
+/soul carregar
+/tick rate 20
+espera 3
+/devc mistura desliga
+/devc fps livre
+/devc tecla h 2
+espera 45
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 40
+/dev skill c @e[tag=alvo]
+/devc camera jogador
+espera 86
+/devc tecla v 2
+espera 30
+/devc fps sem2_fogo
+espera 45
+/devc fps sem2_fumaca
+espera 40
+/devc fps sem2_segunda
+espera 70
+/devc fps parar
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 1500 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 1500 0 0 3 false @s
+/soul escolher moon_demon
+/item replace entity @s weapon.mainhand with soulsbattlegrounds:kokushibo_sword
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc olhar 0 -8
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:bills ^ ^ ^46 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 40
+/dev travar @e[tag=alvo]
+espera 5
+/soul carregar
+/tick rate 20
+espera 3
+/devc mistura liga
+/devc fps livre
+/devc tecla h 2
+espera 45
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 40
+/dev skill c @e[tag=alvo]
+/devc camera jogador
+espera 86
+/devc tecla v 2
+espera 30
+/devc fps com2_fogo
+espera 45
+/devc fps com2_fumaca
+espera 40
+/devc fps com2_segunda
+espera 70
+/devc fps parar
+/tick rate 20
+espera 40
+/devc sair

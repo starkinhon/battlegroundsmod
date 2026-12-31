@@ -30,11 +30,14 @@ public final class Olhos {
     // a head, or a body, drawn longer ago than this is not where its owner is now
     private static final long VALE = 120_000_000L;
 
-    private record Cabeca(long em, Matrix4f m, Vec3 cam, Matrix4f mao, Matrix4f peD, Matrix4f peE, boolean olhos) {
+    private record Cabeca(long em, Matrix4f m, Vec3 cam, Matrix4f mao, Matrix4f peD, Matrix4f peE, Matrix4f maoE, boolean olhos, Matrix4f tronco, Matrix4f espada) {
+        Matrix4f qual(int q) {
+            return q == MAO ? mao : q == PE_D ? peD : q == PE_E ? peE : maoE;
+        }
     }
 
     // which limb (membro)
-    static final int MAO = 0, PE_D = 1, PE_E = 2;
+    static final int MAO = 0, PE_D = 1, PE_E = 2, MAO_E = 3;
 
     private static final Map<Integer, Cabeca> CABECAS = new HashMap<>();
     private static final Map<Integer, Long> QUEREM = new HashMap<>();
@@ -57,8 +60,18 @@ public final class Olhos {
         QUEREM.put(id, System.nanoTime());
     }
 
+    private static Matrix4f naMao;
+
+    // Miwa's sword is being drawn in somebody's hand, right before that body comes to corpo.
+    public static void espada(Matrix4f m) {
+        naMao = QUEREM.isEmpty() ? null : new Matrix4f(m);
+    }
+
     // A body is being drawn (AuraEyesLayer), with its model as it is posed.
     public static void corpo(LivingEntity e, PoseStack pose, HumanoidModel<?> modelo) {
+        // (what is in the hand is drawn before this)
+        Matrix4f espada = naMao;
+        naMao = null;
         Long pediu = QUEREM.get(e.getId());
         List<Eco> ecos = ECOS.isEmpty() ? null : ECOS.get(e.getId());
         if (pediu == null && ecos == null || e.isInvisible()) {
@@ -80,7 +93,7 @@ public final class Olhos {
                 CABECAS.remove(e.getId());
                 OLHAM.remove(e.getId());
             } else {
-                CABECAS.put(e.getId(), new Cabeca(System.nanoTime(), m, cam, parte(pose, modelo.rightArm), parte(pose, modelo.rightLeg), parte(pose, modelo.leftLeg), OLHAM.getOrDefault(e.getId(), 0L) > System.nanoTime() - 1_000_000_000L));
+                CABECAS.put(e.getId(), new Cabeca(System.nanoTime(), m, cam, parte(pose, modelo.rightArm), parte(pose, modelo.rightLeg), parte(pose, modelo.leftLeg), parte(pose, modelo.leftArm), OLHAM.getOrDefault(e.getId(), 0L) > System.nanoTime() - 1_000_000_000L, parte(pose, modelo.body), espada));
             }
         }
         if (ecos != null) {
@@ -106,7 +119,25 @@ public final class Olhos {
         if (c == null || System.nanoTime() - c.em() > VALE) {
             return null;
         }
-        return (qual == MAO ? c.mao() : qual == PE_D ? c.peD() : c.peE()).transformPosition(new Vector3f(x / 16, y / 16, z / 16)).add(a.rel(c.cam()));
+        return c.qual(qual).transformPosition(new Vector3f(x / 16, y / 16, z / 16)).add(a.rel(c.cam()));
+    }
+
+    // The whole place of a limb, for what is held in it: blocks of the model, y down. null = it is not being drawn.
+    static Matrix4f membro(UltAto a, int id, int qual) {
+        Cabeca c = CABECAS.get(id);
+        return c == null || System.nanoTime() - c.em() > VALE ? null : new Matrix4f().translation(a.rel(c.cam())).mul(c.qual(qual));
+    }
+
+    // The chest's own frame in this act's place (blocks, from the neck, y down, z to the back), or null when it is not being drawn.
+    static Matrix4f tronco(UltAto a, int id) {
+        Cabeca c = CABECAS.get(id);
+        return c == null || System.nanoTime() - c.em() > VALE ? null : new Matrix4f().translation(a.rel(c.cam())).mul(c.tronco());
+    }
+
+    // The frame of Miwa's sword in this one's hand, or null when there is none to be seen.
+    static Matrix4f espada(UltAto a, int id) {
+        Cabeca c = CABECAS.get(id);
+        return c == null || c.espada() == null || System.nanoTime() - c.em() > VALE ? null : new Matrix4f().translation(a.rel(c.cam())).mul(c.espada());
     }
 
     // Is this one's Mangekyo being drawn? (the glow the aura puts on the eyes would wash it out)
@@ -379,6 +410,7 @@ public final class Olhos {
         QUEREM.clear();
         OLHAM.clear();
         CABECAS.clear();
+        naMao = null;
         ECOS.clear();
     }
 }

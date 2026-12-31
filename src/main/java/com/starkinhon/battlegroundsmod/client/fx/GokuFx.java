@@ -164,6 +164,8 @@ public final class GokuFx {
         long now = ScreenFx.now();
         if (kind == GokuNet.CENA) {
             UltCena.goku(id, (int) a % 100, (int) a / 100, pos, dir, b, c);
+        } else if (kind == GokuNet.CENA2) {
+            UltCena.goku(id, 100 + (int) a % 100, (int) a / 100, pos, dir, b, c);
         } else if (kind == GokuNet.CHARGE) {
             Charge ch = CHARGES.get(id);
             if (ch == null) {

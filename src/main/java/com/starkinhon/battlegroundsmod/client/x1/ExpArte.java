@@ -73,13 +73,13 @@ public final class ExpArte {
     private static final String[] PRONTOS = {"pre_low", "pre_mid", "pre_max"};
     private static final List<Map<String, Integer>> PRE = List.of(
             Map.ofEntries(Map.entry("quality", 0), Map.entry("shake", 1), Map.entry("impact", 1), Map.entry("shaders", 0), Map.entry("realism", 0), Map.entry("debris", 0), Map.entry("aura", 1),
-                    Map.entry("trails", 1), Map.entry("blood", 1), Map.entry("gore", 0), Map.entry("attacklight", 0), Map.entry("ultcamera", 1), Map.entry("nightsight", 1), Map.entry("ambient", 0),
+                    Map.entry("trails", 1), Map.entry("blood", 1), Map.entry("gore", 0), Map.entry("attacklight", 0), Map.entry("attackblend", 0), Map.entry("ultcamera", 1), Map.entry("nightsight", 1), Map.entry("ambient", 0),
                     Map.entry("range", 1), Map.entry("others", 1)),
             Map.ofEntries(Map.entry("quality", 1), Map.entry("shake", 1), Map.entry("impact", 2), Map.entry("shaders", 1), Map.entry("realism", 0), Map.entry("debris", 1), Map.entry("aura", 2),
-                    Map.entry("trails", 1), Map.entry("blood", 2), Map.entry("gore", 0), Map.entry("attacklight", 1), Map.entry("ultcamera", 1), Map.entry("nightsight", 1), Map.entry("ambient", 1),
+                    Map.entry("trails", 1), Map.entry("blood", 2), Map.entry("gore", 0), Map.entry("attacklight", 1), Map.entry("attackblend", 1), Map.entry("ultcamera", 1), Map.entry("nightsight", 1), Map.entry("ambient", 1),
                     Map.entry("range", 2), Map.entry("others", 1)),
             Map.ofEntries(Map.entry("quality", 2), Map.entry("shake", 1), Map.entry("impact", 2), Map.entry("shaders", 1), Map.entry("realism", 1), Map.entry("debris", 1), Map.entry("aura", 2),
-                    Map.entry("trails", 1), Map.entry("blood", 3), Map.entry("gore", 1), Map.entry("attacklight", 1), Map.entry("ultcamera", 1), Map.entry("nightsight", 1), Map.entry("ambient", 1),
+                    Map.entry("trails", 1), Map.entry("blood", 3), Map.entry("gore", 1), Map.entry("attacklight", 1), Map.entry("attackblend", 1), Map.entry("ultcamera", 1), Map.entry("nightsight", 1), Map.entry("ambient", 1),
                     Map.entry("range", 3), Map.entry("others", 0)));
     private static final Poses.P SOCO = Poses.pose("t -8 -34 0, c 4 26 0, bd -1 22 13, be 7 18 2, pd -4.8 .4 4.4, pe 4.8 .4 -4, sobe 0 -1 0"),
             PUXA = Poses.pose("t -4 30 0, c 2 -22 0, bd -9 21 -5, be 4 21 9, pd -4.4 .4 -3.4, pe 4.4 .4 3.4, sobe 0 -1.2 0"),
@@ -268,7 +268,7 @@ public final class ExpArte {
     }
 
     private int linhaH() {
-        return aba == 0 ? cima > 2 ? 15 : 17 : cima > 2 ? 21 : 23;
+        return aba == 0 ? cima > 2 ? 14 : 16 : cima > 2 ? 21 : 23;
     }
 
     public void desenha(GuiGraphics g) {
@@ -605,6 +605,26 @@ public final class ExpArte {
                     for (int r = 0; r < 13; r++) {
                         float rr = (62 - r * 1.6f) * zo;
                         p.caixa(r < 2 ? BRANCO : r < 6 ? R[6] : R[5], mx + 6 + Mth.cos(an) * rr * 1.12f, y1 + Mth.sin(an) * rr, 3, 3, f * (1 - r / 16f) * (.3f + .7f * i / 46));
+                    }
+                }
+            }
+        } else if (k.equals("attackblend")) {
+            // a blade of yours going into the smoke of somebody else's blow: whole on top of it, or lost in it
+            if (!frente) {
+                return;
+            }
+            float cx = X(226), v = lim((q - A) / 520), some = 1 - lim((q - 2000) / 400);
+            for (int i = 0; i < 26; i++) {
+                float an = hash(i, 31) * Mth.TWO_PI, r = (14 + hash(i, 32) * 26) * zo, s = sen(pt / 700 + i) * 2;
+                bola(cx + Mth.cos(an) * r * 1.15f, y1 - 6 + Mth.sin(an) * r + s, (13 + hash(i, 33) * 9) * zo, i % 5 == 0 ? dele[4] : i % 2 == 0 ? 0x5A4E48 : 0x786A60, 1);
+            }
+            if (q > A) {
+                float ox = mix(bx0 - 40 * zo, X(178), sai(v));
+                for (int i = -40; i <= 40; i++) {
+                    float an = i / 40f * 1.25f, gr = 11 * (1 - Math.abs(i) / 41f);
+                    for (int r = 0; r < gr; r += 2) {
+                        float px = ox + Mth.cos(an) * (52 - r) * zo, py = y1 - 6 + Mth.sin(an) * (52 - r) * zo, dentro = lim((52 * zo - (float) Math.hypot(px - cx, py - y1 + 6)) / (16 * zo));
+                        p.caixa(r < 3 ? BRANCO : r < 7 ? R[6] : R[5], px, py, 3, 3, some * (on("attackblend") ? 1 - .87f * dentro : 1));
                     }
                 }
             }
