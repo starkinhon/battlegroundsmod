@@ -1,0 +1,22 @@
+# Modo X1 na estacao de Shibuya (arena fechada) e as ilhas novas no Livro dos Desafios.
+espera 20
+devc janela 1280 720
+effect give @s minecraft:resistance 6000 4 true
+item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
+espera 20
+devc tecla usar 2
+espera 120
+devc print jjkx1/livro
+devc fechar
+espera 20
+soul x1 bot bills goku choso
+espera fase 5 1800
+espera 20
+devc print jjkx1/inicio
+espera 200
+devc print jjkx1/luta_01
+espera 240
+devc print jjkx1/luta_02
+data get entity @s Pos
+espera 20
+sair
