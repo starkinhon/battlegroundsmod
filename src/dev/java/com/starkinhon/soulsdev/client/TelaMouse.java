@@ -58,7 +58,8 @@ final class TelaMouse {
         if (apertar) {
             // como o clique de verdade: os avisos por cima da tela (convite do X1) ouvem o evento antes
             if (!net.neoforged.neoforge.client.ClientHooks.onScreenMouseClickedPre(tela, gx, gy, 0)) {
-                tela.mouseClicked(gx, gy, 0);
+                boolean pegou = tela.mouseClicked(gx, gy, 0);
+                net.neoforged.neoforge.client.ClientHooks.onScreenMouseClickedPost(tela, gx, gy, 0, pegou);
             }
         }
         if (soltar) {

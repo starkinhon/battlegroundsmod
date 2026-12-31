@@ -345,9 +345,12 @@ public final class Titulo implements Renderable {
             a.lutador(s.pele(), s.slim(), s.id(), "", s.r(), 0, l[0] + dx + (1 - ch) * 260, l[1], z, l[3] + Mth.clamp((a.mouseX() - l[0]) / 300, -1, 1) * 10, P, m);
         }
         float w = p.larg(f.nome(), 5, true) + 26;
-        a.placa(474 - w / 2 - 3, 322, w, 19, TINTA);
-        a.placa(474 - w / 2 - 3, 322, w, 2, R[5]);
-        a.esc(f.nome(), 477, 326, PAPEL, 5, 0, 1, true, -1);
+        // their feet are in the ink: nothing shows under the name
+        float y = 322 - a.fora * .5f;
+        p.caixa(TINTA, 300, y + 12, a.x1 - 300, a.y1 - y - 12, 1);
+        a.placa(474 - w / 2 - 3, y, w, 19, TINTA);
+        a.placa(474 - w / 2 - 3, y, w, 2, R[5]);
+        a.esc(f.nome(), 477, y + 4, PAPEL, 5, 0, 1, true, -1);
     }
 
     private void lista() {
@@ -370,7 +373,7 @@ public final class Titulo implements Renderable {
         }
         // the versions, on the ink at the foot
         float y = Math.min(349, 350 - a.fora);
-        p.caixa(TINTA, a.x0, y - 4, a.x1 - a.x0, a.y1 - y + 4, 1);
+        p.caixa(TINTA, a.x0, y - 1, 240 - a.x0, a.y1 - y + 1, 1);
         List<String> v = new ArrayList<>();
         net.neoforged.neoforge.internal.BrandingControl.forEachLine(true, false, (n, s) -> v.add(s));
         a.esc(String.join("/", v), a.x0 + a.lado + 6, y, APAG);

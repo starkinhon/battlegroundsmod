@@ -61,10 +61,10 @@ devc fps ishen
 espera 60
 devc fps parar
 devc segurar
-espera 23
-devc soltar
+espera 32
 devc print ishen/12-pediu
-espera 4
+devc soltar
+espera 6
 devc print ishen/13-pediu
 espera 14
 devc print ishen/14-resposta
