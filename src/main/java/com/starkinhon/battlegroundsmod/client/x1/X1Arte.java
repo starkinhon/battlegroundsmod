@@ -159,6 +159,8 @@ final class X1Arte {
     private Poses poses;
     private Pincel.Alvo corpo, vulto;
     private Pincel.Alvo[] lados = new Pincel.Alvo[2];
+    // the still figures of the crowded walls (Cena.foto)
+    final Map<String, Pincel.Alvo> fotos = new HashMap<>();
     // where the page starts on the window, in units, and the edges of the window seen from the page
     float OX, OY;
     int x0, y0, x1, y1;
@@ -187,6 +189,20 @@ final class X1Arte {
         lado = Math.max(0, Mth.ceil(-OX));
     }
 
+    // The corner of the window, for what stays over the game: never bigger than the size the player picked for the interface.
+    void medeCanto() {
+        com.mojang.blaze3d.platform.Window w = Minecraft.getInstance().getWindow();
+        int s = Math.max(1, Math.min((int) w.getGuiScale(), Math.min(w.getWidth() / 620, w.getHeight() / 336)));
+        if (s != p.S) {
+            solta();
+            p.S = s;
+        }
+        OX = OY = 0;
+        x0 = y0 = fora = lado = 0;
+        x1 = Mth.ceil(w.getWidth() / (float) s);
+        y1 = Mth.ceil(w.getHeight() / (float) s);
+    }
+
     // ms since the last frame
     float anda() {
         long agora = net.minecraft.Util.getMillis();
@@ -197,7 +213,11 @@ final class X1Arte {
         return d;
     }
 
+    // what is being painted on (Cena.item draws the game's items with it)
+    GuiGraphics g;
+
     void comeca(GuiGraphics g) {
+        this.g = g;
         float k = (float) (p.S / Minecraft.getInstance().getWindow().getGuiScale());
         g.pose().pushPose();
         g.pose().scale(k, k, 1);
@@ -237,6 +257,15 @@ final class X1Arte {
             }
         }
         corpo = vulto = lados[0] = lados[1] = null;
+        fotos.values().forEach(Pincel.Alvo::apaga);
+        fotos.clear();
+        Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+    }
+
+    // Frees the still figures of a page that is gone.
+    void largaFotos() {
+        fotos.values().forEach(Pincel.Alvo::apaga);
+        fotos.clear();
         Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
     }
 
@@ -584,18 +613,20 @@ final class X1Arte {
         p.imagem(Poses.lisa("mini"), x - w / 2, y - h / 2, w, h, u, v, u + 1 / 8f, v + 1 / 5f, BRANCO, 1);
     }
 
-    // ---------------------------------------------------------------- the letters drawn by hand (V, S, X, K, O, 1, 2, 3)
+    // ---------------------------------------------------------------- the letters drawn by hand (V, S, X, K, O, 1 to 5)
 
-    private static final Map<Character, float[][]> LETRA = Map.of(
-            'V', pol(0, 0, 17, 0, 25, 34, 33, 0, 50, 0, 34, 58, 17, 58),
-            'S', pol(13, 0, 52, 0, 48, 15, 21, 15, 18, 23, 41, 23, 46, 30, 39, 58, -2, 58, 2, 43, 24, 43, 27, 36, 5, 36, 0, 29, 7, 6),
-            'X', pol(0, 0, 17, 0, 25, 17, 33, 0, 50, 0, 35, 28, 50, 58, 33, 58, 25, 40, 17, 58, 0, 58, 15, 28),
-            'K', pol(0, 0, 16, 0, 16, 21, 31, 0, 50, 0, 31, 27, 51, 58, 32, 58, 16, 34, 16, 58, 0, 58),
-            'O', pol(11, 0, 40, 0, 51, 11, 51, 47, 40, 58, 11, 58, 0, 47, 0, 11, 11, 0, 17, 15, 17, 43, 34, 43, 34, 15, 17, 15),
-            '.', pol(18, 42, 34, 42, 34, 58, 18, 58),
-            '2', pol(10, 0, 40, 0, 50, 9, 50, 27, 22, 44, 50, 44, 50, 58, 0, 58, 0, 42, 32, 22, 32, 14, 18, 14, 18, 21, 0, 21, 0, 9),
-            '3', pol(4, 0, 40, 0, 49, 8, 49, 23, 43, 29, 50, 35, 50, 49, 40, 58, 2, 58, 2, 44, 31, 44, 31, 35, 14, 35, 14, 23, 31, 23, 31, 14, 4, 14),
-            '1', pol(9, 0, 28, 0, 28, 44, 37, 44, 37, 58, 1, 58, 1, 44, 11, 44, 11, 16, 0, 21, 0, 7));
+    private static final Map<Character, float[][]> LETRA = Map.ofEntries(
+            Map.entry('V', pol(0, 0, 17, 0, 25, 34, 33, 0, 50, 0, 34, 58, 17, 58)),
+            Map.entry('S', pol(13, 0, 52, 0, 48, 15, 21, 15, 18, 23, 41, 23, 46, 30, 39, 58, -2, 58, 2, 43, 24, 43, 27, 36, 5, 36, 0, 29, 7, 6)),
+            Map.entry('X', pol(0, 0, 17, 0, 25, 17, 33, 0, 50, 0, 35, 28, 50, 58, 33, 58, 25, 40, 17, 58, 0, 58, 15, 28)),
+            Map.entry('K', pol(0, 0, 16, 0, 16, 21, 31, 0, 50, 0, 31, 27, 51, 58, 32, 58, 16, 34, 16, 58, 0, 58)),
+            Map.entry('O', pol(11, 0, 40, 0, 51, 11, 51, 47, 40, 58, 11, 58, 0, 47, 0, 11, 11, 0, 17, 15, 17, 43, 34, 43, 34, 15, 17, 15)),
+            Map.entry('.', pol(18, 42, 34, 42, 34, 58, 18, 58)),
+            Map.entry('2', pol(10, 0, 40, 0, 50, 9, 50, 27, 22, 44, 50, 44, 50, 58, 0, 58, 0, 42, 32, 22, 32, 14, 18, 14, 18, 21, 0, 21, 0, 9)),
+            Map.entry('3', pol(4, 0, 40, 0, 49, 8, 49, 23, 43, 29, 50, 35, 50, 49, 40, 58, 2, 58, 2, 44, 31, 44, 31, 35, 14, 35, 14, 23, 31, 23, 31, 14, 4, 14)),
+            Map.entry('1', pol(9, 0, 28, 0, 28, 44, 37, 44, 37, 58, 1, 58, 1, 44, 11, 44, 11, 16, 0, 21, 0, 7)),
+            Map.entry('4', pol(24, 0, 42, 0, 42, 33, 51, 33, 51, 46, 42, 46, 42, 58, 26, 58, 26, 46, 0, 46, 0, 33)),
+            Map.entry('5', pol(2, 0, 47, 0, 47, 14, 18, 14, 18, 21, 39, 21, 50, 30, 50, 48, 39, 58, 0, 58, 0, 44, 32, 44, 32, 34, 2, 34)));
 
     private static float[][] pol(int... v) {
         float[][] o = new float[v.length / 2][];

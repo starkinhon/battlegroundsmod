@@ -1,0 +1,100 @@
+# O Diário (J): Caminho e Mapa em vários pontos, sem jogar a progressão.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=interface-diario
+espera 30
+devc janela 1920 1080
+soul escolher gojo
+espera 20
+devc diario 3 1 0 0 dragonball cheio
+devc tecla j
+espera 6
+devc print idia/01-abrindo
+espera 40
+devc print idia/02-caminho
+devc alvo p_1
+devc clique
+espera 14
+devc print idia/03-parada
+devc alvo p_5
+devc clique
+espera 14
+devc print idia/04-futura
+devc alvo u_1
+devc clique
+espera 30
+devc print idia/05-naruto
+devc alvo u_2
+devc clique
+espera 30
+devc print idia/06-jujutsu
+devc alvo u_3
+devc clique
+espera 30
+devc print idia/07-fim
+devc alvo ab_mapa
+devc clique
+espera 12
+devc diario 3 1 0 0 dragonball cheio
+espera 30
+devc print idia/08-mapa
+devc alvo pin_kame
+devc clique
+espera 30
+devc print idia/09-missao
+devc alvo pr_0
+espera 8
+devc print idia/10-premio
+devc alvo mx
+devc clique
+espera 20
+devc alvo mu_1
+devc clique
+espera 30
+devc print idia/11-mapa-naruto
+devc alvo pin_nevoa
+devc clique
+espera 30
+devc print idia/12-escondida
+devc alvo mx
+devc clique
+espera 14
+devc alvo mu_2
+devc clique
+espera 20
+devc print idia/13-mapa-jujutsu
+devc tecla escape
+espera 10
+devc diario 4 6 7 0 dragonball
+devc diario 7 7 2 0 dragonball
+devc tecla j
+espera 24
+devc alvo ab_caminho
+devc clique
+espera 30
+devc print idia/14-completo
+devc alvo u_1
+devc clique
+espera 30
+devc print idia/15-madara
+devc alvo u_3
+devc clique
+espera 30
+devc print idia/16-fim-dois
+devc janela 1280 720
+espera 12
+devc print idia/17-720
+devc janela 1920 1009
+espera 12
+devc alvo u_2
+devc clique
+espera 30
+devc print idia/18-1009
+devc janela 2560 1080
+espera 20
+devc print idia/19-ultra
+devc alvo ab_mapa
+devc clique
+espera 30
+devc print idia/20-ultra-mapa
+devc tecla escape
+espera 10
+sair

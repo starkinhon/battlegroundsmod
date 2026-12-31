@@ -1,0 +1,42 @@
+# A introdução de verdade, até a primeira lição e o primeiro alvo, e uma conversa de verdade com o Mestre Kame.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=interface-introducao-real
+espera 30
+devc fechar
+devc janela 1280 720
+/gamemode survival
+/tp @s 900 -60 900 0 0
+/kill @e[type=!player,distance=..20]
+/summon soulsbattlegrounds:npc_mestre_kame ~ ~ ~2.5 {NoAI:1b,Rotation:[180f,0f]}
+devc vista primeira
+espera 40
+devc tecla 9
+espera 5
+devc tecla usar
+espera 90
+devc print icon/r1-conversa
+devc tecla 1
+espera 40
+devc print icon/r1-aceita
+espera 120
+devc print icon/r1-depois
+devc fechar
+devc vista terceira
+espera 10
+/soul intro
+espera 60
+devc print icon/r2
+espera 80
+devc print icon/r3
+espera 120
+devc print icon/r4
+espera 120
+devc print icon/r5
+devc tecla enter
+espera 40
+devc print icon/r6
+espera 100
+devc print icon/r7
+/soul intro pular
+espera 60
+devc print icon/r8
+sair

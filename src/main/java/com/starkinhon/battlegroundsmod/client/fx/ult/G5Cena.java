@@ -483,6 +483,7 @@ public final class G5Cena {
             UltGl.begin();
             for (G5Golpe g : CENAS) {
                 if (g.corta < 0 && g.pintado < 2 && g.ancora.distanceToSqr(cam) < g.longe() * g.longe()) {
+                    UltCena.afunda(g.dono);
                     g.P.desenha(comuns(g, event.getModelViewMatrix(), event.getProjectionMatrix()), FxShaders.flat(), g.pintado == 1 ? G5Pecas.LEVES : G5Pecas.TODAS);
                 }
                 // the same frame again (the game is paused): everything goes in again
