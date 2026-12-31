@@ -193,6 +193,8 @@ public final class FxWorld {
             // the big ults' sky, light and smoke go under everything else
             com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.quadro(event);
             com.starkinhon.battlegroundsmod.client.fx.ult.G5Cena.quadro(event);
+            // the old fire and smoke, when it has somebody else's effects to hide
+            fumacas(event);
             // A charging attack's light on the ground and bodies round it (Goku), before the effects go on top.
             GokuFx.lightPass(event, event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false), 0);
             // Gilgamesh's light: at night everything of his lights the world like a yellow lantern.
@@ -225,6 +227,22 @@ public final class FxWorld {
             ScreenFx.levelPasses();
             // and the screen leaning to that light's color, over everything
             GokuFx.lightPass(event, event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false), 1);
+        }
+    }
+
+    private static void fumacas(RenderLevelStageEvent event) {
+        Matrix4fStack modelView = RenderSystem.getModelViewStack();
+        modelView.pushMatrix();
+        modelView.set(event.getModelViewMatrix());
+        RenderSystem.applyModelViewMatrix();
+        RenderSystem.backupProjectionMatrix();
+        RenderSystem.setProjectionMatrix(event.getProjectionMatrix(), VertexSorting.DISTANCE_TO_ORIGIN);
+        try {
+            com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx.fumacas(event.getCamera().getPosition());
+        } finally {
+            RenderSystem.restoreProjectionMatrix();
+            modelView.popMatrix();
+            RenderSystem.applyModelViewMatrix();
         }
     }
 

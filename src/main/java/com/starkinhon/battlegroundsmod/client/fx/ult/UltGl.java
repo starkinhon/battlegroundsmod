@@ -63,7 +63,7 @@ public final class UltGl {
     // over, only its far side (a volume seen from inside too); over, only its near side
     static final int VERSO = 12, ANVERSO = 13;
 
-    private static final String[] PASSES = {"mistura", "nevoa", "troca", "divide", "desce", "sobe", "sai"};
+    private static final String[] PASSES = {"mistura", "nevoa", "nevoa_velha", "troca", "divide", "desce", "sobe", "sai"};
     private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "soco", "dominio", "lua", "kaminari", "gigante", "surra", "aberta", "flecha", "flecha_divina"};
     private static final String[] PECAS = {"disco", "po", "bolinha", "rastro", "pilar", "cinza",
             "bn_furo", "bn_domo", "bn_caco", "terra", "soco_tubo", "soco_anel", "genki_bola", "genki_halo", "genki_fio", "genki_cort",

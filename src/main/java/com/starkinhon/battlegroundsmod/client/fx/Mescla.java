@@ -15,6 +15,7 @@ import org.lwjgl.opengl.GL30;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltGl;
 
@@ -27,6 +28,8 @@ import net.minecraft.server.packs.resources.ResourceProvider;
 // The effects from before the remakes, fading into the smoke and fire of other people's attacks (UltCena.afunda does it for the new
 // ones). Every shader of the mod is loaded through nova(), which adds that to it when it is read, so the files stay as they are.
 public final class Mescla {
+    // passes over the whole screen and skies
+    private static final java.util.regex.Pattern NAO = java.util.regex.Pattern.compile("/fx_|_comp\\.|_lamps|_ceu|_sky|_pano|sd_abyss|sd_ov|io_sky");
     private static final String MAIN = "void main() {", SAIDA = "out vec4 fragColor;";
     // units nothing else here uses
     private static final int BRUMA = 10, COPIA = 11;
@@ -52,7 +55,7 @@ public final class Mescla {
 
     // The next piece says whose it is: believed only when that one has an attack up, since the number may be anything else.
     public static void de(int id) {
-        poe(UltCena.quem(UltCena.ataca(id) ? id : padrao));
+        poe(UltCena.quem(UltCena.ataca(id) || EpicFx.fuma(id) ? id : padrao));
     }
 
     static float dono() {
@@ -82,7 +85,7 @@ public final class Mescla {
     // Was anything of somebody else's than the big attacks' only owner on the screen in the last frame? Without it their smoke
     // doesn't have to say where it is.
     public static boolean usou() {
-        return usouAntes;
+        return usouAntes || EpicFx.fuma();
     }
 
     // ---------- the frame (FxWorld) ----------
@@ -94,7 +97,7 @@ public final class Mescla {
         usou = false;
     }
 
-    static void abre() {
+    public static void abre() {
         janela = true;
         copiou = false;
         quantos = UltCena.nevoas(DE_QUEM, VOLTA);
@@ -102,7 +105,7 @@ public final class Mescla {
         de(null);
     }
 
-    static void fecha() {
+    public static void fecha() {
         janela = false;
         ha = false;
         quantos = 0;
@@ -119,16 +122,16 @@ public final class Mescla {
     public static String veste(String peca, String deQuem) {
         return peca + "\nfloat dono_;" + UltGl.BRUMA.replace("uBrm.y", "dono_") + """
                 uniform sampler2D uBrmT; uniform mat4 uBrmI; uniform float uBrmM; uniform vec2 uBrmV; uniform float uBrmD[8];
-                void main() { peca_(); if(uBrm.x<.5||uBrmM<.5) return; dono_=%s; vec2 q=gl_FragCoord.xy/uBrmV; vec4 p=uBrmI*vec4(vec3(q,gl_FragCoord.z)*2.-1.,1.);
+                void main() { peca_(); if(uBrm.x<.5||uBrmM<.5) return; dono_=%s; vec2 q=gl_FragCoord.xy/uBrmV; vec4 p=uBrmI*vec4(vec3(q,%s)*2.-1.,1.);
                   float k=bruma_(q,length(p.xyz/p.w)); if(uBrmM<1.5) fragColor*=1.-k; else if(uBrmM<2.5) fragColor.a*=1.-k;
                   else fragColor.rgb=mix(fragColor.rgb,texelFetch(uBrmT,ivec2(gl_FragCoord.xy),0).rgb,k); }
-                """.formatted(deQuem);
+                """.formatted(deQuem, peca.contains("gl_FragDepth=") || peca.contains("gl_FragDepth =") ? "gl_FragDepth" : "gl_FragCoord.z");
     }
 
     private static Resource le(ResourceProvider arquivos, ResourceLocation onde) {
         Resource r = arquivos.getResource(onde).orElse(null);
         String nome = onde.getPath();
-        if (r == null || !nome.endsWith(".fsh") || nome.contains("/fx_")) {
+        if (r == null || !nome.endsWith(".fsh") || NAO.matcher(nome).find()) {
             return r;
         }
         try (var in = r.open()) {
@@ -203,8 +206,7 @@ public final class Mescla {
             GL20.glUniform1f(modo, m);
             GL20.glUniformMatrix4fv(volta, false, VOLTA);
             GL20.glUniform1fv(donos, DE_QUEM);
-            var t = Minecraft.getInstance().getMainRenderTarget();
-            GL20.glUniform2f(tela, t.width, t.height);
+            GL20.glUniform2f(tela, GlStateManager.Viewport.width(), GlStateManager.Viewport.height());
             int antes = GlStateManager._getActiveTexture();
             une(bruma, BRUMA, UltCena.bruma());
             une(copia, COPIA, UltCena.copia());

@@ -2127,6 +2127,7 @@ public final class UltCena {
         NELA.clear();
         Mescla.quadro(so);
         so = -1;
+        lenteAgora = lente = event.getProjectionMatrix();
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         long nano = System.nanoTime();
@@ -2817,6 +2818,43 @@ public final class UltCena {
         UltGl.texture("uProf", fumaca.getDepthTextureId());
         UltGl.screen("nevoa", new Vals(), new Vals().set("uDono", dono), false, true, org.lwjgl.opengl.GL11.GL_LEQUAL);
         UltGl.texture("uBruma", nevoa.getColorTextureId());
+    }
+
+    // The same for fire and smoke from before the remakes (EpicFx): camada has its picture and the screen's depth with it.
+    public static void fumaca(RenderTarget camada, int dono) {
+        lente = lenteAgora;
+        TextureTarget antes = nevoa;
+        int w = antes != null && !NELA.isEmpty() ? antes.width : camada.width, h = antes != null && !NELA.isEmpty() ? antes.height : camada.height;
+        UltGl.begin();
+        nevoa = UltGl.fit(nevoa, w, h, true);
+        if (NELA.isEmpty()) {
+            nevoa.setClearColor(0, 0, 0, 0);
+            nevoa.clear(Minecraft.ON_OSX);
+        }
+        NELA.add(quem(dono));
+        nevoa.bindWrite(true);
+        UltGl.texture("uE", camada.getColorTextureId());
+        UltGl.texture("uProf", camada.getDepthTextureId());
+        UltGl.screen("nevoa_velha", new Vals().mat("uVolta", new Matrix4f(lente).invert()), new Vals().set("uDono", quem(dono)), false, true, org.lwjgl.opengl.GL11.GL_LEQUAL);
+        UltGl.texture("uBruma", nevoa.getColorTextureId());
+        UltGl.end();
+        Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+    }
+
+    private static Matrix4f lenteAgora = new Matrix4f();
+
+    // Is there anything up of somebody other than these?
+    public static boolean mistura(int[] donos) {
+        if (!mistura() || dentro() || !on()) {
+            return false;
+        }
+        for (UltAto x : ATOS) {
+            if (java.util.Arrays.stream(donos).noneMatch(d -> d == x.dono)) {
+                return true;
+            }
+        }
+        return com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.active() || com.starkinhon.battlegroundsmod.client.fx.jw.JwFx.active()
+                || com.starkinhon.battlegroundsmod.client.fx.PnFx.active() || com.starkinhon.battlegroundsmod.client.fx.BnFx.active();
     }
 
     static boolean mistura() {
