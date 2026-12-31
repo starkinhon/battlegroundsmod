@@ -319,6 +319,11 @@ final class GokuPecas {
             luz = .3f + .7f * Math.max(ceu, bloco) / 15;
         }
 
+        // Every corner of it, four to a face: place (from his feet), way out, picture.
+        List<float[]> pontos() {
+            return l;
+        }
+
         // Him as he is right now, drawn on nothing. null = there is no body to copy.
         static Corpo de(LivingEntity e) {
             float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);

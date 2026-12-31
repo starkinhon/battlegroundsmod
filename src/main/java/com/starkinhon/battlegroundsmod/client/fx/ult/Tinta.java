@@ -459,7 +459,7 @@ public final class Tinta {
     // ---------- the dust ----------
 
     // rumo null = it opens in a ring round de; else it is thrown to both sides of a cut that runs from de along rumo.
-    private record Poeira(double t0, double dura, Vec3 de, Vec3 rumo, double abre, double E, double fim, double vel, double ini, float[] piso, float luz) {
+    private record Poeira(double t0, double dura, Vec3 de, Vec3 rumo, double abre, double E, double fim, double vel, double ini, float[] piso, float luz, int dono) {
     }
 
     private static final List<Poeira> POEIRAS = new ArrayList<>();
@@ -488,9 +488,16 @@ public final class Tinta {
     }
 
     public static void anel(Vec3 c, double dura, double abre, double E) {
+        anel(c, dura, abre, E, SEM);
+    }
+
+    // of nobody in particular: it stops at nobody's smoke
+    private static final int SEM = -2;
+
+    static void anel(Vec3 c, double dura, double abre, double E, int dono) {
         double y = piso(c, 1, 3);
         if (y > -998) {
-            POEIRAS.add(new Poeira(agora(), dura, new Vec3(c.x, y, c.z), null, abre, E, 0, 0, 0, null, luz(c)));
+            POEIRAS.add(new Poeira(agora(), dura, new Vec3(c.x, y, c.z), null, abre, E, 0, 0, 0, null, luz(c), dono));
         }
     }
 
@@ -516,7 +523,7 @@ public final class Tinta {
             piso[i] = y < -998 ? -999 : (float) (y - de.y);
         }
         if (algum) {
-            POEIRAS.add(new Poeira(t, dura, de, r, meia, E, fim, vel, ini, piso, luz(o)));
+            POEIRAS.add(new Poeira(t, dura, de, r, meia, E, fim, vel, ini, piso, luz(o), SEM));
         }
     }
 
@@ -528,7 +535,7 @@ public final class Tinta {
             if (p.rumo != null && t - p.t0 < .15 && p.abre < meia && p.de.distanceToSqr(o) < 16) {
                 Vec3 r = p.rumo, lado = new Vec3(-r.z, 0, r.x);
                 Vec3 de = p.de.add(lado.scale(o.subtract(p.de).dot(lado)));
-                POEIRAS.set(i, new Poeira(p.t0, p.dura, de, r, meia, p.E, p.fim, p.vel, p.ini, p.piso, p.luz));
+                POEIRAS.set(i, new Poeira(p.t0, p.dura, de, r, meia, p.E, p.fim, p.vel, p.ini, p.piso, p.luz, p.dono));
             }
         }
     }
@@ -542,6 +549,7 @@ public final class Tinta {
         if (FxPost.sceneDepth() == 0) {
             return;
         }
+        boolean nevoa = UltCena.nevoa(c, false);
         // the newest three: more than that is only fog
         for (int i = Math.max(0, POEIRAS.size() - 3); i < POEIRAS.size(); i++) {
             Poeira p = POEIRAS.get(i);
@@ -551,6 +559,7 @@ public final class Tinta {
             }
             Vals v = new Vals();
             olho(v, p.de, cam);
+            v.set("uNev", nevoa && p.dono != SEM ? 1 : 0, UltCena.quem(p.dono), 1, 0);
             v.set("uPassos", 14).set("uPiso", -40).set("uCinza", cinza);
             String shader;
             if (p.rumo == null) {

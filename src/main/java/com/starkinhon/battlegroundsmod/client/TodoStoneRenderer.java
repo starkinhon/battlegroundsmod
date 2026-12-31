@@ -4,6 +4,8 @@ package com.starkinhon.battlegroundsmod.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.starkinhon.battlegroundsmod.client.fx.TodoPedras;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.TodoStone;
 
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -43,6 +45,14 @@ public class TodoStoneRenderer extends EntityRenderer<TodoStone> {
         pose.mulPose(Axis.YP.rotationDegrees(stone.getYRot()));
         pose.mulPose(Axis.XP.rotation(Mth.lerp(partial, stone.rotXO, stone.rotX)));
         pose.mulPose(Axis.ZP.rotation(Mth.lerp(partial, stone.rotZO, stone.rotZ)));
+        if (UltCena.freeza()) {
+            // the new look (forja/todo-remake): made of little blocks, his energy in its cracks, brighter while it moves
+            float t = stone.tickCount + partial;
+            TodoPedras.desenha(state, stone.size(), id, Mth.lerp(partial, stone.veiaO, stone.veia) * (.82f + .18f * Mth.sin(t * .35f + id)), pose, buffer, light);
+            pose.popPose();
+            super.render(stone, yaw, partial, pose, buffer, light);
+            return;
+        }
         pose.scale(s, s * sy, s * sz);
         pose.translate(-0.5f, -0.5f, -0.5f);
         blocks.renderSingleBlock(state, pose, buffer, light, OverlayTexture.NO_OVERLAY);
