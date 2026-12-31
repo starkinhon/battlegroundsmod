@@ -1,27 +1,23 @@
-// lê o .bin dos mobs, desenha em traço de anime (faixas de luz + contorno) e move o esqueleto
+// lê o .bin dos mobs em blocos, desenha com textura pixelada e move o esqueleto
 const SOL = new THREE.Vector3(-.42, .78, .46).normalize(), V3 = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, sst = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const NEVOA = { value: new THREE.Color(.74, .88, .98) };
 async function leMOB(bytes) {
   const ab = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), d = new DataView(ab); let o = 4; const I = () => (o += 4, d.getInt32(o - 4, true)), Fl = () => (o += 4, d.getFloat32(o - 4, true));
-  const nb = I(), nv = I(), ni = I(), ossos = []; for (let i = 0; i < nb; i++) { const l = I(), pai = I(), p = [Fl(), Fl(), Fl()]; ossos.push({ nome: new TextDecoder().decode(new Uint8Array(ab, o, l)), pai, p }); o += 12; }
-  const buf = ab.slice(o, o + nv * 28), idx = new Uint32Array(ab.slice(o + nv * 28, o + nv * 28 + ni * 4)); const ib = (n, t, off, norm) => new THREE.InterleavedBufferAttribute(n, t, off, norm);
-  const f = new THREE.InterleavedBuffer(new Float32Array(buf), 7), b = new THREE.InterleavedBuffer(new Int8Array(buf), 28), u = new THREE.InterleavedBuffer(new Uint8Array(buf), 28), g = new THREE.BufferGeometry();
-  g.setAttribute('position', ib(f, 3, 0)); g.setAttribute('nm', ib(b, 4, 12, false)); g.setAttribute('cor', ib(u, 4, 16, true)); g.setAttribute('osso', ib(u, 4, 20, false)); g.setAttribute('peso', ib(u, 4, 24, true)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return { ossos, g, tris: ni / 3 };
+  const nb = I(), nv = I(), ni = I(), l0 = I(), l1 = I(), ossos = []; for (let i = 0; i < nb; i++) { const l = I(), pai = I(), p = [Fl(), Fl(), Fl()]; ossos.push({ nome: new TextDecoder().decode(new Uint8Array(ab, o, l)), pai, p }); o += 12; }
+  const buf = ab.slice(o, o + nv * 28), fi = o + nv * 28 + ni * 4, idx = new Uint32Array(ab.slice(o + nv * 28, fi)); const ib = (n, t, off, norm) => new THREE.InterleavedBufferAttribute(n, t, off, norm);
+  const f = new THREE.InterleavedBuffer(new Float32Array(buf), 7), b = new THREE.InterleavedBuffer(new Int8Array(buf), 28), u = new THREE.InterleavedBuffer(new Uint8Array(buf), 28), s = new THREE.InterleavedBuffer(new Uint16Array(buf), 14), g = new THREE.BufferGeometry();
+  g.setAttribute('position', ib(f, 3, 0)); g.setAttribute('nm', ib(b, 4, 12, false)); g.setAttribute('uv', ib(s, 2, 8, true)); g.setAttribute('osso', ib(u, 4, 20, false)); g.setIndex(new THREE.BufferAttribute(idx, 1));
+  const tex = await Promise.all([[fi, l0], [fi + l0, l1]].map(async ([i, l]) => { const im = await createImageBitmap(new Blob([new Uint8Array(ab, i, l)], { type: 'image/png' })), t = new THREE.Texture(im); t.flipY = false; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; t.lado = im.width; return t; })); return { ossos, g, tris: ni / 3, tex };
 }
-const MOBVS = nb => `precision highp float; uniform mat4 projectionMatrix, viewMatrix, modelMatrix, B[${nb}]; uniform vec3 cameraPosition, Sol; uniform float Gorda, Var, Chapa, Chao; in vec3 position; in vec4 nm, cor, osso, peso; out vec3 vN, vV, vO, vW; out vec4 vC; flat out int vM;
-void main() { int m = int(nm.w + .5); bool fora = (m >= 40 && Var > .5) || (m >= 20 && m < 40 && Var < .5); vM = m % 20; mat4 M = B[int(osso.x + .5)] * peso.x + B[int(osso.y + .5)] * peso.y + B[int(osso.z + .5)] * peso.z + B[int(osso.w + .5)] * peso.w;
- vec3 N = normalize(nm.xyz); vO = position; vC = cor; vec4 w = modelMatrix * (M * vec4(position, 1.)); vN = normalize(mat3(modelMatrix) * (mat3(M) * N)); if (Gorda > 0.) { float d = length(cameraPosition - w.xyz); w.xyz += vN * Gorda * clamp(d, 1.5, 22.) * (vM == 3 || vM == 6 ? 0. : 1.); }
- if (Chapa > .5) { vC.x = w.y < Chao - .03 ? -9. : 1.; float h = max(w.y - Chao, 0.); w = vec4(w.x - Sol.x / Sol.y * h, Chao + .012, w.z - Sol.z / Sol.y * h, 1.); } vW = w.xyz; vV = cameraPosition - w.xyz; gl_Position = fora ? vec4(2., 2., 2., 1.) : projectionMatrix * viewMatrix * w; }`;
-const MOBFS = tinta => `precision highp float; precision highp int; uniform vec3 Sol, Nev, Aviso; uniform float Branco, Some, Var, Tempo, Contorno, Chapa, AvisoF; in vec3 vN, vV, vO, vW; in vec4 vC; flat in int vM; out vec4 fragColor;
-${COMUM}
-${tinta}
-void main() { if (Chapa > .5) { if (vC.x < 0.) discard; fragColor = vec4(.05, .10, .10, .42 * (1. - Some)); return; }
- float br = 0.; vec3 c = tinta(vM, vO, vC, br), N = normalize(vN), E = normalize(vV); if (!gl_FrontFacing) N = -N; if (Some > 0. && gn(vO * 9.) * .5 + .5 < Some) discard;
- if (Contorno > .5) { c = c * c * .28; } else {
- float l = dot(N, Sol), so = min(1., vC.x * 1.15 + .1); float k = l + (so - .8) * .55; float f1 = smoothstep(-.02, .05, k), f2 = smoothstep(.52, .60, k);
- vec3 fria = c * vec3(.50, .52, .70); vec3 q = mix(fria, c, f1); q = mix(q, c * 1.10 + .035, f2); q *= mix(.62, 1., smoothstep(.12, .62, so)); q *= mix(.72, 1., vC.w); q += c * smoothstep(.56, .72, vC.z) * .16; q *= mix(.80, 1., smoothstep(.25, .46, vC.z));
- float r = 1. - max(dot(N, E), 0.); q += (c * .5 + vec3(.10, .13, .16)) * smoothstep(.70, .86, r) * smoothstep(-.3, .6, N.y + .2) * .45; q += br * smoothstep(.93, .97, dot(N, normalize(Sol + E))); c = q; }
- c = mix(c, vec3(1.), Branco); c = mix(c, Aviso, AvisoF * (.35 + .65 * pow(1. - max(dot(N, E), 0.), 1.5))); float nv = smoothstep(45., 130., length(vV)); c = mix(c, Nev, nv); fragColor = vec4(c, 1.); }`;
+// caixas com textura pixelada e a luz das entidades do Minecraft: dois sóis e o resto claro, uma cor por face
+const MOBVS = nb => `precision highp float; uniform mat4 projectionMatrix, viewMatrix, modelMatrix, B[${nb}]; uniform vec3 cameraPosition, Sol; uniform float Var, Chapa, Chao; in vec3 position; in vec4 nm, osso; in vec2 uv; out vec3 vN, vV; out vec2 vU; out float vF;
+void main() { bool fora = (nm.w > 30. && Var > .5) || (nm.w > 10. && nm.w < 30. && Var < .5); mat4 M = B[int(osso.x + .5)]; vU = uv; vF = 1.; vec4 w = modelMatrix * (M * vec4(position, 1.)); vN = normalize(mat3(modelMatrix) * (mat3(M) * nm.xyz));
+ if (Chapa > .5) { vF = w.y < Chao - .03 ? -9. : 1.; float h = max(w.y - Chao, 0.); w = vec4(w.x - Sol.x / Sol.y * h, Chao + .012, w.z - Sol.z / Sol.y * h, 1.); } vV = cameraPosition - w.xyz; gl_Position = fora ? vec4(2., 2., 2., 1.) : projectionMatrix * viewMatrix * w; }`;
+const MOBFS = `precision highp float; uniform sampler2D T0, T1; uniform vec3 Sol, Nev, Aviso; uniform float Branco, Some, Var, Chapa, AvisoF, Lado; in vec3 vN, vV; in vec2 vU; in float vF; out vec4 fragColor;
+void main() { if (Chapa > .5) { if (vF < 0.) discard; fragColor = vec4(.04, .07, .06, .36 * (1. - Some)); return; }
+ vec2 q = floor(vU * Lado); if (Some > 0. && fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453) < Some) discard; vec2 gx = dFdx(vU * Lado), gy = dFdy(vU * Lado); float ld = clamp(.5 * log2(max(dot(gx, gx), dot(gy, gy)) + 1e-6) - .25, 0., 2.); vec3 c = Var > .5 ? textureLod(T1, vU, ld).rgb : textureLod(T0, vU, ld).rgb, N = normalize(vN); if (!gl_FrontFacing) N = -N;
+ float l = min(1.06, .46 + .56 * max(dot(N, Sol), 0.) + .30 * max(dot(N, normalize(vec3(.35, .75, -.55))), 0.) + .10 * N.y); c *= mix(vec3(.90, .95, 1.10), vec3(1.05, 1.02, .96), smoothstep(.45, 1., l)) * l;
+ c = mix(c, vec3(1.), Branco); c = mix(c, Aviso, AvisoF * .42); c = mix(c, Nev, smoothstep(45., 130., length(vV))); fragColor = vec4(c, 1.); }`;
 const _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _a = V3(), _b = V3(), _c = V3(), _m = new THREE.Matrix4(), UM = V3(1, 1, 1);
 class Mob3D {
   constructor(d, mats) { this.d = d; this.o = {}; d.ossos.forEach((b, i) => this.o[b.nome] = { i, pai: b.pai < 0 ? null : d.ossos[b.pai].nome, p: V3(...b.p), r: [0, 0, 0], t: [0, 0, 0], s: 1, M: new THREE.Matrix4(), fix: false });
@@ -42,5 +38,5 @@ class Mob3D {
     pe.M.extractRotation(R); pe.M.setPosition(A.x, A.y, A.z).multiply(_m.makeRotationFromEuler(_e.set(inc, vira, 0))).multiply(_m.makeTranslation(-pe.p.x, -pe.p.y, -pe.p.z)); }
   ponto(nome, x, y, z) { return V3(x, y, z).applyMatrix4(this.o[nome].M).applyMatrix4(this.g.matrixWorld); }
 }
-function materiais(d, tinta) { const U = { Sol: { value: SOL }, Nev: NEVOA, Tempo: { value: 0 } }, mk = (x, o) => { const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: MOBVS(d.ossos.length), fragmentShader: MOBFS(tinta), uniforms: { ...U, Gorda: { value: 0 }, Contorno: { value: 0 }, Chapa: { value: 0 }, ...x }, ...(({ ro, ...r }) => r)(o) }); m.renderOrder_ = o.ro; return m; };
-  return [mk({}, { side: THREE.DoubleSide, ro: 2 }), mk({ Gorda: { value: .0021 }, Contorno: { value: 1 } }, { side: THREE.BackSide, ro: 3 }), mk({ Chapa: { value: 1 } }, { side: THREE.DoubleSide, transparent: true, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp, ro: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })]; }
+function materiais(d) { const U = { Sol: { value: SOL }, Nev: NEVOA, T0: { value: d.tex[0] }, T1: { value: d.tex[1] }, Lado: { value: d.tex[0].lado } }, mk = (x, o) => { const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: MOBVS(d.ossos.length), fragmentShader: MOBFS, uniforms: { ...U, Chapa: { value: 0 }, ...x }, ...(({ ro, ...r }) => r)(o) }); m.renderOrder_ = o.ro; return m; };
+  return [mk({}, { side: THREE.DoubleSide, ro: 2 }), mk({ Chapa: { value: 1 } }, { side: THREE.DoubleSide, transparent: true, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp, ro: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })]; }
