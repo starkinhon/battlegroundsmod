@@ -50,6 +50,15 @@ public final class BossFlightLock {
                     net.minecraft.world.level.GameRules.BooleanValue.create(false));
     private static final String FLIGHT_OFF_KEY = "message.soulsbattlegrounds.flight_disabled";
 
+    // /gamerule soulsDesativarCombateAereo (default false; the "Mundo" tab of the O menu, Stark 2026-12-31: "vc continua
+    // podendo voar, porem, se ativar o modo de combate, o voo acaba, e vc vai indo pro chão, isso acontece o msm com
+    // inimigos"): the flight stays for getting around, but whoever is in combat mode glides down and fights on the
+    // ground, and the flying souls (boss/AirCombat) come down after their target instead of fighting in the air.
+    public static final net.minecraft.world.level.GameRules.Key<net.minecraft.world.level.GameRules.BooleanValue> AIR_COMBAT_OFF =
+            net.minecraft.world.level.GameRules.register("soulsDesativarCombateAereo", net.minecraft.world.level.GameRules.Category.PLAYER,
+                    net.minecraft.world.level.GameRules.BooleanValue.create(false));
+    private static final String AIR_COMBAT_OFF_KEY = "message.soulsbattlegrounds.air_combat_disabled";
+
     private BossFlightLock() {
     }
 
@@ -65,6 +74,9 @@ public final class BossFlightLock {
         if (player.level().getGameRules().getBoolean(FLIGHT_OFF)) {
             return FLIGHT_OFF_KEY;
         }
+        if (airCombatOff(player.level()) && com.starkinhon.battlegroundsmod.combat.CombatMode.in(player)) {
+            return AIR_COMBAT_OFF_KEY;
+        }
         long now = player.level().getGameTime();
         Seen seen = SEEN.get(player.getUUID());
         if (seen == null || now - seen.at() >= RECHECK || now < seen.at()) {
@@ -72,6 +84,15 @@ public final class BossFlightLock {
             SEEN.put(player.getUUID(), seen);
         }
         return seen.key();
+    }
+
+    public static boolean airCombatOff(net.minecraft.world.level.Level level) {
+        return level.getGameRules().getBoolean(AIR_COMBAT_OFF);
+    }
+
+    // Held on the ground by the air combat being off (key), not by a boss nor by the flight being off.
+    public static boolean toFight(String key) {
+        return AIR_COMBAT_OFF_KEY.equals(key);
     }
 
     private static String find(ServerPlayer player, long now) {
@@ -105,7 +126,7 @@ public final class BossFlightLock {
             return false;
         }
         boolean began = WAS.add(player.getUUID());
-        if (began && com.starkinhon.battlegroundsmod.movement.SuperJump.hasSoul(player) && TIPPED.add(player.getUUID())) {
+        if (began && !toFight(key(player)) && com.starkinhon.battlegroundsmod.movement.SuperJump.hasSoul(player) && TIPPED.add(player.getUUID())) {
             // no flying here: once per login, how to get out of a hole without it (Stark 2026-12-04)
             player.sendSystemMessage(Component.translatable("message.soulsbattlegrounds.super_jump_tip",
                     Component.keybind("key.sneak"), Component.keybind("key.jump")).withStyle(s -> s.withColor(0xB8B8B8)));

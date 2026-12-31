@@ -36,7 +36,8 @@ public final class SoulsRules {
     // The rules of the "Mundo" tab, in the order of the bits the client gets (and of the tab's rows).
     public static List<GameRules.Key<GameRules.BooleanValue>> rules() {
         return List.of(BlockRules.SOULS_BLOCK_DESTRUCTION, com.starkinhon.battlegroundsmod.combat.Hurl.RULE, Clash.RULE, BossRules.CHAOS, OniBody.PASSIVE, BossRules.ALL_BOSSES_TIER0,
-                com.starkinhon.battlegroundsmod.combat.BlocosVoando.RULE, com.starkinhon.battlegroundsmod.universe.RoamingSouls.ALL_SOULS);
+                com.starkinhon.battlegroundsmod.combat.BlocosVoando.RULE, com.starkinhon.battlegroundsmod.universe.RoamingSouls.ALL_SOULS,
+                com.starkinhon.battlegroundsmod.boss.BossFlightLock.AIR_COMBAT_OFF);
     }
 
     // One more row after the game rules: the free world (a downloaded map, power/WorldOrigin), saved with the world.
