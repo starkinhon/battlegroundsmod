@@ -1,0 +1,69 @@
+# Gauntlet pelas telas: X1, fatia do Gauntlet, sala, roleta, heróis, VS, cena de abertura, luta contra o Bills.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=gauntlet-telas -Pgauntlet=vilao=bills,heroi
+espera 60
+devc janela 1280 720
+gamerule doMobSpawning false
+kill @e[type=slime]
+devc chat off
+gamemode survival @s
+devc pausa
+espera 20
+devc alvo botao .x1
+devc clique
+espera alvo m5 200
+espera 20
+devc alvo m5
+espera 10
+devc print gt/01-tempo
+devc clique
+espera alvo girar 200
+espera 40
+devc print gt/02-sala
+devc alvo quer
+espera 6
+devc print gt/03-sala-hover
+devc alvo girar
+devc clique
+espera 70
+devc print gt/04-roleta1
+espera 60
+devc print gt/05-parou1
+espera 90
+devc print gt/06-roleta2
+espera 60
+devc print gt/07-vilao
+espera alvo pronto 400
+espera 30
+devc print gt/08-herois
+devc alvo r vegeta
+devc clique
+espera 20
+devc print gt/09-vegeta
+devc alvo pronto
+devc clique
+espera 30
+devc print gt/10-pronto
+espera fase 10 1600
+espera 60
+devc print gt/11-cena-a
+espera 120
+devc print gt/12-cena-b
+espera 150
+devc print gt/13-cena-c
+espera fase 5 600
+devc print gt/14-luta-a
+espera 40
+devc print gt/15-luta-b
+espera 100
+devc print gt/16-luta-c
+espera 300
+devc print gt/17-luta-d
+espera 200
+devc print gt/18-luta-e
+espera alvo lobby 4600
+
+espera 40
+devc print gt/20-resultado
+espera 80
+devc print gt/21-resultado
+sair

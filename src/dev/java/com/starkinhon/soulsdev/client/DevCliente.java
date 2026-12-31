@@ -96,6 +96,9 @@ public final class DevCliente {
         camera.then(Commands.literal("cima")
                 .then(Commands.argument("dist", DoubleArgumentType.doubleArg(0.5, 300))
                         .executes(c -> camera(c, "cima", DoubleArgumentType.getDouble(c, "dist"), 0))));
+        camera.then(Commands.literal("gauntlet")
+                .then(Commands.argument("dist", DoubleArgumentType.doubleArg(0.5, 300)).then(Commands.argument("altura", DoubleArgumentType.doubleArg())
+                        .executes(c -> ok(c, "câmera em " + CameraDev.gauntlet(DoubleArgumentType.getDouble(c, "dist"), DoubleArgumentType.getDouble(c, "altura")))))));
         camera.then(Commands.literal("ponto")
                 .then(Commands.argument("x", DoubleArgumentType.doubleArg())
                         .then(Commands.argument("y", DoubleArgumentType.doubleArg())

@@ -56,6 +56,9 @@ final class GauntletScreen extends Screen {
     private record Area(String id, float x, float y, float w, float h) {
     }
 
+    private record Hit(String id, int x, int y, int w, int h) {
+    }
+
     private static final int FERRO = 0xE04030, CLARO = 0xBEAC9E, FUNDO = 0x3A2E30, AZUL = 0x4096FF;
     private static final List<String> VILOES = List.copyOf(GauntletLuta.EV.keySet());
     // the opening of the page before the fight, and how long it takes to open
@@ -67,6 +70,8 @@ final class GauntletScreen extends Screen {
     private X1Arte a;
     private GauntletArte arte;
     private final List<Area> areas = new ArrayList<>();
+    // the same in the game's own GUI units (the dev tools' mouse)
+    private final List<Hit> hits = new ArrayList<>();
     private Tela tela = Tela.JOGO;
     // ms on this screen
     private float te, treme;
@@ -400,6 +405,11 @@ final class GauntletScreen extends Screen {
             }
         } finally {
             a.termina(g);
+        }
+        float k = (float) (a.p.S / minecraft.getWindow().getGuiScale());
+        hits.clear();
+        for (Area q : areas) {
+            hits.add(new Hit(q.id, Math.round((q.x + a.OX) * k), Math.round((q.y + a.OY) * k), Math.round(q.w * k), Math.round(q.h * k)));
         }
     }
 
@@ -749,7 +759,7 @@ final class GauntletScreen extends Screen {
         }
         // the choices
         float yb = 258 + pe();
-        a.esc(tr("herois"), x + 2, yb + 5, PAPEL, 4, -1, 1, false, TINTA);
+        a.esc(tr("herois"), x + 2, yb + 6, PAPEL, 3, -1, 1, false, TINTA);
         for (int v = Gauntlet.MIN; v <= Gauntlet.MAX; v++) {
             boolean on = GauntletClient.herois == v, pode = meu && v >= jogadores() - 1;
             float X = x + 56 + (v - Gauntlet.MIN) * 28;
@@ -1036,7 +1046,7 @@ final class GauntletScreen extends Screen {
             c(0x463236, x, y + 13, W, 8);
             c(r[4], x, y + 13, W * lim(vida / 3.5f), 8);
             c(r[5], x, y + 13, W * lim(vida / 3.5f), 3);
-            a.esc(tr("vida_cresce"), x, y + 26, CLARO, 2, -1, 1, false, -1);
+            a.esc(tr("vida_cresce"), x, y + 26, CLARO, 3, -1, 1, false, -1);
         }
         a.esc(tr("subalmas", tr(s.id() + ".obra")), 14, yb + 22, OURO);
         boolean escolho = !souV() && !souPronto();
@@ -1235,8 +1245,8 @@ final class GauntletScreen extends Screen {
             a.esc(q[k][1], 630, y + 3.4f, PAPEL, 3, 1, al, false, -1);
         }
         float y = 136 + up, H = n > 4 ? 19 : 21;
-        a.esc(tr("ko"), 574, y - 10, CLARO, 2, 0, 1, false, -1);
-        a.esc(tr("dano"), 630, y - 10, CLARO, 2, 1, 1, false, -1);
+        a.esc(tr("ko"), 574, y - 10, CLARO, 3, 0, 1, false, -1);
+        a.esc(tr("dano"), 630, y - 10, CLARO, 3, 1, 1, false, -1);
         List<Integer> ordem = new ArrayList<>(List.of(quem));
         ordem.addAll(h);
         for (int k = 0; k < ordem.size(); k++) {
@@ -1251,7 +1261,7 @@ final class GauntletScreen extends Screen {
             String nm = a.p.cabeLinha(nome(i), k == 0 ? 90 : 130, 3, false);
             a.esc(nm, x + 27, y + H / 2 - 5, i == GauntletClient.eu ? OURO : PAPEL, 3, -1, al, false, -1);
             if (k == 0) {
-                a.esc(tr("vilao_"), x + 35 + a.p.larg(nm), y + H / 2 - 4, r[5], 2, -1, al, false, -1);
+                a.esc(tr("vilao_"), x + 35 + a.p.larg(nm), y + H / 2 - 4, r[5], 3, -1, al, false, -1);
             }
             a.esc("" + g.ko(), 574, y + H / 2 - 5, PAPEL, 3, 0, al, false, -1);
             a.esc("" + g.dano(), 630, y + H / 2 - 5, PAPEL, 3, 1, al, false, -1);

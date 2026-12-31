@@ -45,7 +45,7 @@ public final class GauntletClient {
     // The fight, on its last word (at) from the server; ticks count on from there.
     public record Luta(String vilao, int idade, int resta, int total, int perto, String dito, int ditoN, int ditoQuem, boolean ruim, int fraco,
                        int golpe, int golpeT, int golpeD, int bateu, int falta, boolean abriu, Vec3 golpeOnde,
-                       Vec3 meteoro, int meteoroN, int meteoroT, int meteoroD, float segurou, int embaixo, int meteoroFim, List<Heroi> herois) {
+                       Vec3 meteoro, int meteoroN, int meteoroT, int meteoroD, float segurou, int embaixo, int meteoroFim, Vec3 meio, List<Heroi> herois) {
     }
 
     private static Luta luta;
@@ -111,6 +111,16 @@ public final class GauntletClient {
         return X1Client.fase == X1.FIGHT ? Math.min(20, desde(lutaAt) / 50) : 0;
     }
 
+    // The body on a spot of the fight (0 to the heroes' count, the villain on the last), or null when it isn't here.
+    public static net.minecraft.world.entity.Entity corpo(int vaga) {
+        var level = Minecraft.getInstance().level;
+        return level == null || vaga < 0 || vaga > X1Client.tam || X1Client.id[vaga] == 0 ? null : level.getEntity(X1Client.id[vaga]);
+    }
+
+    public static net.minecraft.world.entity.Entity vilao() {
+        return corpo(X1Client.tam);
+    }
+
     static float ditoMs() {
         return desde(ditoAt);
     }
@@ -131,7 +141,7 @@ public final class GauntletClient {
         luta = new Luta(tag.getString("vilao"), tag.getInt("idade"), tag.getInt("resta"), tag.getInt("total"), tag.getInt("perto"), tag.getString("dito"), tag.getInt("ditoN"),
                 tag.getInt("ditoQuem"), tag.getBoolean("ruim"), tag.getInt("fraco"), tag.getInt("golpe"), tag.getInt("golpeT"), tag.getInt("golpeD"), tag.getInt("bateu"),
                 tag.getInt("falta"), tag.getBoolean("abriu"), onde(tag), tem ? onde(m) : null, m.getInt("n"), m.getInt("t"), m.getInt("d"), m.getFloat("p"), m.getInt("q"),
-                m.getInt("fim"), h);
+                m.getInt("fim"), onde(tag.getCompound("meio")), h);
         lutaAt = Util.getMillis();
         if (antes == null || antes.ditoN != luta.ditoN) {
             ditoAt = lutaAt;

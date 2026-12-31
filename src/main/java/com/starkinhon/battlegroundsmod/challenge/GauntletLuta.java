@@ -386,7 +386,7 @@ public final class GauntletLuta {
         golpePos = v.position();
         landed = false;
         hits = 0;
-        need = Math.max(3, heroes());
+        need = 2 * heroes() + 1;
         for (int k = 0; k < m.size; k++) {
             clever[k] = dice.nextFloat() < 0.74f;
         }
@@ -834,6 +834,11 @@ public final class GauntletLuta {
             t.putInt("fim", meteorEnd);
             tag.put("meteoro", t);
         }
+        CompoundTag mid = new CompoundTag();
+        // Bills' sun: over the temple behind him, where everyone sees it
+        Vec3 c = ChallengeArenas.x1Center(m), way = ChallengeArenas.x1Spot(m, villain()).subtract(c).multiply(1, 0, 1).normalize();
+        place(mid, ev.vilao().equals("bills") ? c.add(way.scale(92)) : c);
+        tag.put("meio", mid);
         ListTag heroes = new ListTag();
         for (int k = 0; k < m.size; k++) {
             CompoundTag t = new CompoundTag();

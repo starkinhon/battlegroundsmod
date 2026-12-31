@@ -1,0 +1,66 @@
+# Gauntlet com um amigo: quem chama (e cai de vilão). No outro cliente: gauntlet-lan-amigo.
+# gradlew runClient -Pusuario=Anfitriao -Pmundo=LanTeste -Proteiro=gauntlet-lan-host -Pgauntlet=vilao=madara,eu
+espera 40
+devc janela 1280 720
+gamerule doMobSpawning false
+kill @e[type=slime]
+devc chat off
+devc lan
+devc marca lan aberta
+espera 60
+devc pausa
+espera 5
+devc alvo botao .x1
+devc clique
+espera alvo m5 3000
+espera 40
+devc alvo m5
+devc clique
+espera alvo girar 3000
+espera 40
+devc alvo q1
+devc clique
+espera alvo gente:Convidado 3000
+espera 40
+devc print gh/01-lista
+devc alvo gente Convidado
+devc clique
+espera 60
+devc print gh/02-chamado
+espera 400
+devc print gh/03-entrou
+devc alvo girar
+devc clique
+espera alvo fica 3000
+espera 20
+devc print gh/04-decide
+devc alvo fica
+devc clique
+espera 60
+devc print gh/05-herois
+espera fase 10 3000
+espera 60
+devc print gh/06-cena
+devc clique
+espera 40
+devc print gh/07-voto
+espera fase 5 3000
+espera 60
+devc print gh/08-luta
+espera 200
+devc print gh/09-luta
+damage Convidado 5000 minecraft:player_attack by @s
+espera 60
+devc print gh/10-caiu
+espera alvo lobby 6000
+espera 40
+devc print gh/11-fim
+devc alvo lobby
+devc clique
+espera 60
+devc print gh/12-sala
+devc alvo sair
+devc clique
+espera 60
+devc print gh/13-casa
+sair

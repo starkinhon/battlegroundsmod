@@ -1,0 +1,39 @@
+# Gauntlet com um amigo: quem é chamado, e luta de herói. No outro cliente: gauntlet-lan-host.
+# gradlew runClient -Pusuario=Convidado -PclienteDir=run-convidado -PservidorLocal -Proteiro=gauntlet-lan-amigo
+espera 60
+devc janela 1280 720
+devc chat off
+espera alvo chamada 3000
+espera 40
+devc print ga/01-convite
+devc pausa
+espera 8
+devc alvo convite 0
+espera 3
+devc clique
+espera 60
+devc print ga/02-sala
+espera alvo pronto 3000
+espera 40
+devc print ga/03-herois
+devc alvo r gaara
+devc clique
+espera 10
+devc alvo pronto
+devc clique
+espera fase 10 3000
+espera 60
+devc print ga/04-cena
+espera 60
+devc clique
+espera fase 5 3000
+espera 60
+devc print ga/05-luta
+espera 230
+devc print ga/06-caiu
+espera 120
+devc print ga/07-caiu
+espera 200
+devc print ga/08-luta
+espera 7000
+sair
