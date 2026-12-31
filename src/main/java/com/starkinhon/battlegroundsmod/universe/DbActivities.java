@@ -103,8 +103,8 @@ public final class DbActivities {
             // in front of the round red door, beside the path (Stark 2026-11-21: at the center she stood on top of the
             // dome, the heightmap's top block, and could hardly be seen)
             new Home(ModEntities.NPC_BULMA, WorldSites.CAPSULE, BULMA_DOOR_DX, BULMA_DOOR_DZ),
-            new Home(ModEntities.NPC_MESTRE_KAME, WorldSites.KAME, 9, 7),
-            new Home(ModEntities.NPC_GOHAN, WorldSites.GOKU, 12, 12),
+            new Home(ModEntities.NPC_MESTRE_KAME, WorldSites.KAME, 6, 15),
+            new Home(ModEntities.NPC_GOHAN, WorldSites.GOKU, 4, 20),
             new Home(ModEntities.NPC_BOO, WorldSites.BUU, 12, 8));
 
     // Where a place of this kind is for this player: in the normal world the nearest one built (WorldSites), in the old

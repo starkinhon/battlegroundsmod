@@ -300,7 +300,7 @@ public final class StructureMissions {
             return new Here(key(s), DbActivities.dailyFree(player, DbActivities.CAPSULE_DAY) ? "est_capsula" : "est_capsula_feito",
                     DbActivities.count(player, net.minecraft.world.item.Items.IRON_INGOT), DbActivities.CAPSULE_IRON, 0x8FD3FF);
         }
-        if ((s = at(level, WorldSites.GOKU, pos, 26)) != null) {
+        if ((s = at(level, WorldSites.GOKU, pos, 40)) != null) {
             if (Flight.knows(player)) {
                 return null;
             }
@@ -348,7 +348,7 @@ public final class StructureMissions {
         if ((s = at(level, WorldSites.BUU, pos, 22)) != null) {
             return new Here(key(s), DbActivities.dailyFree(player, "souls_boo_dia") ? "est_buu" : "est_buu_feito", 0, 0, 0xF29AC8);
         }
-        if ((s = at(level, WorldSites.KAME, pos, 26)) != null) {
+        if ((s = at(level, WorldSites.KAME, pos, 38)) != null) {
             String id;
             if (!DbActivities.knowsKamehameha(player)) {
                 id = "est_kame";
@@ -373,7 +373,7 @@ public final class StructureMissions {
             }
             return new Here("namek/guru", "est_guru", 0, 0, 0x7FD67A);
         }
-        if (near(player, VILLAGE, 28)) {
+        if (near(player, VILLAGE, 44)) {
             return new Here("namek/vila", DbActivities.dailyFree(player, "souls_namek_dia") ? "est_vila" : "est_vila_feito", 0, 0, 0x7FD67A);
         }
         return null;

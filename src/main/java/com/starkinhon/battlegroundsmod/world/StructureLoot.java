@@ -58,11 +58,7 @@ public final class StructureLoot {
             // Korin's room under the balcony, against the east wall
             "dragonball/korin_tower", new Spot(12, 154, 0, Direction.WEST),
             // Kami's palace, the west room
-            "dragonball/kami_lookout", new Spot(-20, 1, -30, Direction.EAST),
-            // Namek: Freeza's ship by the healing tanks, Guru's room, the elder's house in the village
-            "dragonball/freeza_ship", new Spot(-12, 5, 6, Direction.EAST),
-            "dragonball/guru_house", new Spot(-4, 1, -4, Direction.WEST),
-            "dragonball/namek_village", new Spot(-4, 1, -2, Direction.EAST));
+            "dragonball/kami_lookout", new Spot(-20, 1, -30, Direction.EAST));
 
     // Called at the end of Build.template.
     static void extraChest(Build b, String template, int dx, int dy, int dz) {

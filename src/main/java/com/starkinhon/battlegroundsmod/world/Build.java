@@ -32,7 +32,12 @@ public final class Build {
     // fill: only where the world has air, water or plants (a skirt of ground under a place, never cutting the hills).
     // down: a foot poured from pos straight down through air, water and plants until the first solid block (at most
     // DOWN_DEPTH), so a piece meant to stand on the ground never hangs over a dip or a hole the build didn't know of.
-    public record Put(BlockPos pos, BlockState state, boolean column, boolean fill, boolean down) {
+    // turf: only over solid ground open to the sky (the grass of a slope cut in a hill).
+    public record Put(BlockPos pos, BlockState state, boolean column, boolean fill, boolean down, boolean turf) {
+        public Put(BlockPos pos, BlockState state, boolean column, boolean fill, boolean down) {
+            this(pos, state, column, fill, down, false);
+        }
+
         public Put(BlockPos pos, BlockState state) {
             this(pos, state, false, false, false);
         }
@@ -159,6 +164,36 @@ public final class Build {
                     for (int j = 2; j <= depth; j++) {
                         set(i, -j, k, fill);
                     }
+                }
+            }
+        }
+        return this;
+    }
+
+    // Level ground for a yard of any shape of rectangle: flat inside it, then the hills come down to it (or it goes down to the
+    // valley) in a grass slope of about one block up for each block out, up to rise blocks, instead of a round pit with walls.
+    public Build yard(int x0, int z0, int x1, int z1, int depth, int rise, BlockState top, BlockState fill) {
+        BlockState air = Blocks.AIR.defaultBlockState();
+        for (int i = x0 - rise; i <= x1 + rise; i++) {
+            for (int k = z0 - rise; k <= z1 + rise; k++) {
+                double d = Math.hypot(Math.max(0, Math.max(x0 - i, i - x1)), Math.max(0, Math.max(z0 - k, k - z1)));
+                if (d > rise) {
+                    continue;
+                }
+                // an uneven foot, so the cut does not read as drawn with a ruler
+                int up = d <= 1 ? 0 : (int) Math.max(0, Math.round(d * 1.15 - 1 + LandNoise.wave(x + i, z + k, 9, 2, 17) * 2));
+                puts.add(new Put(new BlockPos(x + i, y + up, z + k), air, true));
+                if (d == 0) {
+                    set(i, -1, k, top);
+                    for (int j = 2; j <= depth; j++) {
+                        puts.add(new Put(new BlockPos(x + i, y - j, z + k), fill, false, true));
+                    }
+                    continue;
+                }
+                puts.add(new Put(new BlockPos(x + i, y + up - 1, z + k), top, false, false, false, true));
+                int low = -1 - (int) Math.max(0, Math.round(d * 1.15 - 1 - LandNoise.wave(x + i, z + k, 9, 2, 18) * 2));
+                for (int j = low; j >= -depth - rise; j--) {
+                    puts.add(new Put(new BlockPos(x + i, y + j, z + k), j == low ? top : fill, false, true));
                 }
             }
         }

@@ -119,7 +119,8 @@ def capsula_dentro(v, cx, y, cz):
 
 CASAS = ((-23, -17, 14, .5, ((-.55, .4), (.55, .4), (0, .28))), (14, -27, 11, 1.5, ((-.5, .42), (.5, .42))), (29, 2, 10, 2.9, ((-.5, .4), (.5, .4))), (5, 28, 11, -1.6, ((-.5, .4), (.5, .4))), (-26, 18, 9, -.6, ((-.5, .4), (.5, .4))))
 
-def planeta(raio=170):
+def planeta(raio=170, casas=True):
+    """casas=False: only the land, what the game's generator makes (NamekTerrain.java)."""
     L = Terra(raio, 118, 16, 77); g = L.g; X, Z = L.X, L.Z; h, n1, n2, n3, prega, w = chao(X, Z)
     def nivel(p, q, pc): a = np.hypot(X - p[0], Z - p[1]); return max(6, round(float(np.percentile(h[(a > q) & (a < q + 14)], pc))))    # each place at the height of the land round it
     lugar = [(*p, q, nivel(p, q, pc)) for p, q, pc in ((NAVE, 44, 70), (VILA, 47, 55), (CAPSULA, 20, 50), ((0, 0), 16, 50), (GURU, 30, 35))]; print(lugar); perto = np.full(h.shape, 99.)
@@ -155,6 +156,7 @@ def planeta(raio=170):
     for j, (a, s) in enumerate(((.8, 9), (2.6, 7), (4.4, 8), (5.5, 5))): pedra(g, round(gx + math.cos(a) * 27), round(gz + math.sin(a) * 27), gy, s, 20 + 7 * j, 60 + j)
     for i in range(H * 5):
         t = i / 5 / H; a = t * 4.6 * math.pi + 1.2; q = 21 * float(np.interp(t, [0, .12, .45, .8, .93, 1], [1.5, 1.1, .74, .8, 1.02, .98])) + 1.2; x, z = gx + math.cos(a) * q, gz + math.sin(a) * q; yy = gy + int(i / 5); g.fill((x - 3, yy - 2, z - 3), (x + 3, yy, z + 3), lambda X, Y, Z: np.hypot(X - x, Z - z) < 1.9 + (Y - yy) * .4, RL, 'air'); g.fill((x - 2, yy + 1, z - 2), (x + 2, yy + 4, z + 2), lambda X, Y, Z: np.hypot(X - x, Z - z) < 1.9, None, None)
+    if not casas: return g.to_vox(), {}
     ty = gy + H; casa(g, gx, ty, gz, 14, .6, ((-.55, .5), (.55, .5)), 8, .95)
     vx, vz = VILA; vy = L.em(vx, vz) + 1
     for x, z, q, a, ch in CASAS: casa(g, vx + x, vy, vz + z, q, a, ch)

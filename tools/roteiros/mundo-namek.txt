@@ -1,0 +1,41 @@
+# Namek, a Kame House e a casa do Goku de 31/12/2026 (tools/mundo). Rodar com:
+# gradlew runClient -Pmundo=MundoNovo1 -PmundoTipo=soulsbattlegrounds:souls -Proteiro=mundo-namek
+espera 100
+dev preparar
+gamemode creative @s
+devc hud off
+soul estruturadb goku
+espera 40
+soul estruturadb kame
+espera 40
+execute in soulsbattlegrounds:namek run tp @s 0 112 3
+espera 900
+devc marca namek
+devc camera fixa 60.00 141.00 165.00 152.78 15.88
+espera 60
+devc print mundo/namek_0
+devc camera fixa 40.00 89.00 2.00 -138.24 10.56
+espera 60
+devc print mundo/namek_1
+devc camera fixa -52.00 113.00 150.00 138.54 5.71
+espera 60
+devc print mundo/namek_2
+devc camera fixa -18.00 131.00 18.00 141.52 8.00
+espera 60
+devc print mundo/namek_3
+devc camera fixa -80.00 120.00 -32.00 180.00 2.05
+espera 60
+devc print mundo/namek_4
+devc camera fixa 98.00 79.00 112.00 129.29 -0.00
+espera 60
+devc print mundo/namek_5
+devc camera fixa 10.00 110.00 18.00 142.43 -5.23
+espera 60
+devc print mundo/namek_6
+devc camera fixa 66.00 76.00 -62.00 138.01 4.25
+espera 60
+devc print mundo/namek_7
+devc camera fixa 120.00 213.00 170.00 144.78 35.79
+espera 60
+devc print mundo/namek_8
+sair
