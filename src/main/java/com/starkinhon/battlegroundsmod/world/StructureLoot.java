@@ -296,7 +296,7 @@ public final class StructureLoot {
     // Whether all of a build's containers are in loaded chunks (the retro waits for that).
     public static boolean loaded(ServerLevel level, Build b) {
         for (Map.Entry<BlockPos, BlockState> e : containers(b)) {
-            if (!level.isLoaded(e.getKey())) {
+            if (!Loaded.at(level, e.getKey())) {
                 return false;
             }
         }

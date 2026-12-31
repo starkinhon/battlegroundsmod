@@ -13,6 +13,7 @@ import com.starkinhon.battlegroundsmod.animal.naruto.NarutoSpec.Behavior;
 import com.starkinhon.battlegroundsmod.animal.naruto.NarutoSpec.Move;
 import com.starkinhon.battlegroundsmod.animal.naruto.NarutoSpec.Spec;
 import com.starkinhon.battlegroundsmod.combat.Stun;
+import com.starkinhon.battlegroundsmod.world.Loaded;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -362,7 +363,7 @@ public class NarutoMob extends DbCreature {
             double a = Math.toRadians(getYRot() + 90) + (getRandom().nextDouble() - 0.5) * 2.4;
             double d = 16 + getRandom().nextDouble() * 28;
             int x = Mth.floor(getX() + Math.cos(a) * d), z = Mth.floor(getZ() + Math.sin(a) * d);
-            if (!level().hasChunk(x >> 4, z >> 4)) {
+            if (!Loaded.at(level(), x, z)) {
                 return;
             }
             int ground = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
@@ -408,7 +409,7 @@ public class NarutoMob extends DbCreature {
         }
         BlockPos below = e.blockPosition();
         for (BlockPos p : BlockPos.betweenClosed(below.offset(-2, -3, -2), below.offset(2, 0, 2))) {
-            if (!level().getFluidState(p).isEmpty()) {
+            if (Loaded.at(level(), p) && !level().getFluidState(p).isEmpty()) {
                 return true;
             }
         }

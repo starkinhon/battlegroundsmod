@@ -56,6 +56,15 @@ public final class Build {
     public final int x, y, z;
     public final RandomSource random;
     final List<Put> puts = new ArrayList<>();
+    // What making it found out about the place, to be kept in the world's data: run on the server's thread (a build can be made on another).
+    Runnable found;
+
+    void known() {
+        if (found != null) {
+            found.run();
+            found = null;
+        }
+    }
 
     public Build(int x, int y, int z, long seed) {
         this.x = x;

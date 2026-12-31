@@ -9,6 +9,7 @@ import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModEntities;
 import com.starkinhon.battlegroundsmod.animal.naruto.NarutoMob;
 import com.starkinhon.battlegroundsmod.power.Powers;
+import com.starkinhon.battlegroundsmod.world.Loaded;
 import com.starkinhon.battlegroundsmod.world.ModWorldgen;
 
 import net.minecraft.core.BlockPos;
@@ -120,7 +121,7 @@ final class NarutoMobSpawns {
             int x = player.getBlockX() + (int) Math.round(Math.cos(angle) * dist);
             int z = player.getBlockZ() + (int) Math.round(Math.sin(angle) * dist);
             BlockPos column = new BlockPos(x, level.getSeaLevel(), z);
-            if (!level.hasChunkAt(column)) {
+            if (!Loaded.at(level, column)) {
                 continue;
             }
             Holder<Biome> biome = level.getBiome(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column));

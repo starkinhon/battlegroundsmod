@@ -41,6 +41,7 @@
     "StructureStartsMixin",
     "SurfaceLevelsMixin",
     "TerrainKeepMixin",
+    "TrialEdgeMixin",
     "SoulsSkinMixin",
     "ArenaChunksMixin",
     "ArenaLeavesMixin",

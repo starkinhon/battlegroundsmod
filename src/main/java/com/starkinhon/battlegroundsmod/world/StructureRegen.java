@@ -177,7 +177,7 @@ public final class StructureRegen {
                 }
                 if (!data.touched.contains(place.id()) || QUEUED.contains(key)
                         || now - data.seen.getOrDefault(place.id(), 0L) < QUIET || now < RETRY_AT.getOrDefault(key, 0L)
-                        || !level.hasChunkAt(new BlockPos(place.x(), level.getSeaLevel(), place.z()))) {
+                        || !Loaded.at(level, new BlockPos(place.x(), level.getSeaLevel(), place.z()))) {
                     continue;
                 }
                 start(level, place, key);
@@ -254,7 +254,7 @@ public final class StructureRegen {
                 long chunk = (long) (p.getX() >> 4) << 32 | ((p.getZ() >> 4) & 0xFFFFFFFFL);
                 if (chunk != lastChunk) {
                     // never load a chunk for this: it waits for the chunks to be there
-                    if (!level.getChunkSource().hasChunk(p.getX() >> 4, p.getZ() >> 4)) {
+                    if (!Loaded.at(level, p)) {
                         stop(level, job);
                         stopped = true;
                         break;

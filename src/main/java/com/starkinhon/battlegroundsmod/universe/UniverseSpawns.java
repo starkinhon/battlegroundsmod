@@ -8,6 +8,7 @@ import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.challenge.Universes;
 import com.starkinhon.battlegroundsmod.power.Progression;
 import com.starkinhon.battlegroundsmod.skill.ChallengeSpec;
+import com.starkinhon.battlegroundsmod.world.Loaded;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -143,7 +144,7 @@ public final class UniverseSpawns {
         if (level.getChunkSource().getGenerator() instanceof com.starkinhon.battlegroundsmod.world.MapChunkGenerator) {
             return earthMobs(x, z);
         }
-        if (!level.hasChunk(x >> 4, z >> 4)) {
+        if (!Loaded.at(level, x, z)) {
             return null;
         }
         var biome = level.getBiome(new BlockPos(x, level.getSeaLevel(), z));
@@ -250,7 +251,7 @@ public final class UniverseSpawns {
         if (drawn && com.starkinhon.battlegroundsmod.world.DragonBallPlaces.safe(x, z)) {
             return false;
         }
-        if (!level.hasChunk(x >> 4, z >> 4)) {
+        if (!Loaded.at(level, x, z)) {
             return false;
         }
         List<String> mobs = earthMobs(level, x, z);
@@ -304,7 +305,7 @@ public final class UniverseSpawns {
         int dist = 30 + random.nextInt(35);
         int x = player.getBlockX() + (int) Math.round(Math.cos(angle) * dist);
         int z = player.getBlockZ() + (int) Math.round(Math.sin(angle) * dist);
-        if (!level.hasChunkAt(new BlockPos(x, 0, z)) || !DragonBallWorld.UNIVERSE.equals(UniverseBiomes.universeAt(level, new BlockPos(x, 64, z)))) {
+        if (!Loaded.at(level, x, z) || !DragonBallWorld.UNIVERSE.equals(UniverseBiomes.universeAt(level, new BlockPos(x, 64, z)))) {
             return;
         }
         // none over the Norte Gelado (Stark 2026-11-11: only the yeti lives there)
@@ -387,6 +388,9 @@ public final class UniverseSpawns {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int dx = -r; dx <= r; dx += 2) {
             for (int dz = -r; dz <= r; dz += 2) {
+                if (!Loaded.at(level, pos.getX() + dx, pos.getZ() + dz)) {
+                    return true; // not known yet: nobody comes there now
+                }
                 for (int dy = -2; dy <= 0; dy++) {
                     if (!level.getFluidState(p.set(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz)).isEmpty()) {
                         return true;
@@ -401,7 +405,7 @@ public final class UniverseSpawns {
     // walk through (Stark 2026-11-12: no new mob anywhere): grass, ferns, flowers and a thin snow layer are fine. Asking
     // for pure air there failed almost every green or snowy column, so only the desert ever got its mobs.
     static BlockPos ground(ServerLevel level, int x, int z) {
-        if (!level.hasChunkAt(new BlockPos(x, 0, z)) || inStructure(level, x, z)) {
+        if (!Loaded.at(level, x, z) || inStructure(level, x, z)) {
             return null;
         }
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
@@ -422,7 +426,7 @@ public final class UniverseSpawns {
     // Korin's tower spawned up on Kami's lookout, the heightmap's top there): the first standing spot near the terrain's
     // own height (from the noise), so a platform, roof or bridge above never counts.
     static BlockPos landGround(ServerLevel level, int x, int z) {
-        if (!level.hasChunkAt(new BlockPos(x, 0, z)) || inStructure(level, x, z)) {
+        if (!Loaded.at(level, x, z) || inStructure(level, x, z)) {
             return null;
         }
         var source = level.getChunkSource();
@@ -454,7 +458,7 @@ public final class UniverseSpawns {
         for (int r = 0; r <= radius; r++) {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r || !level.hasChunkAt(new BlockPos(x + dx, 0, z + dz))) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r || !Loaded.at(level, x + dx, z + dz)) {
                         continue;
                     }
                     int cx = x + dx, cz = z + dz;

@@ -9,7 +9,8 @@
     "GeraEtapaMixin",
     "GeraFeatureMixin",
     "GeraLongeMixin",
-    "PacketEncoderMixin"
+    "PacketEncoderMixin",
+    "VooSemClienteMixin"
   ],
   "client": [
     "CameraDevMixin",
