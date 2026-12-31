@@ -25,16 +25,16 @@ class Mob3D {
     this.ms = mats.map(m => { const k = m.clone(); k.uniforms = { ...m.uniforms, ...this.u, B: { value: this.B } }; const h = new THREE.Mesh(d.g, k); h.frustumCulled = false; h.renderOrder = m.renderOrder_ || 0; this.g.add(h); return h; }); this.pose(); }
   zera() { for (const b of this.ord) { b.r[0] = b.r[1] = b.r[2] = b.t[0] = b.t[1] = b.t[2] = 0; b.s = 1; b.fix = false; } }
   calc(b) { b.M.makeTranslation(b.p.x + b.t[0], b.p.y + b.t[1], b.p.z + b.t[2]).multiply(_m.makeRotationFromEuler(_e.set(b.r[0], b.r[1], b.r[2]))); if (b.s != 1) b.M.scale(_a.set(b.s, b.s, b.s)); b.M.multiply(_m.makeTranslation(-b.p.x, -b.p.y, -b.p.z)); if (b.pai) b.M.premultiply(this.o[b.pai].M); }
-  pose(pes, maos) { for (const b of this.ord) { const n = b.nome_ || (b.nome_ = this.d.ossos[b.i].nome); if (!/^(coxa|canela|pe)[ED]/.test(n)) this.calc(b); } for (const L of ['E', 'D']) { this.perna(L, pes && pes[L]); if (maos && maos[L]) this.braco(L, maos[L]); } }
+  pose(pes, maos) { for (const b of this.ord) { const n = b.nome_ || (b.nome_ = this.d.ossos[b.i].nome); if (!/^f?(coxa|canela|pe)[ED]/.test(n)) this.calc(b); } for (const L of ['E', 'D']) { this.perna(L, pes && pes[L]); this.perna(L, pes && pes['f' + L], 'f'); if (maos && maos[L]) this.braco(L, maos[L]); } }
   // três juntas até um alvo A; fr = pra onde o cotovelo ou joelho aponta
   ik(o1, o2, o3, H, A, fr) { const l1 = o1.p.distanceTo(o2.p), l2 = o2.p.distanceTo(o3.p); let D = A.clone().sub(H), l = D.length(), mx = (l1 + l2) * .998; if (l > mx) { A.copy(H).addScaledVector(D, mx / l); D = A.clone().sub(H); l = mx; } l = Math.max(l, Math.abs(l1 - l2) * 1.05 + 1e-3);
     const dn = D.clone().normalize(), a = (l1 * l1 - l2 * l2 + l * l) / (2 * l), h = Math.sqrt(Math.max(l1 * l1 - a * a, 0)); fr.addScaledVector(dn, -fr.dot(dn)).normalize(); const K = H.clone().addScaledVector(dn, a).addScaledVector(fr, h);
     const poe = (o, p0, p1, w0, w1) => { _b.copy(p1).sub(p0).normalize(); _c.copy(w1).sub(w0).normalize(); _q.setFromUnitVectors(_b, _c); o.M.compose(w0, _q, UM).multiply(_m.makeTranslation(-p0.x, -p0.y, -p0.z)); }; poe(o1, o1.p, o2.p, H, K); poe(o2, o2.p, o3.p, K, A); }
   braco(L, alvo) { const o1 = this.o['braco' + L], o2 = this.o['ante' + L], o3 = this.o['mao' + L], T = this.o.tronco.M, H = o1.p.clone().applyMatrix4(T), fr = V3(L == 'E' ? .75 : -.75, -.8, -.35).transformDirection(T); this.ik(o1, o2, o3, H, alvo, fr); o3.M.copy(o2.M); }
-  // perna: o pé fica onde mandam (x, y, z, inclina, vira); joelho pra frente
-  perna(L, q) { const cx = this.o['coxa' + L], cn = this.o['canela' + L], pe = this.o['pe' + L]; if (!cx) return; const R = this.o.raiz.M, H = cx.p.clone().applyMatrix4(this.o.quadril.M), A = pe.p.clone(); q = q || [0, 0, 0, 0, 0]; A.x += q[0]; A.y += q[1]; A.z += q[2]; const vira = q[4] || 0, inc = q[3] || 0;
+  // perna: o pé fica onde mandam (x, y, z, inclina, vira); joelho pra frente, e pra trás nas patas da frente (f)
+  perna(L, q, f = '') { const cx = this.o[f + 'coxa' + L], cn = this.o[f + 'canela' + L], pe = this.o[f + 'pe' + L]; if (!cx) return; const Q = this.o[f ? 'tronco' : 'quadril'].M, R = this.o.raiz.M, H = cx.p.clone().applyMatrix4(Q), A = pe.p.clone(); q = q || [0, 0, 0, 0, 0]; A.x += q[0]; A.y += q[1]; A.z += q[2]; const vira = q[4] || 0, inc = q[3] || 0;
     if (inc > 0) { const z = pe.p.y * 1.6; A.y += Math.sin(inc) * z; A.z += (1 - Math.cos(inc)) * z; } A.applyMatrix4(R);
-    const fr = V3(Math.sin(vira) + (L == 'E' ? .18 : -.18), 0, Math.cos(vira)).transformDirection(this.o.quadril.M); this.ik(cx, cn, pe, H, A, fr);
+    const fr = V3(Math.sin(vira) + (L == 'E' ? .18 : -.18), 0, Math.cos(vira) * (f ? -1 : 1)).transformDirection(Q); this.ik(cx, cn, pe, H, A, fr);
     pe.M.extractRotation(R); pe.M.setPosition(A.x, A.y, A.z).multiply(_m.makeRotationFromEuler(_e.set(inc, vira, 0))).multiply(_m.makeTranslation(-pe.p.x, -pe.p.y, -pe.p.z)); }
   ponto(nome, x, y, z) { return V3(x, y, z).applyMatrix4(this.o[nome].M).applyMatrix4(this.g.matrixWorld); }
 }
