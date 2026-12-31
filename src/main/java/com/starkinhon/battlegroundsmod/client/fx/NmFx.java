@@ -212,6 +212,7 @@ final class NmFx {
             screen(now);
         }
         for (Fx f : SHOTS) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born);
             if (age < 0) {
                 continue;
@@ -232,6 +233,7 @@ final class NmFx {
             }
         }
         for (Fx f : TRACKED.values()) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born);
             float out = f.endAt < 0 ? 1 : 1 - smooth((float) (now - f.endAt) / fade(f));
             if (out <= 0) {

@@ -222,6 +222,7 @@ final class JmFx {
             prune(now);
         }
         for (Fx f : SHOTS) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born);
             if (age < 0) {
                 continue;
@@ -249,6 +250,7 @@ final class JmFx {
             }
         }
         for (Fx f : TRACKED.values()) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born);
             float out = f.endAt < 0 ? 1 : 1 - smooth((float) (now - f.endAt) / 6);
             if (f.kind == JmNet.TUBE) {

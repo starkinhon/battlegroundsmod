@@ -28,6 +28,7 @@ import com.starkinhon.battlegroundsmod.client.fx.FxPost;
 import com.starkinhon.battlegroundsmod.client.fx.FxShaders;
 import com.starkinhon.battlegroundsmod.client.fx.ItadoriDomainScene;
 import com.starkinhon.battlegroundsmod.client.fx.OpmBlocks;
+import com.starkinhon.battlegroundsmod.client.fx.Mescla;
 import com.starkinhon.battlegroundsmod.client.fx.ScreenFx;
 import com.starkinhon.battlegroundsmod.client.fx.SpaceScene;
 import com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene;
@@ -85,9 +86,10 @@ public final class UltCena {
     // whose smoke is in it, and whether there is anybody else's attack to sink into one
     private static final java.util.Set<Float> NELA = new java.util.HashSet<>();
     private static boolean varios;
+    private static float so = -1;
     private static int parteBase = 2;
     // nobody in particular: it sinks into everyone's
-    static final int NINGUEM = -2;
+    public static final int NINGUEM = -2;
     // where the pieces are being drawn: the ults' own picture, or the game's when null
     private static RenderTarget tela;
     // off only while testing, to photograph the same moment both ways (Souls Dev, /devc par)
@@ -2123,6 +2125,8 @@ public final class UltCena {
     // Inside FxWorld's pass, over the finished world and under every other effect.
     public static void quadro(RenderLevelStageEvent event) {
         NELA.clear();
+        Mescla.quadro(so);
+        so = -1;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         long nano = System.nanoTime();
@@ -2820,7 +2824,7 @@ public final class UltCena {
     }
 
     // Whose it is, as a number a half float holds exactly.
-    static float quem(int dono) {
+    public static float quem(int dono) {
         return dono == NINGUEM ? 2046 : dono < 0 ? 2047 : dono % 2000;
     }
 
@@ -2847,6 +2851,65 @@ public final class UltCena {
             }
         }
         return NINGUEM;
+    }
+
+    // The characters whose attacks still have pieces of the effects from before (Mescla).
+    public enum Quem {
+        SUBALMA(AtoGoku.class), MADARA(AtoMadara.class), BILLS(AtoDestruicao.class), AIZEN(AtoAizen.class), GOJO(AtoGojo.class, AtoRoxo.class), SAITAMA(AtoSaitama.class), LUA(AtoLua.class),
+        SUKUNA(AtoAberta.class, AtoFlecha.class, AtoFlechaDivina.class), HASHIRAMA(AtoHashirama.class), FREEZA(AtoFreeza.class), TOJI(AtoToji.class), LUFFY(AtoKaminari.class, AtoGigante.class, AtoLuaG5.class),
+        SHIGARAKI(AtoFim.class), GILGAMESH(AtoEnuma.class), CHEFES(AtoFreeza.class, AtoHashirama.class, AtoToji.class);
+
+        private final Class<? extends UltAto>[] atos;
+
+        @SafeVarargs
+        Quem(Class<? extends UltAto>... atos) {
+            this.atos = atos;
+        }
+    }
+
+    public static int donoDe(Quem quem) {
+        return donoDe(quem.atos);
+    }
+
+    public static boolean ataca(int id) {
+        for (UltAto x : ATOS) {
+            if (x.dono == id && id >= 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Whose smoke there is in this frame, and the way back from the screen to the world; how many they are.
+    public static int nevoas(float[] quais, float[] volta) {
+        java.util.Arrays.fill(quais, -9);
+        if (NELA.isEmpty() || coberto || !mistura()) {
+            return 0;
+        }
+        int n = 0;
+        for (float d : NELA) {
+            if (n < quais.length) {
+                quais[n++] = d;
+            }
+        }
+        new Matrix4f(lente).invert().get(volta);
+        return n;
+    }
+
+    public static int bruma() {
+        return nevoa.getColorTextureId();
+    }
+
+    public static int copia() {
+        return tras == null ? 0 : tras.getColorTextureId();
+    }
+
+    // The game's picture as it is now, for the solid ones to turn into.
+    public static void retrato() {
+        RenderTarget onde = Minecraft.getInstance().getMainRenderTarget();
+        tras = UltGl.fit(tras, onde.width, onde.height, false);
+        UltGl.copia(onde, tras);
+        onde.bindWrite(true);
     }
 
     // What this one draws from here on sinks into the smoke of the others (UltGl.afunda), when there is any.
@@ -2877,7 +2940,8 @@ public final class UltCena {
         for (UltAto x : ATOS) {
             quais.add(chave(x));
         }
-        return quais.size() > 1 || !ATOS.isEmpty() && (LuaPele.active() || MakimaPele.active() || LuffyPele.active() || ShigPele.active() || G5Cena.active() || Tinta.active());
+        so = quais.size() == 1 ? quais.iterator().next() : -1;
+        return quais.size() > 1 || !ATOS.isEmpty() && (Mescla.usou() || LuaPele.active() || MakimaPele.active() || LuffyPele.active() || ShigPele.active() || G5Cena.active() || Tinta.active());
     }
 
     static void recorta(float[] onde, int w, int h, int folga) {

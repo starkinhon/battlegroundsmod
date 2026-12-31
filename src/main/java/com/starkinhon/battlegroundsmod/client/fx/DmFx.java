@@ -191,6 +191,7 @@ final class DmFx {
             prune(now);
         }
         for (Fx f : SHOTS) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born);
             if (age < 0) {
                 continue;
@@ -208,6 +209,7 @@ final class DmFx {
             }
         }
         for (Fx f : TRACKED.values()) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born);
             float gone = f.endAt < 0 ? 0 : (float) (now - f.endAt);
             float out = f.endAt < 0 ? 1 : 1 - smooth(gone / fade(f));
