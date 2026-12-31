@@ -1,7 +1,7 @@
 """What the mod's own generators grow (trees, rocks, bones, marks of the fight, towers), for the preview: compiles them with cidade/Mata.java,
 runs them over a piece of the new land and names their blocks as the features do. So the page shows what the game builds.
 mata.cresce(L, 'Leaf', (C0, E0), seed, ok, {'GIANT': (reach, slope, lowest, highest)}, troca={...})"""
-import os, re, struct, subprocess, tempfile, atexit, shutil
+import math, os, re, struct, subprocess, tempfile, atexit, shutil
 from functools import lru_cache
 import numpy as np
 A = os.path.dirname(os.path.abspath(__file__)); J = os.path.join(A, '../../src/main/java/com/starkinhon/battlegroundsmod/'); S = 'soulsbattlegrounds:'
@@ -87,3 +87,65 @@ def cordas(L, q):
             for t in np.linspace(0, 1, m + 1)[1:-1]:
                 x, y, z = np.round(a[i] + (a[j] - a[i]) * t - (0, (1 + c * .08) * 4 * t * (1 - t), 0)).astype(int)
                 if g.get(x, y, z) is None: g.set(x, y, z, S + 'corda[axis=%s]' % eixo)
+
+# ---- the wild Jujutsu biomes -------------------------------------------------------------------------------------------------
+JJ = dict(Templo='Templo', Kyoto='Kyoto', Aldeia='Aldeia', Dagon='Dagon', Jogo='Jogo', Hanami='Hanami', Negra='FlorestaNegra')
+MOLE_J = ('_leaves', 'folha', 'copa_florida', 'agulhas', 'cipo', 'barba_de_velho', 'fern', 'grass[', 'short_grass', 'azalea', 'fungo', 'concha', 'estrela_do_mar', 'seagrass', 'oxeye', 'dandelion', 'tulip', 'poppy', 'cornflower', 'junco', 'arroz')
+
+@lru_cache(None)
+def _classes_j():
+    t = tempfile.mkdtemp(); atexit.register(shutil.rmtree, t, True)
+    subprocess.run(['javac', '-nowarn', '-d', t, A + '/cidade/Jjk.java', *[J + 'world/%sGen.java' % n for n in ('LeafTree', 'DeathTree', 'Desert', 'Crown', 'Jjk', 'Templo', 'Kyoto', 'Aldeia', 'Dagon', 'Jogo', 'Hanami', 'FlorestaNegra')]], check=True, env=env, stderr=subprocess.DEVNULL); return t
+
+@lru_cache(None)
+def nomes_j(gen):
+    G = JJ[gen]; g = open(J + 'world/%sGen.java' % G).read(); f = open(J + 'world/%sFeature.java' % G).read(); f = f[f.index('BlockState block('):]; num = {n: int(v) for d in re.findall(r'static final byte ([^;]*);', g) for n, v in re.findall(r'(\w+) = (-?\d+)', d)}
+    ids = {c + '.' + n: S + v for c in ('ModBlocks', 'JujutsuBlocks') for n, v in re.findall(r'> (\w+) =\s*(?:\w+\()?[^;]*?"(\w+)"', open(J + c + '.java').read())}; out = {}
+    for ks, v in re.findall(r'case ([^:;]*?)\s*->\s*([^;]*);', f):
+        m = re.search(r'(?<!\w)(Blocks|ModBlocks|JujutsuBlocks)\.(\w+)', v)
+        for k in ks.split(','): out[num[k.strip().split('.')[-1]]] = 'minecraft:' + m[2].lower() if m[1] == 'Blocks' else ids[m[1] + '.' + m[2]]
+    return out, num
+
+EST = A + '/../../src/main/resources/assets/soulsbattlegrounds/blockstates/'
+def jujutsu(L, gen, seed, ok, cheia=True, centro=None, troca=None):
+    """The biome's own things over L: its woods, its rocks, and (centro = (seed, x, z)) its great place. Hard blocks take the place of anything, soft ones of air and plants."""
+    t = tempfile.mkdtemp()
+    with open(t + '/i', 'wb') as f: f.write(struct.pack('>2i', L.R, seed)); f.write(L.h.astype('>i4').tobytes()); f.write(np.asarray(ok, np.uint8).tobytes())
+    r = subprocess.run(['java', '-Xmx4g', '-cp', _classes_j(), 'com.starkinhon.battlegroundsmod.world.Jjk', gen, str(int(cheia)), t + '/i', t + '/o'] + ([str(q) for q in centro] if centro else []), check=True, env=env, stdout=subprocess.PIPE, text=True); p = np.fromfile(t + '/o', '>i4').reshape(-1, 4).astype(int); shutil.rmtree(t)
+    if os.environ.get('MATA_LISTA') and r.stdout: print(r.stdout)
+    g = L.g; lo, hi = np.array(g.lo), np.array(g.hi); q = p[((p[:, :3] >= lo) & (p[:, :3] <= hi)).all(1)]; out, num = nomes_j(gen); troca = {num[k]: v for k, v in (troca or {}).items()}; ids = np.zeros(256, np.uint16); mole = np.zeros(256, bool); pula = np.zeros(256, bool)
+    for ty in np.unique(q[:, 3]).tolist():
+        if ty in (0, 100): continue
+        n = troca.get(ty) or out.get(ty)
+        if n is None: print('sem bloco', gen, ty); pula[ty] = True; continue
+        if n == 'minecraft:sakura': n = 'cherry_leaves'
+        if cheia and n.startswith(S) and os.path.exists(EST + n[len(S):] + '_cheia.json'): n += '_cheia'
+        n = n.replace('minecraft:', ''); n = dict(water='water[level=0]', lava='lava[level=0]', lantern='lantern[hanging=true]', bone_block='bone_block[axis=y]', mangrove_log='mangrove_log[axis=y]', cherry_wood='cherry_wood[axis=y]', bamboo_block='bamboo_block[axis=y]', hay_block='hay_block[axis=y]', deepslate='deepslate[axis=y]', stripped_spruce_wood='stripped_spruce_wood[axis=y]').get(n, n)
+        mole[ty] = any(m in n for m in MOLE_J) and 'chao_de' not in n; ids[ty] = g.id(n)
+    pl = np.zeros(65536, bool); pl[0] = True
+    for i, n in enumerate(g.pal):
+        if n and re.search(r'short_grass|fern|dandelion|bluet|caidas|podres|expostas|mushroom$|daisy|tulip|allium|cornflower|petals|capim_alto|dead_bush|junco|lily_pad|seagrass|fungo', n): pl[i] = True
+    q = q[~pula[q[:, 3]]]
+    for e in (False, True):
+        r = q[mole[q[:, 3]] == e]; i, j, k = (r[:, :3] - lo).T; v = ids[r[:, 3]]
+        if e:
+            ag = g.id('water[level=0]'); m = pl[g.a[i, j, k]] | ((v == g.id('seagrass')) & (g.a[i, j, k] == ag)); i, j, k, v = i[m], j[m], k[m], v[m]
+        g.a[i, j, k] = v
+    j = np.nonzero(pl[g.a[:, 1:]] & (g.a[:, 1:] != 0) & (g.a[:, :-1] == 0)); g.a[j[0], j[1] + 1, j[2]] = 0
+    return p
+
+def plano(L, r, bom, passo=6, perto=.02):
+    """The flattest place of radius r, among the columns where bom: what the game looks for before it builds."""
+    m = None; R = L.R
+    for x in range(-R + r + 4, R - r - 3, passo):
+        for z in range(-R + r + 4, R - r - 3, passo):
+            a = L.h[x - r + R:x + r + R + 1:4, z - r + R:z + r + R + 1:4]; b = bom[x - r + R:x + r + R + 1:4, z - r + R:z + r + R + 1:4]; n = a.std() + 14 * (1 - b.mean()) + perto * math.hypot(x, z)
+            if bom[x + R, z + R] and (m is None or n < m[0]): m = (n, x, z)
+    return m[1], m[2]
+
+def flores(L, onde, seed):
+    """Hanami's giant flowers, one at each (x, y, z), over whatever is there."""
+    ok = np.zeros(L.X.shape, np.uint8)
+    for x, y, z in onde: ok[x + L.R, z + L.R] = 1
+    jujutsu(L, 'Flores', seed, ok)
+JJ['Flores'] = 'Hanami'

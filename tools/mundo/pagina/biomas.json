@@ -570,7 +570,7 @@
  "templos": {
   "botao": "Templos Antigos",
   "nome": "Templos Antigos",
-  "texto": "As montanhas da escola: paredões de granito, cedros altos, cerejeiras nas baixadas e fios de água caindo.",
+  "texto": "Os cedros e as cerejeiras de sempre com copa fechada, o templo e os santuários no mato, agora entre paredões de granito com fios de água.",
   "ceu": "templos",
   "neblina": [
    "#e9d8d2",
@@ -590,6 +590,58 @@
      15,
      0
     ]
+   ],
+   [
+    "O templo",
+    [
+     -100,
+     60,
+     10
+    ],
+    [
+     -31,
+     24,
+     71
+    ]
+   ],
+   [
+    "As cerejeiras",
+    [
+     60,
+     34,
+     0
+    ],
+    [
+     20,
+     8,
+     40
+    ]
+   ],
+   [
+    "A encosta",
+    [
+     71.5,
+     44.7,
+     7.5
+    ],
+    [
+     89.5,
+     49.2,
+     14.7
+    ]
+   ],
+   [
+    "Entre os paredões",
+    [
+     120,
+     55,
+     -120
+    ],
+    [
+     20,
+     15,
+     -20
+    ]
    ]
   ],
   "clima": "petalas"
@@ -597,7 +649,7 @@
  "kyoto": {
   "botao": "Outono de Kyoto",
   "nome": "Outono de Kyoto",
-  "texto": "O vale dos bordos em volta do lago parado, com ginkgos dourados, bambuzal e um riacho em degraus.",
+  "texto": "Os bordos, ginkgos e bambuzais do mod e o jardim do pavilhão dourado, num vale com lago parado e riacho em degraus.",
   "ceu": "kyoto",
   "neblina": [
    "#edd3b4",
@@ -617,6 +669,58 @@
      15,
      0
     ]
+   ],
+   [
+    "O pavilhão",
+    [
+     -60,
+     40,
+     -20
+    ],
+    [
+     -103,
+     14,
+     35
+    ]
+   ],
+   [
+    "O lago",
+    [
+     -0.5,
+     3,
+     -4.5
+    ],
+    [
+     -1,
+     7,
+     -25
+    ]
+   ],
+   [
+    "O jardim",
+    [
+     -70,
+     24,
+     70
+    ],
+    [
+     -103,
+     16,
+     35
+    ]
+   ],
+   [
+    "O morro",
+    [
+     120,
+     55,
+     -120
+    ],
+    [
+     20,
+     15,
+     -20
+    ]
    ]
   ],
   "clima": "bordo"
@@ -624,25 +728,64 @@
  "aldeia": {
   "botao": "Aldeia Amaldiçoada",
   "nome": "Aldeia Amaldiçoada",
-  "texto": "Ciprestes afogados com barba de musgo, água preta e juncos. A aldeia continua a do mod.",
+  "texto": "Os ciprestes com barba de velho e a aldeia do mod. De novo, os ciprestes gigantes com o pé aberto dentro da água.",
   "ceu": "aldeia",
   "neblina": [
    "#8a9184",
-   30,
-   220
+   60,
+   330
   ],
   "cams": [
    [
     "Do alto",
     [
      -70,
-     95,
+     60,
      150
     ],
     [
      0,
      15,
      0
+    ]
+   ],
+   [
+    "A aldeia",
+    [
+     -40,
+     34,
+     20
+    ],
+    [
+     -101,
+     4,
+     67
+    ]
+   ],
+   [
+    "No brejo",
+    [
+     104.5,
+     5,
+     76.5
+    ],
+    [
+     111.7,
+     9,
+     94.5
+    ]
+   ],
+   [
+    "O cipreste gigante",
+    [
+     56.5,
+     3.7,
+     73.5
+    ],
+    [
+     37.5,
+     8.2,
+     80.7
     ]
    ]
   ],
@@ -651,7 +794,7 @@
  "dagon": {
   "botao": "Mar de Dagon",
   "nome": "Mar de Dagon",
-  "texto": "A praia do Dagon: bancos de areia branca, corais no raso, coqueiros e arcos de pedra clara.",
+  "texto": "O ninho com os tentáculos, coqueiros maiores, corais grandes e peixes de osso na areia. De novo, braços soltos no fundo do mar e rochedos claros.",
   "ceu": "dagon",
   "neblina": [
    "#bfe8ee",
@@ -671,6 +814,45 @@
      15,
      0
     ]
+   ],
+   [
+    "O ninho",
+    [
+     -40,
+     34,
+     100
+    ],
+    [
+     5,
+     8,
+     47
+    ]
+   ],
+   [
+    "Do mar",
+    [
+     40,
+     3,
+     90
+    ],
+    [
+     5,
+     14,
+     47
+    ]
+   ],
+   [
+    "A outra praia",
+    [
+     120,
+     55,
+     -120
+    ],
+    [
+     20,
+     15,
+     -20
+    ]
    ]
   ],
   "clima": "polen"
@@ -678,7 +860,7 @@
  "jogo": {
   "botao": "Terras do Jogo",
   "nome": "Terras do Jogo",
-  "texto": "O vulcão com o lago de lava, rios de fogo descendo, colunas de basalto e árvores queimadas.",
+  "texto": "O vulcão com o lago de lava, as três línguas de fogo e as faixas de ferro, colunas de basalto, fumarolas, fontes quentes e a cratera do meteoro.",
   "ceu": "jogo",
   "neblina": [
    "#7a3f2a",
@@ -687,16 +869,68 @@
   ],
   "cams": [
    [
-    "Do alto",
+    "A montanha",
     [
-     -70,
-     95,
-     150
+     90,
+     80,
+     90
     ],
     [
+     -78,
+     70,
+     -70
+    ]
+   ],
+   [
+    "A língua de fogo",
+    [
+     130,
+     60,
+     -60
+    ],
+    [
+     -60,
+     60,
+     -70
+    ]
+   ],
+   [
+    "O lago de lava",
+    [
+     -78,
+     140,
+     -20
+    ],
+    [
+     -78,
+     70,
+     -75
+    ]
+   ],
+   [
+    "A encosta",
+    [
      0,
-     15,
+     60,
+     60
+    ],
+    [
+     -40,
+     60,
      0
+    ]
+   ],
+   [
+    "A cratera do meteoro",
+    [
+     80,
+     56,
+     10
+    ],
+    [
+     103,
+     34,
+     -17
     ]
    ]
   ],
@@ -705,7 +939,7 @@
  "hanami": {
   "botao": "Floresta de Hanami",
   "nome": "Floresta de Hanami",
-  "texto": "Árvores que são telhados em cima de raízes, flores do tamanho de casas e campos de pétalas.",
+  "texto": "As árvores ancestrais com raiz em arco e o Coração da Hanami, com flores gigantes que abrem de verdade, cogumelos e estacas na beira do lago.",
   "ceu": "hanami",
   "neblina": [
    "#d2ecc4",
@@ -725,6 +959,45 @@
      15,
      0
     ]
+   ],
+   [
+    "As flores gigantes",
+    [
+     30,
+     40,
+     -30
+    ],
+    [
+     59,
+     26,
+     5
+    ]
+   ],
+   [
+    "O Coração",
+    [
+     20,
+     60,
+     40
+    ],
+    [
+     59,
+     40,
+     5
+    ]
+   ],
+   [
+    "Na beira do lago",
+    [
+     -60,
+     20,
+     -60
+    ],
+    [
+     -30,
+     14,
+     -30
+    ]
    ]
   ],
   "clima": "petalas"
@@ -732,25 +1005,77 @@
  "negra": {
   "botao": "Floresta Negra",
   "nome": "Floresta Negra",
-  "texto": "Troncos torcidos, garras de galho, espinheiros, poças de tinta e fungo violeta.",
+  "texto": "As árvores negras com olhos, torii quebrado, santuário podre e a Árvore Matriz na clareira, com mais fungo brilhando no chão.",
   "ceu": "negra",
   "neblina": [
-   "#241d30",
-   24,
-   190
+   "#4c3f60",
+   45,
+   330
   ],
   "cams": [
    [
     "Do alto",
     [
      -70,
-     95,
+     70,
      150
     ],
     [
      0,
      15,
      0
+    ]
+   ],
+   [
+    "A Árvore Matriz",
+    [
+     5,
+     40,
+     -42
+    ],
+    [
+     5,
+     20,
+     5
+    ]
+   ],
+   [
+    "Na clareira",
+    [
+     14.5,
+     26.7,
+     -9.5
+    ],
+    [
+     34,
+     31,
+     -10
+    ]
+   ],
+   [
+    "Os olhos",
+    [
+     100.5,
+     3,
+     43.5
+    ],
+    [
+     86,
+     7,
+     29
+    ]
+   ],
+   [
+    "Na beira",
+    [
+     108.5,
+     6,
+     95.5
+    ],
+    [
+     122,
+     10,
+     109
     ]
    ]
   ],
@@ -779,13 +1104,52 @@
      15,
      0
     ]
+   ],
+   [
+    "A avenida",
+    [
+     0,
+     20,
+     100
+    ],
+    [
+     0,
+     24,
+     0
+    ]
+   ],
+   [
+    "O rio",
+    [
+     150,
+     14,
+     60
+    ],
+    [
+     120,
+     8,
+     10
+    ]
+   ],
+   [
+    "Do parque",
+    [
+     -150,
+     30,
+     -150
+    ],
+    [
+     -60,
+     30,
+     -60
+    ]
    ]
   ]
  },
  "colonia": {
   "botao": "Colônia do Abate",
   "nome": "Colônia do Jogo do Abate",
-  "texto": "A cidade é a que já está no mod. Novo é o descampado em volta, com crateras, lajes caídas e o céu.",
+  "texto": "A cidade é a que já está no mod. Novo é o descampado em volta, com crateras, lajes caídas e o céu rachado da barreira.",
   "ceu": "colonia",
   "neblina": [
    "#6f627c",
@@ -804,6 +1168,45 @@
      0,
      15,
      0
+    ]
+   ],
+   [
+    "Do descampado",
+    [
+     150,
+     24,
+     130
+    ],
+    [
+     60,
+     16,
+     40
+    ]
+   ],
+   [
+    "A laje caída",
+    [
+     -150,
+     16,
+     60
+    ],
+    [
+     -90,
+     20,
+     20
+    ]
+   ],
+   [
+    "A avenida",
+    [
+     0,
+     40,
+     160
+    ],
+    [
+     0,
+     20,
+     60
     ]
    ]
   ],

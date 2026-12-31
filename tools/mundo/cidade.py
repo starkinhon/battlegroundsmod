@@ -21,7 +21,7 @@ def _nomes(qual):
     return out, num
 
 def pecas(qual, seed, half):
-    out, num = _nomes(qual); t = tempfile.mkdtemp(); W = [J + 'world/%s.java' % n for n in ('DesertGen', 'JjkGen', 'NarutoStructGen', 'LeafTreeGen', 'TemploGen', 'ShibuyaGen', 'ColoniaGen')]; env = {k: v for k, v in os.environ.items() if k != 'JAVA_TOOL_OPTIONS'}
+    out, num = _nomes(qual); t = tempfile.mkdtemp(); W = [J + 'world/%s.java' % n for n in ('DesertGen', 'JjkGen', 'NarutoStructGen', 'LeafTreeGen', 'TemploGen', 'CrownGen', 'ShibuyaGen', 'ColoniaGen')]; env = {k: v for k, v in os.environ.items() if k != 'JAVA_TOOL_OPTIONS'}
     subprocess.run(['javac', '-nowarn', '-d', t, A + '/cidade/Cidade.java', *W], check=True, env=env); subprocess.run(['java', '-cp', t, 'com.starkinhon.battlegroundsmod.world.Cidade', qual, str(seed), str(half), t + '/o'], check=True, env=env)
     p = np.fromfile(t + '/o', '>i4').reshape(-1, 4); q = p[:, 3]
     def nome(v):
