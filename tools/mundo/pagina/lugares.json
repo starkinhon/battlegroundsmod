@@ -1,4 +1,173 @@
 {
+ "mapa_novo": {
+  "botao": "Geração nova",
+  "nome": "Geração nova, em miniatura",
+  "texto": "8 mil blocos do mundo de lado a lado. Cada quadradinho são 24 blocos.",
+  "ceu": "terras",
+  "neblina": [
+   "#cfeef0",
+   600,
+   1100
+  ],
+  "cams": [
+   [
+    "Mundo todo",
+    [
+     0,
+     185,
+     215
+    ],
+    [
+     0,
+     -6,
+     28
+    ]
+   ],
+   [
+    "De cima",
+    [
+     0,
+     262,
+     4
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    "De perto",
+    [
+     60,
+     62,
+     110
+    ],
+    [
+     0,
+     4,
+     20
+    ]
+   ]
+  ]
+ },
+ "mapa_hoje": {
+  "botao": "Geração de hoje",
+  "nome": "Geração de hoje, em miniatura",
+  "texto": "O mundo como ele nasce hoje no mod, na mesma escala da geração nova.",
+  "ceu": "terras",
+  "neblina": [
+   "#cfeef0",
+   600,
+   1100
+  ],
+  "cams": [
+   [
+    "Mundo todo",
+    [
+     0,
+     185,
+     215
+    ],
+    [
+     0,
+     -6,
+     28
+    ]
+   ],
+   [
+    "De cima",
+    [
+     0,
+     262,
+     4
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    "De perto",
+    [
+     60,
+     62,
+     110
+    ],
+    [
+     0,
+     4,
+     20
+    ]
+   ]
+  ]
+ },
+ "fronteira": {
+  "botao": "Fronteira",
+  "nome": "Fronteira de três biomas",
+  "texto": "Tamanho real, no mesmo mundo da miniatura: as Terras do Dragão, o Deserto do Diabo e os Picos do Dragão se encontrando.",
+  "ceu": "terras",
+  "neblina": [
+   "#cfeef0",
+   200,
+   520
+  ],
+  "cams": [
+   [
+    "Do alto",
+    [
+     10,
+     96,
+     128
+    ],
+    [
+     -20,
+     8,
+     -10
+    ]
+   ],
+   [
+    "Pé do paredão",
+    [
+     -70,
+     40,
+     20
+    ],
+    [
+     -10,
+     26,
+     -80
+    ]
+   ],
+   [
+    "Deserto",
+    [
+     -120,
+     38,
+     60
+    ],
+    [
+     0,
+     18,
+     -20
+    ]
+   ],
+   [
+    "De cima",
+    [
+     0,
+     170,
+     190
+    ],
+    [
+     0,
+     0,
+     10
+    ]
+   ]
+  ]
+ },
  "terras": {
   "botao": "Terras do Dragão",
   "nome": "Terras do Dragão",
