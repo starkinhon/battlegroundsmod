@@ -63,6 +63,7 @@ public class BattlegroundsMod {
         com.starkinhon.battlegroundsmod.combat.Hurl.init();
         com.starkinhon.battlegroundsmod.combat.BlocosVoando.init();
         com.starkinhon.battlegroundsmod.boss.BossFlightLock.init();
+        com.starkinhon.battlegroundsmod.combat.TickBatch.register();
         PowerEvents.register();
         com.starkinhon.battlegroundsmod.power.powers.bills.Esfera.register();
         com.starkinhon.battlegroundsmod.combat.Blood.register();

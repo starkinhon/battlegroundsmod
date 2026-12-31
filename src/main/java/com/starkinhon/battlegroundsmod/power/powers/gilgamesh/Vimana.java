@@ -2,7 +2,6 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.power.powers.gilgamesh;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -18,12 +17,14 @@ import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.RuinNet;
+import com.starkinhon.battlegroundsmod.combat.Sight;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.powers.DomainSpace;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain;
 
+import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -43,6 +44,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
@@ -606,13 +608,18 @@ public final class Vimana extends Entity {
         // 0 nothing, 1 built, 2 built and held, 3 the ground
         byte[] kind = new byte[w * w * h];
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        ArrayDeque<Integer> open = new ArrayDeque<>();
+        IntArrayFIFOQueue open = new IntArrayFIFOQueue();
         for (int x = 0; x < w; x++) {
             for (int z = 0; z < w; z++) {
                 if (!level.hasChunk(x0 + x >> 4, z0 + z >> 4)) {
                     return;
                 }
+                LevelChunk chunk = level.getChunk(x0 + x >> 4, z0 + z >> 4);
                 for (int y = 0; y < h; y++) {
+                    if (chunk.getSection(chunk.getSectionIndex(y0 + y)).hasOnlyAir()) {
+                        y += 15 - (y0 + y & 15);
+                        continue;
+                    }
                     BlockState s = level.getBlockState(at.set(x0 + x, y0 + y, z0 + z));
                     if (s.isAir() || s.getCollisionShape(level, at).isEmpty()) {
                         continue;
@@ -622,13 +629,13 @@ public final class Vimana extends Entity {
                     kind[i] = (byte) (hard ? 3 : 1);
                     if (hard || x == 0 || z == 0 || x == w - 1 || z == w - 1 || y == 0 || y == h - 1) {
                         kind[i] = (byte) (hard ? 3 : 2);
-                        open.add(i);
+                        open.enqueue(i);
                     }
                 }
             }
         }
         while (!open.isEmpty()) {
-            int i = open.poll(), x = i % w, z = i / w % w, y = i / w / w;
+            int i = open.dequeueInt(), x = i % w, z = i / w % w, y = i / w / w;
             for (Direction q : Direction.values()) {
                 int a = x + q.getStepX(), b = y + q.getStepY(), c = z + q.getStepZ();
                 if (a < 0 || b < 0 || c < 0 || a >= w || b >= h || c >= w) {
@@ -637,7 +644,7 @@ public final class Vimana extends Entity {
                 int j = (b * w + c) * w + a;
                 if (kind[j] == 1) {
                     kind[j] = 2;
-                    open.add(j);
+                    open.enqueue(j);
                 }
             }
         }
@@ -683,7 +690,7 @@ public final class Vimana extends Entity {
             return mob.getTarget().position();
         }
         Vec3 look = owner.getLookAngle(), from = camera(position(), look, BACK).add(look.scale(BACK + 3)), end = from.add(look.scale(110));
-        Vec3 at = level.clip(new ClipContext(from, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this)).getLocation();
+        Vec3 at = Sight.clip(level, new ClipContext(from, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this)).getLocation();
         // inside a building what it sees is right at the bow: straight on, not up at the ceiling
         return at.subtract(position()).dot(look) < 12 ? end : at;
     }

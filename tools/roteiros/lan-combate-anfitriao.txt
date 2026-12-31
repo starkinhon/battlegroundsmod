@@ -1,0 +1,410 @@
+# Combate na LAN, quem hospeda: solta os golpes de cada alma com o convidado olhando. Par: lan-combate-convidado (mede os quadros dele).
+# gradlew runClient -Pusuario=Anfitriao -Pmundo=LanCombate -PmundoTipo=plano -Prede=sim -Proteiro=lan-combate-anfitriao
+devc fechar
+dev preparar
+soul intro pular
+devc janela 640 360
+gamemode survival
+soul tier 0
+effect give @s minecraft:resistance infinite 255 true
+tp @s 0 -60 0 180 0
+gamerule doImmediateRespawn true
+devc lan
+devc marca lan aberta
+espera 900
+effect give @a minecraft:resistance infinite 255 true
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 120 -60 0 180 0
+soul escolher shigaraki
+soul semcooldown true
+espera 10
+devc tecla k 2
+soul carregar
+tp Convidado 120 -60 -14 0 0
+espera 40
+devc marca GOLPE shigaraki.z
+dev trecho shigaraki.z
+dev acertar z Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 240 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 240 -60 -14 0 0
+espera 40
+devc marca GOLPE shigaraki.x
+dev trecho shigaraki.x
+dev acertar x Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 360 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 360 -60 -14 0 0
+espera 40
+devc marca GOLPE shigaraki.c
+dev trecho shigaraki.c
+dev acertar c Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 480 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 480 -60 -14 0 0
+espera 40
+devc marca GOLPE shigaraki.v
+dev trecho shigaraki.v
+dev acertar v Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 600 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 600 -60 -14 0 0
+espera 40
+devc marca GOLPE shigaraki.b
+dev trecho shigaraki.b
+dev acertar b Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 720 -60 0 180 0
+soul escolher uchiha_ghost
+soul semcooldown true
+soul carregar
+tp Convidado 720 -60 -14 0 0
+espera 40
+devc marca GOLPE uchiha_ghost.z
+dev trecho uchiha_ghost.z
+dev acertar z Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 840 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 840 -60 -14 0 0
+espera 40
+devc marca GOLPE uchiha_ghost.x
+dev trecho uchiha_ghost.x
+dev acertar x Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 960 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 960 -60 -14 0 0
+espera 40
+devc marca GOLPE uchiha_ghost.c
+dev trecho uchiha_ghost.c
+dev acertar c Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 1080 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 1080 -60 -14 0 0
+espera 40
+devc marca GOLPE uchiha_ghost.v
+dev trecho uchiha_ghost.v
+dev acertar v Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 1200 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 1200 -60 -14 0 0
+espera 40
+devc marca GOLPE uchiha_ghost.b
+dev trecho uchiha_ghost.b
+dev acertar b Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 1320 -60 0 180 0
+soul escolher manipulator
+soul semcooldown true
+soul carregar
+tp Convidado 1320 -60 -14 0 0
+espera 40
+devc marca GOLPE manipulator.z
+dev trecho manipulator.z
+dev acertar z Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 1440 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 1440 -60 -14 0 0
+espera 40
+devc marca GOLPE manipulator.x
+dev trecho manipulator.x
+dev acertar x Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 1560 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 1560 -60 -14 0 0
+espera 40
+devc marca GOLPE manipulator.c
+dev trecho manipulator.c
+dev acertar c Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 1680 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 1680 -60 -14 0 0
+espera 40
+devc marca GOLPE manipulator.v
+dev trecho manipulator.v
+dev acertar v Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 1800 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 1800 -60 -14 0 0
+espera 40
+devc marca GOLPE manipulator.b
+dev trecho manipulator.b
+dev acertar b Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 1920 -60 0 180 0
+soul escolher sukuna
+soul semcooldown true
+soul carregar
+tp Convidado 1920 -60 -14 0 0
+espera 40
+devc marca GOLPE sukuna.z
+dev trecho sukuna.z
+dev acertar z Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 2040 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 2040 -60 -14 0 0
+espera 40
+devc marca GOLPE sukuna.x
+dev trecho sukuna.x
+dev acertar x Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 2160 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 2160 -60 -14 0 0
+espera 40
+devc marca GOLPE sukuna.c
+dev trecho sukuna.c
+dev acertar c Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 2280 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 2280 -60 -14 0 0
+espera 40
+devc marca GOLPE sukuna.v
+dev trecho sukuna.v
+dev acertar v Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 2400 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 2400 -60 -14 0 0
+espera 40
+devc marca GOLPE sukuna.b
+dev trecho sukuna.b
+dev acertar b Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 2520 -60 0 180 0
+soul escolher kame
+soul semcooldown true
+soul carregar
+tp Convidado 2520 -60 -14 0 0
+espera 40
+devc marca GOLPE kame.z
+dev trecho kame.z
+dev acertar z Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 2640 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 2640 -60 -14 0 0
+espera 40
+devc marca GOLPE kame.x
+dev trecho kame.x
+dev acertar x Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 2760 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 2760 -60 -14 0 0
+espera 40
+devc marca GOLPE kame.c
+dev trecho kame.c
+dev acertar c Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 2880 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 2880 -60 -14 0 0
+espera 40
+devc marca GOLPE kame.v
+dev trecho kame.v
+dev acertar v Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 3000 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 3000 -60 -14 0 0
+espera 40
+devc marca GOLPE kame.b
+dev trecho kame.b
+dev acertar b Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 3120 -60 0 180 0
+soul escolher gilgamesh
+soul semcooldown true
+soul carregar
+tp Convidado 3120 -60 -14 0 0
+espera 40
+devc marca GOLPE gilgamesh.z
+dev trecho gilgamesh.z
+dev acertar z Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 3240 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 3240 -60 -14 0 0
+espera 40
+devc marca GOLPE gilgamesh.x
+dev trecho gilgamesh.x
+dev acertar x Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 3360 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 3360 -60 -14 0 0
+espera 40
+devc marca GOLPE gilgamesh.c
+dev trecho gilgamesh.c
+dev acertar c Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 3480 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 3480 -60 -14 0 0
+espera 40
+devc marca GOLPE gilgamesh.v
+dev trecho gilgamesh.v
+dev acertar v Convidado
+espera 130
+dev trecho fim
+dev soltar
+effect give @a minecraft:resistance infinite 255 true
+tp @a 3600 -60 0 180 0
+soul carregar
+soul semcooldown true
+soul carregar
+tp Convidado 3600 -60 -14 0 0
+espera 40
+devc marca GOLPE gilgamesh.b
+dev trecho gilgamesh.b
+dev acertar b Convidado
+espera 130
+dev trecho fim
+devc marca acabou
+espera 60
+sair

@@ -378,7 +378,23 @@ public final class SoulSync {
                 f != null, f == null ? 0 : (float) f.x, f == null ? 0 : (float) f.y, f == null ? 0 : (float) f.z));
     }
 
+    // What each player's client was last told.
+    private static final Map<ServerPlayer, List<Object>> TOLD = new java.util.WeakHashMap<>();
+
+    private static List<Object> state(ServerPlayer player) {
+        return List.of(player.getData(ModAttachments.SOUL_SYNC), Progression.on(player) || com.starkinhon.battlegroundsmod.intro.Intro.active(player),
+                player.getData(ModAttachments.POWER).tier, player.getData(ModAttachments.UNSEEN_SOULS), player.level().dimension());
+    }
+
+    // sync, only when something in it changed since the last one.
+    public static void syncChanged(ServerPlayer player) {
+        if (!state(player).equals(TOLD.get(player))) {
+            sync(player);
+        }
+    }
+
     public static void sync(ServerPlayer player) {
+        TOLD.put(player, state(player));
         Tag tag = MAP_CODEC.encodeStart(NbtOps.INSTANCE, player.getData(ModAttachments.SOUL_SYNC)).result().orElse(new CompoundTag());
         PacketDistributor.sendToPlayer(player, new ModPayloads.SyncSoulSync(tag instanceof CompoundTag c ? c : new CompoundTag(),
                 Progression.on(player) || com.starkinhon.battlegroundsmod.intro.Intro.active(player), player.getData(ModAttachments.POWER).tier,

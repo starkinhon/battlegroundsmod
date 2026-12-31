@@ -162,8 +162,12 @@ public final class ChallengeArenas {
         State state = State.COUNTDOWN;
         // Every block the fight changed, with what it was (first change only), to put the arena back once too much of it is
         // destroyed; the regen running now (null = none) and when the next one may start.
-        Map<Long, Saved> changed = new HashMap<>();
-        List<Map.Entry<Long, Saved>> regen;
+        it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<Saved> changed = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+        // the server tick the players' homes were last asked for (keepHome)
+        int homeKept;
+        // the blocks to put back, chunk by chunk and from the bottom up (byPlace), and what each one was
+        long[] regen;
+        Saved[] regenTo;
         int regenAt;
         long regenReady;
         // Blocks gone from each column of the fight circle, how many columns count as destroyed and how many there are.
@@ -302,14 +306,33 @@ public final class ChallengeArenas {
         if (session.regen != null || now < session.regenReady || session.state == State.BUILDING) {
             return;
         }
-        session.regen = new ArrayList<>(session.changed.entrySet());
+        // One section at a time (Stark 2026-12-30, LAN): in the map's own order every section was sent to the guest, lit and
+        // drawn again 3 to 7 times until the arena was whole.
+        long[] order = session.changed.keySet().toLongArray();
+        it.unimi.dsi.fastutil.longs.LongArrays.quickSort(order, ChallengeArenas::byPlace);
+        session.regen = order;
+        session.regenTo = new Saved[order.length];
+        for (int i = 0; i < order.length; i++) {
+            session.regenTo[i] = session.changed.get(order[i]);
+        }
         session.regenAt = 0;
-        session.changed = new HashMap<>();
+        session.changed = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
         session.breachAt = -1;
         session.dug = null;
         session.dugColumns = 0;
         session.inside = 0;
-        BattlegroundsMod.LOGGER.info("[arena] {}: {}, refazendo {} blocos", session.id, why, session.regen.size());
+        BattlegroundsMod.LOGGER.info("[arena] {}: {}, refazendo {} blocos", session.id, why, session.regen.length);
+    }
+
+    private static int byPlace(long a, long b) {
+        int c = Integer.compare(BlockPos.getX(a) >> 4, BlockPos.getX(b) >> 4);
+        if (c == 0) {
+            c = Integer.compare(BlockPos.getZ(a) >> 4, BlockPos.getZ(b) >> 4);
+        }
+        if (c == 0) {
+            c = Integer.compare(BlockPos.getY(a), BlockPos.getY(b));
+        }
+        return c != 0 ? c : Long.compare(a, b);
     }
 
     // Someone fell out of the arena: it is put back too, only while they are fighting (never the free arena, `livre`).
@@ -341,13 +364,13 @@ public final class ChallengeArenas {
         long t0 = System.nanoTime();
         placing++;
         try {
-            while (session.regenAt < session.regen.size()) {
-                Map.Entry<Long, Saved> e = session.regen.get(session.regenAt++);
-                BlockPos pos = BlockPos.of(e.getKey());
-                Saved saved = e.getValue();
+            while (session.regenAt < session.regen.length) {
+                long key = session.regen[session.regenAt];
+                Saved saved = session.regenTo[session.regenAt++];
+                BlockPos pos = BlockPos.of(key);
                 arena.setBlock(pos, saved.state(), FLAGS);
                 // (water that ran in, or sand that fell, before its turn came is not how the arena was)
-                session.changed.remove(e.getKey());
+                session.changed.remove(key);
                 if (saved.tag() != null) {
                     net.minecraft.world.level.block.entity.BlockEntity be = arena.getBlockEntity(pos);
                     if (be != null) {
@@ -370,7 +393,7 @@ public final class ChallengeArenas {
         } finally {
             placing--;
         }
-        if (session.regenAt < session.regen.size()) {
+        if (session.regenAt < session.regen.length) {
             if (arena.getGameTime() % 10 == 0) {
                 for (ServerPlayer player : players) {
                     player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena.refazendo"), true);
@@ -379,6 +402,7 @@ public final class ChallengeArenas {
             return true;
         }
         session.regen = null;
+        session.regenTo = null;
         session.regenReady = arena.getGameTime() + REGEN_COOLDOWN;
         regroup(arena, session, players);
         return false;
@@ -704,6 +728,23 @@ public final class ChallengeArenas {
     }
 
     private static void start(ServerPlayer player, String id, boolean livre) {
+        if (ArenaTemplate.meta(id) != null && !ArenaTemplate.ready(id)) {
+            // read and unzipped on another thread (0.1 to 0.25 s, that stopped the server for everyone); then as if asked now
+            MinecraftServer server = player.server;
+            java.util.UUID who = player.getUUID();
+            java.util.concurrent.CompletableFuture.supplyAsync(() -> ArenaTemplate.get(id), net.minecraft.Util.backgroundExecutor())
+                    .whenCompleteAsync((read, error) -> {
+                        ServerPlayer now = server.getPlayerList().getPlayer(who);
+                        if (now != null) {
+                            startNow(now, id, livre);
+                        }
+                    }, server);
+            return;
+        }
+        startNow(player, id, livre);
+    }
+
+    private static void startNow(ServerPlayer player, String id, boolean livre) {
         if (!begin(player, id, livre)) {
             // the book's VS screen waits for the arena: it closes so the reason (action bar) shows
             PacketDistributor.sendToPlayer(player, new ModPayloads.ChallengeStatus(false));
@@ -1067,8 +1108,8 @@ public final class ChallengeArenas {
         if (arena == null) {
             return false;
         }
-        for (Map.Entry<Long, Saved> e : session.changed.entrySet()) {
-            BlockState was = e.getValue().state(), now = arena.getBlockState(BlockPos.of(e.getKey()));
+        for (var e : session.changed.long2ObjectEntrySet()) {
+            BlockState was = e.getValue().state(), now = arena.getBlockState(BlockPos.of(e.getLongKey()));
             if (was.blocksMotion() != now.blocksMotion()) {
                 return true;
             }
@@ -1308,6 +1349,16 @@ public final class ChallengeArenas {
         backLevel(player.server, back).getChunkSource().addRegionTicket(HOME_TICKET, at, HOME_RADIUS, at);
     }
 
+    // While a fight runs, each one's home stays loaded (the chunk they stand on and the ones round it, with nothing running
+    // there): whoever leaves, drops out or ends a Dungeon run goes back in that same tick, and a home still on the disk held the
+    // whole server, and everyone else's fight, for seconds (Stark 2026-12-30, LAN).
+    static final int KEEP_HOME_TICKS = 600;
+
+    static void keepHome(ServerLevel level, Vec3 pos) {
+        var at = new net.minecraft.world.level.ChunkPos(BlockPos.containing(pos));
+        level.getChunkSource().addRegionTicket(HOME_TICKET, at, 1, at);
+    }
+
     private static boolean homeLoaded(ServerPlayer player, Session session) {
         Back back = session.back.get(player.getUUID());
         ServerLevel level = backLevel(player.server, back);
@@ -1441,6 +1492,7 @@ public final class ChallengeArenas {
     private static void onServerTick(ServerTickEvent.Post event) {
         ArenaParty.tick(event.getServer());
         finishLeft();
+        finishHeld(event.getServer());
         if (SESSIONS.isEmpty()) {
             return;
         }
@@ -1464,6 +1516,13 @@ public final class ChallengeArenas {
                 continue;
             }
             long now = arena.getGameTime();
+            if (session.x1 == null && (server.getTickCount() - session.homeKept >= KEEP_HOME_TICKS || session.homeKept == 0)) {
+                session.homeKept = server.getTickCount();
+                for (ServerPlayer player : players) {
+                    Back back = session.back.get(player.getUUID());
+                    keepHome(backLevel(server, back), backPos(server, back));
+                }
+            }
             if (session.state == State.X1) {
                 x1Tick(arena, session, players);
                 continue;
@@ -1484,7 +1543,7 @@ public final class ChallengeArenas {
                         BattlegroundsMod.LOGGER.info("[arena] {} pronta em {} ticks ({} esperando {} chunks), {} ms de servidor ({} blocos)",
                                 session.id, now - session.buildStart + 1, session.build.chunkWaitTicks, session.build.chunkCount,
                                 session.buildNanos / 1_000_000, session.build.t.blocks);
-                        session.build.release();
+                        session.build.releaseLater(server.getTickCount());
                         session.build = null;
                         if (session.x1 != null) {
                             session.state = State.X1;
@@ -1907,6 +1966,7 @@ public final class ChallengeArenas {
             planetBuild = null;
         }
         LEFT.clear();
+        HELD.clear();
         planetReady = false;
     }
 
@@ -2218,6 +2278,22 @@ public final class ChallengeArenas {
     // The builds with chunks being filled for the first time: the game closing now saves them empty (see Build.empty).
     private static final java.util.Set<Build> UNFINISHED = new java.util.HashSet<>();
 
+    // The ready builds whose chunks are still held (Build.releaseLater).
+    private static final List<Build> HELD = new ArrayList<>();
+    private static final int HOLD_TICKS = 200;
+
+    private static void finishHeld(MinecraftServer server) {
+        if (!HELD.isEmpty()) {
+            HELD.removeIf(b -> {
+                boolean over = server.getTickCount() >= b.releaseAt;
+                if (over) {
+                    b.release();
+                }
+                return over;
+            });
+        }
+    }
+
     private static void finishLeft() {
         if (!LEFT.isEmpty() && LEFT.get(0).step(BUILD_NANOS)) {
             LEFT.remove(0).release();
@@ -2240,6 +2316,7 @@ public final class ChallengeArenas {
         private final net.minecraft.world.level.levelgen.structure.BoundingBox fluidBox;
         private final int ticketRadius;
         private boolean ticketed;
+        private int releaseAt;
         // the water and lava sources placed, for their spill over the steps (phase 3, FluidEdges)
         private final it.unimi.dsi.fastutil.longs.LongArrayList fluids = new it.unimi.dsi.fastutil.longs.LongArrayList();
         private final BlockPos.MutableBlockPos edgePos = new BlockPos.MutableBlockPos();
@@ -2325,6 +2402,13 @@ public final class ChallengeArenas {
                 chunk.setLightCorrect(false);
                 chunk.setUnsaved(true);
             }
+        }
+
+        // The arena is ready: its chunks stay a few seconds more. Let go in the tick the players come in, all but the ones right
+        // round them were unloaded, saved and read back from the disk while the fight began.
+        void releaseLater(int tick) {
+            releaseAt = tick + HOLD_TICKS;
+            HELD.add(this);
         }
 
         void release() {
@@ -2452,6 +2536,14 @@ public final class ChallengeArenas {
                     case -1 -> {
                         // 0. every chunk of the arena loaded (generated off the main thread) before touching a block
                         if (!ticketed) {
+                            // the same arena again while its last ticket is still held: that one goes first (they are the same to the game)
+                            HELD.removeIf(b -> {
+                                boolean same = b.level == level && b.ticketAt.equals(ticketAt);
+                                if (same) {
+                                    b.release();
+                                }
+                                return same;
+                            });
                             level.getChunkSource().addRegionTicket(ARENA_TICKET, ticketAt, ticketRadius, ticketAt);
                             ticketed = true;
                         }

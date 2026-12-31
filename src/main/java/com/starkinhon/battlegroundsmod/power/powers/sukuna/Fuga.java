@@ -12,6 +12,7 @@ import com.starkinhon.battlegroundsmod.ModEffects;
 import com.starkinhon.battlegroundsmod.combat.AshKill;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Destructible;
+import com.starkinhon.battlegroundsmod.combat.Sight;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
@@ -396,7 +397,7 @@ public final class Fuga {
         Vec3 tip = caster.position().add(FIST_LOCAL.yRot(-yaw * Mth.DEG_TO_RAD)).add(caster.getLookAngle().scale(TIP_AHEAD));
         Vec3 eye = caster.getEyePosition();
         Vec3 aimEnd = eye.add(caster.getLookAngle().scale(RANGE));
-        var sight = level.clip(new ClipContext(eye, aimEnd, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+        var sight = Sight.clip(level, new ClipContext(eye, aimEnd, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
         Vec3 aim = botAim != null ? botAim : sight.getType() == HitResult.Type.MISS ? aimEnd : sight.getLocation();
         Vec3 dir = aim.subtract(tip);
         // pressed against a wall the tip is already past the point he aims at: it goes where he looks
@@ -479,7 +480,7 @@ public final class Fuga {
     private static void shootGrande(LivingEntity caster, ServerLevel level, Vec3 botAim, Palco palco) {
         Vec3 look = caster.getLookAngle(), tip = caster.position().add(Vec3.directionFromRotation(0, caster.getYHeadRot()).scale(AHEAD)).add(0, HIGH, 0);
         Vec3 eye = caster.getEyePosition(), aimEnd = eye.add(look.scale(RANGE_GRANDE));
-        var sight = level.clip(new ClipContext(eye, aimEnd, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+        var sight = Sight.clip(level, new ClipContext(eye, aimEnd, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
         Vec3 aim = botAim != null ? botAim : sight.getType() == HitResult.Type.MISS ? aimEnd : sight.getLocation(), dir = aim.subtract(tip);
         dir = dir.lengthSqr() < 1 || dir.dot(look) <= 0 ? look : dir.normalize();
         Flight f = new Flight();

@@ -80,6 +80,12 @@ final class ShigBlocos {
     private static final RandomSource SORTE = RandomSource.createThreadSafe();
     private static final Sorte DADO = new Sorte(97);
     private static int vez;
+    // the one still being put together, and where its blocks are
+    private static Lote aberto;
+    private static double somaX, somaY, somaZ, cedo;
+    // what one frame may spend on blocks it only reaches later, and how much later (s)
+    private static final long FOLGA = 3_000_000;
+    private static final double PRESSA = .35;
 
     private ShigBlocos() {
     }
@@ -91,6 +97,7 @@ final class ShigBlocos {
     static void clear() {
         LOTES.forEach(ShigBlocos::solta);
         LOTES.clear();
+        aberto = null;
         BLOCOS.clear();
         FILA.clear();
     }
@@ -109,7 +116,7 @@ final class ShigBlocos {
         if (b != null) {
             if (t < b.t - .01) {
                 b.t = t;
-                if (b.lote != null && b.ate > b.de) {
+                if (b.lote != null && b.lote.hora != null && b.ate > b.de) {
                     hora(b.lote, b);
                     b.lote.mudou = true;
                 }
@@ -159,19 +166,31 @@ final class ShigBlocos {
     // ---------- the mesh ----------
 
     private static float[] pos = new float[1 << 15], nor = new float[1 << 15], uv = new float[1 << 14], cor = new float[1 << 15], luz = new float[1 << 15];
-    private static int vert;
+    private static int vert, lidos;
 
     private static void faz(ClientLevel level, double t, Vec3 cam) {
         if (FILA.isEmpty()) {
             return;
         }
-        Lote l = null;
-        vert = 0;
+        Lote l = aberto;
+        if (l == null) {
+            vert = lidos = 0;
+            somaX = somaY = somaZ = 0;
+            cedo = 1e9;
+        }
+        long ate = System.nanoTime() + FOLGA;
         boolean dentro = FxConfig.effectQuality() > 1;
         BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
-        double x = 0, y = 0, z = 0;
-        for (int n = 0; n < POR_QUADRO && !FILA.isEmpty(); n++) {
-            B b = FILA.poll();
+        while (lidos < POR_QUADRO && !FILA.isEmpty()) {
+            B b = FILA.peek();
+            cedo = Math.min(cedo, b.t);
+            // the same mesh, put together over a few frames while nothing in it is due yet
+            if ((lidos & 31) == 0 && l != null && cedo > t + PRESSA && System.nanoTime() > ate) {
+                aberto = l;
+                return;
+            }
+            FILA.poll();
+            lidos++;
             if (cam.distanceToSqr(b.pos.getX(), b.pos.getY(), b.pos.getZ()) > LONGE * LONGE || level.getBlockState(b.pos) != b.st || b.st.getRenderShape() != RenderShape.MODEL) {
                 continue;
             }
@@ -202,15 +221,16 @@ final class ShigBlocos {
             faces(level, l, b, clara, desvio, modelo.getQuads(b.st, null, SORTE));
             b.ate = vert;
             l.blocos.add(b);
-            x += b.pos.getX() + .5;
-            y += b.pos.getY() + .5;
-            z += b.pos.getZ() + .5;
+            somaX += b.pos.getX() + .5;
+            somaY += b.pos.getY() + .5;
+            somaZ += b.pos.getZ() + .5;
         }
+        aberto = null;
         if (l == null) {
             return;
         }
         int n = l.blocos.size();
-        l.meio = new Vec3(x / n, y / n, z / n);
+        l.meio = new Vec3(somaX / n, somaY / n, somaZ / n);
         l.hora = Arrays.copyOf(cor, vert * 4);
         for (B b : l.blocos) {
             hora(l, b);

@@ -15,6 +15,7 @@ import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Fx;
+import com.starkinhon.battlegroundsmod.combat.Sight;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.BossOrder;
@@ -177,7 +178,7 @@ public final class Roxo {
         double reach = Math.max(1, tiro.alcance());
         if (!breaks) {
             // It can't erase the world: it ends on the first wall.
-            var hit = level.clip(new ClipContext(from, from.add(dir.scale(reach)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+            var hit = Sight.clip(level, new ClipContext(from, from.add(dir.scale(reach)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
             if (hit.getType() != HitResult.Type.MISS) {
                 reach = Math.max(1, hit.getLocation().distanceTo(from) - radius * 0.5);
             }
@@ -535,7 +536,7 @@ public final class Roxo {
         } else {
             Vec3 eye = caster.getEyePosition();
             Vec3 far = eye.add(caster.getLookAngle().scale(range));
-            var hit = caster.level().clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+            var hit = Sight.clip(caster.level(), new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
             point = hit.getType() != HitResult.Type.MISS ? hit.getLocation() : far;
             LivingEntity target = Combat.raycastTarget(caster, Math.min(range, point.distanceTo(eye)));
             if (target != null) {

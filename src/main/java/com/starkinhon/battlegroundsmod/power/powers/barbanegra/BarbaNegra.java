@@ -264,8 +264,14 @@ public final class BarbaNegra {
     static int groundNatural(ServerLevel level, int x, int z) {
         int h = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, h, z);
+        net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunk(x >> 4, z >> 4);
         for (int i = 0; i < 48 && p.getY() > level.getMinBuildHeight(); i++) {
-            BlockState s = level.getBlockState(p);
+            int air = Math.min(com.starkinhon.battlegroundsmod.combat.Ruin.airBelow(chunk, p.getY()), 47 - i);
+            if (air > 0) {
+                i += air;
+                p.move(0, -air, 0);
+            }
+            BlockState s = chunk.getBlockState(p);
             if (natural(s)) {
                 return p.getY();
             }

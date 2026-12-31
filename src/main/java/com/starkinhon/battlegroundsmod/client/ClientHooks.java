@@ -533,6 +533,7 @@ public final class ClientHooks {
 
     public static void auraState(int entityId, String power) {
         Aura.state(entityId, power);
+        com.starkinhon.battlegroundsmod.client.fx.Warm.soul(power);
     }
 
     public static void outfitState(int entityId, String power) {

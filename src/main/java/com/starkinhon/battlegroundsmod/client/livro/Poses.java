@@ -388,7 +388,12 @@ public final class Poses {
     private record Peca(float[][] t, int[] cor, float y0) {
     }
 
-    private static Map<String, Peca> pecas;
+    private static volatile Map<String, Peca> pecas;
+
+    // The file is read ahead, away from the render thread (fx/Warm): the first figure on a screen stopped the game for it.
+    public static void aquece() {
+        pecas();
+    }
 
     private static Map<String, Peca> pecas() {
         if (pecas == null) {
@@ -412,6 +417,7 @@ public final class Poses {
                 BattlegroundsMod.LOGGER.error("poses/pecas.json", e);
             }
             pecas = m;
+            return m;
         }
         return pecas;
     }

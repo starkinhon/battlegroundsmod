@@ -38,6 +38,7 @@
     "ArenaLeavesMixin",
     "ChunkMapUnloadMixin",
     "ClimbMixin",
+    "LightBatchMixin",
     "LiquidBlockMixin",
     "MobPeacefulAccessor",
     "MobPeacefulMixin",

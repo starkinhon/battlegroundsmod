@@ -108,6 +108,17 @@ public final class DevComandos {
                                 .executes(c -> invocar(c, DoubleArgumentType.getDouble(c, "distancia"), true))
                                 .then(Commands.literal("solto")
                                         .executes(c -> invocar(c, DoubleArgumentType.getDouble(c, "distancia"), false))))));
+        root.then(Commands.literal("trecho").then(Commands.argument("nome", StringArgumentType.word()).executes(c -> {
+            String linha = DevTrecho.comeca(StringArgumentType.getString(c, "nome"));
+            c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(linha), false);
+            return 1;
+        })));
+        root.then(Commands.literal("luz").then(Commands.argument("raio", IntegerArgumentType.integer(1, 80)).executes(c -> {
+            String linha = DevLuz.confere(c.getSource().getLevel(), BlockPos.containing(c.getSource().getPosition()), IntegerArgumentType.getInteger(c, "raio"));
+            SoulsDev.LOGGER.info("[soulsdev] {}", linha);
+            c.getSource().sendSuccess(() -> Component.literal(linha), false);
+            return 1;
+        })));
         root.then(Commands.literal("skill")
                 .then(Commands.argument("tecla", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(TECLAS, b))

@@ -17,17 +17,20 @@ import java.util.stream.Stream;
 
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.challenge.ArenaTemplate;
 import com.starkinhon.battlegroundsmod.client.KeyframeAnimation;
 import com.starkinhon.battlegroundsmod.client.outfit.ArmaduraLayer;
 import com.starkinhon.battlegroundsmod.client.fx.gg.GgGl;
 import com.starkinhon.battlegroundsmod.client.fx.jw.JwWarm;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.skill.SkillSpecs;
 import com.starkinhon.battlegroundsmod.skill.VfxSpec;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.fml.ModList;
 
@@ -41,6 +44,7 @@ public final class Warm {
     private static final long TITLE = 20_000_000;
 
     private static final Set<String> SEEN = new HashSet<>();
+    private static final Set<EntityType<?>> BOSSES = new HashSet<>();
     private static final ArrayDeque<BooleanSupplier> STEPS = new ArrayDeque<>();
 
     private static final ExecutorService READER = Executors.newSingleThreadExecutor(r -> {
@@ -81,6 +85,7 @@ public final class Warm {
             common = true;
             read(ArenaTemplate::meta);
             read(SkillSpecs::warm);
+            read(com.starkinhon.battlegroundsmod.client.livro.Poses::aquece);
             animations(List.of("soco", "voo", "pose"));
             read(Warm::classes);
         }
@@ -92,18 +97,27 @@ public final class Warm {
         }
         for (Entity e : level.entitiesForRendering()) {
             if (e instanceof LivingEntity l && l.hasData(ModAttachments.POWER)) {
-                String power = l.getData(ModAttachments.POWER).power;
-                if (power != null && !SEEN.contains(power)) {
-                    SEEN.add(power);
-                    start(power);
-                }
+                soul(l.getData(ModAttachments.POWER).power);
+            }
+            // (a boss' soul stays on the server, but its file says which one it is)
+            if (e instanceof SoulBoss b && BOSSES.add(e.getType())) {
+                soul(b.spec().poder());
             }
         }
     }
 
+    // Somebody with this soul is about to fight here. The game only tells each player about their own: another player's comes with
+    // their combat mode (AuraState) or with the X1 (X1Client).
+    public static void soul(String power) {
+        if (power != null && !power.isEmpty() && SEEN.add(power)) {
+            start(power);
+        }
+    }
+
     // Whose ults have the scene of their own (client/fx/ult).
-    private static final java.util.Set<String> ULTS = java.util.Set.of("uchiha_ghost", "strongest", "destruction_god", "pain", "shigaraki", "goku", "gilgamesh", "barbanegra",
-            "manipulator", "one_punch", "rubber_boy", "jinwoo", "moon_demon", "sukuna", "makima");
+    private static final Set<String> ULTS = Set.of("uchiha_ghost", "strongest", "destruction_god", "pain", "shigaraki", "goku", "gilgamesh", "barbanegra",
+            "manipulator", "one_punch", "rubber_boy", "jinwoo", "moon_demon", "sukuna", "makima",
+            "vegeta", "freeza", "piccolo", "kame", "kuririn", "toji", "toji_divino", "hashirama", "freeza_total", "freeza_divino");
 
     private static void start(String power) {
         switch (power) {
@@ -133,16 +147,22 @@ public final class Warm {
             case "manipulator" -> {
                 EscModel.warm("dragao_aizen");
                 AizenDragao.aquece();
-                com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.aquecerAizen();
             }
             case "sasuke" -> EscModel.warm("kirin");
             case "gaara" -> EscModel.warm("mao_areia");
-            case "sukuna" -> ShrineModel.warm();
+            case "sukuna" -> {
+                ShrineModel.warm();
+                ShrineOpenScene.shrine();
+            }
             default -> {
             }
         }
+        UltCena.aquecer(power);
         if (ULTS.contains(power)) {
-            com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.warm();
+            UltCena.warm();
+            if (FxConfig.attackLight() && FxConfig.effectQuality() > 0 && !com.starkinhon.battlegroundsmod.client.compat.IrisCompat.packOn()) {
+                UltCena.aquecerTelas();
+            }
         }
     }
 

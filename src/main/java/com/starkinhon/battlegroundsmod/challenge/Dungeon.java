@@ -144,6 +144,7 @@ public final class Dungeon {
         // the power id of the boss's soul while the player has not answered absorb/refuse yet, "" otherwise
         String pendingSoul = "";
         Origin origin;
+        int homeIn;
         // the mode: answered once, on arriving in the first arena
         boolean modeChosen;
         boolean chaos;
@@ -1241,6 +1242,14 @@ public final class Dungeon {
                 continue;
             }
             Member member = run.members.get(entry.getKey());
+            if (member != null && member.origin != null && --member.homeIn <= 0) {
+                // (asked again every 30 s, between the fights too: putBack takes them there in one tick)
+                member.homeIn = ChallengeArenas.KEEP_HOME_TICKS / 20;
+                ServerLevel home = server.getLevel(member.origin.level());
+                if (home != null) {
+                    ChallengeArenas.keepHome(home, member.origin.pos());
+                }
+            }
             if (!player.isCreative() && !player.isSpectator() && player.getAbilities().mayfly
                     && !com.starkinhon.battlegroundsmod.power.powers.sub.nr.Gaara.flying(player)) {
                 // no flight in a run, whatever left it on (Gaara's sand platform is a skill of the soul and keeps its own)

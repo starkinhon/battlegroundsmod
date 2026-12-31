@@ -15,6 +15,7 @@ import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Defense;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
+import com.starkinhon.battlegroundsmod.combat.Sight;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.fx.Smoke;
@@ -228,7 +229,7 @@ public final class Todo {
     private static Entity swapAim(ServerLevel level, LivingEntity caster, double range) {
         Vec3 eye = caster.getEyePosition();
         Vec3 end = eye.add(caster.getLookAngle().scale(range));
-        BlockHitResult wall = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+        BlockHitResult wall = Sight.clip(level, new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
         double free = wall.getType() == HitResult.Type.MISS ? range : wall.getLocation().distanceTo(eye) + 0.6;
         TodoStone stone = null;
         double stoneD = free;

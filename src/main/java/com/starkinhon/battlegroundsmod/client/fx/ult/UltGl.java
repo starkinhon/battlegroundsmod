@@ -8,6 +8,7 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -107,7 +108,11 @@ public final class UltGl {
     private static int noise;
     private static Mesh triangle;
 
-    private record Uniform(String name, int location, int type, int size) {
+    // foi: what the card already has in it (a program keeps its numbers from one use to the next)
+    private record Uniform(String name, int location, int type, int size, float[] foi) {
+        Uniform(String name, int location, int type, int size) {
+            this(name, location, type, size, new float[1 + size * numeros(type)]);
+        }
     }
 
     private record Program(int id, List<Uniform> uniforms) {
@@ -390,7 +395,10 @@ public final class UltGl {
         for (Uniform u : p.uniforms()) {
             if (u.type() == GL20.GL_SAMPLER_2D || u.type() == GL20.GL_SAMPLER_3D) {
                 int unit = UNITS.getOrDefault(u.name(), 0);
-                GL20.glUniform1i(u.location(), unit);
+                if (u.foi()[0] == 0) {
+                    u.foi()[0] = 1;
+                    GL20.glUniform1i(u.location(), unit);
+                }
                 RenderSystem.activeTexture(GL13.GL_TEXTURE0 + unit);
                 if (u.type() == GL20.GL_SAMPLER_3D) {
                     GL11.glBindTexture(GL12.GL_TEXTURE_3D, noise());
@@ -412,23 +420,34 @@ public final class UltGl {
 
     private static final float[] ZERO = new float[64];
 
-    private static void send(Uniform u, float[] v) {
-        int n = switch (u.type()) {
+    private static int numeros(int type) {
+        return switch (type) {
             case GL20.GL_FLOAT_VEC2 -> 2;
             case GL20.GL_FLOAT_VEC3 -> 3;
             case GL20.GL_FLOAT_VEC4 -> 4;
             case GL20.GL_FLOAT_MAT4 -> 16;
             default -> 1;
         };
+    }
+
+    private static void send(Uniform u, float[] v) {
+        int n = numeros(u.type());
         if (v == null || v.length < n) {
             v = ZERO;
         }
+        int many = u.type() == GL11.GL_INT ? 1 : Math.max(1, Math.min(u.size(), v.length / n));
+        // most of them are the same from one mesh to the next: those aren't sent again
+        float[] foi = u.foi();
+        if (foi[0] >= many && Arrays.equals(foi, 1, 1 + many * n, v, 0, many * n)) {
+            return;
+        }
+        System.arraycopy(v, 0, foi, 1, many * n);
+        foi[0] = Math.max(foi[0], many);
         if (u.type() == GL11.GL_INT) {
             GL20.glUniform1i(u.location(), Math.round(v[0]));
             return;
         }
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            int many = Math.max(1, Math.min(u.size(), v.length / n));
             FloatBuffer b = stack.mallocFloat(many * n);
             b.put(v, 0, many * n).flip();
             switch (u.type()) {
