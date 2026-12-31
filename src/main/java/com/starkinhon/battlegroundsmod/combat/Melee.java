@@ -211,7 +211,9 @@ public final class Melee {
         data.punchQueued = false;
         CombatMode.attack(attacker);
         Stamina.gain(attacker, StaminaSpec.get().ganhoGolpePct());
-        boolean sword = SwordArts.held(attacker), daggers = !sword && onHit == null && com.starkinhon.battlegroundsmod.power.powers.jinwoo.Adagas.held(attacker);
+        // with Itadori's boxing gloves on, whatever is in the hand is a fist
+        boolean gloves = com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.gloved(attacker);
+        boolean sword = !gloves && SwordArts.held(attacker), daggers = !gloves && !sword && onHit == null && com.starkinhon.battlegroundsmod.power.powers.jinwoo.Adagas.held(attacker);
         com.starkinhon.battlegroundsmod.power.powers.jinwoo.Soltas.punched(attacker, target);
         int windUp = golpe.windUp();
         if (sword) {
@@ -223,7 +225,7 @@ public final class Melee {
             int[] times = com.starkinhon.battlegroundsmod.power.powers.jinwoo.Adagas.swing(attacker, step);
             windUp = times[0];
             data.punchDelay = times[1];
-        } else if (onHit == null && com.starkinhon.battlegroundsmod.power.powers.sukuna.SukunaMelee.active(attacker)) {
+        } else if (!gloves && onHit == null && com.starkinhon.battlegroundsmod.power.powers.sukuna.SukunaMelee.active(attacker)) {
             // Sukuna: an open hand slashes the air and throws a Dismantle first, then the punch (not on the Dash
             // Attack's hit, which has its own cut at the start of the dash).
             int extra = com.starkinhon.battlegroundsmod.power.powers.sukuna.SukunaMelee.comboSwing(attacker, target, step,
@@ -378,7 +380,7 @@ public final class Melee {
             // the combat flight: behind the target, or the Martelo
             return AirFight.strong(player, level);
         }
-        if (SwordArts.held(player)) {
+        if (SwordArts.held(player) && !com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.gloved(player)) {
             return SwordArts.strong(player, level);
         }
         if (com.starkinhon.battlegroundsmod.power.powers.jinwoo.Adagas.held(player)) {
@@ -427,7 +429,7 @@ public final class Melee {
                 released[0] = charge;
                 releasedAt[0] = age;
                 data.busyTicks = STRONG_HIT_DELAY + 4;
-                if (com.starkinhon.battlegroundsmod.power.powers.sukuna.SukunaMelee.active(player)) {
+                if (com.starkinhon.battlegroundsmod.power.powers.sukuna.SukunaMelee.active(player) && !com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.gloved(player)) {
                     // Sukuna: the fist stays cocked while the left hand throws a big Dismantle, then the fist lands.
                     anim(player, com.starkinhon.battlegroundsmod.power.powers.sukuna.SukunaMelee.FORTE_POSE);
                     com.starkinhon.battlegroundsmod.power.powers.sukuna.SukunaMelee.forteCut(player, Combat.raycastTarget(player, 6),
@@ -492,7 +494,7 @@ public final class Melee {
             // the combat flight: homing ki balls
             return AirFight.barrage(player, level);
         }
-        if (SwordArts.held(player)) {
+        if (SwordArts.held(player) && !com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.gloved(player)) {
             return SwordArts.barrage(player, level);
         }
         if (com.starkinhon.battlegroundsmod.power.powers.jinwoo.Adagas.held(player)) {
@@ -565,7 +567,8 @@ public final class Melee {
                 }
                 return false;
             }
-            boolean sukuna = poses && com.starkinhon.battlegroundsmod.power.powers.sukuna.SukunaMelee.active(player);
+            boolean sukuna = poses && com.starkinhon.battlegroundsmod.power.powers.sukuna.SukunaMelee.active(player)
+                    && !com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.gloved(player);
             if (poses) {
                 anim(player, sukuna ? com.starkinhon.battlegroundsmod.power.powers.sukuna.SukunaMelee.BARRAGE_END_POSE : BARRAGE_END_POSE);
             }

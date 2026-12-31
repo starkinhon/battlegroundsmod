@@ -86,6 +86,10 @@ public final class PowerLogic {
             player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.no_power"), true);
             return;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.forbids(player, slot)) {
+            com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.tell(player);
+            return;
+        }
         if (!isBaseAttack(slot) && com.starkinhon.battlegroundsmod.intro.Intro.skillsLocked(player)) {
             // Act 3 of the introduction: the Itadori's skills show on the HUD (Gojo's tip about Shift), but a press does
             // nothing, no message either (Stark 2026-12-03).
@@ -341,7 +345,7 @@ public final class PowerLogic {
                 && !com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.blocks(caster)
                 && !com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.blocks(caster)
                 && !com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.blocks(caster)
-                && !com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.blocks(caster);
+                && !com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.blocks(caster) && !com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.forbids(caster, slot);
     }
 
     public static boolean sealed(LivingEntity caster) {

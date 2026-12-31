@@ -22,42 +22,31 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import com.starkinhon.battlegroundsmod.client.fx.ult.RingueCena;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain;
-import com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriTrains;
 import com.starkinhon.battlegroundsmod.skill.DominioSpec;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
-// Itadori's Expansão de Domínio (power/powers/sub/jj/ItadoriDomain), as the preview Stark approved
-// (forja/itadori-kit/shinjuku.js, SCENES.dominio, 2026-11-27):
+// Itadori's Expansão de Domínio (power/powers/sub/jj/ItadoriDomain), a boxing ring (Stark 2026-12-31):
 // - out in the world: the black dome closing round him with a pale blue rim (it stands, dimmer, while it waits on those
 //   running), then the smooth black ball while it is open.
-// - inside (its space above the world): all black, and the station showing from where he stood outwards: the platform
-//   of grey tiles with the yellow lines at its edges, the pillars, the steel trusses and roof, the lamps, the timetables,
-//   the benches, the tracks lower on both sides, and the suburban trains coming out of the dark and going back into it.
-//   The far off goes into the black (the preview's fog, 14 to 44 blocks).
+// - inside (its space above the world): the ring in the dark, put together piece by piece (client/fx/ult/RingueCena), and the
+//   people in its light; the ropes throw the local player back.
 // - the end (it closes, or Gojo or Sukuna break it in the Duelo de Expansões): it breaks like glass, Gojo's way
 //   (DomainGlass): cracks run out of one point, then it shatters into pieces that fly, fall and bounce (Stark 2026-11-28).
 // Everything is in the domain's frame: his feet at 0, facing +z, y up (localToRel turns it into the world).
 public final class ItadoriDomainScene {
     private static final double RD = ItadoriDomain.RADIUS;
-    private static final float FOG_NEAR = 14, FOG_FAR = 44;
-    // The station: its length, the trains (cars, their length and gap), their speeds.
-    private static final float L = 86;
-    private static final int NC = ItadoriTrains.NC;
-    private static final float CW = ItadoriTrains.CW, CH = ItadoriTrains.CH, CL = ItadoriTrains.CL, CY = ItadoriTrains.CY, SP = ItadoriTrains.SP;
-    // How far the trains show (the shader cuts them off past it).
-    private static final double TRAIN_REVEAL = ItadoriTrains.REVEAL_R;
-
     private static final class Dom {
         final int caster;
         final Vec3 center;
@@ -68,8 +57,7 @@ public final class ItadoriDomainScene {
         double closeAt = -1;
         double goneAt = -1;
         boolean part;
-        // the trains, stepped from the server's seed so they are where they run people over (null before it opens)
-        ItadoriTrains trains;
+        final RingueCena.Estado ringue = new RingueCena.Estado();
 
         Dom(int caster, Vec3 center, float yaw, double start) {
             this.caster = caster;
@@ -111,8 +99,7 @@ public final class ItadoriDomainScene {
     private static final List<Dom> DOMS = new ArrayList<>();
     private static final List<Shatter> SHATTERS = new ArrayList<>();
     private static final List<Glass> GLASS = new ArrayList<>();
-    private static VertexBuffer stationGpu;
-    private static VertexBuffer trainGpu;
+    private static VertexBuffer simples;
 
     private ItadoriDomainScene() {
     }
@@ -140,17 +127,35 @@ public final class ItadoriDomainScene {
                     DOMS.add(d);
                 }
                 d.openAt = now;
-                d.trains = new ItadoriTrains((long) a);
                 d.part = dir.z > 0.5;
                 d.yaw = (float) dir.x;
             }
             case ItadoriDomain.M_CLOSE -> {
                 if (d != null && d.closeAt < 0) {
                     d.closeAt = now;
+                    d.ringue.fecha = d.openAt < 0 ? -1 : (float) (now - d.openAt) / 20;
                 }
                 if (d == null || d.closeAt == now) {
                     double r = d == null ? RD : d.openAt >= 0 ? RD : Math.max(1, ItadoriDomain.waveRadius(now - d.start));
                     breakGlass(caster, d == null ? center : d.center, d == null ? DominioSpec.arena(mc.level, center) : d.arena, r, now, CLOSE_CRACK);
+                }
+            }
+            case ItadoriDomain.M_COUNT -> {
+                if (d != null && d.openAt >= 0) {
+                    RingueCena.Estado r = d.ringue;
+                    float at = (float) (now - d.openAt) / 20;
+                    int n = Math.round((float) dir.z);
+                    if (n == ItadoriDomain.N_GLOVES) {
+                        r.luvas.put(Math.round(a), at + ItadoriDomain.GLOVES_LEAD / 20f);
+                    } else if (n == ItadoriDomain.N_HELD) {
+                        r.preso = at;
+                    } else if (n == ItadoriDomain.N_LOOSE) {
+                        r.solto = at;
+                    } else {
+                        r.caido = Math.round(a);
+                        r.conta = n;
+                        r.contaEm = at;
+                    }
                 }
             }
             case ItadoriDomain.M_GONE -> {
@@ -250,14 +255,14 @@ public final class ItadoriDomainScene {
         }
     }
 
-    // The station has no blocks: its floor (the platform, the tracks lower) holds the local player up, so they walk and
-    // jump as on the ground and step up onto the platform; the barrier stops them softly.
+    // The ring has no blocks: its canvas holds the local player up, so they walk and jump as on the ground, and the ropes give in
+    // and throw them back (ItadoriDomain.ropes, the same the server does to mobs).
     private static void floor(Dom d, LocalPlayer player) {
         Vec3 pos = player.position();
         if (!nearArena(d, pos)) {
             return;
         }
-        double y = ItadoriDomain.floorAt(d.arena, d.yaw, pos.x, pos.z);
+        double y = d.arena.y;
         if (pos.y <= y + 0.001 && pos.y > y - 2.5) {
             if (player.getAbilities().flying) {
                 player.getAbilities().flying = false;
@@ -268,22 +273,16 @@ public final class ItadoriDomainScene {
             player.setOnGround(true);
             player.resetFallDistance();
         }
-        // the roof: no one goes above it, jumping or flying
-        double top = d.arena.y + ItadoriDomain.CEILING - player.getBbHeight();
+        double top = y + ItadoriDomain.CEILING - player.getBbHeight();
         if (player.getY() > top && player.getY() < top + 40) {
             player.setPos(player.getX(), top, player.getZ());
             Vec3 v = player.getDeltaMovement();
             player.setDeltaMovement(v.x, Math.min(0, v.y), v.z);
         }
-        pos = player.position();
-        double dx = pos.x - d.arena.x, dz = pos.z - d.arena.z, r = Math.sqrt(dx * dx + dz * dz), max = RD - 1.5;
-        if (r > max) {
-            player.setPos(d.arena.x + dx / r * max, pos.y, d.arena.z + dz / r * max);
-            Vec3 v = player.getDeltaMovement();
-            double out = (v.x * dx + v.z * dz) / r;
-            if (out > 0) {
-                player.setDeltaMovement(v.x - dx / r * out, v.y, v.z - dz / r * out);
-            }
+        Vec3[] rope = ItadoriDomain.ropes(d.arena, d.yaw, player.position(), player.getDeltaMovement(), player.getBbWidth(), player.onGround());
+        if (rope != null) {
+            player.setPos(rope[0].x, player.getY(), rope[0].z);
+            player.setDeltaMovement(rope[1]);
         }
     }
 
@@ -309,17 +308,24 @@ public final class ItadoriDomainScene {
         return insideNow(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) != null;
     }
 
+    // Seconds since the ring the local player is in began to come together, -1 = in none.
+    public static double ring() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        Dom d = DOMS.isEmpty() || player == null ? null : insideNow(player.position());
+        return d == null ? -1 : (now() - d.openAt) / 20;
+    }
+
     private static Matrix4f localToRel(Vec3 origin, float yaw, Vec3 camera) {
         Vec3 o = origin.subtract(camera);
         return new Matrix4f().translation((float) o.x, (float) o.y, (float) o.z).rotateY(-yaw * Mth.DEG_TO_RAD);
     }
 
-    // ---------- inside: the black, the station, the people ----------
+    // ---------- inside: the ring, the people ----------
 
-    // Called at the end of the level before the effects (FxWorld): the station in place of the world.
+    // Called at the end of the level before the effects (FxWorld): the ring in place of the world.
     public static void backdrop(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || FxShaders.itaStation == null) {
+        if (mc.level == null) {
             return;
         }
         Vec3 camera = event.getCamera().getPosition();
@@ -328,9 +334,13 @@ public final class ItadoriDomainScene {
             return;
         }
         double now = now();
+        List<LivingEntity> fighters = new ArrayList<>();
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof LivingEntity living && living.isAlive() && nearArena(d, e.position())) {
+                fighters.add(living);
+            }
+        }
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        stepTrains(d, now);
-        double reveal = reveal(d, now);
         Matrix4fStack modelView = RenderSystem.getModelViewStack();
         modelView.pushMatrix();
         modelView.set(event.getModelViewMatrix());
@@ -360,30 +370,20 @@ public final class ItadoriDomainScene {
             RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
             RenderSystem.enableDepthTest();
             RenderSystem.depthMask(true);
-            if (reveal > 0.01) {
-                upload();
-                ShaderInstance sh = FxShaders.itaStation;
-                sh.safeGetUniform("FogNear").set(FOG_NEAR);
-                sh.safeGetUniform("FogFar").set(FOG_FAR);
-                Matrix4f view = RenderSystem.getModelViewMatrix(), proj = RenderSystem.getProjectionMatrix();
-                if (stationGpu != null) {
-                    sh.safeGetUniform("Offset").set(0f, 0f, 0f);
-                    sh.safeGetUniform("Reveal").set((float) reveal);
-                    stationGpu.bind();
-                    stationGpu.drawWithShader(view, proj, sh);
+            if (RingueCena.pronto()) {
+                float a = (float) (now - d.openAt) / 20;
+                RingueCena.quadro(d.ringue, a, new Matrix4f(RenderSystem.getModelViewMatrix()), event.getProjectionMatrix(), toLocal(d, camera), fighters, d.arena, d.yaw, partial);
+                RingueCena.fundo(d.ringue, Mth.clamp(30 - (int) Math.floor((now - d.openAt - ItadoriDomain.PLAY) / 20), 0, 30));
+            } else {
+                if (simples == null) {
+                    simples = bake(RingueCena.simples());
                 }
-                if (trainGpu != null && d.trains != null && reveal >= RD) {
-                    sh.safeGetUniform("Reveal").set((float) TRAIN_REVEAL);
-                    double frac = trainTime(d, now) - Math.floor(trainTime(d, now));
-                    for (int i = 0; i < 2; i++) {
-                        int sd = i == 0 ? -1 : 1;
-                        float bob = (float) (0.012 * Math.sin(now / 20 * 23 + sd));
-                        sh.safeGetUniform("Offset").set(ItadoriTrains.lane(i), bob, (float) d.trains.z(i, frac));
-                        trainGpu.bind();
-                        trainGpu.drawWithShader(view, proj, sh);
-                    }
+                if (simples != null) {
+                    RenderSystem.disableCull();
+                    simples.bind();
+                    simples.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), GameRenderer.getPositionColorShader());
+                    VertexBuffer.unbind();
                 }
-                VertexBuffer.unbind();
             }
         } finally {
             RenderSystem.enableCull();
@@ -393,39 +393,15 @@ public final class ItadoriDomainScene {
             modelView.popMatrix();
             RenderSystem.applyModelViewMatrix();
         }
-        people(event, d, camera, partial);
-    }
-
-    // How far the station shows: from where he stood out to the raio as it opens (1.5 s), back in as it closes (1 s).
-    private static double reveal(Dom d, double now) {
-        double r = easeOut3((now - d.openAt) / ItadoriDomain.REVEAL) * (RD + 1);
-        if (d.closeAt >= 0) {
-            r *= 1 - sm(CLOSE_CRACK, ItadoriDomain.CLOSE_TICKS - 2, now - d.closeAt);
-        }
-        return r;
-    }
-
-    // The trains: by, into the dark, and back after a while (ItadoriTrains, tick by tick as on the server).
-    private static void stepTrains(Dom d, double now) {
-        if (d.trains != null) {
-            d.trains.advanceTo((int) Math.floor(trainTime(d, now)));
-        }
-    }
-
-    // Ticks since the trains started (they start when the station has shown out to its raio).
-    private static double trainTime(Dom d, double now) {
-        return Math.max(0, now - d.openAt - ItadoriTrains.START);
+        people(event, d, camera, partial, fighters);
     }
 
     private static Vec3 toLocal(Dom d, Vec3 world) {
-        Vec3 p = world.subtract(d.arena);
-        double a = d.yaw * Mth.DEG_TO_RAD;
-        double cs = Math.cos(a), sn = Math.sin(a);
-        return new Vec3(p.x * cs + p.z * sn, p.y, -p.x * sn + p.z * cs);
+        return ItadoriDomain.toLocal(d.arena, d.yaw, world);
     }
 
-    // The people inside, drawn again over the black (Gojo's and Sukuna's way), in the station's dim light.
-    private static void people(RenderLevelStageEvent event, Dom d, Vec3 camera, float partial) {
+    // The people inside, drawn again over the black (Gojo's and Sukuna's way), each in the ring's light where they stand.
+    private static void people(RenderLevelStageEvent event, Dom d, Vec3 camera, float partial, List<LivingEntity> fighters) {
         Minecraft mc = Minecraft.getInstance();
         Matrix4fStack modelView = RenderSystem.getModelViewStack();
         modelView.pushMatrix();
@@ -452,9 +428,16 @@ public final class ItadoriDomainScene {
                 Vec3 rel = entity.getPosition(partial).subtract(camera);
                 float yaw = Mth.rotLerp(partial, entity.yRotO, entity.getYRot());
                 dispatcher.render(entity, rel.x, rel.y, rel.z, yaw, partial, new PoseStack(), buffers, 0xF000F0);
+                if (RingueCena.pronto()) {
+                    float[] c = RingueCena.luz(d.ringue, toLocal(d, entity.getPosition(partial)));
+                    RenderSystem.setShaderColor(c[0], c[1], c[2], 1);
+                }
+                buffers.endBatch();
             }
-            RenderSystem.setShaderColor(0.82f, 0.85f, 0.9f, 1);
-            buffers.endBatch();
+            RenderSystem.setShaderColor(1, 1, 1, 1);
+            if (RingueCena.pronto()) {
+                RingueCena.frente(d.ringue, fighters, d.arena, d.yaw, partial);
+            }
         } finally {
             RenderSystem.setShaderColor(1, 1, 1, 1);
             RenderSystem.setShaderFogStart(fogStart);
@@ -540,7 +523,7 @@ public final class ItadoriDomainScene {
             if (t < 0) {
                 continue;
             }
-            // From up in its space (the station) it breaks round the arena; out in the world round where he stood.
+            // From up in its space (the ring) it breaks round the arena; out in the world round where he stood.
             double ax = camera.x - g.arena.x, az = camera.z - g.arena.z;
             boolean up = camera.y > g.arena.y - 40 && ax * ax + az * az < (RD + 24) * (RD + 24);
             Vec3 hub = up ? g.arena : g.center;
@@ -688,23 +671,13 @@ public final class ItadoriDomainScene {
         return new Vec3(r * Math.cos(lat) * Math.cos(lon), r * Math.sin(lat), r * Math.cos(lat) * Math.sin(lon));
     }
 
-    // ---------- the station, built once into the GPU ----------
+    // ---------- the ring in plain colours, for a card that can't take its shaders ----------
 
-    private static void upload() {
-        if ((stationGpu != null && trainGpu != null) || !RenderSystem.isOnRenderThread()) {
-            return;
-        }
-        if (stationGpu == null) {
-            stationGpu = bake(station());
-        }
-        if (trainGpu == null) {
-            trainGpu = bake(train());
-        }
-    }
-
-    private static VertexBuffer bake(Geo g) {
+    private static VertexBuffer bake(List<float[]> points) {
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        g.emit(b);
+        for (float[] p : points) {
+            b.addVertex(p[0], p[1], p[2]).setColor(p[3], p[4], p[5], 1);
+        }
         MeshData mesh = b.build();
         if (mesh == null) {
             return null;
@@ -715,214 +688,6 @@ public final class ItadoriDomainScene {
         VertexBuffer.unbind();
         return vb;
     }
-
-    // Boxes (and flat lit quads) in the domain's frame, their light baked in: the preview's dim hemisphere light and a
-    // weak key light, the lamps and the signs unlit.
-    private static final class Geo {
-        final List<float[]> boxes = new ArrayList<>();
-        final List<float[]> quads = new ArrayList<>();
-
-        void box(float w, float h, float d, int color, float x, float y, float z) {
-            boxes.add(new float[] {w, h, d, color, x, y, z, 0, 0});
-        }
-
-        void boxRz(float w, float h, float d, int color, float x, float y, float z, float rz) {
-            boxes.add(new float[] {w, h, d, color, x, y, z, rz, 0});
-        }
-
-        void glow(float w, float h, float d, int color, float x, float y, float z) {
-            boxes.add(new float[] {w, h, d, color, x, y, z, 0, 1});
-        }
-
-        // A flat quad facing +y (the floor tiles) at height y.
-        void tile(float x0, float z0, float x1, float z1, float y, int color) {
-            quads.add(new float[] {x0, z0, x1, z1, y, color});
-        }
-
-        void emit(BufferBuilder b) {
-            for (float[] q : quads) {
-                int c = (int) q[5];
-                float s = shade(0, 1, 0);
-                float r = ((c >> 16) & 255) / 255f * s, g = ((c >> 8) & 255) / 255f * s, bl = (c & 255) / 255f * s;
-                b.addVertex(q[0], q[4], q[1]).setColor(r, g, bl, 1);
-                b.addVertex(q[0], q[4], q[3]).setColor(r, g, bl, 1);
-                b.addVertex(q[2], q[4], q[3]).setColor(r, g, bl, 1);
-                b.addVertex(q[2], q[4], q[1]).setColor(r, g, bl, 1);
-            }
-            for (float[] bx : boxes) {
-                emitBox(b, bx);
-            }
-        }
-
-        private static float shade(float nx, float ny, float nz) {
-            // the light from above (the preview's hemisphere, sky #dfe6ee) and a weak key from the front-left
-            float lx = 0.37f, ly = 0.86f, lz = 0.35f;
-            return 0.32f + 0.28f * (ny * 0.5f + 0.5f) + 0.2f * Math.max(0, nx * lx + ny * ly + nz * lz);
-        }
-
-        private static void emitBox(BufferBuilder b, float[] bx) {
-            float hw = bx[0] / 2, hh = bx[1] / 2, hd = bx[2] / 2;
-            int c = (int) bx[3];
-            float cx = bx[4], cy = bx[5], cz = bx[6], rz = bx[7];
-            boolean lit = bx[8] < 0.5f;
-            float cr = ((c >> 16) & 255) / 255f, cg = ((c >> 8) & 255) / 255f, cb = (c & 255) / 255f;
-            float cs = Mth.cos(rz), sn = Mth.sin(rz);
-            // the 6 faces: normal, then 4 corners (counter-clockwise from outside)
-            float[][] n = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
-            float[][][] f = {
-                    {{hw, -hh, -hd}, {hw, hh, -hd}, {hw, hh, hd}, {hw, -hh, hd}},
-                    {{-hw, -hh, hd}, {-hw, hh, hd}, {-hw, hh, -hd}, {-hw, -hh, -hd}},
-                    {{-hw, hh, -hd}, {-hw, hh, hd}, {hw, hh, hd}, {hw, hh, -hd}},
-                    {{-hw, -hh, hd}, {-hw, -hh, -hd}, {hw, -hh, -hd}, {hw, -hh, hd}},
-                    {{hw, -hh, hd}, {hw, hh, hd}, {-hw, hh, hd}, {-hw, -hh, hd}},
-                    {{-hw, -hh, -hd}, {-hw, hh, -hd}, {hw, hh, -hd}, {hw, -hh, -hd}}};
-            for (int i = 0; i < 6; i++) {
-                float nx = n[i][0] * cs - n[i][1] * sn, ny = n[i][0] * sn + n[i][1] * cs, nz = n[i][2];
-                float s = lit ? shade(nx, ny, nz) : 1;
-                for (float[] p : f[i]) {
-                    float x = p[0] * cs - p[1] * sn, y = p[0] * sn + p[1] * cs;
-                    b.addVertex(cx + x, cy + y, cz + p[2]).setColor(cr * s, cg * s, cb * s, 1);
-                }
-            }
-        }
-    }
-
-    private static Geo station() {
-        Geo g = new Geo();
-        int edge = 0xB0AEA6, yel = 0xE8C020, steel = 0x5A5E62, roof = 0x3A3C40, pill = 0x8C8D8A, lamp = 0xDFE8F4, grav = 0x3B3833, rail = 0x8A8580,
-                slp = 0x4A3A2C, bench = 0x6A4A32, board = 0x0C0D0E;
-        // the platform (its top at 0): grey tiles, one block each, a little lighter or darker each (the preview's tiles)
-        for (int i = -5; i < 5; i++) {
-            for (int j = (int) (-L / 2); j < (int) (L / 2); j++) {
-                int v = 118 + Math.floorMod(i * 7 + j * 13, 5) * 5;
-                int col = (v << 16) | (v << 8) | (v - 6);
-                g.tile(i, j, i + 1, j + 1, 0.001f, col);
-            }
-        }
-        for (float z = -L / 2 + 4; z < L / 2; z += 8) {
-            // the platform's body under the tiles, the yellow lines, the gravel, the rails, the sleepers
-            g.box(10, 1.2f, 8, edge, 0, -0.6f, z);
-            g.box(0.5f, 0.02f, 8, yel, -4.4f, 0.011f, z);
-            g.box(0.5f, 0.02f, 8, yel, 4.4f, 0.011f, z);
-            for (int sd = -1; sd <= 1; sd += 2) {
-                g.box(8, 0.1f, 8, grav, sd * 8, -1.25f, z);
-                g.box(0.1f, 0.14f, 8, rail, sd * 7 - 0.8f, -1.05f, z);
-                g.box(0.1f, 0.14f, 8, rail, sd * 7 + 0.8f, -1.05f, z);
-                for (int k = 0; k < 10; k++) {
-                    g.box(2.3f, 0.08f, 0.25f, slp, sd * 7, -1.16f, z - 3.6f + k * 0.8f);
-                }
-            }
-        }
-        int n = 0;
-        for (float z = -L / 2 + 4; z <= L / 2 - 4; z += 8, n++) {
-            // pillars, the steel truss, the roof, the lamps
-            g.box(0.45f, 7, 0.45f, pill, -3, 3.5f, z);
-            g.box(0.45f, 7, 0.45f, pill, 3, 3.5f, z);
-            g.box(7.4f, 0.3f, 0.3f, steel, 0, 6.7f, z);
-            g.boxRz(0.14f, 2.2f, 0.14f, steel, -2.2f, 5.9f, z, -0.8f);
-            g.boxRz(0.14f, 2.2f, 0.14f, steel, 2.2f, 5.9f, z, 0.8f);
-            g.box(11, 0.35f, 8, roof, 0, 7.3f, z);
-            for (int x = -3; x <= 3; x += 3) {
-                g.box(0.22f, 0.25f, 8, steel, x, 6.95f, z);
-            }
-            g.glow(0.28f, 0.08f, 5.5f, lamp, -1.4f, 6.75f, z + 4);
-            g.glow(0.28f, 0.08f, 5.5f, lamp, 1.4f, 6.75f, z + 4);
-            if (n % 2 == 0) {
-                // a timetable: black, amber and green rows lit on both faces
-                g.glow(3.4f, 0.85f, 0.16f, board, 0, 5.2f, z + 4);
-                g.box(0.05f, 1.3f, 0.05f, steel, -1.2f, 6.2f, z + 4);
-                g.box(0.05f, 1.3f, 0.05f, steel, 1.2f, 6.2f, z + 4);
-                float[][] rows = {{14, 14, 60, 10, 0}, {84, 14, 40, 10, 0}, {140, 14, 90, 10, 0}, {14, 38, 110, 9, 1}, {140, 38, 70, 9, 1}};
-                for (float[] r : rows) {
-                    float w = r[2] / 256 * 3.4f, h = r[3] / 64 * 0.85f;
-                    float x = (r[0] + r[2] / 2) / 256 * 3.4f - 1.7f, y = 5.2f + 0.425f - (r[1] + r[3] / 2) / 64 * 0.85f;
-                    int col = r[4] < 0.5f ? 0xFFB347 : 0x7DFFB0;
-                    g.glow(w, h, 0.17f, col, x, y, z + 4);
-                }
-            } else {
-                for (int sd = -1; sd <= 1; sd += 2) {
-                    g.box(0.6f, 0.1f, 2.2f, bench, sd * 1.9f, 0.48f, z + 4);
-                    g.box(0.1f, 0.5f, 2.2f, bench, sd * 2.15f, 0.78f, z + 4);
-                    g.box(0.5f, 0.45f, 0.1f, steel, sd * 1.9f, 0.22f, z + 3.1f);
-                    g.box(0.5f, 0.45f, 0.1f, steel, sd * 1.9f, 0.22f, z + 4.9f);
-                }
-            }
-        }
-        return g;
-    }
-
-    // A Japanese suburban train of NC cars along +z from 0 (the preview's makeCar): stainless steel with green stripes,
-    // four doors a side, lit windows, a black cab with headlights and a sign, pantographs, roof units, bogies, the bellows.
-    private static Geo train() {
-        Geo g = new Geo();
-        int inox = 0x9EA4A8, roofC = 0x6F7478, dark = 0x1C1D20, green = 0x2F9E4A, lime = 0x9BD23C, door = 0x8A9094, glass = 0x6F8592, glassD = 0x0B0F14,
-                frame = 0x2A2D31, head = 0xFFF6D8, tail = 0xFF2A20, sign = 0xFFA020, wheel = 0x3A3A3A;
-        for (int k = 0; k < NC; k++) {
-            float oz = k * SP;
-            boolean front = k == 0, back = k == NC - 1;
-            g.box(CW, CH - 0.5f, CL, inox, 0, CY + 0.5f + (CH - 0.5f) / 2, oz);
-            g.box(CW - 0.3f, 0.3f, CL - 0.2f, roofC, 0, CY + CH + 0.13f, oz);
-            g.box(CW - 0.9f, 0.2f, CL - 0.6f, roofC, 0, CY + CH + 0.35f, oz);
-            g.box(1.6f, 0.45f, 3.2f, roofC, 0, CY + CH + 0.6f, oz - 5);
-            g.box(1.6f, 0.45f, 3.2f, roofC, 0, CY + CH + 0.6f, oz + 5);
-            g.box(CW - 0.6f, 0.6f, CL - 3, dark, 0, CY + 0.2f, oz);
-            for (int e2 = -1; e2 <= 1; e2 += 2) {
-                float bz = oz + e2 * 7.2f;
-                g.box(2.6f, 0.5f, 3, dark, 0, CY - 0.05f, bz);
-                for (int s = -1; s <= 1; s += 2) {
-                    for (int o = -1; o <= 1; o += 2) {
-                        g.box(0.14f, 0.84f, 0.84f, wheel, s * 0.8f, CY - 0.25f, bz + o * 0.9f);
-                    }
-                }
-            }
-            for (int sd = -1; sd <= 1; sd += 2) {
-                float x = sd * (CW / 2 + 0.01f);
-                g.box(0.03f, 0.22f, CL, green, x, CY + 1.35f, oz);
-                g.box(0.03f, 0.08f, CL, lime, x, CY + 1.55f, oz);
-                g.box(0.03f, 0.16f, CL, green, x, CY + CH - 0.25f, oz);
-                float[] doors = {-7.6f, -2.55f, 2.55f, 7.6f};
-                for (float dz : doors) {
-                    g.box(0.05f, 2.3f, 1.5f, door, x, CY + 0.5f + 1.15f, oz + dz);
-                    g.box(0.06f, 2.3f, 0.04f, frame, x, CY + 0.5f + 1.15f, oz + dz);
-                    g.glow(0.14f, 0.95f, 0.5f, glass, x, CY + 2.25f, oz + dz - 0.38f);
-                    g.glow(0.14f, 0.95f, 0.5f, glass, x, CY + 2.25f, oz + dz + 0.38f);
-                }
-                for (int w = 0; w < doors.length + 1; w++) {
-                    float z0 = w == 0 ? -CL / 2 + 0.6f : doors[w - 1] + 0.95f, z1 = w == doors.length ? CL / 2 - 0.6f : doors[w] - 0.95f;
-                    int cnt = Math.max(1, Math.round((z1 - z0) / 1.5f));
-                    for (int q = 0; q < cnt; q++) {
-                        float zc = z0 + (q + 0.5f) * (z1 - z0) / cnt, ww = (z1 - z0) / cnt - 0.18f;
-                        g.glow(0.16f, 0.98f, ww, glass, x + sd * 0.02f, CY + 2.35f, oz + zc);
-                    }
-                }
-            }
-            if (front || back) {
-                int e2 = front ? -1 : 1;
-                float z = oz + e2 * (CL / 2 + 0.01f);
-                g.glow(CW - 0.1f, 2.0f, 0.06f, glassD, 0, CY + 2.6f, z);
-                g.box(CW, 0.5f, 0.08f, green, 0, CY + 1.25f, z);
-                g.glow(1.6f, 0.28f, 0.08f, sign, 0, CY + 3.85f, z + e2 * 0.01f);
-                for (int sd = -1; sd <= 1; sd += 2) {
-                    g.glow(0.42f, 0.22f, 0.08f, front ? head : tail, sd * 1.15f, CY + 1.0f, z + e2 * 0.02f);
-                }
-            } else {
-                g.box(2.2f, 3.6f, 0.6f, dark, 0, CY + 2.3f, oz - (CL / 2 + 0.25f));
-                g.box(2.2f, 3.6f, 0.6f, dark, 0, CY + 2.3f, oz + (CL / 2 + 0.25f));
-            }
-            if (k == 1 || k == 4) {
-                // the pantograph: a diamond of thin bars, its shoe on top (across the car)
-                float py = CY + CH + 0.45f;
-                g.boxRz(0.07f, 1.3f, 0.07f, dark, -0.45f, py + 0.55f, oz, 0.7f);
-                g.boxRz(0.07f, 1.3f, 0.07f, dark, 0.45f, py + 0.55f, oz, -0.7f);
-                g.boxRz(0.07f, 1.3f, 0.07f, dark, -0.45f, py + 1.45f, oz, -0.7f);
-                g.boxRz(0.07f, 1.3f, 0.07f, dark, 0.45f, py + 1.45f, oz, 0.7f);
-                g.box(1.8f, 0.07f, 0.3f, dark, 0, py + 1.95f, oz);
-            }
-        }
-        return g;
-    }
-
-    // ---------- helpers ----------
 
     private static double easeOut3(double x) {
         double t = Math.max(0, Math.min(1, x));

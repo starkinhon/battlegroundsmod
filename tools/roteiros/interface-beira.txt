@@ -1,0 +1,95 @@
+# O que aparece por cima do jogo: rastreador, chegada, missão feita, despertar, dicas, as conversas e a introdução.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=interface-beira
+espera 30
+devc fechar
+devc janela 1920 1080
+/gamemode creative
+/gamerule sendCommandFeedback false
+/soul escolher gojo
+/time set 6000
+/tp @s 900 -60 900 0 0
+devc chat off
+espera 20
+/devc diario 3 1 1 0 - cheio
+/devc beira missao cam_db3 0 1
+espera 14
+devc print icon/b01-rastreador
+/devc beira missao kame_casco_leite 2 6
+espera 14
+devc print icon/b02-conta
+/devc beira dica TELEPORTE
+espera 12
+devc print icon/b03-dica
+/devc beira dica GUARDA
+espera 12
+devc print icon/b04-dica
+/devc beira chegada nevoa
+espera 24
+devc print icon/b05-chegada
+espera 60
+/devc beira chegada cam_nr2
+espera 24
+devc print icon/b06-nova
+espera 60
+/devc beira feito kame - __poder,senzu*2,soulsbattlegrounds:esfera_dragao_4
+espera 30
+devc print icon/b07-feito
+espera 70
+/devc beira momento 2 strongest 4 0 1
+espera 36
+devc print icon/b08-nivel
+espera 80
+/devc beira momento 1 strongest 0 0 0
+espera 60
+devc print icon/b09-alma
+espera 90
+/devc beira momento 1 goku 0 0 0
+espera 60
+devc print icon/b10-alma
+espera 90
+/devc beira momento 3 strongest 2 1 0
+espera 28
+devc print icon/b11-tecnica
+espera 60
+/devc beira missao - 0 0
+/summon soulsbattlegrounds:npc_mestre_kame ~ ~ ~3 {NoAI:1b,Rotation:[180f,0f]}
+espera 20
+/devc beira conversa kame aceitar
+espera 100
+devc print icon/b12-conversa
+devc alvo r_0
+espera 14
+devc print icon/b13-folha
+/devc beira responde
+espera 12
+devc print icon/b14-aceitou
+espera 60
+devc fechar
+espera 10
+/devc beira conversa buu doce
+espera 100
+devc print icon/b15-doce
+devc fechar
+espera 10
+/devc beira conversa capsula entregar
+espera 100
+devc print icon/b16-entrega
+devc janela 1280 1009
+espera 14
+devc print icon/b17-1009
+devc janela 2560 1080
+espera 14
+devc print icon/b18-ultra
+devc fechar
+devc janela 1920 1080
+espera 10
+/devc beira conversa - perguntas
+espera 80
+devc print icon/b19-perguntas
+devc alvo r_0
+devc clique
+espera 40
+devc print icon/b20-resposta
+devc fechar
+devc fechar
+sair

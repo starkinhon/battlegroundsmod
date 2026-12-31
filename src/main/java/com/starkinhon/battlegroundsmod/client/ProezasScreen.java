@@ -3,16 +3,11 @@
 package com.starkinhon.battlegroundsmod.client;
 
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11;
 
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -34,14 +29,10 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
-// The mod's own advancements screen ("Proezas", Stark 2026-12-02, preview v5 approved): a big window like Better
-// Advancements, without needing it. The first tab is Souls: its five pages (Souls, Targets, Tiers, Techniques,
-// Exploration) flip with the < > arrows on top of the view (or the arrow keys). Every other tab (vanilla, other mods)
-// keeps its own tree as the game lays it out.
-// On a Souls page the root's branches start closed: a click opens one smoothly (a "+" marks them), another click closes
-// it. Children of the root with no branch sit on the root's own row; a page with a single line (Tiers) opens already
-// stretched out. The short pages open zoomed in and centred. The wheel zooms around the mouse, dragging moves the view.
-// Everything is in GUI pixels, so it holds at every GUI scale; the window takes the screen minus a margin.
+// The advancements of Minecraft and of other mods in a big window, like Better Advancements, without needing it: each tab
+// keeps its own tree as the game lays it out. The mod's own are on the wall of client/x1/Conquistas; the first tab here goes
+// there. The wheel zooms around the mouse, dragging moves the view. Everything is in GUI pixels, so it holds at every GUI
+// scale; the window takes the screen minus a margin.
 public final class ProezasScreen extends Screen implements ClientAdvancements.Listener {
     private static final ResourceLocation WINDOW = ResourceLocation.withDefaultNamespace("textures/gui/advancements/window.png");
     private static final ResourceLocation BUTTON = ResourceLocation.withDefaultNamespace("widget/button");
@@ -50,30 +41,23 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
     private static final Component TITLE = Component.translatable("gui.advancements");
     private static final Component EMPTY = Component.translatable("advancements.empty");
 
-    // The mod's pages that open zoomed in and centred (they are short).
-    private static final Set<String> FIT = Set.of("tiers/root", "tecnicas/root", "exploracao/root");
     private static final int NODE = 26;
-    private static final int GRID = 34;
     private static final int TAB_W = 28;
     private static final int TAB_H = 32;
-    private static final int PAGER_H = 22;
     private static final float MIN_ZOOM = 0.5F;
     private static final float MAX_ZOOM = 2.5F;
 
-    // Kept while the game runs: the tab, the Souls page and the open branches.
+    // Kept while the game runs.
     private static ResourceLocation lastTab;
-    private static int lastPage;
-    private static final Set<ResourceLocation> OPEN = new HashSet<>();
 
     private final ClientAdvancements advancements;
     private final Map<AdvancementNode, AdvancementProgress> progress = new IdentityHashMap<>();
     private boolean dirty = true;
 
-    // Tabs: null root = the Souls tab.
+    // Tabs: null = the mod's wall.
     private final List<AdvancementNode> tabs = new ArrayList<>();
-    private final List<AdvancementNode> pages = new ArrayList<>();
+    private ItemStack souls = ItemStack.EMPTY;
     private int tab;
-    private int page;
 
     // Window and view, in GUI pixels.
     private int winX;
@@ -92,13 +76,10 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
     // The nodes of what is on screen, their parents (nearest one with a display), their target spot and where they are now.
     private final List<AdvancementNode> nodes = new ArrayList<>();
     private final Map<AdvancementNode, AdvancementNode> parentOf = new IdentityHashMap<>();
-    private final Map<AdvancementNode, List<AdvancementNode>> kidsOf = new IdentityHashMap<>();
     private final Map<AdvancementNode, float[]> target = new IdentityHashMap<>();
     private final Map<AdvancementNode, float[]> now = new IdentityHashMap<>();
-    private final Set<AdvancementNode> branches = new HashSet<>();
     @Nullable
     private AdvancementNode root;
-    private boolean modPage;
     private long lastFrame;
 
     private boolean pressed;
@@ -115,14 +96,14 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
     public static void register() {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Opening e) -> {
             Screen screen = e.getNewScreen();
-            if (screen == null || screen instanceof ProezasScreen) {
+            if (screen == null || screen instanceof ProezasScreen || screen instanceof com.starkinhon.battlegroundsmod.client.x1.Conquistas) {
                 return;
             }
             boolean advancementsScreen = screen instanceof net.minecraft.client.gui.screens.advancements.AdvancementsScreen
                     || screen.getClass().getName().toLowerCase(java.util.Locale.ROOT).startsWith("betteradvancements");
             var player = net.minecraft.client.Minecraft.getInstance().player;
             if (advancementsScreen && player != null) {
-                e.setNewScreen(new ProezasScreen(player.connection.getAdvancements()));
+                e.setNewScreen(com.starkinhon.battlegroundsmod.client.x1.Conquistas.abre(player.connection.getAdvancements()));
             }
         });
     }
@@ -166,22 +147,17 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
         dirty = false;
         ResourceLocation keepTab = lastTab;
         tabs.clear();
-        pages.clear();
-        for (String path : AdvancementLayout.TAB_ORDER) {
-            AdvancementNode node = advancements.getTree().get(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, path));
-            if (node != null && node.holder().value().display().isPresent()) {
-                pages.add(node);
-            }
-        }
-        if (!pages.isEmpty()) {
+        AdvancementNode wall = advancements.getTree().get(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, AdvancementLayout.TAB_ORDER.get(0)));
+        if (wall != null && wall.holder().value().display().isPresent()) {
             tabs.add(null);
+            souls = display(wall).getIcon();
         }
         for (AdvancementNode r : advancements.getTree().roots()) {
-            if (r.holder().value().display().isPresent() && !pages.contains(r)) {
+            if (r.holder().value().display().isPresent() && !r.holder().id().getNamespace().equals(BattlegroundsMod.MODID)) {
                 tabs.add(r);
             }
         }
-        tab = 0;
+        tab = tabs.size() > 1 && tabs.get(0) == null ? 1 : 0;
         if (keepTab != null) {
             for (int i = 0; i < tabs.size(); i++) {
                 AdvancementNode t = tabs.get(i);
@@ -190,11 +166,6 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
                 }
             }
         }
-        page = pages.isEmpty() ? 0 : Mth.clamp(lastPage, 0, pages.size() - 1);
-    }
-
-    private boolean soulsTab() {
-        return !tabs.isEmpty() && tabs.get(tab) == null;
     }
 
     @Nullable
@@ -202,15 +173,13 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
         if (tabs.isEmpty()) {
             return null;
         }
-        AdvancementNode t = tabs.get(tab);
-        return t == null ? (pages.isEmpty() ? null : pages.get(page)) : t;
+        return tabs.get(tab);
     }
 
-    // Shows the current tab/page from scratch: new layout, frame, no animation.
+    // Shows the current tab from scratch: new layout, frame, no animation.
     private void show(boolean tellServer) {
-        lastTab = soulsTab() || tabs.isEmpty() ? null : tabs.get(tab).holder().id();
-        lastPage = page;
         layout();
+        lastTab = root == null ? null : root.holder().id();
         framePage();
         snap();
         if (tellServer && root != null) {
@@ -222,17 +191,11 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
         if (i == tab || i < 0 || i >= tabs.size()) {
             return;
         }
-        tab = i;
-        minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1F));
-        show(true);
-    }
-
-    private void flip(int d) {
-        if (!soulsTab() || pages.size() < 2) {
+        if (tabs.get(i) == null) {
+            com.starkinhon.battlegroundsmod.client.x1.Conquistas.troca(advancements, false);
             return;
         }
-        page = Math.floorMod(page + d, pages.size());
+        tab = i;
         minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
                 net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1F));
         show(true);
@@ -249,10 +212,8 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
         AdvancementNode parent = shownParent;
         if (has) {
             nodes.add(node);
-            kidsOf.put(node, new ArrayList<>());
             if (shownParent != null) {
                 parentOf.put(node, shownParent);
-                kidsOf.get(shownParent).add(node);
             }
             parent = node;
         }
@@ -261,88 +222,24 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
         }
     }
 
-    // The order the server laid them out in (row, then column), the same order the preview used.
-    private static final Comparator<AdvancementNode> ORDER = Comparator
-            .comparingDouble((AdvancementNode n) -> display(n).getY())
-            .thenComparingDouble(n -> display(n).getX())
-            .thenComparing(n -> n.holder().id().toString());
-
     private void layout() {
         AdvancementNode was = root;
         root = currentRoot();
         nodes.clear();
         parentOf.clear();
-        kidsOf.clear();
         target.clear();
-        branches.clear();
         if (root == null) {
             return;
         }
         if (was != root) {
             now.clear();
         }
-        modPage = soulsTab();
         collect(root, null);
-        kidsOf.values().forEach(k -> k.sort(ORDER));
-        if (!modPage) {
-            // other tabs: the game's own spots (vanilla AdvancementWidget: 28 x 27 per step)
-            for (AdvancementNode n : nodes) {
-                DisplayInfo d = display(n);
-                target.put(n, new float[] {Mth.floor(d.getX() * 28F), Mth.floor(d.getY() * 27F), 1F});
-            }
-            return;
-        }
-        Map<AdvancementNode, int[]> vis = new HashMap<>();
-        vis.put(root, new int[] {0, 0});
-        List<AdvancementNode> rootKids = kidsOf.get(root);
-        if (rootKids.size() == 1) {
-            place(rootKids.get(0), 1, 0, 1, true, vis);
-        } else {
-            int row = 1;
-            int col = 1;
-            for (AdvancementNode child : rootKids) {
-                if (kidsOf.get(child).isEmpty()) {
-                    vis.put(child, new int[] {col++, 0});
-                } else {
-                    branches.add(child);
-                    row = place(child, 1, row, 1, false, vis);
-                }
-            }
-        }
+        // the game's own spots (vanilla AdvancementWidget: 28 x 27 per step)
         for (AdvancementNode n : nodes) {
-            int[] v = vis.get(n);
-            if (v != null) {
-                target.put(n, new float[] {v[0] * GRID, v[1] * GRID, 1F});
-            }
+            DisplayInfo d = display(n);
+            target.put(n, new float[] {Mth.floor(d.getX() * 28F), Mth.floor(d.getY() * 27F), 1F});
         }
-        // the hidden ones fold into the nearest shown ancestor
-        for (AdvancementNode n : nodes) {
-            if (!target.containsKey(n)) {
-                AdvancementNode a = parentOf.get(n);
-                while (a != null && !vis.containsKey(a)) {
-                    a = parentOf.get(a);
-                }
-                float[] at = a == null ? new float[] {0, 0} : target.get(a);
-                target.put(n, new float[] {at[0], at[1], 0F});
-            }
-        }
-    }
-
-    // Places the node; returns the first free row below it and what it shows.
-    private int place(AdvancementNode node, int col, int row, int depth, boolean open, Map<AdvancementNode, int[]> vis) {
-        vis.put(node, new int[] {col, row});
-        List<AdvancementNode> kids = kidsOf.get(node);
-        boolean show = depth > 1 || open || OPEN.contains(node.holder().id());
-        if (!show || kids.isEmpty()) {
-            return row + 1;
-        }
-        int next = row;
-        boolean first = true;
-        for (AdvancementNode child : kids) {
-            next = Math.max(next, place(child, col + 1, first ? row : next, depth + 1, true, vis));
-            first = false;
-        }
-        return Math.max(next, row + 1);
     }
 
     // Size of what is shown (in tree pixels).
@@ -371,10 +268,6 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
         return new float[] {minX, minY, maxX, maxY};
     }
 
-    private int pagerSpace() {
-        return soulsTab() && pages.size() > 1 ? PAGER_H + 8 : 0;
-    }
-
     private void framePage() {
         if (root == null) {
             return;
@@ -382,23 +275,10 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
         float[] b = bounds();
         float w = b[2] - b[0];
         float h = b[3] - b[1];
-        int top = pagerSpace();
-        int vh = viewH - top;
-        String path = root.holder().id().getPath();
-        if (modPage && root.holder().id().getNamespace().equals(BattlegroundsMod.MODID) && FIT.contains(path)) {
-            zoom = Mth.clamp(Math.min(viewW * 0.75F / w, vh * 0.6F / h), MIN_ZOOM, 2.2F);
-            panX = (viewW - w * zoom) / 2F - b[0] * zoom;
-            panY = top + (vh - h * zoom) / 2F - b[1] * zoom;
-        } else if (modPage) {
-            zoom = 1F;
-            panX = 12;
-            panY = top + 6;
-        } else {
-            // vanilla tabs: centred when it fits, otherwise from the top left
-            zoom = 1F;
-            panX = w < viewW - 16 ? (viewW - w) / 2F - b[0] : 8 - b[0];
-            panY = h < vh - 16 ? top + (vh - h) / 2F - b[1] : top + 8 - b[1];
-        }
+        // centred when it fits, otherwise from the top left
+        zoom = 1F;
+        panX = w < viewW - 16 ? (viewW - w) / 2F - b[0] : 8 - b[0];
+        panY = h < viewH - 16 ? (viewH - h) / 2F - b[1] : 8 - b[1];
     }
 
     private void snap() {
@@ -407,16 +287,6 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
             now.put(e.getKey(), e.getValue().clone());
         }
         lastFrame = 0;
-    }
-
-    private void toggle(AdvancementNode node) {
-        ResourceLocation id = node.holder().id();
-        if (!OPEN.remove(id)) {
-            OPEN.add(id);
-        }
-        minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, OPEN.contains(id) ? 1.2F : 0.9F));
-        layout();
     }
 
     private void animate() {
@@ -468,7 +338,6 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
         g.enableScissor(viewX, viewY, viewX + viewW, viewY + viewH);
         g.fill(viewX, viewY, viewX + viewW, viewY + viewH, 0xFF000000);
         AdvancementNode hovered = null;
-        boolean onBadge = false;
         if (root == null) {
             g.drawCenteredString(font, EMPTY, viewX + viewW / 2, viewY + viewH / 2 - 4, 0xFFFFFF);
         } else {
@@ -480,7 +349,7 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
             drawLines(g, 0xFFFFFFFF, 0);
             float tx = (mouseX - viewX - panX) / zoom;
             float ty = (mouseY - viewY - panY) / zoom;
-            boolean inView = mouseX >= viewX && mouseX < viewX + viewW && mouseY >= viewY && mouseY < viewY + viewH && !overPager(mouseX, mouseY);
+            boolean inView = mouseX >= viewX && mouseX < viewX + viewW && mouseY >= viewY && mouseY < viewY + viewH;
             for (AdvancementNode n : nodes) {
                 float[] at = now.get(n);
                 if (at[2] < 0.03F) {
@@ -489,11 +358,9 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
                 drawNode(g, n, at);
                 if (inView && !pressed && at[2] > 0.9F && tx >= at[0] && tx < at[0] + NODE && ty >= at[1] && ty < at[1] + NODE) {
                     hovered = n;
-                    onBadge = branches.contains(n) && tx >= at[0] + NODE - 7 && ty >= at[1] + NODE - 7;
                 }
             }
             g.pose().popPose();
-            drawPager(g, mouseX, mouseY);
         }
         g.flush();
         g.disableScissor();
@@ -503,7 +370,7 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
             drawTab(g, tab, true);
         }
 
-        if (hovered != null && !onBadge) {
+        if (hovered != null) {
             drawTooltip(g, hovered);
         } else {
             int t = tabAt(mouseX, mouseY);
@@ -548,11 +415,6 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
             int half = NODE / 2;
             if (Math.abs(ay - by) < 1) {
                 hLine(g, ax + NODE, bx, ay + half, color, pad);
-            } else if (modPage && p == root && kidsOf.get(root).size() > 1) {
-                // the root's branches hang from one line down its column
-                int x = ax + half;
-                vLine(g, x, ay + NODE, by + half, color, pad);
-                hLine(g, x, bx, by + half, color, pad);
             } else {
                 int mx = ax + NODE + Math.max(2, (bx - ax - NODE) / 2);
                 hLine(g, ax + NODE, mx, ay + half, color, pad);
@@ -592,20 +454,6 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
         g.pose().translate(-NODE / 2F, -NODE / 2F, 0);
         g.blitSprite(frame(d.getType(), done(n)), 0, 0, NODE, NODE);
         g.renderFakeItem(d.getIcon(), 5, 5);
-        if (branches.contains(n)) {
-            boolean open = OPEN.contains(n.holder().id());
-            g.pose().pushPose();
-            g.pose().translate(0, 0, 200);
-            int x = NODE - 6;
-            int y = NODE - 6;
-            g.fill(x, y, x + 9, y + 9, 0xFF000000);
-            g.fill(x + 1, y + 1, x + 8, y + 8, open ? 0xFF7D6B2A : 0xFF3A3746);
-            g.fill(x + 2, y + 4, x + 7, y + 5, 0xFFFFFFFF);
-            if (!open) {
-                g.fill(x + 4, y + 2, x + 5, y + 7, 0xFFFFFFFF);
-            }
-            g.pose().popPose();
-        }
         g.pose().popPose();
     }
 
@@ -647,10 +495,7 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
         String kind = i == 0 ? "left" : "middle";
         g.blitSprite(ResourceLocation.withDefaultNamespace("advancements/tab_above_" + kind + (selected ? "_selected" : "")), x, y, TAB_W, TAB_H);
         AdvancementNode r = tabs.get(i);
-        AdvancementNode iconOf = r == null ? (pages.isEmpty() ? null : pages.get(0)) : r;
-        if (iconOf != null) {
-            g.renderFakeItem(display(iconOf).getIcon(), x + 6, y + 9);
-        }
+        g.renderFakeItem(r == null ? souls : display(r).getIcon(), x + 6, y + 9);
     }
 
     private int tabAt(double mx, double my) {
@@ -668,85 +513,6 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
             }
         }
         return -1;
-    }
-
-    // ---------------------------------------------------------------- pager
-
-    private Component pageName() {
-        return display(pages.get(page)).getTitle();
-    }
-
-    private int pagerW() {
-        int widest = 0;
-        for (AdvancementNode p : pages) {
-            widest = Math.max(widest, font.width(display(p).getTitle()));
-        }
-        return Math.max(widest + 44, 100);
-    }
-
-    private int pagerX() {
-        return viewX + viewW / 2 - pagerW() / 2;
-    }
-
-    private int pagerY() {
-        return viewY + 4;
-    }
-
-    private boolean overPager(double mx, double my) {
-        if (!soulsTab() || pages.size() < 2) {
-            return false;
-        }
-        int x = pagerX();
-        int y = pagerY();
-        return mx >= x && mx < x + pagerW() && my >= y && my < y + PAGER_H;
-    }
-
-    // -1 = left arrow, 1 = right arrow, 0 = neither
-    private int arrowAt(double mx, double my) {
-        if (!overPager(mx, my)) {
-            return 0;
-        }
-        int x = pagerX();
-        int y = pagerY();
-        if (my < y + 4 || my >= y + 18) {
-            return 0;
-        }
-        if (mx >= x + 4 && mx < x + 18) {
-            return -1;
-        }
-        if (mx >= x + pagerW() - 18 && mx < x + pagerW() - 4) {
-            return 1;
-        }
-        return 0;
-    }
-
-    private void drawPager(GuiGraphics g, int mouseX, int mouseY) {
-        if (!soulsTab() || pages.size() < 2) {
-            return;
-        }
-        int x = pagerX();
-        int y = pagerY();
-        int w = pagerW();
-        g.pose().pushPose();
-        g.pose().translate(0, 0, 300);
-        g.fill(x, y, x + w, y + PAGER_H, 0xFF000000);
-        g.fill(x + 1, y + 1, x + w - 1, y + PAGER_H - 1, 0xFF555555);
-        g.fill(x + 2, y + 2, x + w - 2, y + PAGER_H - 2, 0xE0141218);
-        int arrow = arrowAt(mouseX, mouseY);
-        drawArrow(g, x + 4, y + 4, "<", arrow == -1);
-        drawArrow(g, x + w - 18, y + 4, ">", arrow == 1);
-        g.drawCenteredString(font, pageName(), x + w / 2, y + 4, 0xFFFFFF);
-        int dots = pages.size() * 5 - 2;
-        int dx = x + w / 2 - dots / 2;
-        for (int i = 0; i < pages.size(); i++) {
-            g.fill(dx + i * 5, y + 15, dx + i * 5 + 3, y + 18, i == page ? 0xFFF2B33D : 0xFF5A5A5A);
-        }
-        g.pose().popPose();
-    }
-
-    private void drawArrow(GuiGraphics g, int x, int y, String s, boolean hover) {
-        g.blitSprite(hover ? BUTTON_HOVER : BUTTON, x, y, 14, 14);
-        g.drawCenteredString(font, s, x + 7, y + 3, hover ? 0xFFFFA0 : 0xFFFFFF);
     }
 
     // ---------------------------------------------------------------- tooltip
@@ -864,14 +630,6 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
                 selectTab(t);
                 return true;
             }
-            int a = arrowAt(mx, my);
-            if (a != 0) {
-                flip(a);
-                return true;
-            }
-            if (overPager(mx, my)) {
-                return true;
-            }
             if (mx >= viewX && mx < viewX + viewW && my >= viewY && my < viewY + viewH) {
                 pressed = true;
                 moved = false;
@@ -905,17 +663,6 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
     public boolean mouseReleased(double mx, double my, int button) {
         if (pressed && button == 0) {
             pressed = false;
-            if (!moved && modPage) {
-                float tx = (float) ((mx - viewX - panX) / zoom);
-                float ty = (float) ((my - viewY - panY) / zoom);
-                for (AdvancementNode n : branches) {
-                    float[] at = now.get(n);
-                    if (at != null && at[2] > 0.9F && tx >= at[0] && tx < at[0] + NODE + 3 && ty >= at[1] && ty < at[1] + NODE + 3) {
-                        toggle(n);
-                        break;
-                    }
-                }
-            }
             return true;
         }
         return super.mouseReleased(mx, my, button);
@@ -941,14 +688,6 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
             onClose();
             return true;
         }
-        if (key == GLFW.GLFW_KEY_LEFT) {
-            flip(-1);
-            return true;
-        }
-        if (key == GLFW.GLFW_KEY_RIGHT) {
-            flip(1);
-            return true;
-        }
         return super.keyPressed(key, scan, modifiers);
     }
 
@@ -966,17 +705,6 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
         }
         if (dirty) {
             rebuild();
-        }
-        for (int i = 0; i < pages.size(); i++) {
-            if (pages.get(i).holder() == holder) {
-                boolean same = soulsTab() && page == i;
-                tab = 0;
-                page = i;
-                if (!same && viewW > 0) {
-                    show(false);
-                }
-                return;
-            }
         }
         for (int i = 0; i < tabs.size(); i++) {
             AdvancementNode t = tabs.get(i);

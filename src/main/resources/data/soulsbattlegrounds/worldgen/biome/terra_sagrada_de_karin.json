@@ -45,7 +45,7 @@
     [],
     [
       "minecraft:lake_lava_underground",
-      "minecraft:lake_lava_surface"
+      "soulsbattlegrounds:before/lake_lava_surface"
     ],
     [
       "minecraft:amethyst_geode"
@@ -95,8 +95,9 @@
     [
       "minecraft:glow_lichen",
       "soulsbattlegrounds:puffy_tree_karin",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_forest"
+      "soulsbattlegrounds:before/flower_default",
+      "soulsbattlegrounds:before/patch_grass_forest",
+      "soulsbattlegrounds:souls_woods"
     ],
     [
       "minecraft:freeze_top_layer"

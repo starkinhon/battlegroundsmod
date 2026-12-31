@@ -208,6 +208,12 @@ public final class PowerEvents {
         if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getTarget() instanceof LivingEntity target)) {
             return;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.gloved(player)) {
+            // whatever is in the glove hits like a fist
+            event.setCanceled(true);
+            Melee.punch(player, target);
+            return;
+        }
         if (!CombatMode.freeHand(player) || !CombatMode.fighter(player) || !CombatMode.in(player)) {
             return;
         }
@@ -405,7 +411,10 @@ public final class PowerEvents {
 
     // Frozen players can't use or break anything.
     private static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (Freeze.isFrozen(event.getEntity())) {
+        // (with Itadori's gloves on, only what is eaten or drunk)
+        if (Freeze.isFrozen(event.getEntity()) || !event.getItemStack().has(net.minecraft.core.component.DataComponents.FOOD)
+                && !(event.getItemStack().getItem() instanceof net.minecraft.world.item.PotionItem && !(event.getItemStack().getItem() instanceof net.minecraft.world.item.ThrowablePotionItem))
+                && com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.gloved(event.getEntity())) {
             event.setCanceled(true);
         }
     }

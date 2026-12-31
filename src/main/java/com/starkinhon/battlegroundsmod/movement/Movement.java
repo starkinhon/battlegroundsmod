@@ -256,6 +256,10 @@ public final class Movement {
             return;
         }
         // turned off in the Experiência do jogador menu (Técnicas tab): Ctrl 2x does nothing, not even the locked warning
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.gloved(player)) {
+            com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.tell(player);
+            return;
+        }
         if (!free(player) || Freeze.isFrozen(player) || !com.starkinhon.battlegroundsmod.world.SoulsRules.teleport(player)) {
             return;
         }

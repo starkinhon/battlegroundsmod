@@ -82,8 +82,8 @@ public final class Keybinds {
     private static int skipHeld;
     private static final int MISSIONS_HOLD = 10;
 
-    // The missions key closed the Diário (MissionScreen): ignored until it comes up.
-    static void missionsClosed() {
+    // The missions key closed the Diário (x1/Diario): ignored until it comes up.
+    public static void missionsClosed() {
         missionsHeld = -1;
     }
     // Whether the mouse's use button was down last tick (the shortcut for the Z, see zShortcut).
@@ -242,7 +242,7 @@ public final class Keybinds {
             boolean tap = missionsHeld > 0 ? missionsHeld < MISSIONS_HOLD : missionsClicked;
             missionsHeld = 0;
             if (tap && minecraft.screen == null) {
-                minecraft.setScreen(new MissionScreen());
+                minecraft.setScreen(new com.starkinhon.battlegroundsmod.client.x1.Diario());
             }
         }
         if (pressed(TOGGLE_COMBAT, TOGGLE_INDEX) && hasPower) {

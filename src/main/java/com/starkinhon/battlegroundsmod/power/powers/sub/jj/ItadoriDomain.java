@@ -41,19 +41,22 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-// Itadori's Shift+V: Expansão de Domínio (chapter 264, it has no name), ported from the preview Stark approved
-// (forja/itadori-kit/shinjuku.js, SCENES.dominio, 2026-11-27 "ficou perfeito"), with his rules:
+// Itadori's Shift+V: Expansão de Domínio, a boxing ring (Stark 2026-12-31, preview forja/itadori-ringue, look and rules
+// approved): whoever is caught can only punch, he keeps every move and is stronger.
 // - the sign: both hands mirrored in front of his chin (SIGN ticks), then a black dome closes round him out to the raio
 //   of 45 (WAVE ticks): everyone it reaches is caught, their move cut off, held.
 // - the escape is the Santuário's, to the tick (Stark: "pra ele n ter vantagem"): those resisting with stamina run free
 //   while it waits (Gojo's window and drain, DominioSpec), past the raio they got away, at zero they are held; the bots
 //   and bosses run the same way (DomainEscape). Unlike the Santuário, those resisting are slowed like in Gojo's, and the
 //   drain starts the moment the dome reaches them, not only once it closed (Stark 2026-12-03: "n deixa lenta").
-// - then everyone goes into its own space above the world (DominioSpec.arena) and the station shows from the inside out
-//   (client/fx/ItadoriDomainScene): the platform, its pillars and roof, the trains on both sides, all round it black.
-//   Inside FREE_TICKS (30 s, Gojo's void). The sure hit is the Desmantelar on the soul: every SOUL_CUT_EVERY ticks a cut
-//   falls straight on the soul of each one caught, and every blow of his lands on the soul (it is pushed out of the body
-//   and springs back); the SOUL_BLOWS-th tears it out: down, no power for a while.
+// - then everyone goes into its own space above the world (DominioSpec.arena), where the ring is put together
+//   (client/fx/ItadoriDomainScene, client/fx/ult/RingueCena): the posts, the ropes, the lamps, the bell, and the gloves that shut
+//   on their hands. FREE_TICKS (30 s) from the moment everyone moves.
+// - those caught: only the base fighting. They run, guard and dodge; no skills, no teleport, no flight, no bows, and what is
+//   in their hand hits like a fist. Gojo and Sukuna keep only their own expansion, to answer his.
+// - him: every plain punch lands twice (the echo of the Punho Divergente, without its mode), deals DEALT, takes TAKEN, and he
+//   is a little bigger. His Black Flash knocks down: a count to 3 on the canvas, then 5 s without falling again.
+// - nobody leaves: the ropes give in and throw them back, him too.
 // - Duelo de Expansões: his is far weaker. If Gojo or Sukuna opens theirs on him (or he opens his on them) his breaks
 //   at once and he is left held for theirs (giveWay, called from InfiniteVoid.use and ShrineDomain.use). With the three
 //   at once his goes first and the duel between Gojo and Sukuna goes on as always.
@@ -63,27 +66,26 @@ public final class ItadoriDomain {
     public static final int SIGN = 18;
     // The dome closes slower (Stark 2026-11-28: time to run out of it).
     public static final int WAVE = 40;
-    // From the open: the station reveals (client), he lowers his hands and everyone moves.
-    public static final int REVEAL = 30;
-    public static final int PLAY = 20;
+    // From the open, the ring coming together (the preview's times): the middle lamp, the posts, the ropes, the four lamps,
+    // the bell, the gloves; at PLAY everyone moves.
+    public static final int LAMP = 6, ROPES = 26, BELL = 47, GLOVES = 52;
+    public static final int PLAY = 56;
+    private static final int[] POSTS = {15, 18, 21, 24}, LIGHTS = {35, 37, 40, 42};
     public static final int FREE_TICKS = 600;
     public static final int CLOSE_TICKS = 24;
-    // The sure hit.
-    public static final int SOUL_CUT_EVERY = 100;
-    private static final float SOUL_CUT_DAMAGE = 6;
-    private static final int SOUL_CUT_STUN = 25;
-    public static final int SOUL_BLOWS = 4;
-    private static final float SOUL_BLOW_DAMAGE = 3;
-    private static final int BLOW_GAP = 6;
-    private static final int SOUL_OUT_SEAL = 60;
-    private static final int SOUL_OUT_STUN = 40;
-    // The platform: half its width (the floor is there at the arena's height) and how much lower the tracks lie.
-    public static final double PLATFORM_HALF = 5;
-    public static final double TRACK_DROP = 1.25;
-    // The roof (its truss and lamps hang down to ~6.55 over the platform): no one's head goes above it, flying or not
-    // (Stark 2026-11-28: "dá pra voar acima do teto").
-    public static final double CEILING = 6.4;
-    private static final double RESIST_DRAIN = 8;
+    // Half the ring, from the middle to the ropes, and how far they can give in.
+    public static final double HALF = 14;
+    public static final double GIVE = 2.7;
+    // Under the scoreboard: no one's head goes above it.
+    public static final double CEILING = 10.4;
+    private static final float DEALT = 1.25f, TAKEN = 0.8f;
+    private static final net.minecraft.resources.ResourceLocation BIGGER = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+            com.starkinhon.battlegroundsmod.BattlegroundsMod.MODID, "itadori_ringue");
+    // How often his fists are lit again (their look lasts 11 s).
+    private static final int LIT_EVERY = 190;
+    // The knockdown, from the fall: the body lands, the count, he is let up; and how long until he can fall again.
+    private static final int DOWN_LANDS = 8, DOWN_UP = 51, DOWN_FREE = 60, DOWN_AGAIN = 100;
+    private static final int[] COUNT = {17, 29, 42};
     // Those resisting with stamina are slowed (Gojo's Slowness III), refreshed every HOLD_STEP.
     private static final int SLOW_AMP = 2;
     private static final double ESCAPE_SLACK = 1.0;
@@ -93,16 +95,13 @@ public final class ItadoriDomain {
     private static final double VIEW_DISTANCE = 192;
     private static final int HOLD_STEP = 10;
     private static final double FLOOR_SLACK = 1.5;
-    // The trains run over whoever is on the tracks (Stark 2026-11-28): the blow, then, a moment later, back to the middle
-    // of the platform; once per TRAIN_GAP per train pass at most.
-    private static final float TRAIN_DAMAGE = 10;
-    private static final int TRAIN_STUN = 30;
-    private static final int TRAIN_BACK = 15;
-    private static final int TRAIN_GAP = 40;
     private static final String BACK_TAG = "soulsbattlegrounds_itadori_domain_back";
     public static final String SKILL = "jj.dominio";
     // Payload modes (Jj2Net.ITA_DOMAIN, dir.y).
-    public static final int M_SIGN = 0, M_OPEN = 1, M_CLOSE = 2, M_GONE = 3, M_BREAK = 4, M_FAIL = 5;
+    public static final int M_SIGN = 0, M_OPEN = 1, M_CLOSE = 2, M_GONE = 3, M_BREAK = 4, M_FAIL = 5, M_COUNT = 6;
+    // M_COUNT, about someone (a = their id): 0 fell, 1 to 3 the count, 4 up; the gloves come (GLOVES_LEAD ticks before they
+    // shut); held in his Black Flash, let go of.
+    public static final int N_GLOVES = 10, N_HELD = 11, N_LOOSE = 12, GLOVES_LEAD = 4;
 
     private static int escapeTicks() {
         return Math.max(MIN_OPEN, DominioSpec.get(false).tunnelTick()) - SIGN - WAVE;
@@ -123,12 +122,9 @@ public final class ItadoriDomain {
         final Map<LivingEntity, Vec3> back = new LinkedHashMap<>();
         final Set<ServerPlayer> granted = new HashSet<>();
         final Map<LivingEntity, Runnable> holds = new HashMap<>();
-        final Map<LivingEntity, Integer> blows = new HashMap<>();
-        // When each one last took a blow on the soul (a long technique hitting every tick counts once per BLOW_GAP).
-        final Map<LivingEntity, Integer> lastBlow = new HashMap<>();
-        // The trains (the same as drawn, from the seed sent with the open) and when each one was last run over.
-        ItadoriTrains trains;
-        final Map<LivingEntity, Integer> runOver = new HashMap<>();
+        // How deep each one is in the ropes, and since when they were last thrown back.
+        final Map<LivingEntity, Rope> ropes = new HashMap<>();
+        final Map<LivingEntity, Down> downs = new HashMap<>();
         boolean decided;
         boolean inside;
         boolean cancelled;
@@ -138,9 +134,8 @@ public final class ItadoriDomain {
         int openAt = -1;
         int closeAt = -1;
         int deadAt = -1;
-        // The sign rumbling and each train going by (MoveSound.held).
+        // The sign rumbling (MoveSound.held).
         int voice;
-        final int[] trainVoice = {0, 0};
 
         Active(LivingEntity caster, ServerLevel level, Vec3 center) {
             this.caster = caster;
@@ -153,6 +148,21 @@ public final class ItadoriDomain {
         // Ticks since everyone could move inside, -1 before.
         int play() {
             return openAt < 0 ? -1 : age - openAt - PLAY;
+        }
+    }
+
+    private static final class Rope {
+        double depth;
+        int heard = -100, back = -100;
+    }
+
+    // Someone his Black Flash threw: since when, when they fell (-1 still flying) and until when they can't fall again.
+    private static final class Down {
+        final int since;
+        int fell = -1;
+
+        Down(int since) {
+            this.since = since;
         }
     }
 
@@ -246,7 +256,7 @@ public final class ItadoriDomain {
                 if (caster instanceof Player || active.caught.stream().anyMatch(LivingEntity::isAlive)) {
                     open(active);
                 } else {
-                    // A bot whose every target ran: no empty station standing in the world.
+                    // A bot whose every target ran: no empty ring standing in the world.
                     close(active);
                     return false;
                 }
@@ -389,7 +399,7 @@ public final class ItadoriDomain {
         return waiting || early;
     }
 
-    // It opens: everyone into its space, the station shows.
+    // It opens: everyone into its space, the ring comes together.
     private static void open(Active active) {
         active.decided = true;
         active.openAt = active.age;
@@ -398,11 +408,9 @@ public final class ItadoriDomain {
         caster.getData(ModAttachments.POWER).busyTicks = PLAY;
         holdCasterFor(active, PLAY);
         goInside(active);
-        int seed = active.level.random.nextInt(1 << 23);
-        active.trains = new ItadoriTrains(seed);
-        send(active, M_OPEN, seed);
+        send(active, M_OPEN, 0);
         MoveSound.release(active.level, active.voice);
-        MoveSound.loose(active.level, active.arena, ModSounds.ITADORI_DOM_ABRE);
+        SubCommon.pose(caster, "itadori.ringue");
     }
 
     private static void inside(Active active) {
@@ -412,6 +420,7 @@ public final class ItadoriDomain {
         }
         int p = active.play();
         if (p < 0) {
+            entrance(active, active.age - active.openAt);
             keepHeld(active);
             return;
         }
@@ -423,137 +432,226 @@ public final class ItadoriDomain {
             caster.getData(ModAttachments.POWER).busyTicks = 0;
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), "", false));
         }
-        trains(active);
-        boolean cut = p > 0 && p % SOUL_CUT_EVERY == 0;
-        for (LivingEntity v : active.caught) {
-            if (!v.isAlive() || v.isRemoved() || v.level() != active.level) {
-                continue;
-            }
-            boolean resisting = Stamina.resists(v);
-            if (resisting) {
-                Stamina.drain(v, RESIST_DRAIN / 20.0);
-                resisting = Stamina.resists(v);
-                if (resisting) {
-                    slow(active, v);
-                }
-            }
-            if (cut) {
-                soulCut(active, v, resisting);
-            }
+        if (p == 0) {
+            bigger(caster, true);
+        }
+        if (p % LIT_EVERY == 0) {
+            Itadori.light(caster, active.level);
+        }
+        for (Map.Entry<LivingEntity, Down> e : active.downs.entrySet()) {
+            down(active, e.getKey(), e.getValue());
         }
         if (active.deadAt < 0 && !active.caught.isEmpty() && active.caught.stream().noneMatch(LivingEntity::isAlive)) {
             active.deadAt = active.age;
         }
     }
 
-    // The trains: stepped as on the clients; whoever stands on the tracks in one's way (him spared) is hit and flung along
-    // it, and TRAIN_BACK ticks later is back in the middle of the platform.
-    private static void trains(Active active) {
-        if (active.trains == null) {
-            return;
+    // The ring coming together, heard.
+    private static void entrance(Active active, int t) {
+        if (t == LAMP) {
+            sound(active, ModSounds.ITADORI_RING_REFLETOR, Vec3.ZERO, 1, 1);
         }
-        active.trains.advanceTo(active.age - active.openAt - ItadoriTrains.START);
-        for (int i = 0; i < 2; i++) {
-            if (active.trains.leaving(i)) {
-                active.trainVoice[i] = MoveSound.held(active.level, active.arena, ModSounds.ITADORI_DOM_TREM_PASSA, i == 0 ? 1 : 1.08f);
+        for (int i = 0; i < 4; i++) {
+            Vec3 corner = new Vec3(i % 2 == 0 ? -HALF : HALF, 1, i < 2 ? -HALF : HALF);
+            if (t == POSTS[i]) {
+                sound(active, ModSounds.ITADORI_RING_POSTE, corner.scale(.5), 0.9f, 1 + 0.03f * i);
             }
-        }
-        for (Map.Entry<LivingEntity, Integer> e : active.runOver.entrySet()) {
-            LivingEntity v = e.getKey();
-            if (active.age == e.getValue() + TRAIN_BACK && v.isAlive() && !v.isRemoved() && active.back.containsKey(v)) {
-                Vec3 mid = ItadoriTrains.toWorldDir(active.yaw, new Vec3(0, 0, (v.getId() % 5 - 2) * 1.2));
-                put(v, new Vec3(active.arena.x + mid.x, active.arena.y, active.arena.z + mid.z));
+            if (t == LIGHTS[i]) {
+                sound(active, ModSounds.ITADORI_RING_REFLETOR, corner.scale(.4), 0.9f, 1.05f + 0.03f * i);
             }
         }
-        if (active.age - active.openAt < ItadoriTrains.START) {
-            return;
-        }
-        for (LivingEntity v : active.back.keySet()) {
-            if (v == active.caster || !v.isAlive() || v.isRemoved() || v.level() != active.level || spared(v)) {
-                continue;
+        if (t == ROPES) {
+            sound(active, ModSounds.ITADORI_RING_CORDAS, Vec3.ZERO, 1, 1);
+        } else if (t == LIGHTS[0] + 1) {
+            sound(active, ModSounds.ITADORI_RING_PLATEIA, Vec3.ZERO, 1, 1);
+        } else if (t == BELL) {
+            sound(active, ModSounds.ITADORI_RING_SINO, Vec3.ZERO, 1, 1);
+        } else if (t == GLOVES - GLOVES_LEAD) {
+            for (LivingEntity v : active.caught) {
+                if (!spared(v)) {
+                    count(active, v, N_GLOVES);
+                }
             }
-            Integer last = active.runOver.get(v);
-            if (last != null && active.age - last < TRAIN_GAP) {
-                continue;
+        } else if (t == GLOVES) {
+            for (LivingEntity v : active.caught) {
+                if (v.isAlive() && !v.isRemoved()) {
+                    MoveSound.loose(active.level, Combat.center(v), ModSounds.ITADORI_RING_LUVA);
+                    MoveSound.loose(active.level, Combat.center(v), ModSounds.ITADORI_RING_APAGA, 0.9f, 1);
+                    if (v instanceof ServerPlayer player && !stronger(v)) {
+                        tell(player);
+                    }
+                }
             }
-            Vec3 local = ItadoriTrains.toLocal(active.arena, active.yaw, v.position());
-            int i = active.trains.hit(local, v.getBbWidth() / 2, v.getBbHeight());
-            if (i < 0) {
-                continue;
-            }
-            active.runOver.put(v, active.age);
-            Combat.hurt(active.caster, v, TRAIN_DAMAGE);
-            Stun.apply(v, TRAIN_STUN);
-            if (com.starkinhon.battlegroundsmod.combat.Charge.charging(v)) {
-                PowerLogic.interrupt(v);
-            }
-            Vec3 along = ItadoriTrains.toWorldDir(active.yaw, new Vec3(Math.signum(local.x - ItadoriTrains.lane(i)) * 0.35, 0, active.trains.heading(i)));
-            v.setDeltaMovement(along.x * 1.8, 0.75, along.z * 1.8);
-            v.hurtMarked = true;
-            Itadori.hitstop(v, 4);
-            Vec3 c = Combat.center(v);
-            Itadori.shock(active.level, c, 0.9f, 0xFFF6D8, 1.3f);
-            MoveSound.loose(active.level, c, ModSounds.ITADORI_DOM_TREM_BATE);
         }
     }
 
-    // The sure hit: the Desmantelar falls straight on the soul (no knockback: it is the soul it cuts).
-    private static void soulCut(Active active, LivingEntity v, boolean resisting) {
-        LivingEntity caster = active.caster;
-        Vec3 c = Combat.center(v);
-        Vec3 motion = v.getDeltaMovement();
-        Itadori.soulDamage(caster, v, SOUL_CUT_DAMAGE);
-        v.setDeltaMovement(motion);
-        v.hurtMarked = true;
-        if (!resisting) {
-            Stun.apply(v, SOUL_CUT_STUN);
-            if (com.starkinhon.battlegroundsmod.combat.Charge.charging(v)) {
-                PowerLogic.interrupt(v);
-            }
+    private static void sound(Active active, java.util.function.Supplier<net.minecraft.sounds.SoundEvent> sound, Vec3 local, float volume, float pitch) {
+        MoveSound.loose(active.level, active.arena.add(toWorldDir(active.yaw, local)).add(0, 1.5, 0), sound, volume, pitch);
+    }
+
+    // Bigger while the ring stands.
+    private static void bigger(LivingEntity caster, boolean on) {
+        net.minecraft.world.entity.ai.attributes.AttributeInstance scale = caster.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+        if (scale == null) {
+            return;
         }
-        Vec3 dir = SubCommon.flat(v.position().subtract(caster.position()));
-        // Both cuts of the X at once, on the chest (the Corte de Tesoura's own, a = 2).
-        SubNet.send(active.level, Jj2Net.ITA_CUT, 0, c, caster.position().subtract(c), 2, 0, 0);
-        SubNet.send(active.level, Jj2Net.ITA_RIP, v.getId(), v.position(), dir, 1, 0, 0);
-        if (MoveSound.paced(active.level, caster, "itadori_dom_corte", 1)) {
-            MoveSound.loose(active.level, c, ModSounds.ITADORI_DOM_CORTE);
+        scale.removeModifier(BIGGER);
+        if (on) {
+            scale.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(BIGGER, 0.09,
+                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
     }
 
-    // A blow of his on someone caught, inside: it lands on the soul. Called from Itadori.onHit.
-    static void blow(LivingEntity caster, ServerLevel level, LivingEntity target) {
+    // ---- the knockdown ----
+
+    // His Black Flash closes on target: the lamps go red.
+    static void held(LivingEntity caster, LivingEntity target) {
         Active active = ownOpen(caster);
-        if (active == null || active.play() < 0 || !active.caught.contains(target) || !target.isAlive()) {
+        if (active != null) {
+            count(active, target, N_HELD);
+        }
+    }
+
+    // His Black Flash let go of target (Itadori.blackFlash): in the ring they fall, unless they just did.
+    static void knockdown(LivingEntity caster, LivingEntity target) {
+        Active active = ownOpen(caster);
+        if (active == null) {
             return;
         }
-        Integer last = active.lastBlow.get(target);
-        if (last != null && active.age - last < BLOW_GAP) {
+        count(active, target, N_LOOSE);
+        if (active.play() < 0 || !active.caught.contains(target)) {
             return;
         }
-        active.lastBlow.put(target, active.age);
-        int n = active.blows.merge(target, 1, Integer::sum);
-        Vec3 dir = SubCommon.flat(target.position().subtract(caster.position()));
-        Vec3 c = Combat.center(target);
-        Itadori.soulDamage(caster, target, SOUL_BLOW_DAMAGE);
-        if (n < SOUL_BLOWS) {
-            SubNet.send(level, Jj2Net.ITA_RIP, target.getId(), target.position(), dir, 1, 0, 0);
-            MoveSound.loose(level, c, ModSounds.ITADORI_DOM_ALMA);
+        Down last = active.downs.get(target);
+        if (last != null && (last.fell < 0 || active.age < last.fell + DOWN_FREE + DOWN_AGAIN)) {
             return;
         }
-        // The last one: the soul comes out of the body and it drops.
-        active.blows.remove(target);
-        SubNet.send(level, Jj2Net.ITA_RIP, target.getId(), target.position(), dir, 2, 0, 0);
-        int ticks = JjCommon.control(caster, target, SOUL_OUT_SEAL);
-        PowerLogic.seal(target, ticks);
-        Stun.apply(target, SOUL_OUT_STUN);
-        if (target.hasData(ModAttachments.POWER)) {
-            PowerLogic.interrupt(target);
+        active.downs.put(target, new Down(active.age));
+        MoveSound.loose(active.level, active.arena.add(0, 3, 0), ModSounds.ITADORI_RING_DELIRIO);
+    }
+
+    // Flies, comes back off the ropes, drops on the canvas, the count to 3, up.
+    private static void down(Active active, LivingEntity v, Down d) {
+        if (!v.isAlive() || v.isRemoved() || !active.back.containsKey(v)) {
+            return;
         }
-        Combat.push(target, dir, 0.5, 0.15);
-        MoveSound.loose(level, c, ModSounds.ITADORI_ALMA_ARRANCA);
-        if (caster instanceof Player player) {
-            SubCommon.warn(player, "itadori.alma", Math.round(ticks / 20f));
+        ServerLevel level = active.level;
+        if (d.fell < 0) {
+            int k = active.age - d.since;
+            Rope rope = active.ropes.get(v);
+            boolean back = rope != null && rope.back > d.since;
+            boolean falls = back ? active.age - rope.back >= 8 : k >= 16 && v.getY() < active.arena.y + 0.4 && (rope == null || rope.depth <= 0);
+            if (!falls && k < 40) {
+                return;
+            }
+            d.fell = active.age;
+            Vec3 from = v.position(), to = new Vec3(from.x, active.arena.y, from.z), drift = v.getDeltaMovement().multiply(3, 0, 3);
+            Vec3 lands = within(active, to.add(drift.length() > 2 ? drift.normalize().scale(2) : drift));
+            Stun.apply(v, DOWN_FREE, true);
+            Freeze.hold(v, DOWN_UP + 4, a -> from.lerp(lands, Math.min(1, a / (double) DOWN_LANDS)));
+            if (v.hasData(ModAttachments.POWER)) {
+                PowerLogic.interrupt(v);
+            }
+            SubCommon.pose(v, "itadori.nocaute");
+            count(active, v, 0);
+            return;
         }
+        int k = active.age - d.fell;
+        if (k == DOWN_LANDS) {
+            MoveSound.loose(level, v.position(), ModSounds.ITADORI_RING_QUEDA);
+            MoveSound.loose(level, active.arena.add(0, 3, 0), ModSounds.ITADORI_RING_SUSTO, 0.9f, 1);
+            Itadori.shock(level, v.position(), 0.5f, 0xFFF6E0, 0.8f);
+        }
+        for (int i = 0; i < 3; i++) {
+            if (k == COUNT[i]) {
+                count(active, v, i + 1);
+                sound(active, ModSounds.ITADORI_RING_CONTA, Vec3.ZERO, 1, 1);
+            }
+        }
+        if (k == DOWN_UP) {
+            count(active, v, 4);
+        }
+    }
+
+    private static void count(Active active, LivingEntity v, int n) {
+        for (ServerPlayer player : active.level.players()) {
+            if (active.back.containsKey(player) || player.position().distanceToSqr(active.arena) <= VIEW_DISTANCE * VIEW_DISTANCE) {
+                SubNet.sendTo(player, Jj2Net.ITA_DOMAIN, active.caster.getId(), active.center, new Vec3(active.yaw, M_COUNT, n), v.getId(), active.age, 0);
+            }
+        }
+    }
+
+    // ---- the ropes ----
+
+    // The world to the ring's own frame (his feet at 0, facing +z), and a direction back.
+    public static Vec3 toLocal(Vec3 arena, float yaw, Vec3 world) {
+        Vec3 p = world.subtract(arena);
+        double a = yaw * Mth.DEG_TO_RAD;
+        double cs = Math.cos(a), sn = Math.sin(a);
+        return new Vec3(p.x * cs + p.z * sn, p.y, -p.x * sn + p.z * cs);
+    }
+
+    public static Vec3 toWorldDir(float yaw, Vec3 local) {
+        double a = yaw * Mth.DEG_TO_RAD;
+        double cs = Math.cos(a), sn = Math.sin(a);
+        return new Vec3(local.x * cs - local.z * sn, local.y, local.x * sn + local.z * cs);
+    }
+
+    // How deep in the ropes at (x, z) of the ring's frame: + past them, the bigger of the two sides.
+    public static double depth(Vec3 local, double width) {
+        return Math.max(Math.abs(local.x), Math.abs(local.z)) - edge(width);
+    }
+
+    private static double edge(double width) {
+        return HALF - 0.2 - width / 2;
+    }
+
+    // One tick of the ropes on whoever leans on them, the same on the server (mobs) and on each client (its own player): it
+    // slows them, stops them at GIVE and throws them back. Null when they aren't touched; else where they are and their speed.
+    public static Vec3[] ropes(Vec3 arena, float yaw, Vec3 pos, Vec3 speed, double width, boolean ground) {
+        Vec3 l = toLocal(arena, yaw, pos);
+        if (depth(l, width) <= 0) {
+            return null;
+        }
+        Vec3 v = toLocal(Vec3.ZERO, yaw, speed);
+        double e = edge(width);
+        double[] x = rope(l.x, v.x, e), z = rope(l.z, v.z, e);
+        double up = v.y;
+        if (ground && up < 0.2 && (x[1] * l.x < 0 && Math.abs(x[1]) > 0.7 || z[1] * l.z < 0 && Math.abs(z[1]) > 0.7)) {
+            up = 0.32;
+        }
+        return new Vec3[] {arena.add(toWorldDir(yaw, new Vec3(x[0], l.y, z[0]))), toWorldDir(yaw, new Vec3(x[1], up, z[1]))};
+    }
+
+    private static double[] rope(double at, double v, double e) {
+        double d = Math.abs(at) - e;
+        if (d <= 0) {
+            return new double[] {at, v};
+        }
+        double s = Math.signum(at), out = v * s;
+        if (out > 0) {
+            out *= 0.72;
+        }
+        out -= 0.2 * d + (d > 1 ? 0.1 : 0);
+        if (d > GIVE) {
+            d = GIVE;
+            out = Math.min(out, -0.5);
+        }
+        return new double[] {s * (e + d), s * out};
+    }
+
+    // Who is in the ropes and how deep, by where they are: the sound of someone thrown on them, and when they come back.
+    private static void lean(Active active, LivingEntity v) {
+        Rope r = active.ropes.computeIfAbsent(v, k -> new Rope());
+        double d = depth(toLocal(active.arena, active.yaw, v.position()), v.getBbWidth());
+        if (d > 0.7 && d > r.depth && active.age - r.heard > 14) {
+            r.heard = active.age;
+            MoveSound.loose(active.level, v.position().add(0, 1.5, 0), ModSounds.ITADORI_RING_CORDA, (float) Math.min(1, 0.45 + 0.25 * d), MoveSound.vary());
+        }
+        if (d < r.depth && r.depth > 0.8 && active.age - r.back > 10) {
+            r.back = active.age;
+        }
+        r.depth = d;
     }
 
     private static void goInside(Active active) {
@@ -592,68 +690,57 @@ public final class ItadoriDomain {
                 active.granted.add(player);
             }
         }
-        Vec3 rel = new Vec3(from.x - active.center.x, 0, from.z - active.center.z);
-        if (rel.length() > RADIUS - 2) {
-            rel = rel.normalize().scale(RADIUS - 2);
-        }
-        Vec3 spot = new Vec3(active.center.x + rel.x, 0, active.center.z + rel.z);
-        put(entity, new Vec3(spot.x, floorAt(active, spot.x, spot.z), spot.z));
-    }
-
-    // The floor's height at (x, z): the platform along his facing, the tracks lower on both sides.
-    private static double floorAt(Active active, double x, double z) {
-        return floorAt(active.arena, active.yaw, x, z);
-    }
-
-    public static double floorAt(Vec3 arena, float yaw, double x, double z) {
-        double r = yaw * Mth.DEG_TO_RAD;
-        double side = (x - arena.x) * Math.cos(r) + (z - arena.z) * Math.sin(r);
-        return Math.abs(side) < PLATFORM_HALF ? arena.y : arena.y - TRACK_DROP;
+        // where they stood round him, drawn in to fit the ring
+        Vec3 rel = toLocal(active.center, active.yaw, from);
+        double far = Math.max(Math.abs(rel.x), Math.abs(rel.z)), k = far > HALF - 3 ? (HALF - 3) / far : 1;
+        put(entity, active.arena.add(toWorldDir(active.yaw, new Vec3(rel.x * k, 0, rel.z * k))));
     }
 
     private static Vec3 within(Active active, Vec3 spot) {
-        double dx = spot.x - active.center.x;
-        double dz = spot.z - active.center.z;
-        double r = Math.sqrt(dx * dx + dz * dz);
-        double max = RADIUS - 1.5;
-        if (r <= max) {
+        Vec3 l = toLocal(active.arena, active.yaw, spot);
+        double max = HALF - 1;
+        if (Math.abs(l.x) <= max && Math.abs(l.z) <= max) {
             return spot;
         }
-        return new Vec3(active.center.x + dx * max / r, spot.y, active.center.z + dz * max / r);
+        return active.arena.add(toWorldDir(active.yaw, new Vec3(Mth.clamp(l.x, -max, max), l.y, Mth.clamp(l.z, -max, max))));
     }
 
-    // The floor holds everyone up (the platform and, lower, the tracks), the barrier keeps them within its raio.
+    // The canvas holds everyone up, the ropes keep them in.
     private static void floor(Active active) {
         for (LivingEntity entity : active.back.keySet()) {
             if (!entity.isAlive() || entity.isRemoved() || entity.level() != active.level) {
                 continue;
             }
             entity.resetFallDistance();
-            double y = floorAt(active, entity.getX(), entity.getZ());
-            double dx = entity.getX() - active.center.x;
-            double dz = entity.getZ() - active.center.z;
-            double r = Math.sqrt(dx * dx + dz * dz);
-            boolean out = r > RADIUS - 0.5;
+            lean(active, entity);
+            double y = active.arena.y;
             if (entity instanceof ServerPlayer player) {
-                if (player.getAbilities().flying && active.granted.contains(player)) {
+                Vec3 v = player.getDeltaMovement();
+                if (v.y < 0 && player.getY() < y + 0.1) {
+                    // no block under them: the server's own idea of their fall grows, and a punch's step sent it to them, down
+                    // through the canvas
+                    player.setDeltaMovement(v.x, 0, v.z);
+                }
+                if (player.getAbilities().flying && (active.granted.contains(player) || active.caught.contains(player))) {
                     player.getAbilities().flying = false;
                     player.onUpdateAbilities();
                 }
-                double top = active.arena.y + CEILING - player.getBbHeight();
+                double top = y + CEILING - player.getBbHeight();
+                boolean out = depth(toLocal(active.arena, active.yaw, player.position()), player.getBbWidth()) > GIVE + 1;
                 if (player.getY() < y - FLOOR_SLACK || out || player.getY() > top + FLOOR_SLACK) {
-                    double k = out ? (RADIUS - 1.5) / r : 1;
-                    double nx = active.center.x + dx * k, nz = active.center.z + dz * k;
-                    put(player, new Vec3(nx, Math.min(top, Math.max(player.getY(), floorAt(active, nx, nz))), nz));
+                    Vec3 in = within(active, player.position());
+                    put(player, new Vec3(in.x, Mth.clamp(player.getY(), y, top), in.z));
                 }
                 continue;
             }
             if (Freeze.isFrozen(entity)) {
                 continue;
             }
-            if (out) {
-                double k = (RADIUS - 1.5) / r;
-                entity.setPos(active.center.x + dx * k, entity.getY(), active.center.z + dz * k);
-                y = floorAt(active, entity.getX(), entity.getZ());
+            Vec3[] rope = ropes(active.arena, active.yaw, entity.position(), entity.getDeltaMovement(), entity.getBbWidth(), entity.getY() <= y + 0.05);
+            if (rope != null) {
+                entity.setPos(rope[0].x, entity.getY(), rope[0].z);
+                entity.setDeltaMovement(rope[1]);
+                entity.hurtMarked = true;
             }
             DomainSpace.steer(entity, y);
             double top = active.arena.y + CEILING - entity.getBbHeight();
@@ -673,14 +760,28 @@ public final class ItadoriDomain {
         }
     }
 
+    // He is his own size again, his fists go out, and whoever is on the canvas gets up.
+    private static void endFight(Active active) {
+        bigger(active.caster, false);
+        if (active.play() >= 0) {
+            Itadori.unlight(active.caster, active.level);
+        }
+        for (Map.Entry<LivingEntity, Down> e : active.downs.entrySet()) {
+            if (e.getValue().fell >= 0 && active.age < e.getValue().fell + DOWN_FREE && e.getKey().isAlive()) {
+                Freeze.free(e.getKey());
+                SubCommon.cutPose(e.getKey(), "itadori.nocaute");
+            }
+        }
+        active.downs.clear();
+    }
+
     private static void hush(Active active) {
         MoveSound.release(active.level, active.voice);
-        MoveSound.release(active.level, active.trainVoice[0]);
-        MoveSound.release(active.level, active.trainVoice[1]);
     }
 
     private static void close(Active active) {
         active.closing = true;
+        endFight(active);
         active.closeAt = active.age;
         if (active.inside) {
             MoveSound.loose(active.level, active.arena, ModSounds.ITADORI_DOM_FECHA);
@@ -716,6 +817,7 @@ public final class ItadoriDomain {
         for (Active active : List.copyOf(ACTIVE)) {
             if (active.caster == caster) {
                 hush(active);
+                endFight(active);
                 release(active);
                 finish(active, false);
             }
@@ -803,6 +905,7 @@ public final class ItadoriDomain {
 
     private static void shatter(Active active) {
         active.closing = true;
+        endFight(active);
         hush(active);
         release(active);
         LivingEntity caster = active.caster;
@@ -845,6 +948,32 @@ public final class ItadoriDomain {
         return false;
     }
 
+    // In the ring, with the gloves on: only the base fighting.
+    public static boolean gloved(LivingEntity entity) {
+        for (Active active : ACTIVE) {
+            if (active.inside && !active.closing && active.caster != entity && active.play() >= 0 && active.caught.contains(entity) && !spared(entity)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // This move is not a punch, and they can only punch (Gojo and Sukuna can still answer with their expansion).
+    public static boolean forbids(LivingEntity entity, int slot) {
+        return !ACTIVE.isEmpty() && !PowerLogic.isBaseAttack(slot) && gloved(entity)
+                && !(com.starkinhon.battlegroundsmod.power.PowerData.isUlt(slot) && stronger(entity));
+    }
+
+    public static void tell(ServerPlayer player) {
+        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.itadori.so_soco").withStyle(st -> st.withColor(0xFF6A5A)), true);
+    }
+
+    // In his own ring, the fight on: his plain punches echo (Itadori.onHit).
+    static boolean fighting(LivingEntity caster, LivingEntity target) {
+        Active active = ownOpen(caster);
+        return active != null && active.play() >= 0 && (target == null || active.caught.contains(target));
+    }
+
     // Through the sign and the dome nothing touches him, and nobody but him touches those caught.
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         if (ACTIVE.isEmpty()) {
@@ -852,6 +981,13 @@ public final class ItadoriDomain {
         }
         LivingEntity hurt = event.getEntity();
         for (Active active : ACTIVE) {
+            if (!active.closing && active.inside && active.play() >= 0 && event.getSource().getEntity() instanceof LivingEntity by && by != hurt) {
+                if (by == active.caster && active.back.containsKey(hurt)) {
+                    event.setAmount(event.getAmount() * DEALT);
+                } else if (hurt == active.caster && active.back.containsKey(by)) {
+                    event.setAmount(event.getAmount() * TAKEN);
+                }
+            }
             if (active.closing || active.age >= SIGN + WAVE) {
                 continue;
             }
@@ -874,7 +1010,7 @@ public final class ItadoriDomain {
         return insideOf(entity) != null;
     }
 
-    // Up in the station of his own domain, open.
+    // Up in the ring of his own domain, open.
     private static Active ownOpen(LivingEntity caster) {
         for (Active active : ACTIVE) {
             if (active.caster == caster && active.inside && !active.closing) {
@@ -924,7 +1060,7 @@ public final class ItadoriDomain {
 
     public static double floorY(LivingEntity entity) {
         Active active = insideOf(entity);
-        return active != null ? floorAt(active, entity.getX(), entity.getZ()) : Double.NaN;
+        return active != null ? active.arena.y : Double.NaN;
     }
 
     public static boolean keepsInside(LivingEntity entity, Vec3 spot) {
@@ -932,10 +1068,7 @@ public final class ItadoriDomain {
         if (active == null) {
             return true;
         }
-        double dx = spot.x - active.center.x;
-        double dz = spot.z - active.center.z;
-        double r = RADIUS - 1.5;
-        return dx * dx + dz * dz <= r * r;
+        return depth(toLocal(active.arena, active.yaw, spot), entity.getBbWidth()) <= 0;
     }
 
     // DomainSpace.quebra: the ones who is caught in close now.

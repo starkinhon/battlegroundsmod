@@ -286,6 +286,73 @@ public final class DevCliente {
             }
             return ok(c, "makima " + a[0]);
         })));
+        // O Diário em qualquer ponto: /devc diario <db> <naruto> <jujutsu> <fim 0-2> <universo|-> [cheio] (cheio = missões em todo estado)
+        root.then(Commands.literal("diario").then(Commands.argument("que", StringArgumentType.greedyString()).executes(c -> {
+            String[] a = StringArgumentType.getString(c, "que").split(" ");
+            com.starkinhon.battlegroundsmod.client.ClientHooks.path(a[4].equals("-") ? "" : a[4],
+                    List.of(Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3])), "", false);
+            if (a.length > 5) {
+                var eu = Minecraft.getInstance().player;
+                String w = eu.level().dimension().location().toString();
+                List<String> l = new java.util.ArrayList<>();
+                int n = 0;
+                for (String m : ("kame andamento 1,1,0,0;capsula pronta;goku concluida 1,1;karin pronta;nave feita 120;cell pronta;raditz oculta;babidi oculta;buu pronta;guru oculta;vila oculta;"
+                        + "folha andamento 1,24;morte pronta;nevoa oculta;chuva oculta;vale feita 1;myoboku pronta").split(";")) {
+                    String[] q = m.split(" ");
+                    n++;
+                    l.add(q[0] + "|" + q[1] + "|" + (q.length > 2 ? q[2] : "") + "|" + (q[1].equals("oculta") ? 0 : 1) + "|" + (eu.getBlockX() + n * 137 % 900 - 300) + "|" + (eu.getBlockZ() + n * 211 % 1100 - 500) + "|" + w);
+                }
+                com.starkinhon.battlegroundsmod.client.ui.Journal.apply(l, "kame");
+            }
+            return ok(c, "diario");
+        })));
+        // O que aparece por cima do jogo, sem jogar: /devc beira missao <id> <n> <m> | chegada <missao> | feito <missao> <quest|-> <premios,> |
+        // intro <kind> <id|-> <a> <b> | momento <kind> <alma> <nivel> <slot> <pontos> | conversa <missao|-> <aceite> | dica <NOME>
+        root.then(Commands.literal("beira").then(Commands.argument("que", StringArgumentType.greedyString()).executes(c -> {
+            String[] a = StringArgumentType.getString(c, "que").split(" ");
+            var eu = Minecraft.getInstance().player;
+            switch (a[0]) {
+                case "missao" -> com.starkinhon.battlegroundsmod.client.ClientHooks.quest(a[1].equals("-") ? "" : a[1], Integer.parseInt(a[2]), Integer.parseInt(a[3]), eu.getBlockX() + 180,
+                        eu.getBlockZ() + 220, 1);
+                case "chegada" -> com.starkinhon.battlegroundsmod.client.QuestHud.event(a[1], "", 0, false, List.of());
+                case "feito" -> com.starkinhon.battlegroundsmod.client.QuestHud.event(a[1], a[2].equals("-") ? "" : a[2], 0, true, java.util.Arrays.stream(a[3].split(",")).map(q -> q.replace('*', ' ')).toList());
+                case "intro" -> com.starkinhon.battlegroundsmod.client.IntroHud.receive(a[1], a[2].equals("-") ? "" : a[2], Integer.parseInt(a[3]), Integer.parseInt(a[4]));
+                case "momento" -> com.starkinhon.battlegroundsmod.client.fx.DespertarFx.start(new com.starkinhon.battlegroundsmod.network.ModPayloads.SoulMoment(eu.getId(), Integer.parseInt(a[1]), a[2],
+                        Integer.parseInt(a[3]), Integer.parseInt(a[4]), Integer.parseInt(a[5]), false, 0, 0, 0));
+                case "conversa" -> {
+                    var perto = eu.level().getEntities(eu, eu.getBoundingBox().inflate(12)).stream().filter(e -> e instanceof net.minecraft.world.entity.LivingEntity)
+                            .min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(eu)));
+                    if (perto.isEmpty()) {
+                        return erro(c, "ninguém perto pra conversar");
+                    }
+                    String sep = com.starkinhon.battlegroundsmod.npc.Talks.SEP;
+                    com.starkinhon.battlegroundsmod.client.TalkScreen.open(new com.starkinhon.battlegroundsmod.network.ModPayloads.OpenTalk(perto.get().getId(), "", "\"" + perto.get().getName().getString() + "\"",
+                            a[1].equals("-") ? "" : a[1], "\"O diretor te mandou? Então senta aí, que a conversa é longa e o treino é maior ainda.\"", "", a[2],
+                            a[2].equals("perguntas") ? List.of("\"Quem é você?\"" + sep + "\"Alguém que já apanhou muito.\"" + sep + "0", "\"Como eu fico forte?\"" + sep + "\"Lutando.\"" + sep + "0",
+                                    "\"Vamos treinar\"" + sep + "\"Bora.\"" + sep + "0") : List.of(), false));
+                }
+                case "responde" -> com.starkinhon.battlegroundsmod.client.TalkScreen.reply(List.of("\"Isso! Vamos começar agora mesmo.\""), true);
+                case "dica" -> {
+                    try {
+                        var k = com.starkinhon.battlegroundsmod.client.FirstTips.class;
+                        var f = k.getDeclaredField(a[1]);
+                        var m = k.getDeclaredField("shown");
+                        var q = k.getDeclaredField("shownAt");
+                        f.setAccessible(true);
+                        m.setAccessible(true);
+                        q.setAccessible(true);
+                        m.set(null, f.get(null));
+                        q.set(null, System.currentTimeMillis());
+                    } catch (ReflectiveOperationException e) {
+                        return erro(c, "dica " + e);
+                    }
+                }
+                default -> {
+                    return erro(c, "beira " + a[0]);
+                }
+            }
+            return ok(c, "beira " + a[0]);
+        })));
         // As telas da Dungeon sem jogar a dungeon: /devc dungeon modo|vitoria|cartas <normal|caos> <chefe> <alma> [cartas] [vencidas]
         root.then(Commands.literal("dungeon").then(Commands.argument("que", StringArgumentType.greedyString()).executes(c -> {
             String[] a = StringArgumentType.getString(c, "que").split("\\s+");

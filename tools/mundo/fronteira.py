@@ -13,7 +13,7 @@ FO, FC = 'soulsbattlegrounds:folhas_da_folha_cheia', 'soulsbattlegrounds:folhas_
 CX, CZ, MUNDO = 2672, -2960, 1                                        # the middle of the piece in that world
 
 def tres(raio=175):
-    L = Terra(raio, 118, 26, 31); g = L.g; X, Z = L.X, L.Z; B, h, W = geracao.mundo_(X + float(CX), Z + float(CZ), MUNDO); h = np.floor(np.clip(h, -16, 108)); n1, n2, n3 = onda(X, Z, 60, 3, 901), onda(X, Z, 22, 3, 902), onda(X, Z, 8, 2, 903)
+    geracao.ANCORA = False; L = Terra(raio, 118, 26, 31); g = L.g; X, Z = L.X, L.Z; B, h, W = geracao.mundo_(X + float(CX), Z + float(CZ), MUNDO); h = np.floor(np.clip(h, -16, 108)); n1, n2, n3 = onda(X, Z, 60, 3, 901), onda(X, Z, 22, 3, 902), onda(X, Z, 8, 2, 903)
     q = np.pad(h, 1, mode='edge'); dv = np.maximum.reduce([h - q[:-2, 1:-1], h - q[2:, 1:-1], h - q[1:-1, :-2], h - q[1:-1, 2:]])
     # the skin: at a border the two grounds enter one another in tongues and spots
     ids = [ID[b] for b in ('terras_do_dragao', 'deserto_vermelho', 'picos_do_dragao')]; P = np.stack([W[i] for i in ids]); r = [n1, onda(X, Z, 48, 3, 911), onda(X, Z, 54, 3, 912)]; k = np.where(P > 0, P + .34 * np.stack(r) + .16 * np.stack([n3, -n3, n2]), -9).argmax(0); meio = np.sort(P, 0)[-1] < .80

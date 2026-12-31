@@ -57,7 +57,17 @@ public final class SoulsWorld {
     }
 
     public static boolean is(ChunkGenerator generator) {
-        return generator.getBiomeSource() instanceof SoulsBiomeSource;
+        return generator.getBiomeSource() instanceof SoulsBiomeSource || generator.getBiomeSource() instanceof SoulsLandBiomes;
+    }
+
+    // The land of a world made the new way (Stark 2026-12-31, SoulsLand), or null: another world, or a Souls world of before, that goes
+    // on as it began (its save holds the old biome source).
+    static SoulsLand land(ServerLevel level) {
+        return land(level.getChunkSource().getGenerator(), level.getChunkSource().randomState());
+    }
+
+    static SoulsLand land(ChunkGenerator generator, RandomState random) {
+        return generator.getBiomeSource() instanceof SoulsLandBiomes && random.sampler().temperature() instanceof SoulsLandFunction f ? f.land() : null;
     }
 
     public static boolean is(LevelAccessor level) {

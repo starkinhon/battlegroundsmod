@@ -45,7 +45,7 @@
     [],
     [
       "minecraft:lake_lava_underground",
-      "minecraft:lake_lava_surface"
+      "soulsbattlegrounds:before/lake_lava_surface"
     ],
     [
       "minecraft:amethyst_geode"
@@ -96,11 +96,12 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_tall_grass",
-      "minecraft:trees_savanna",
-      "minecraft:flower_warm",
-      "minecraft:patch_grass_savanna",
-      "minecraft:patch_sugar_cane"
+      "soulsbattlegrounds:before/patch_tall_grass",
+      "soulsbattlegrounds:before/trees_savanna",
+      "soulsbattlegrounds:before/flower_warm",
+      "soulsbattlegrounds:before/patch_grass_savanna",
+      "minecraft:patch_sugar_cane",
+      "soulsbattlegrounds:souls_woods"
     ],
     [
       "minecraft:freeze_top_layer"
