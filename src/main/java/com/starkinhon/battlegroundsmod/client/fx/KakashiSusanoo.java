@@ -46,7 +46,7 @@ public final class KakashiSusanoo {
     }
 
     private static final Map<Integer, State> SUS = new HashMap<>();
-    // The camera pull-back of each caster: {born, ended (-1 not yet), last update}; outlives SUS by the ease out.
+    // The camera pull-back of each caster: {born, ended (-1 not yet), last update, called back (-1 no)}; outlives SUS by the ease out.
     private static final Map<Integer, double[]> CAM = new HashMap<>();
     private static final Map<Integer, Shuriken> SHURIKENS = new HashMap<>();
     private static VertexBuffer cube;
@@ -71,7 +71,7 @@ public final class KakashiSusanoo {
             }
             double[] cam = CAM.get(id);
             if (cam == null || cam[1] >= 0 && s.born == now) {
-                cam = new double[] {now, -1, now};
+                cam = new double[] {now, -1, now, -1};
                 CAM.put(id, cam);
             }
             cam[2] = now;
@@ -120,6 +120,23 @@ public final class KakashiSusanoo {
         }
     }
 
+    // Where one of the shurikens is drawn now (null = there is none).
+    public static Vec3 shuriken(int id, float partial) {
+        Shuriken s = SHURIKENS.get(id);
+        if (s == null || s.endAt >= 0) {
+            return null;
+        }
+        return s.dir.lengthSqr() > 1.0E-3 ? s.prev.lerp(s.pos, Math.max(0, Math.min(1, ScreenFx.now() + partial - s.updated))) : inHand(s.pos);
+    }
+
+    // The camera comes back to him already, though the Susanoo is still fading (the end is seen from up close).
+    public static void devolveCamera(int id) {
+        double[] c = CAM.get(id);
+        if (c != null && c[3] < 0) {
+            c[3] = ScreenFx.now();
+        }
+    }
+
     // Third person inside his own Susanoo: the camera is pulled back (12 blocks more, eased in and out) so the giant is
     // seen from outside instead of filling the screen from within. Null when the viewer has no Susanoo.
     public static Vec3 pullBack(int viewerId, Vec3 camPos, Vector3f look, float partial) {
@@ -129,12 +146,14 @@ public final class KakashiSusanoo {
         }
         double now = ScreenFx.now() + partial;
         State s = SUS.get(viewerId);
-        double endAt = s != null && s.endAt < 0 && now - s.updated <= 6 ? -1 : c[1] >= 0 ? c[1] : c[2];
+        double endAt = c[3] >= 0 ? c[3] : s != null && s.endAt < 0 && now - s.updated <= 6 ? -1 : c[1] >= 0 ? c[1] : c[2];
         float k = smooth((float) (now - c[0]) / 18f);
         if (endAt >= 0) {
             k *= 1 - smooth((float) (now - endAt) / 18f);
             if (now - endAt > 18) {
-                CAM.remove(viewerId);
+                if (s == null || s.endAt >= 0) {
+                    CAM.remove(viewerId);
+                }
                 return null;
             }
         }
@@ -143,6 +162,16 @@ public final class KakashiSusanoo {
         }
         double d = 12 * k;
         return camPos.add(-look.x() * d, -look.y() * d + 2.5 * k, -look.z() * d);
+    }
+
+    // Is one of them standing whole, so that what bends the place behind it must leave it alone?
+    static boolean solido() {
+        for (State s : SUS.values()) {
+            if (s.endAt < 0 && s.alpha > 0.6f) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static boolean active() {
@@ -258,12 +287,16 @@ public final class KakashiSusanoo {
             RenderSystem.depthFunc(GL11.GL_LEQUAL);
             RenderSystem.enableCull();
             m.set("GlowPass", glow ? 1 : 0);
-            for (State s : SUS.values()) {
+            for (Map.Entry<Integer, State> dela : SUS.entrySet()) {
+                State s = dela.getValue();
                 float out = s.endAt < 0 ? 1 : 1 - smooth((float) (now - s.endAt) / 4f);
-                if (out <= 0) {
+                if (s.alpha * out < 0.004f) {
+                    // (with nothing left of it the flames still drew it whole, over wherever he had jumped to)
                     continue;
                 }
-                drawSusanoo(m, s, camera, now, glow, out);
+                // the new look has chakra climbing round it in place of the mist
+                boolean mist = !com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.KK_SUSANOO, dela.getKey());
+                drawSusanoo(m, s, camera, now, glow, out, mist);
             }
             for (Shuriken s : SHURIKENS.values()) {
                 float out = s.endAt < 0 ? 1 : 1 - smooth((float) (now - s.endAt) / 2f);
@@ -284,7 +317,7 @@ public final class KakashiSusanoo {
         }
     }
 
-    private static void drawSusanoo(EscModel m, State s, Vec3 camera, double now, boolean glow, float out) {
+    private static void drawSusanoo(EscModel m, State s, Vec3 camera, double now, boolean glow, float out, boolean misty) {
         Vector3f rel = s.feet.subtract(camera).toVector3f();
         float time = (float) ((now - s.born) / 20.0);
         float step = (float) Math.max(0, Math.min(1, now - s.updated));
@@ -324,7 +357,7 @@ public final class KakashiSusanoo {
         RenderSystem.enableCull();
         m.draw(FLAME, 0, mat -> mat == AURA);
         // the mist on the ground (a box 26 x 10 x 26 round the feet, in SUS_SCALE units, facing -z as it was made)
-        if (!glow && FxShaders.kkMist != null) {
+        if (!glow && misty && FxShaders.kkMist != null) {
             Matrix4f model = new Matrix4f().translation(rel).rotateY((float) Math.PI - yaw).scale(KakashiRig.BLOCK);
             Vector3f cam = new Matrix4f(model).invert().transformPosition(new Vector3f());
             ShaderInstance mist = FxShaders.kkMist;

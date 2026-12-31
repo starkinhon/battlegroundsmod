@@ -173,10 +173,22 @@ public final class Build {
     // Level ground for a yard: flat inside the rectangle, then the hills come down to it (or it goes down to the valley) in a grass
     // slope that starts almost level and steepens up to reach blocks out, instead of a round pit with walls.
     public Build yard(int x0, int z0, int x1, int z1, int reach, BlockState top, BlockState fill) {
+        return plot((i, k) -> Math.hypot(Math.max(0, Math.max(x0 - i, i - x1)), Math.max(0, Math.max(z0 - k, k - z1))),
+                x0 - reach, z0 - reach, x1 + reach, z1 + reach, reach, top, fill);
+    }
+
+    // The same around a round piece of ground.
+    public Build round(double radius, int reach, BlockState top, BlockState fill) {
+        int r = (int) Math.ceil(radius) + reach;
+        return plot((i, k) -> Math.max(0, Math.hypot(i, k) - radius), -r, -r, r, r, reach, top, fill);
+    }
+
+    // The same around any shape: how far past its edge a column stands (0 on it), over the corners given.
+    public Build plot(java.util.function.DoubleBinaryOperator past, int x0, int z0, int x1, int z1, int reach, BlockState top, BlockState fill) {
         BlockState air = Blocks.AIR.defaultBlockState();
-        for (int i = x0 - reach; i <= x1 + reach; i++) {
-            for (int k = z0 - reach; k <= z1 + reach; k++) {
-                double d = Math.hypot(Math.max(0, Math.max(x0 - i, i - x1)), Math.max(0, Math.max(z0 - k, k - z1)));
+        for (int i = x0; i <= x1; i++) {
+            for (int k = z0; k <= z1; k++) {
+                double d = past.applyAsDouble(i, k);
                 if (d > reach) {
                     continue;
                 }
