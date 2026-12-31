@@ -20,7 +20,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -102,14 +101,25 @@ final class AtoEsmague extends AtoInumaki {
         }
     }
 
-    // The bottom of the hole this very moment: the heights every effect shares are kept for two seconds, and the hole opens now.
+    // Where the stamp rests this very moment: the highest dug column under it, so that it lies over a deeper pit instead of falling in.
+    // Read from the blocks: the heights every effect shares are kept for two seconds, and the hole opens now.
     private float fundo(Peso p) {
+        float meio = coluna(p, 0, 0), alto = -9000;
+        for (int i = 0; i < 9; i++) {
+            float h = coluna(p, (i % 3 - 1) * .9f * p.largo, (i / 3 - 1) * .9f * p.largo);
+            if (h < p.c.y - .4f) {
+                alto = Math.max(alto, h);
+            }
+        }
+        return meio < p.c.y - .4f ? alto : meio;
+    }
+
+    private float coluna(Peso p, float x, float z) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {
             return p.c.y;
         }
-        int topo = Mth.floor(ancora.y + p.c.y + .3);
-        BlockPos.MutableBlockPos b = BlockPos.containing(ancora.x + p.c.x, topo, ancora.z + p.c.z).mutable();
+        BlockPos.MutableBlockPos b = BlockPos.containing(ancora.x + p.c.x + x, ancora.y + p.c.y + .3, ancora.z + p.c.z + z).mutable();
         for (int i = 0; i < 4; i++, b.move(0, -1, 0)) {
             VoxelShape v = level.getBlockState(b).getCollisionShape(level, b);
             if (!v.isEmpty()) {
@@ -149,7 +159,7 @@ final class AtoEsmague extends AtoInumaki {
                 }
                 // printed on whatever the bottom of the hole is
                 p.fundo += (fundo(p) - p.fundo) * (1 - exp(-dt * 26));
-                p.y = mx(p.y, p.fundo - .42f, su((t - p.chao) / .05f));
+                p.y = mx(p.y, p.fundo - .55f, su((t - p.chao) / .05f));
             }
         }
         Peso p = pesos.isEmpty() ? null : pesos.get(0);

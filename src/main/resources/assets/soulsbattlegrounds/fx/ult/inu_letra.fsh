@@ -18,4 +18,4 @@ uniform float uK,uPal,uCai; in vec2 vP; in vec3 vW; flat in vec4 vI; flat in vec
  if(vC.x<.5){ float k=exp(min(d,0.)*34.)*ss(-.093,-.055,d)*(1.-mo)*fora*.42; o=vec4(voz(.50+.2*vI.w,uPal)*k,k*.25); return; }
  d-=ss(.0,1.,mo)*.085+n*mo*.10+.004*n; float w=fwidth(d)+.0015; float al=ss(-w,w,d); if(al<.02) discard; float cam=(vC.x-1.)/18.; float be=exp(-max(d,0.)*mix(95.,40.,min(vI.w,1.)))+.8*mo*ss(.03,.0,d);
  float pi=gn(vec3(p.x*3.+p.y*2.,(p.y-p.x*.4)*22.,s))*.5+.5; // o rastro das cerdas
- vec3 c; if(cam>.95){ float h=.03+.16*pi*pi+be*(.42+.35*vI.w)+vI.w*vI.w*.30; c=voz(h,uPal); } else c=voz(.30+.42*vI.w+.30*cam+.12*n,uPal)*(.55+.45*cam); al*=min(fora,1.); o=vec4(c*al,al); }
+ vec3 c; if(cam>.95){ float h=.03+.16*pi*pi+be*(.42+.35*vI.w)+vI.w*vI.w*.30; c=voz(h,uPal); } else c=voz(.30+.42*vI.w+.30*cam+.12*n,uPal)*(.55+.45*cam); if(cam<=.95) c*=1.08/max(1.08,max(c.r,c.b)); al*=min(fora,1.); o=vec4(c*al,al); }
