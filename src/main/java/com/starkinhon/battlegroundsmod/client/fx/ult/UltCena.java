@@ -373,7 +373,7 @@ public final class UltCena {
         AtoGoku a = null;
         for (UltAto x : ATOS) {
             if (x instanceof AtoGoku g && g.dono == id && g.golpe == golpe && !g.cortado() && (fase != 0 || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.KAIO && g.t < g.fim() - .9f
-                    || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.FUMO)) {
+                    || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.FUMO || g instanceof AtoShika s && s.junta())) {
                 a = g;
             }
         }
@@ -559,6 +559,27 @@ public final class UltCena {
 
     static AtoSabio sabio(int id) {
         return acha(AtoSabio.class, id);
+    }
+
+    // Shikamaru's: is his shadow out after somebody, and is this one of his papers, drawn by the new look?
+    static boolean sombra(int dono) {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoShika s && s.dono == dono && s.corre()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean papel(int id, Vec3 pos) {
+        if (!ATOS.isEmpty() && !apagado && on()) {
+            for (UltAto a : ATOS) {
+                if (a instanceof AtoPapeis p && p.tem(id, pos)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     static void pedrasNaruto(Vec3 cam) {
