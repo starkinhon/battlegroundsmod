@@ -319,6 +319,11 @@ final class GokuPecas {
             luz = .3f + .7f * Math.max(ceu, bloco) / 15;
         }
 
+        // Every corner of it, four to a face: place (from his feet), way out, picture.
+        List<float[]> pontos() {
+            return l;
+        }
+
         // Him as he is right now, drawn on nothing. null = there is no body to copy.
         static Corpo de(LivingEntity e) {
             float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
@@ -557,6 +562,14 @@ final class GokuPecas {
                 UltGl.texture("uSkin", pele);
                 a.desenha("sk_corrente", malha(), 0, UltGl.ALFA, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uGor", gor).set("uForte", k).set("uK", t)
                         .set("uSo", so.length == 4 ? so : new float[4]));
+            }
+        }
+
+        // Veins of light that run under the skin (Inumaki's Explode): k how much of it.
+        void veias(UltAto a, float t, float k, int pal) {
+            if (k > .01f) {
+                UltGl.texture("uSkin", pele);
+                a.desenha("inu_veia", malha(), 0, UltGl.ALFA, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uFo", k).set("uK", t).set("uPal", pal));
             }
         }
 

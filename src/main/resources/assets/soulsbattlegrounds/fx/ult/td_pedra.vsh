@@ -1,0 +1,8 @@
+#version 150
+// Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
+// Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
+// A stone of the ground that breaks into the little blocks it was made of, his energy still in its cracks (from forja/todo-remake by mod/extrair-todo.js: change the page, not this file).
+float pot(float a,float b){ return pow(max(abs(a),1e-7),b); } vec2 pot(vec2 a,vec2 b){ return pow(max(abs(a),1e-7),b); } vec3 pot(vec3 a,vec3 b){ return pow(max(abs(a),1e-7),b); }
+uniform mat4 projectionMatrix,viewMatrix; in vec3 position;
+uniform mat4 modelMatrix; uniform float uQb,uChaoY; uniform vec3 uEmp; in vec2 uv; in vec3 aN,aB; out vec2 vUv; out vec3 vW,vN,vO; float hp(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); } mat3 gira(vec3 a){ vec3 s=sin(a),c=cos(a); return mat3(c.y*c.z,c.y*s.z,-s.y,s.x*s.y*c.z-c.x*s.z,s.x*s.y*s.z+c.x*c.z,s.x*c.y,c.x*s.y*c.z+s.x*s.z,c.x*s.y*s.z-s.x*c.z,c.x*c.y); }
+void main(){ vUv=uv; vO=position; vec4 w=modelMatrix*vec4(position,1.); vec3 n=normalize(mat3(modelMatrix)*aN); if(uQb>=0.){ vec3 h=vec3(hp(aB*31.+1.),hp(aB*31.+5.),hp(aB*31.+9.)), c=(modelMatrix*vec4(aB,1.)).xyz, o=modelMatrix[3].xyz; vec3 ve=normalize(c-o+vec3(0.,.12,0.))*(1.5+5.*h.x)+uEmp*(.35+.9*h.y)+vec3(0.,2.2*h.z,0.); float q=uQb, tq=max((ve.y+sqrt(max(ve.y*ve.y+44.*max(c.y-uChaoY-.08,0.),0.)))/22.,.01), u=min(q,tq); vec3 p=c+ve*u*(1.-.18*u)-vec3(0.,11.*u*u*1.-.18*ve.y*u*u,0.); p.y=max(p.y,uChaoY+.07); float e=(1.-smoothstep(1.1,1.7+h.x*.5,q))*(.55+.45*step(q,.02)+.35*h.y); mat3 g=gira((h-.5)*17.*u); w.xyz=p+g*(w.xyz-c)*e; n=g*n; } vW=w.xyz; vN=n; gl_Position=projectionMatrix*viewMatrix*w; }

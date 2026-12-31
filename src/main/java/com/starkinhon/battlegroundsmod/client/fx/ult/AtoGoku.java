@@ -12,6 +12,8 @@ import com.starkinhon.battlegroundsmod.client.fx.ScreenFx;
 import com.starkinhon.battlegroundsmod.client.fx.ult.FreezaPecas.Lote;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.VegetaNet;
+import com.starkinhon.battlegroundsmod.power.powers.sub.jj.InumakiNet;
+import com.starkinhon.battlegroundsmod.power.powers.sub.jj.TodoNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.NanamiNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.ChosoNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriNet;
@@ -285,6 +287,9 @@ abstract class AtoGoku extends UltAto {
             case ItadoriNet.PUNHO, ItadoriNet.TEIA, ItadoriNet.CORTE, ItadoriNet.CLIVAR, ItadoriNet.SANGUE, ItadoriNet.ALMA, ItadoriNet.ESCAMA -> AtoItadori.novo(golpe, dono, pos, dir, b, c, agora);
             case ShikaNet.KAGEMANE, ShikaNet.NUI, ShikaNet.PAPEIS, ShikaNet.ESTOURO, ShikaNet.XEQUE, ShikaNet.SINAL -> AtoShika.novo(golpe, dono, pos, dir, b, c, agora);
             case SasukeNet.KATON, SasukeNet.CHIDORI, SasukeNet.SENBON, SasukeNet.SHARINGAN, SasukeNet.KIRIN -> AtoSasuke.novo(golpe, dono, pos, dir, b, agora);
+            case InumakiNet.PARE, InumakiNet.ESMAGUE, InumakiNet.DURMA, InumakiNet.LONGE, InumakiNet.EXPLODA, InumakiNet.MEGA -> AtoInumaki.novo(golpe, dono, pos, dir, b, agora);
+            case TodoNet.Z, TodoNet.Z_HELD, TodoNet.X, TodoNet.C, TodoNet.B, TodoNet.SHIFT_Z, TodoNet.SHIFT_X, TodoNet.V, TodoNet.SHIFT_V, TodoNet.STONE ->
+                AtoTodo.novo(golpe, dono, pos, dir, b, c, agora);
             case MiwaNet.BATTO, MiwaNet.DOMINIO, MiwaNet.LINHA, MiwaNet.CONTRA, MiwaNet.LUA -> AtoMiwa.novo(golpe, dono, pos, dir, b, c, agora);
             case InoNet.SHINTEN, InoNet.SHINRAN, InoNet.ELO, InoNet.FLORES, InoNet.TEATRO, InoNet.MENTES -> AtoIno.novo(golpe, dono, pos, dir, b, c, agora);
             case ChosoNet.PERFURANTE -> new AtoPerfurante(dono, pos, dir, (int) b, agora);

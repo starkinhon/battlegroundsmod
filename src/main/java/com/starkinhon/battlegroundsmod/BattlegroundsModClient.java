@@ -97,7 +97,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.BloodFx::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.BloodFx::onClientTick);
         com.starkinhon.battlegroundsmod.client.ChallengeScreen.register();
-        com.starkinhon.battlegroundsmod.client.DungeonChoiceScreen.register();
+        com.starkinhon.battlegroundsmod.client.x1.DungeonChoiceScreen.register();
         // Respawning keeps the entity id with a new body (clock back to 0): drop the poses of the move it died in.
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.Clone e) -> {
             com.starkinhon.battlegroundsmod.client.SkillAnimations.forget(e.getOldPlayer().getId());
@@ -883,7 +883,15 @@ public class BattlegroundsModClient {
         event.registerEntityRenderer(ModEntities.NANAMI.get(), context -> new SoulBossRenderer<>(context, "nanami", true));
         event.registerEntityRenderer(ModEntities.NOBARA.get(), context -> new SoulBossRenderer<>(context, "nobara", true));
         event.registerEntityRenderer(ModEntities.TODO.get(), context -> new SoulBossRenderer<>(context, "todo", false));
-        event.registerEntityRenderer(ModEntities.INUMAKI.get(), context -> new SoulBossRenderer<>(context, "inumaki", true));
+        event.registerEntityRenderer(ModEntities.INUMAKI.get(), context -> new SoulBossRenderer<com.starkinhon.battlegroundsmod.boss.SoulBoss>(context, "inumaki", true) {
+            private static final net.minecraft.resources.ResourceLocation BOCA = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/entity/inumaki_boca.png");
+
+            // his collar comes down off his mouth while he speaks
+            @Override
+            public net.minecraft.resources.ResourceLocation getTextureLocation(com.starkinhon.battlegroundsmod.boss.SoulBoss entity) {
+                return com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.gola(entity.getId()) ? BOCA : super.getTextureLocation(entity);
+            }
+        });
         event.registerEntityRenderer(ModEntities.MIWA.get(), context -> new SoulBossRenderer<>(context, "miwa", true));
         event.registerEntityRenderer(ModEntities.SOMBRA.get(), com.starkinhon.battlegroundsmod.client.SombraRenderer::new);
         event.registerEntityRenderer(ModEntities.NARUTO_CLONE.get(), com.starkinhon.battlegroundsmod.client.NarutoCloneRenderer::new);

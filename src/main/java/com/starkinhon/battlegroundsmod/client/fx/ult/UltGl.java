@@ -61,7 +61,7 @@ public final class UltGl {
     // over, in two passes: its far side first and then the near one (a shell seen through)
     static final int DUAS = 11;
 
-    private static final String[] PASSES = {"mistura", "troca", "divide", "desce", "sobe", "sai"};
+    private static final String[] PASSES = {"mistura", "nevoa", "troca", "divide", "desce", "sobe", "sai"};
     private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "soco", "dominio", "lua", "kaminari", "gigante", "surra", "aberta", "flecha", "flecha_divina"};
     private static final String[] PECAS = {"disco", "po", "bolinha", "rastro", "pilar", "cinza",
             "bn_furo", "bn_domo", "bn_caco", "terra", "soco_tubo", "soco_anel", "genki_bola", "genki_halo", "genki_fio", "genki_cort",
@@ -89,7 +89,9 @@ public final class UltGl {
             "fz_fio", "fz_brasa", "fz_orbe", "fz_cauda", "fz_foice", "fz_estouro", "fz_disco", "fz_halo", "fz_feixe", "fz_coluna", "fz_aura", "fz_marca", "fz_mira",
             "vg_aneis", "vg_coroa", "vg_sopro", "vg_geiser", "vg_petala", "vg_gota", "vg_bola", "vg_raio", "vg_fumo", "vg_faisca", "vg_clarao", "vg_domo", "vg_cortina", "vg_fio", "vg_haste", "vg_semente", "vg_fantasma",
             "sk_relampago", "sk_miolo", "sk_clarao", "sk_fagulha", "sk_labareda", "sk_bola", "sk_vulto", "sk_corrente", "sk_marca", "sk_olho", "sk_nuvem", "sk_rastro", "sk_coluna", "sk_agulha", "sk_dragao",
+            "inu_onda", "inu_letra", "inu_cobra", "inu_selo", "inu_veia", "inu_gota", "inu_mega", "inu_poeira",
             "hs_galho", "hs_folha", "hs_lasca", "hs_petala", "hs_polen",
+            "td_estalo", "td_vulto", "td_borda", "td_mao", "td_pedra", "td_rolo", "td_vento", "td_pancada", "td_clarao", "td_respingo", "td_raio", "td_miolo",
             "nb_espinho", "nb_mancha", "nb_cometa", "nb_veia", "nb_lasca", "nb_risco", "nb_fio", "nb_prego", "nb_palha",
             "ch_gota", "ch_poeira", "ch_espinho", "ch_lencol", "ch_jato", "ch_bola", "ch_fios", "ch_poca", "ch_orbes", "ch_agulha", "ch_corda", "ch_garra", "ch_cortina", "ch_meteoro", "ch_rabo", "ch_marca",
             "nn_regua", "nn_caco", "nn_fenda", "nn_risco", "nn_corte", "nn_racha", "nn_saia", "nn_pano", "nn_placa", "nn_beira",
@@ -106,7 +108,7 @@ public final class UltGl {
     // Whole-screen ones that don't come in a pair of scene and volume.
     private static final String[] AVULSAS = {"cena_aizen", "vol_caixa", "vol_sokatsui", "vol_raikoho", "vol_pressao", "vol_hogyoku", "vol_fragor", "vol_hado99", "vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "cena_luffy", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao", "vol_grito",
             "cena_saitama", "vol_sa_socos", "vol_sa_normal", "vol_sa_gancho", "vol_sa_chute", "vol_sa_pulo", "vol_sa_counter", "vol_sa_modo", "vol_sa_omni", "vol_sa_mesa", "vol_sa_espirro", "cena_hakai", "vol_esfera", "vol_makima", "makima_cinza", "cena_freeza", "vol_fz_fogo", "vol_fz_fila",
-            "cena_hashirama", "vol_hs_terra", "cena_goku", "vol_kame", "cena_vegeta", "cena_sasuke", "cena_ino", "vol_kk_nevoa", "vol_kk_chakra"};
+            "cena_hashirama", "vol_hs_terra", "cena_goku", "vol_kame", "cena_vegeta", "cena_sasuke", "cena_ino", "vol_kk_nevoa", "vol_kk_chakra", "cena_todo"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"}, {3, "aA"}, {3, "aU"},
             {4, "aV"}, {4, "aT"}, {4, "aM"}, {4, "aC"}, {4, "aD"}, {4, "aE"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {5, "aB"}, {8, "instanceMatrix"},
@@ -114,7 +116,7 @@ public final class UltGl {
             {3, "aQ"}, {4, "aP2"}, {5, "aN2"}, {4, "aAnc"}, {3, "aAnt"}, {4, "aSeg"}, {5, "aX"}, {6, "iO"}, {8, "iS"}, {8, "iE"}, {9, "iT"}};
     // Each picture has its own texture unit; the 3D noise has one to itself (the game never binds a 3D texture).
     private static final Map<String, Integer> UNITS = Map.ofEntries(Map.entry("uCena", 0), Map.entry("uProf", 1), Map.entry("uAlt", 2), Map.entry("uE", 3), Map.entry("uA", 4), Map.entry("uB", 5), Map.entry("uC", 6),
-            Map.entry("uN3", 7), Map.entry("uAtlas", 8), Map.entry("uSkin", 8), Map.entry("uIm", 8), Map.entry("uLuzes", 9), Map.entry("uTorr", 10));
+            Map.entry("uN3", 7), Map.entry("uAtlas", 8), Map.entry("uSkin", 8), Map.entry("uIm", 8), Map.entry("uLuzes", 9), Map.entry("uTorr", 10), Map.entry("uNevoa", 5), Map.entry("uTela", 6));
 
     private static final Map<String, Program> PROGRAMS = new HashMap<>();
     private static final Map<String, Integer> TEXTURES = new HashMap<>();
@@ -339,7 +341,7 @@ public final class UltGl {
     // Hands it to the card, and asks nothing: any question would wait for the answer.
     private static Espera pede(String vert, String frag) throws java.io.IOException {
         aoLado();
-        String tv = texto(vert + ".vsh"), tf = texto(frag + ".fsh");
+        String tv = texto(vert + ".vsh"), tf = comNevoa(frag, texto(frag + ".fsh"));
         int v = compile(GL20.GL_VERTEX_SHADER, tv), f = compile(GL20.GL_FRAGMENT_SHADER, tf), id = GL20.glCreateProgram();
         GL20.glAttachShader(id, v);
         GL20.glAttachShader(id, f);
@@ -385,6 +387,34 @@ public final class UltGl {
         GL20.glShaderSource(id, source);
         GL20.glCompileShader(id);
         return id;
+    }
+
+    // Pieces that sink into another attack's smoke instead of being drawn over it (UltCena.nevoa), and dust that stops at it.
+    private static final java.util.Set<String> AFUNDA = java.util.Set.of("lua_lamina", "lua_lasca", "lua_foice"), PARA = java.util.Set.of("vol_anel", "vol_corte");
+    // uNevoa is small: nine of its points, weighed so that its edge is as soft as the smoke's own (mistura)
+    private static final String NEVOA = """
+            uniform sampler2D uNevoa; uniform vec4 uNev;
+            float nevoa(vec2 q, float d, float macio){
+              vec2 n=vec2(textureSize(uNevoa,0)), x=q*n-.5, i=floor(x+.5), f=x-i; vec2 a=.5*(.5-f)*(.5-f), b=.75-f*f, c=.5*(.5+f)*(.5+f); float k=0.;
+              for(int y=-1;y<2;y++) for(int z=-1;z<2;z++){
+                vec4 e=texelFetch(uNevoa,ivec2(clamp(i+vec2(z,y),vec2(0.),n-1.)),0); if(e.g<=0.||abs(e.b-uNev.y)<.5) continue;
+                k+=(z<0?a.x:z>0?c.x:b.x)*(y<0?a.y:y>0?c.y:b.y)*e.g*(1.-exp(-max(d-e.r,0.)/macio)); }
+              return k; }
+            """;
+
+    private static String comNevoa(String frag, String s) {
+        if (AFUNDA.contains(frag)) {
+            // the picture behind takes its place little by little; a trace of it stays, or nobody could dodge what is in there
+            return s.replace("void main(){", "void peca(){") + NEVOA + """
+                    uniform sampler2D uTela; uniform mat4 uNevI;
+                    void main(){ peca(); if(uNev.x<.5) return; vec2 q=gl_FragCoord.xy/vec2(textureSize(uTela,0)); vec4 p=uNevI*vec4(vec3(q,gl_FragCoord.z)*2.-1.,1.);
+                      float k=nevoa(q,length(p.xyz/p.w),uNev.z); o.rgb=mix(o.rgb,texelFetch(uTela,ivec2(gl_FragCoord.xy),0).rgb,k*(1.-uNev.w)); }
+                    """;
+        }
+        if (PARA.contains(frag)) {
+            return s.replace("void main(){", NEVOA + "void main(){").replace(":length(wp-uCam);", ":length(wp-uCam); vec4 ne=texture(uNevoa,vT); if(uNev.x>.5&&ne.g>.5&&abs(ne.b-uNev.y)>.5) cena=min(cena,ne.r+1.);");
+        }
+        return s;
     }
 
     private static String texto(String file) throws java.io.IOException {
@@ -481,12 +511,16 @@ public final class UltGl {
 
     // depth: the pass says how deep each pixel is too (gl_FragDepth).
     static void screen(String frag, Vals common, Vals own, boolean blend, boolean depth) {
+        screen(frag, common, own, blend, depth, GL11.GL_ALWAYS);
+    }
+
+    static void screen(String frag, Vals common, Vals own, boolean blend, boolean depth, int func) {
         if (!use("tela", frag, common, own)) {
             return;
         }
         if (depth) {
             RenderSystem.enableDepthTest();
-            RenderSystem.depthFunc(GL11.GL_ALWAYS);
+            RenderSystem.depthFunc(func);
         } else {
             RenderSystem.disableDepthTest();
         }

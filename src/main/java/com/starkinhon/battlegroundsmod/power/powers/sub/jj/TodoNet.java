@@ -30,7 +30,26 @@ public final class TodoNet {
     // The V's contact in slow motion: id squashed (1 + 0.12 wide, 1 - 0.14 tall) over a ticks while the shake grows, then
     // let go at once.
     public static final int SQUASH = 666;
+    // The dust of his moves (fx/Smoke), told to the client so the new look can take its place: a = which of the four below,
+    // b = the ground's color, c = how big or how fast.
+    public static final int DUST = 667;
+    public static final int WAVE = 0, KICK = 1, DASH = 2, TRAIL = 3;
     public static final int LAST = 679;
+
+    // The new look (client/fx/ult/AtoTodo, forja/todo-remake, approved 2026-12-31), through GokuNet.cena. The moments:
+    // Z: 0 the clap (pos = the palms, b and c = the two who swapped).
+    // Z_HELD: 0 the hold starts (b = the first one), 1 the other one is b (-1 = nobody), 2 the clap (pos = where the first one
+    //   was, dir = from there to where the other one was, b = the other one).
+    // X: 0 the punch (pos = the ground, dir = forward).
+    // C: 0 the clap (pos = the palms), 1 one more who fell for it (b).
+    // B: 0 the kick (pos = the stone, dir = its way, b = the stone), 1 the swap (pos = his feet, dir = his way), 2 the punch.
+    // SHIFT_Z: 0 the clap (pos = the palms, dir = forward, b = the target), 1 the punch.
+    // SHIFT_X: 0 the leap (pos = his feet), 1 the punch (pos = the ground).
+    // V: 0 the throw (pos = the stone, b = the stone), 1 the swap (b = the target), 2 he jumps (pos = his feet), 3 the contact, 4 the
+    //   burst (dir = from there to the ground), 5 too late.
+    // SHIFT_V: 0 the wind up, 1 the dash, 2 the lock is on b (-1 = nobody), 3 the contact, 4 the burst, 5 he hit nobody.
+    // STONE: a stone smashed by a body: 0 (pos = its middle, dir = the body's way, b = its size, c = its block).
+    public static final int Z = 110, Z_HELD = 111, X = 112, C = 113, B = 114, SHIFT_Z = 115, SHIFT_X = 116, V = 117, SHIFT_V = 118, STONE = 119;
 
     private TodoNet() {
     }

@@ -1,0 +1,23 @@
+# A dungeon de verdade: a tela do modo chega depois do teleporte, escolhe com a tecla 2, vence a primeira luta e a tela da vitória chega.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=interface-dungeon-real
+espera 30
+soul escolher gojo
+espera 10
+dungeons
+espera area m:caos - 500
+espera 20
+devc print idr/01-modo
+devc tecla 2
+espera 160
+devc print idr/02-luta
+kill @e[type=!player,distance=..80]
+espera area v:sim - 300
+espera 25
+devc print idr/03-vitoria
+devc tecla 1
+espera 40
+devc print idr/04-cartas
+devc tecla 1
+espera 30
+devc print idr/05-escolheu
+sair

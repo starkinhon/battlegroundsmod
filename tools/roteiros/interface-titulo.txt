@@ -1,0 +1,53 @@
+# O menu inicial novo: mouse nos botões, trocar a alma da frente, tamanhos de tela, teclado, abrir e voltar.
+# gradlew runClient -Pmundo=menu -Proteiro=interface-titulo
+devc janela 1920 1080
+espera 30
+devc print itit/01-abre
+devc alvo botao singleplayer
+espera 12
+devc print itit/02-jogar
+devc alvo botao .x1
+espera 10
+devc print itit/03-x1
+devc mouse 383 266
+espera 4
+devc clique
+espera 30
+devc print itit/04-sukuna-na-frente
+devc mouse 477 233
+espera 3
+devc clique
+espera 30
+devc print itit/05-outra-divina
+devc alvo botao menu.quit
+espera 10
+devc print itit/06-sair
+devc alvo botao options.language
+espera 10
+devc print itit/07-idioma
+devc alvo botao menu.options
+devc clique
+espera 20
+devc print itit/08-opcoes
+devc tecla escape
+espera 40
+devc print itit/09-voltou
+devc mouse 5 5
+devc tecla tab
+espera 10
+devc tecla tab
+espera 12
+devc print itit/10-teclado
+devc janela 1280 720
+espera 30
+devc print itit/11-720
+devc janela 1920 1009
+espera 30
+devc print itit/12-1009
+devc janela 2560 1080
+espera 30
+devc print itit/13-larga
+devc janela 854 480
+espera 30
+devc print itit/14-pequena
+sair
