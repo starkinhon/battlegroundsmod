@@ -6,7 +6,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import com.mojang.datafixers.util.Pair;
 import com.starkinhon.battlegroundsmod.ModAttachments;
@@ -19,12 +21,14 @@ import com.starkinhon.battlegroundsmod.npc.UniverseNpc;
 import com.starkinhon.battlegroundsmod.power.Progression;
 import com.starkinhon.battlegroundsmod.power.Tiers;
 import com.starkinhon.battlegroundsmod.skill.ChallengeSpec;
+import com.starkinhon.battlegroundsmod.world.Loaded;
 import com.starkinhon.battlegroundsmod.world.ModWorldgen;
 import com.starkinhon.battlegroundsmod.world.NarutoSites;
 import com.starkinhon.battlegroundsmod.world.NarutoStructGen;
 import com.starkinhon.battlegroundsmod.world.TimeChamber;
 import com.starkinhon.battlegroundsmod.world.WorldSites;
 
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -99,6 +103,7 @@ public final class GuidedPath {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, false, LivingDeathEvent.class, GuidedPath::onDeath);
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
             WAYS.remove(e.getEntity().getUUID());
+            SEARCHES.remove(e.getEntity().getUUID());
             // the Yaga's corpses go with the player (they were left in the world, and two more came at the next try)
             stopInterview(e.getEntity().getUUID(), e.getEntity().level() instanceof ServerLevel level ? level : null);
         });
@@ -135,9 +140,13 @@ public final class GuidedPath {
         if (started(player) || !here(player)) {
             return;
         }
+        searching = false;
+        String first = nearest(player);
+        if (searching) {
+            return; // the biome is still being looked for: the tick asks again in a second
+        }
         CompoundTag tag = player.getPersistentData();
         tag.putBoolean(ON, true);
-        String first = nearest(player);
         tag.putString(ACTIVE, first);
         // an old save: steps already done count right away (quietly)
         for (String uni : UNIS) {
@@ -162,7 +171,7 @@ public final class GuidedPath {
             best = dist(from, folha);
             pick = "naruto";
         }
-        BlockPos templo = biome(level, ModWorldgen.TEMPLOS_ANTIGOS, from, 2400);
+        BlockPos templo = biome(player, ModWorldgen.TEMPLOS_ANTIGOS, from, 2400);
         if (templo != null && dist(from, templo) < best) {
             pick = "jujutsu";
         }
@@ -174,12 +183,38 @@ public final class GuidedPath {
         return dx * dx + dz * dz;
     }
 
-    private static BlockPos biome(ServerLevel level, ResourceKey<Biome> key, BlockPos from, int radius) {
+    // The nearest patch of a biome, from the world's noise. The search takes from tens to hundreds of ms, so it runs beside the server
+    // (Stark's PC, 2026-12-31: the arrow's search froze the mobs for over 300 ms at Goku's house): "searching" is set and null comes back
+    // until the answer is there.
+    private static BlockPos biome(ServerPlayer player, ResourceKey<Biome> key, BlockPos from, int radius) {
         searchedBiome = true;
         lastBiome = key;
-        Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(h -> h.is(key), from, radius, 32, 64);
-        return found == null ? null : found.getFirst();
+        Search search = SEARCHES.get(player.getUUID());
+        ServerLevel level = player.serverLevel();
+        if (search == null || search.key() != key || search.level() != level || search.from().distSqr(from) > 200 * 200) {
+            var source = level.getChunkSource();
+            var biomes = source.getGenerator().getBiomeSource();
+            var sampler = source.randomState().sampler();
+            search = new Search(key, level, from, CompletableFuture.supplyAsync(() -> {
+                Pair<BlockPos, Holder<Biome>> found = biomes.findClosestBiome3d(from, radius, 32, 64, h -> h.is(key), sampler, level);
+                return found == null ? Optional.empty() : Optional.of(found.getFirst());
+            }, Util.backgroundExecutor()));
+            SEARCHES.put(player.getUUID(), search);
+        }
+        if (!search.found().isDone()) {
+            searching = true;
+            return null;
+        }
+        SEARCHES.remove(player.getUUID());
+        return search.found().isCompletedExceptionally() ? null : search.found().join().orElse(null);
     }
+
+    private record Search(ResourceKey<Biome> key, ServerLevel level, BlockPos from, CompletableFuture<Optional<BlockPos>> found) {
+    }
+
+    private static final Map<UUID, Search> SEARCHES = new HashMap<>();
+    // Set by biome() while its answer is not there yet.
+    private static boolean searching;
 
     // ---------------------------------------------------------------- state
 
@@ -900,6 +935,7 @@ public final class GuidedPath {
     public static void resetStatics() {
         FIGHTS.clear();
         WAYS.clear();
+        SEARCHES.clear();
     }
 
     // The place the step sends the player (null: none, like the Livro dos Desafios).
@@ -913,16 +949,16 @@ public final class GuidedPath {
             // farther than that). The place itself comes in as the player walks there (way: again after 150 blocks).
             case "cam_db1", "cam_db2" -> orElse(npcNear(player, ModEntities.NPC_MESTRE_KAME.get()),
                     () -> place(c -> WorldSites.locate(level, WorldSites.KAME, from, c), 6),
-                    () -> biome(level, ModWorldgen.MAR_DO_SUL, from, 2400));
+                    () -> biome(player, ModWorldgen.MAR_DO_SUL, from, 2400));
             case "cam_db3", "cam_nr3", "cam_jj3" -> orElse(npcNear(player, ModEntities.NPC_GOHAN.get()),
                     () -> place(c -> WorldSites.locate(level, WorldSites.GOKU, from, c), 6),
-                    () -> biome(level, ModWorldgen.MONTANHAS_PAOZU, from, 2400));
+                    () -> biome(player, ModWorldgen.MONTANHAS_PAOZU, from, 2400));
             case "cam_db4" -> flag(player, RADAR) ? null : orElse(npcNear(player, ModEntities.NPC_BULMA.get()),
                     () -> place(c -> WorldSites.locate(level, WorldSites.CAPSULE, from, c), 6),
-                    () -> biome(level, ModWorldgen.TERRAS_DO_DRAGAO, from, 2400));
+                    () -> biome(player, ModWorldgen.TERRAS_DO_DRAGAO, from, 2400));
             case "cam_db6" -> orElse(npcNear(player, ModEntities.NPC_KORIN.get()),
                     () -> place(c -> WorldSites.locate(level, WorldSites.KARIN, from, c), 6),
-                    () -> biome(level, ModWorldgen.TERRA_SAGRADA, from, 2400));
+                    () -> biome(player, ModWorldgen.TERRA_SAGRADA, from, 2400));
             case "cam_db6b" -> {
                 // the tower climbed: the arrow goes on to the Sala do Tempo's door, behind Kami's palace (Stark
                 // 2026-11-20: up at the palace the arrow still pointed back down at Korin)
@@ -931,11 +967,11 @@ public final class GuidedPath {
             }
             case "cam_nr1", "cam_nr2" -> orElse(npcNear(player, ModEntities.NPC_KAKASHI.get()),
                     () -> place(c -> NarutoSites.locate(level, NarutoStructGen.FOLHA, from, c), 5),
-                    () -> biome(level, ModWorldgen.FLORESTA_DA_FOLHA, from, 2400));
+                    () -> biome(player, ModWorldgen.FLORESTA_DA_FOLHA, from, 2400));
             case "cam_nr4", "cam_nr6" -> orElse(npcNear(player, ModEntities.NPC_JIRAIYA.get()),
                     () -> place(c -> nearest(from, NarutoSites.locate(level, NarutoStructGen.MYOBOKU, from, c),
                             NarutoSites.locate(level, NarutoStructGen.PICO, from, c)), 5),
-                    () -> biome(level, ModWorldgen.MONTE_MYOBOKU, from, 2400));
+                    () -> biome(player, ModWorldgen.MONTE_MYOBOKU, from, 2400));
             case "cam_jj1", "cam_jj2", "cam_jj5" -> {
                 BlockPos npc = npcNear(player, sid.equals("cam_jj5") ? ModEntities.NPC_SHOKO.get() : ModEntities.NPC_YAGA.get());
                 if (npc != null) {
@@ -945,19 +981,19 @@ public final class GuidedPath {
                 BlockPos yard = level.getBiome(from).is(ModWorldgen.TEMPLOS_ANTIGOS)
                         ? com.starkinhon.battlegroundsmod.world.TemploFeature.courtyard(level, from.getX(), from.getZ(), TEMPLE_REACH, 0)
                         : null;
-                yield yard != null ? yard : biome(level, ModWorldgen.TEMPLOS_ANTIGOS, from, 2400);
+                yield yard != null ? yard : biome(player, ModWorldgen.TEMPLOS_ANTIGOS, from, 2400);
             }
-            case "cam_jj4" -> biome(level, ModWorldgen.ALDEIA_AMALDICOADA, from, 2400);
+            case "cam_jj4" -> biome(player, ModWorldgen.ALDEIA_AMALDICOADA, from, 2400);
             case "cam_jj6" -> {
                 if (flag(player, MAKI)) {
                     yield null;
                 }
                 BlockPos npc = npcNear(player, ModEntities.NPC_MAKI.get());
-                yield npc != null ? npc : biome(level, ModWorldgen.OUTONO_DE_KYOTO, from, 2400);
+                yield npc != null ? npc : biome(player, ModWorldgen.OUTONO_DE_KYOTO, from, 2400);
             }
             // the Vale is not one of the noise's places (NarutoSites.locate never finds it): its biome
             case "cam_fim" -> Tiers.of(player) <= 2 ? orElse(NarutoSites.locate(level, NarutoSites.VALE, from, 5),
-                    () -> biome(level, ModWorldgen.VALE_DO_FIM, from, 2400)) : null;
+                    () -> biome(player, ModWorldgen.VALE_DO_FIM, from, 2400)) : null;
             default -> null;
         };
     }
@@ -1070,7 +1106,12 @@ public final class GuidedPath {
         searchedBiome = false;
         lastBiome = null;
         fromNpc = false;
+        searching = false;
         BlockPos pos = target(player, sid);
+        if (searching && pos == null) {
+            // the arrow stays where it was until the search is done
+            return same ? cached.pos() : null;
+        }
         boolean slowNow = pos == null || searchedBiome;
         ResourceKey<Biome> fell = searchedBiome && !fromNpc ? lastBiome : null;
         boolean inside = arrived || cached != null && same && cached.inside() && fell != null && fell.equals(cached.biome());
@@ -1168,7 +1209,7 @@ public final class GuidedPath {
             BlockPos yard = com.starkinhon.battlegroundsmod.world.TemploFeature.courtyard(level, player.getBlockX(), player.getBlockZ(),
                     TEMPLE_REACH, temple);
             if (yard != null) {
-                if (!level.hasChunkAt(yard) || !com.starkinhon.battlegroundsmod.npc.NpcGuard.settled(level, yard.getX(), yard.getZ(), 8)) {
+                if (!Loaded.at(level, yard) || !com.starkinhon.battlegroundsmod.npc.NpcGuard.settled(level, yard.getX(), yard.getZ(), 8)) {
                     return; // the temple is there but not loaded yet: they wait for the player to come closer
                 }
                 // null (the courtyard's floor blown up in a fight, something built on it): by the player below, never
@@ -1229,7 +1270,7 @@ public final class GuidedPath {
         for (int r = 0; r <= radius; r++) {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r || !level.hasChunkAt(new BlockPos(x + dx, 0, z + dz))) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r || !Loaded.at(level, x + dx, z + dz)) {
                         continue;
                     }
                     BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x + dx, 0, z + dz));

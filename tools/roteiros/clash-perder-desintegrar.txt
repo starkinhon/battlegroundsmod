@@ -1,0 +1,343 @@
+espera 40
+/devc fechar
+/devc janela 854 480
+/dev preparar
+/gamemode creative
+/gamerule soulsProgressao false
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+/devc chat off
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 400 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 400 0 0 3 false @s
+/soul escolher goku
+espera 40
+/soul carregar
+/gamemode survival
+/effect give @s minecraft:resistance 999 3 true
+/devc vista terceira
+/devc hud on
+/devc olhar 0 0
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:vegeta ^ ^ ^26 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],Rotation:[180f,0f]}
+espera 5
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/effect give @e[tag=alvo] minecraft:resistance 999 3 true
+espera 10
+/dev mirar @e[tag=alvo,limit=1]
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ facing entity @p
+/soul carregar
+/tick rate 8
+/devc tecla z 40
+espera 1
+/dev carga 34
+/dev skill c @e[tag=alvo,limit=1]
+espera 31
+/devc gravar perde2 6fps
+espera 11
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+/devc tecla z 1
+espera 4
+espera 135
+/devc gravar parar
+/tick rate 20
+espera 20
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 800 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 800 0 0 3 false @s
+/soul escolher goku
+espera 40
+/soul carregar
+/gamemode survival
+/effect give @s minecraft:resistance 999 3 true
+/devc vista terceira
+/devc hud on
+/devc olhar 0 0
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:vegeta ^ ^ ^26 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],Rotation:[180f,0f]}
+espera 5
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/effect give @e[tag=alvo] minecraft:resistance 999 3 true
+espera 10
+/dev mirar @e[tag=alvo,limit=1]
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ facing entity @p
+/effect give @s minecraft:strength 999 2 true
+/soul carregar
+/execute as @e[tag=alvo] run data merge entity @s {Health:8f}
+/tick rate 8
+/devc tecla z 40
+espera 1
+/dev carga 34
+/dev skill c @e[tag=alvo,limit=1]
+espera 31
+/devc gravar desint2 5fps
+espera 11
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+/devc tecla z 1
+espera 2
+espera 105
+/devc gravar parar
+/tick rate 20
+espera 20
+/devc sair

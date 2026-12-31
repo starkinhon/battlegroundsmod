@@ -185,10 +185,8 @@ public final class Goku {
                 GokuNet.cena(level, caster, golpe, GokuNet.CORTOU, caster.position(), Vec3.ZERO, 0, 0);
                 return true;
             }
-            // in a clash: a special (Stark 2026-12-03: full charge 1.6, let go at once 60% of it), and the Kaioken's level
-            // climbs on top of it up to an ult at x20 (Clash.KAIOKEN)
-            float clashWeight = kaioken ? Clash.KAIOKEN[Math.min(3, kaiokenLevel(caster))] : Clash.ESPECIAL;
-            to = Clash.beam(caster, level, beam, hm, to, width, clashWeight, kaioken ? 0xFF4A3A : 0x62C6FF,
+            // in a clash the Kaioken counts by itself (combat/clash/Forca)
+            to = Clash.beam(caster, level, beam, hm, to, width, Clash.CARREGADO, kaioken ? 0xFF4A3A : 0x62C6FF,
                     (9 + 11 * charge[0]) * (kaioken ? KAIOKEN_BEAM : 1));
             if (Clash.locked(beam)) {
                 end = false;
@@ -815,7 +813,7 @@ public final class Goku {
                 // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way; a hakaizinho erases it.
                 ball[0] = Destructible.trackClash(level, caster, hand, size[0],
                         () -> SubNet.send(level, KaiohNet.MINI_GENKI, id, ball[0].pos(), caster.position(), size[0], 2, 0))
-                        .hakai().clash(Clash.ESPECIAL, 0x9FE4FF, 8 + 6 * charge[0])
+                        .hakai().clash(Clash.CARREGADO, 0x9FE4FF, 8 + 6 * charge[0])
                         .clashDraw(p -> SubNet.send(level, KaiohNet.MINI_GENKI, id, p, caster.position(), (float) ball[0].radius(), 1, 0));
                 SubCommon.pose(caster, "goku.mini_lanca");
                 GokuNet.cena(level, caster, GokuNet.MINI, 1, hand, vel[0], size[0], 0);

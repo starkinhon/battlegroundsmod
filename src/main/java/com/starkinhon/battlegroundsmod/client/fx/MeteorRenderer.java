@@ -112,6 +112,21 @@ public final class MeteorRenderer {
         FALLING.clear();
     }
 
+    // Broken where it is, whoever threw it: the one that was coming down on this place.
+    static void stop(Vec3 end) {
+        FALLING.removeIf(f -> f.end().distanceTo(end) < 1);
+    }
+
+    static Vec3 where(Vec3 end) {
+        var level = Minecraft.getInstance().level;
+        for (Falling f : FALLING) {
+            if (level != null && f.end().distanceTo(end) < 1) {
+                return at(f, f.clock().peek(level.getGameTime() - f.startTick()));
+            }
+        }
+        return null;
+    }
+
     // Pulverized in the air (Bills' hakaizinho): the meteor near pos is gone, trail and all.
     public static void erase(Vec3 pos, double radius) {
         var level = Minecraft.getInstance().level;

@@ -1073,7 +1073,8 @@ final class MakimaKit {
             Vector3f m = new Vector3f(lo).add(hi).mul(.5f);
             x.set("uJp", jp).set("uJd", jd).set("uJdur", (float) JATO).set("uCxA", lo.x, lo.y, lo.z).set("uCxB", hi.x, hi.y, hi.z).set("uVS", m.x, m.y, m.z, hi.distance(lo) / 2)
                     .set("uPiso", -40).set("uPassos", 26);
-            Tinta.volume("vol_makima", c, x, Tinta.luz(onde));
+            Tinta.volume("vol_makima", c, x, Tinta.luz(onde), UltCena.NINGUEM);
+            UltCena.afunda(UltCena.NINGUEM);
         }
     }
 
@@ -1392,6 +1393,7 @@ final class MakimaKit {
         pedacos();
         UltGl.begin();
         try {
+            UltCena.afunda(UltCena.NINGUEM);
             v = new Vals();
             Tinta.olho(v, anc, cam);
             float b = breu;

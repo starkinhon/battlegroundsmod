@@ -608,7 +608,7 @@ public final class SubNet {
     public static final int COLOR_FIRE = 5;
     public static final int COLOR_WHITE = 6;
 
-    private static final double VIEW_DISTANCE = 160;
+    public static final double VIEW_DISTANCE = 160;
     private static int nextId = 1;
 
     private SubNet() {

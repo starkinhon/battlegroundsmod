@@ -9,12 +9,14 @@
     "GeraEtapaMixin",
     "GeraFeatureMixin",
     "GeraLongeMixin",
-    "PacketEncoderMixin"
+    "PacketEncoderMixin",
+    "VooSemClienteMixin"
   ],
   "client": [
     "CameraDevMixin",
     "LuzTempoMixin",
-    "PedacoTempoMixin"
+    "PedacoTempoMixin",
+    "RelogioParMixin"
   ],
   "injectors": {
     "defaultRequire": 1

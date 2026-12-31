@@ -73,7 +73,7 @@ final class AtoHakaizinho extends AtoDestruicao {
                     .02f + .075f * dado.f() * dado.f(), .5f);
         }
         raios.add(new Energia.Raiada(dado, de, t, .75f, .28f, 26, dir, .5f, Energia.ROSA));
-        Tinta.quente(inicio, v.normalize(), 1.9, vel * voo + 2, voo + .4, 4);
+        Tinta.quente(inicio, v.normalize(), 1.9, vel * voo + 2, voo + .4, 4, dono);
         Tinta.treme(inicio, .06, 10);
         if (perto(inicio, 32) > 0) {
             ScreenFx.radialBlur(inicio, .35f * perto(inicio, 32), 5);
