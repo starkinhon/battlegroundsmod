@@ -57,7 +57,7 @@ public final class GauntletLuta {
     public static final Map<String, Ev> EV = new java.util.LinkedHashMap<>();
     static {
         ev(new Ev("sukuna", "gojo", 0, 1, 0.8f, List.of("itadori", "choso", "todo", "nanami", "inumaki", "nobara", "miwa")));
-        ev(new Ev("bills", "kuririn", 170, 0.46f, 1.6f, List.of("goku", "vegeta", "piccolo", "kuririn", "kame", "freeza")));
+        ev(new Ev("bills", "kuririn", 170, 0.52f, 1.6f, List.of("goku", "vegeta", "piccolo", "kuririn", "kame", "freeza")));
         ev(new Ev("madara", "madara", 170, 0.72f, 1.35f, List.of("naruto", "sasuke", "kakashi", "gaara", "shikamaru", "ino")));
         ev(new Ev("pain", ChallengeSpec.VILA, 170, 0.75f, 1.25f, List.of("naruto", "kakashi", "shikamaru", "ino", "gaara", "sasuke")));
     }
@@ -420,7 +420,7 @@ public final class GauntletLuta {
         golpePos = v.position();
         landed = false;
         hits = 0;
-        need = 3 * heroes() + 1;
+        need = 5 * heroes() / 2 + 1;
         for (int k = 0; k < m.size; k++) {
             clever[k] = dice.nextFloat() < 0.74f;
         }
@@ -525,7 +525,7 @@ public final class GauntletLuta {
         } else if (age - golpeAt >= golpeTicks) {
             golpe = NONE;
             let();
-            left = Math.max(1, left - 16 * 20);
+            left = Math.max(1, left - 10 * 20);
             say("cresceu", -1, true);
         }
     }
