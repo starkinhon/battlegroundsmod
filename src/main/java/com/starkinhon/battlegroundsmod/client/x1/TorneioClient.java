@@ -147,7 +147,7 @@ public final class TorneioClient {
     public static void sync(CompoundTag tag) {
         Minecraft mc = Minecraft.getInstance();
         if (tag.contains("convite")) {
-            X1Client.conviteTorneio(tag.getString("convite"), tag.getInt("ticks"));
+            X1Client.conviteTorneio(tag.getString("convite"), tag.getInt("ticks"), X1Client.TORNEIO);
             return;
         }
         if (tag.contains("aviso")) {

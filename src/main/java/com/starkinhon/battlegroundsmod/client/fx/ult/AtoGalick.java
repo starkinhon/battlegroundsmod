@@ -157,7 +157,7 @@ final class AtoGalick extends AtoVegeta {
             rumo(d.x, d.z);
         }
         float rr = (grande ? .82f : .3f) * (olhos ? .6f : 1);
-        grosso = rr * su(q / .06f + .3f) * (1 + .05f * sin(t * 18));
+        grosso = rr * su(q / .06f + .3f) * (1 + .05f * sin(t * 18)) * com.starkinhon.battlegroundsmod.client.fx.ClashFx.grossura(feixe);
         float mo = morre();
         if (acaba < 0 && !cortado() && longe > 2) {
             // what splashes off whoever is in front of it

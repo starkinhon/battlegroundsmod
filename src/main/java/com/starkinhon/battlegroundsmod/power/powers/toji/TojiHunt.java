@@ -14,6 +14,7 @@ import com.starkinhon.battlegroundsmod.power.Progression;
 import com.starkinhon.battlegroundsmod.power.Tiers;
 import com.starkinhon.battlegroundsmod.universe.JujutsuWorld;
 import com.starkinhon.battlegroundsmod.universe.UniverseBiomes;
+import com.starkinhon.battlegroundsmod.world.Loaded;
 
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -171,7 +172,7 @@ public final class TojiHunt {
         for (int i = 0; i < 16; i++) {
             double a = level.random.nextDouble() * Mth.TWO_PI, d = 40 + level.random.nextDouble() * 20;
             int x = Mth.floor(player.getX() + Math.cos(a) * d), z = Mth.floor(player.getZ() + Math.sin(a) * d);
-            if (!level.hasChunk(x >> 4, z >> 4)) {
+            if (!Loaded.at(level, x, z)) {
                 continue;
             }
             int g = Ruin.ground(level, x, z);

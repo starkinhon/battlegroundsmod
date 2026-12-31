@@ -1,0 +1,60 @@
+# Gauntlet: jogador parado contra o bills, pulando a abertura, pra ver a tela da luta e os efeitos das regras.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=gauntlet-lutar-bills
+espera 60
+devc janela 1280 720
+gamerule doMobSpawning false
+kill @e[type=slime]
+devc chat off
+gamemode survival @s
+soul gauntlet lutar bills 4
+espera fase 10 1600
+espera 50
+devc clique
+espera fase 5 700
+devc camera tras 9 1
+espera 20
+devc print gl/bills-01
+espera 45
+devc print gl/bills-02
+espera 45
+devc print gl/bills-03
+espera 45
+devc print gl/bills-04
+espera 45
+devc print gl/bills-05
+espera 45
+devc print gl/bills-06
+espera 45
+devc print gl/bills-07
+espera 45
+devc print gl/bills-08
+espera 45
+devc print gl/bills-09
+devc camera duelo 20 4
+espera 20
+devc print gl/bills-10
+espera 15
+devc print gl/bills-11
+espera 15
+devc print gl/bills-12
+espera 15
+devc print gl/bills-13
+espera 15
+devc print gl/bills-14
+espera 15
+devc print gl/bills-15
+espera 15
+devc print gl/bills-16
+espera 15
+devc print gl/bills-17
+espera 15
+devc print gl/bills-18
+espera 15
+devc print gl/bills-19
+espera 15
+devc print gl/bills-20
+espera 15
+devc print gl/bills-21
+espera 15
+devc print gl/bills-22
+sair

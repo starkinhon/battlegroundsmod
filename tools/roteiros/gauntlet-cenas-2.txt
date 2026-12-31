@@ -1,0 +1,13 @@
+# Gauntlet: as 8 cutscenes dentro do jogo, um print em cada tempo.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=gauntlet-cenas-2
+espera 60
+devc janela 1280 720
+devc cena madara_inicio 1 5 9 13 17 21 24
+espera 560
+devc cena madara_final 2 6 10 14 18 22 27
+espera 560
+devc cena pain_inicio 1 5 9 13 17 20 23
+espera 560
+devc cena pain_final 2 6 10 14 18 24 30
+espera 560
+sair

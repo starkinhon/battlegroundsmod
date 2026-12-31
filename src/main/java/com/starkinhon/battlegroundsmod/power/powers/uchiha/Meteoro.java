@@ -149,7 +149,7 @@ public final class Meteoro {
                             () -> Destructible.sendErase(level, skill, attack[0].pos(), attack[0].radius()))
                             // Clash de poderes (Stark 2026-11-21, "segurar o meteoro"): a beam or a ball can hold it up;
                             // winning blows it up in the sky, losing brings it down on you.
-                            .clash(Clash.DIVINA_ULT, 0xFF5020, 30f).clashFalls();
+                            .clash(Clash.ULT, 0xFF5020, 30f).clashFalls();
                 }
                 attack[0].move(center);
             }
@@ -186,6 +186,12 @@ public final class Meteoro {
             }
             return age >= fallTicks;
         }, () -> MoveSound.release(level, sound));
+    }
+
+    // The Gauntlet's meteor reaches the ground: the crater, the shockwave and the rock's pieces of the ult, whose blows are the
+    // Gauntlet's own (GauntletLuta).
+    public static void strike(ServerLevel level, LivingEntity caster, Vec3 pos) {
+        impact(SKILL, caster, level, SkillSpecs.get(SKILL, MeteoroSpec.class, false), pos, 0);
     }
 
     private static void impact(String skill, LivingEntity player, ServerLevel level, MeteoroSpec spec, Vec3 pos, float damageMult) {

@@ -61,6 +61,7 @@ public final class ServerReset {
         com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.resetStatics();
         com.starkinhon.battlegroundsmod.challenge.X1.resetStatics();
         com.starkinhon.battlegroundsmod.challenge.Torneio.resetStatics();
+        com.starkinhon.battlegroundsmod.challenge.Gauntlet.resetStatics();
         com.starkinhon.battlegroundsmod.power.powers.sub.db.Goku.resetStatics();
         com.starkinhon.battlegroundsmod.world.TimeChamber.resetStatics();
         com.starkinhon.battlegroundsmod.universe.KaiohTraining.resetStatics();
