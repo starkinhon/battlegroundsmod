@@ -35,6 +35,47 @@ public final class SoulsLandCheck {
         }
     }
 
+    // The great places each biome made anew finds on its land (temples, gardens, villages, nests, hearts, lairs, statues), within "side"
+    // blocks of the middle of the world: how many cells of the biome, how many places, and where.
+    public static void places(ServerLevel level, int side, StringBuilder out) {
+        SoulsLand land = SoulsWorld.land(level);
+        if (land == null) {
+            return;
+        }
+        int step = 128, key = (int) (level.getSeed() ^ (level.getSeed() >>> 32));
+        java.util.Map<Integer, java.util.Set<String>> found = new java.util.TreeMap<>();
+        java.util.Map<Integer, Integer> cells = new java.util.TreeMap<>();
+        SoulsLand.Column c = new SoulsLand.Column();
+        for (int x = -side; x < side; x += step) {
+            for (int z = -side; z < side; z += step) {
+                land.natural(x + 8, z + 8, c);
+                java.util.List<int[]> l = new java.util.ArrayList<>();
+                Ahead.Place p = new Ahead.Place(level, level.getChunkSource().getGenerator(), level.getChunkSource().randomState(), key, x, z, x + 15, z + 15);
+                try {
+                    switch (c.biome) {
+                        case SoulsLand.VALLEY -> EndValleyFeature.sites(p, step, l);
+                        case SoulsLand.TEMPLES -> TemploFeature.sites(p, step, l);
+                        case SoulsLand.KYOTO -> KyotoFeature.sites(p, step, l);
+                        case SoulsLand.VILLAGE -> AldeiaFeature.sites(p, step, l);
+                        case SoulsLand.DAGON -> DagonFeature.sites(p, step, l);
+                        case SoulsLand.JOGO -> JogoFeature.sites(p, step, l);
+                        case SoulsLand.HANAMI -> HanamiFeature.sites(p, step, l);
+                        case SoulsLand.BLACK -> FlorestaNegraFeature.sites(p, step, l);
+                        default -> {
+                            continue;
+                        }
+                    }
+                } catch (java.util.concurrent.ExecutionException e) {
+                    throw new IllegalStateException(e);
+                }
+                cells.merge((int) c.biome, 1, Integer::sum);
+                l.forEach(q -> found.computeIfAbsent((int) c.biome, k -> new java.util.TreeSet<>()).add(q[0] + " " + q[1] + " " + q[2]));
+            }
+        }
+        cells.forEach((b, n) -> out.append("biome ").append(b).append(": ").append(n).append(" cells of ").append(step).append(", places ")
+                .append(found.getOrDefault(b, java.util.Set.of()).size()).append(' ').append(found.getOrDefault(b, java.util.Set.of())).append('\n'));
+    }
+
     // The columns of a made chunk whose ground is lower than SoulsLand gave: how many, and one of them.
     public static int holes(ServerLevel level, net.minecraft.world.level.chunk.LevelChunk chunk, StringBuilder out) {
         SoulsLand land = SoulsWorld.land(level);

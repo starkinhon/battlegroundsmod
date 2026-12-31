@@ -161,6 +161,9 @@ public final class ModWorldgen {
             PLACEMENTS.register("souls_land", () -> () -> SoulsLandFilter.CODEC);
     public static final Supplier<SoulsWoodsFeature> SOULS_WOODS = FEATURES.register("souls_woods",
             () -> new SoulsWoodsFeature(NoneFeatureConfiguration.CODEC));
+    // what stands, lies and grows in the biomes made anew
+    public static final Supplier<SoulsLooksFeature> SOULS_LOOKS = FEATURES.register("souls_looks",
+            () -> new SoulsLooksFeature(NoneFeatureConfiguration.CODEC));
 
     private ModWorldgen() {
     }

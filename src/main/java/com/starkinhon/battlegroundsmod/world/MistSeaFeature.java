@@ -60,12 +60,14 @@ public final class MistSeaFeature extends Feature<NoneFeatureConfiguration> {
         IntBinaryOperator floor = (x, z) -> LeafForestFeature.height(generator, level, random, worldKey, x, z);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-        List<SeaGen.Obj> objs = SeaGen.objectsNear(x0, z0, x1, z1, seed, o -> good(o, generator, random, floor, sea));
+        SoulsLand land = SoulsWorld.land(level.getLevel());
+        boolean full = land != null;
+        List<SeaGen.Obj> objs = SeaGen.objectsNear(x0, z0, x1, z1, seed, full ? o -> fits(land, o) : o -> good(o, generator, random, floor, sea));
         // the stone first, then the pier and the bridges (a bridge after the pillars it joins)
         objs.sort((a, b) -> Integer.compare(order(a), order(b)));
         for (SeaGen.Obj o : objs) {
             int foot = o.kind() == SeaGen.Kind.BRIDGE ? 0 : floor.applyAsInt(o.x(), o.z());
-            int[] vox = voxels(o, foot, sea);
+            int[] vox = voxels(o, foot, sea, full);
             Map<Long, Integer> shape = null;
             for (int i = 0; i < vox.length; i += 4) {
                 int x = vox[i], y = vox[i + 1], z = vox[i + 2], t = vox[i + 3];
@@ -85,7 +87,7 @@ public final class MistSeaFeature extends Feature<NoneFeatureConfiguration> {
                     state = ModBlocks.ROPE.get().defaultBlockState().setValue(ChainBlock.AXIS,
                             t == SeaGen.ROPE ? Direction.Axis.X : t == SeaGen.ROPE_Z ? Direction.Axis.Z : Direction.Axis.Y);
                 } else {
-                    state = block(t);
+                    state = full ? dark(t) : block(t);
                 }
                 put(level, pos.set(x, y, z), state, rock(t));
             }
@@ -129,7 +131,7 @@ public final class MistSeaFeature extends Feature<NoneFeatureConfiguration> {
         if (rock) {
             if (!(water || there.canBeReplaced() || there.is(BlockTags.SAND) || there.is(BlockTags.DIRT) || there.is(Blocks.GRAVEL)
                     || there.is(Blocks.CLAY) || there.is(BlockTags.BASE_STONE_OVERWORLD) || there.is(Blocks.KELP)
-                    || there.is(Blocks.KELP_PLANT) || there.is(Blocks.SEAGRASS) || there.is(Blocks.TALL_SEAGRASS))) {
+                    || there.is(Blocks.DEEPSLATE) || there.is(Blocks.COBBLED_DEEPSLATE) || there.is(Blocks.KELP_PLANT) || there.is(Blocks.SEAGRASS) || there.is(Blocks.TALL_SEAGRASS))) {
                 return;
             }
         } else {
@@ -191,11 +193,30 @@ public final class MistSeaFeature extends Feature<NoneFeatureConfiguration> {
         };
     }
 
-    private static int[] voxels(SeaGen.Obj o, int foot, int sea) {
+    // The new sea's rock is as dark as its cliffs, its needles closed.
+    private static BlockState dark(int t) {
+        return switch (t) {
+            case SeaGen.STONE -> Blocks.TUFF.defaultBlockState();
+            case SeaGen.TUFF -> Blocks.COBBLED_DEEPSLATE.defaultBlockState();
+            default -> Looks.closed(block(t));
+        };
+    }
+
+    private static boolean fits(SoulsLand land, SeaGen.Obj o) {
+        return switch (o.kind()) {
+            case PILLAR -> Looks.fits(land, SoulsLand.MIST_SEA, o.x(), o.z(), 14, 9, 14, -20, -4);
+            case ISLET -> Looks.fits(land, SoulsLand.MIST_SEA, o.x(), o.z(), 28, 18, 14, -20, -4);
+            case STACKS -> Looks.fits(land, SoulsLand.MIST_SEA, o.x(), o.z(), 8, 8, 14, -20, -4);
+            case PIER -> Looks.fits(land, SoulsLand.MIST_SEA, o.x(), o.z(), 14, 14, 12, -20, -2);
+            case BRIDGE -> true; // both its pillars are asked about on their own
+        };
+    }
+
+    private static int[] voxels(SeaGen.Obj o, int foot, int sea, boolean full) {
         long key = ((long) o.seed() << 20) ^ ((long) o.x() * 341873128712L) ^ ((long) o.z() * 132897987541L) ^ ((long) foot << 8)
-                ^ ((long) sea << 40) ^ o.kind().ordinal();
+                ^ ((long) sea << 40) ^ o.kind().ordinal() ^ (full ? Long.MIN_VALUE : 0);
         try {
-            return PIECES.get(key, () -> SeaGen.build(o, foot, sea).pack());
+            return PIECES.get(key, () -> SeaGen.build(o, foot, sea, full).pack());
         } catch (ExecutionException e) {
             return new int[0];
         }

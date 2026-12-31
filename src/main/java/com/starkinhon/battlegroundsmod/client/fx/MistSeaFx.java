@@ -394,7 +394,7 @@ public final class MistSeaFx {
         BiomeAura.wash(graphics, 0xB7C1C4, (float) (0.08 * m * fade));
     }
 
-    // The preview's fog: 30 to 170 blocks with the mist open, down to 2 to 34 when it closes.
+    // The preview's fog: 45 to 270 blocks with the mist open (Stark 2026-12-31, the biomes made anew), down to 2 to 35 when it closes.
     public static void onFog(ViewportEvent.RenderFog event) {
         float k = Mth.lerp((float) event.getPartialTick(), lastStrength, strength);
         Minecraft mc = Minecraft.getInstance();
@@ -403,7 +403,7 @@ public final class MistSeaFx {
         }
         double m = mist(now(mc.level, (float) event.getPartialTick()));
         float far = event.getFarPlaneDistance(), near = event.getNearPlaneDistance();
-        float mistFar = (float) Math.min(far, 170 * (1 - 0.8 * m)), mistNear = (float) Math.min(near, 30 * (1 - 0.92 * m));
+        float mistFar = (float) Math.min(far, 270 * (1 - 0.87 * m)), mistNear = (float) Math.min(near, 45 * (1 - 0.95 * m));
         event.setFarPlaneDistance(Mth.lerp(k, far, mistFar));
         event.setNearPlaneDistance(Mth.lerp(k, near, mistNear));
         event.setCanceled(true);

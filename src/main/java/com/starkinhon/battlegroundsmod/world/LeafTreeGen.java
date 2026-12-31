@@ -101,6 +101,16 @@ public final class LeafTreeGen {
 
     public static final class Vox {
         final Map<Long, Byte> m = new HashMap<>();
+        // the trees of a world with the new land: closed heads of leaves (CrownGen)
+        final boolean full;
+
+        Vox() {
+            this(false);
+        }
+
+        Vox(boolean full) {
+            this.full = full;
+        }
 
         static long key(int x, int y, int z) {
             return LeafTreeGen.Keys.key(x, y, z);
@@ -221,6 +231,10 @@ public final class LeafTreeGen {
     // A cluster of leaves: a flattened lens, dense in the middle and thin at the edge, with holes (light gets through).
     // The top lighter, the bottom darker.
     private static void clump(Vox w, V c, double rx, double ry, int seed) {
+        if (w.full) {
+            CrownGen.head(w::set, c.x, c.y, c.z, rx, ry, 0.12, seed, LEAF_TIP, LEAF, LEAF_DARK);
+            return;
+        }
         int nx = (int) Math.ceil(rx), ny = (int) Math.ceil(ry);
         int cx = (int) Math.round(c.x), cy = (int) Math.round(c.y), cz = (int) Math.round(c.z);
         for (int dx = -nx; dx <= nx; dx++) {
@@ -489,7 +503,11 @@ public final class LeafTreeGen {
 
     // One tree's voxels, its foot at height y (the first air above the ground).
     public static Vox build(Obj o, int y, IntBinaryOperator floorY) {
-        Vox w = new Vox();
+        return build(o, y, floorY, false);
+    }
+
+    public static Vox build(Obj o, int y, IntBinaryOperator floorY, boolean full) {
+        Vox w = new Vox(full);
         switch (o.kind) {
             case GIANT -> giantTree(w, o.x, y, o.z, o.seed, floorY);
             case MEDIUM -> mediumTree(w, o.x, y, o.z, o.seed, floorY);
