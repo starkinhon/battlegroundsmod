@@ -86,6 +86,7 @@ public final class ShenlongScene {
         picked = s.picked();
         if (fresh) {
             lastT = -1;
+            ShenlongMesh.warm();
             ShenlongVivo.zera();
         } else if (agora) {
             ShenlongVivo.ruge();

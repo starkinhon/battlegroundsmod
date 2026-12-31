@@ -2,7 +2,6 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.challenge;
 
-import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -10,13 +9,14 @@ import java.lang.ref.SoftReference;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.zip.GZIPInputStream;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.pacote.ArenaCod;
+import com.starkinhon.battlegroundsmod.pacote.Pacote;
 
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -158,42 +158,12 @@ public final class ArenaTemplate {
             if (raw == null) {
                 return null;
             }
-            DataInputStream in = new DataInputStream(new java.io.BufferedInputStream(new GZIPInputStream(raw, 1 << 16), 1 << 16));
-            if (in.readInt() != MAGIC) {
-                BattlegroundsMod.LOGGER.error("Arena {}: arquivo inválido", id);
-                return null;
-            }
-            BlockState[] palette = new BlockState[in.readInt()];
+            ArenaCod.Blocks b = Pacote.arena(raw);
+            BlockState[] palette = new BlockState[b.palette.length];
             for (int i = 0; i < palette.length; i++) {
-                palette[i] = parse(id, in.readUTF());
+                palette[i] = parse(id, b.palette[i]);
             }
-            int columns = in.readInt();
-            short[] colX = new short[columns];
-            short[] colZ = new short[columns];
-            int[] runStart = new int[columns + 1];
-            short[] runY = new short[columns * 2];
-            short[] runLen = new short[columns * 2];
-            short[] runBlock = new short[columns * 2];
-            int runs = 0;
-            for (int c = 0; c < columns; c++) {
-                colX[c] = in.readShort();
-                colZ[c] = in.readShort();
-                int n = in.readShort();
-                runStart[c] = runs;
-                if (runs + n > runY.length) {
-                    int size = Math.max(runY.length * 2, runs + n);
-                    runY = java.util.Arrays.copyOf(runY, size);
-                    runLen = java.util.Arrays.copyOf(runLen, size);
-                    runBlock = java.util.Arrays.copyOf(runBlock, size);
-                }
-                for (int r = 0; r < n; r++, runs++) {
-                    runY[runs] = in.readShort();
-                    runLen[runs] = in.readShort();
-                    runBlock[runs] = in.readShort();
-                }
-            }
-            runStart[columns] = runs;
-            return new ArenaTemplate(id, palette, colX, colZ, runStart, runY, runLen, runBlock);
+            return new ArenaTemplate(id, palette, b.colX, b.colZ, b.runStart, b.runY, b.runLen, b.runBlock);
         } catch (IOException | RuntimeException e) {
             BattlegroundsMod.LOGGER.error("Arena {}: não consegui ler", id, e);
             return null;
