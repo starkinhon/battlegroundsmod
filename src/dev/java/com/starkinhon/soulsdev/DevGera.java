@@ -71,6 +71,11 @@ public final class DevGera {
             event.getServer().halt(false);
             return;
         }
+        if ("terra".equals(quais)) {
+            terra(event.getServer().overworld(), event.getServer().getServerDirectory());
+            event.getServer().halt(false);
+            return;
+        }
         if (quais == null || quais.isBlank()) {
             return;
         }
@@ -159,6 +164,20 @@ public final class DevGera {
             throw new java.io.UncheckedIOException(e);
         }
         SoulsDev.log("gera: mapa de " + n + " x " + n);
+    }
+
+    // -Dsoulsdev.gera=terra: a conta do relevo do Mundo Souls novo em pontos sorteados, em soulsdev_terra.txt (o número do mundo, e por
+    // linha x z bioma altura): tools/mundo/confere_geracao.py compara com a da prévia. Também anda pelos lugares e pelo começo do mundo.
+    private static void terra(ServerLevel level, Path pasta) {
+        StringBuilder s = new StringBuilder();
+        java.util.Random r = new java.util.Random(5);
+        com.starkinhon.battlegroundsmod.world.SoulsLandCheck.write(level, r, 40000, s);
+        try {
+            Files.writeString(pasta.resolve("soulsdev_terra.txt"), s);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        SoulsDev.log("gera: terra escrita, comeco do mundo " + level.getSharedSpawnPos());
     }
 
     // -Dsoulsdev.gera=prova: a altura do chão e o bioma em milhares de pontos sorteados, num número só. Tem que dar igual
@@ -311,6 +330,14 @@ public final class DevGera {
             v[3] += s.longe.get();
         });
         impressao(level, l);
+        StringBuilder furos = new StringBuilder();
+        int n = 0;
+        for (int i = -raio; i <= raio; i++) {
+            for (int j = -raio; j <= raio; j++) {
+                n += com.starkinhon.battlegroundsmod.world.SoulsLandCheck.holes(level, level.getChunk((l.x >> 4) + i, (l.z >> 4) + j), furos);
+            }
+        }
+        SoulsDev.log("gera: " + n + " colunas com o topo aberto" + furos.substring(0, Math.min(900, furos.length())));
         SoulsDev.log(String.format(Locale.ROOT, "gera: %s @ %d %d cheio %d: %.1f ms por chunk, decoracao %.1f (pior %.0f), longe %d, pior tick %.0f",
                 l.bioma, l.x, l.z, l.cheio, ms / chunks, decora.ns.get() / 1e6 / Math.max(1, decora.vezes.get()), decora.pior.get() / 1e6, longe, piorTick / 1e6));
         bilhetes(level, l, false);

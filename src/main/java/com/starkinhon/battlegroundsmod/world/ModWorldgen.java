@@ -149,6 +149,19 @@ public final class ModWorldgen {
     // The "Souls" world type's overworld: only the universe biomes (worldgen/world_preset/souls.json, SoulsWorld).
     public static final Supplier<MapCodec<SoulsBiomeSource>> SOULS_BIOMES = BIOME_SOURCES.register("souls", () -> SoulsBiomeSource.CODEC);
 
+    // The Souls world made anew (2026-12-31, SoulsLand): its biomes, its land (worldgen/noise_settings/souls.json) and the filter that
+    // tells its features from the ones of the Souls worlds of before.
+    public static final Supplier<MapCodec<SoulsLandBiomes>> SOULS_LAND_BIOMES = BIOME_SOURCES.register("souls_land", () -> SoulsLandBiomes.CODEC);
+    public static final DeferredRegister<MapCodec<? extends net.minecraft.world.level.levelgen.DensityFunction>> DENSITY =
+            DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, BattlegroundsMod.MODID);
+    public static final Supplier<MapCodec<SoulsLandFunction>> SOULS_LAND = DENSITY.register("souls_land", () -> SoulsLandFunction.CODEC);
+    public static final DeferredRegister<net.minecraft.world.level.levelgen.placement.PlacementModifierType<?>> PLACEMENTS =
+            DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, BattlegroundsMod.MODID);
+    public static final Supplier<net.minecraft.world.level.levelgen.placement.PlacementModifierType<SoulsLandFilter>> SOULS_LAND_FILTER =
+            PLACEMENTS.register("souls_land", () -> () -> SoulsLandFilter.CODEC);
+    public static final Supplier<SoulsWoodsFeature> SOULS_WOODS = FEATURES.register("souls_woods",
+            () -> new SoulsWoodsFeature(NoneFeatureConfiguration.CODEC));
+
     private ModWorldgen() {
     }
 
@@ -156,6 +169,8 @@ public final class ModWorldgen {
         CHUNK_GENERATORS.register(bus);
         BIOME_SOURCES.register(bus);
         FEATURES.register(bus);
+        DENSITY.register(bus);
+        PLACEMENTS.register(bus);
         SoulsWorld.register();
     }
 }
