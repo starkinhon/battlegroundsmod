@@ -34,7 +34,9 @@ final class DevLuz {
                             BlockState s = level.getBlockState(q);
                             // (só vizinho sem forma: laje e escada barram a luz por lado)
                             if (s.isAir() || !s.canOcclude()) {
-                                quer = Math.max(quer, level.getBrightness(qual, q) - 1);
+                                int dele = level.getBrightness(qual, q);
+                                // (o céu cheio desce inteiro pelo que é transparente, como a barreira do teto das arenas)
+                                quer = Math.max(quer, qual == LightLayer.SKY && d == Direction.UP && dele == 15 ? 15 : dele - 1);
                             }
                         }
                         if (tem != quer) {
