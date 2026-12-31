@@ -604,7 +604,8 @@ public final class UltCena {
 
     // Do the effects of his (Freeza's, Toji's) the new look takes the place of stay out?
     public static boolean freeza() {
-        return on() && !escondido(Minecraft.getInstance().gameRenderer.getMainCamera()) && !coberto;
+        // Itadori's ring lights itself from these acts, so his moves keep their new look in there; the other expansions use the old one
+        return on() && !escondido(Minecraft.getInstance().gameRenderer.getMainCamera()) && (!coberto || ItadoriDomainScene.inside());
     }
 
     // Nanami's ruler on this one: is it up (medido), did it break just now (quebrou)?
@@ -2043,6 +2044,10 @@ public final class UltCena {
             if (g == null) {
                 g = LuffyPele.lente(Minecraft.getInstance().player);
             }
+            // and Itadori's ring while it comes together round them
+            if (g == null) {
+                g = RingueCena.lente(ItadoriDomainScene.ring());
+            }
             // and Makima's
             return g != null ? g : MakimaPele.lente(Minecraft.getInstance().player);
         }
@@ -2085,6 +2090,24 @@ public final class UltCena {
 
     private static boolean dentro() {
         return DomainScene.inVoid() || ItadoriDomainScene.inside() || SukunaDomainScene.covers();
+    }
+
+    // The strongest light an attack is throwing near here, for a place that lights itself (RingueCena). Null = none.
+    record Clarao(Vec3 onde, float r, float g, float b, float luz, float alcance) {
+    }
+
+    static Clarao clarao(Vec3 perto, double raio) {
+        UltAto melhor = null;
+        for (UltAto a : ATOS) {
+            if (a.v.get("uLuz") > .01f && a.v.all("uCorL") != null && a.centro().distanceToSqr(perto) < raio * raio && (melhor == null || a.v.get("uLuz") > melhor.v.get("uLuz"))) {
+                melhor = a;
+            }
+        }
+        if (melhor == null) {
+            return null;
+        }
+        float[] p = melhor.v.all("uBola"), c = melhor.v.all("uCorL");
+        return new Clarao(melhor.ancora.add(p[0], p[1], p[2]), c[0], c[1], c[2], melhor.v.get("uLuz"), melhor.v.get("uAlc"));
     }
 
     static boolean coberto() {

@@ -171,7 +171,7 @@ public final class FxWorld {
             // Inside Gojo's domain the void takes the place of the world.
             DomainScene.backdrop(event);
         } else if (ItadoriDomainScene.inside()) {
-            // Itadori's domain: the station in the black, in place of the world.
+            // Itadori's domain: the ring in the dark, in place of the world.
             ItadoriDomainScene.backdrop(event);
         } else if (SukunaDomainScene.active()) {
             // Sukuna's domain: the world drowning in the black water, then the shrine's arena in its place.

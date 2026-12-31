@@ -143,8 +143,6 @@ public final class Itadori {
         if (echoing) {
             return;
         }
-        // In his domain every blow lands on the soul.
-        ItadoriDomain.blow(itadori, level, target);
         // Under the Escama the buff shows in the punches (the preview: nothing stays on his body): a red flash with the
         // red shock ring on the screen, and more blood.
         if (plain && SubCommon.hasState(itadori, ESCAMA)) {
@@ -161,15 +159,14 @@ public final class Itadori {
         }
         Mode m = MODES.get(itadori.getUUID());
         if (!plain || m == null || m.done || m.ringOn != null || m.punches >= RING_PUNCH) {
+            if (plain && ItadoriDomain.fighting(itadori, target)) {
+                // in his ring every plain punch lands twice, without the mode
+                struck(itadori, level, target);
+            }
             return;
         }
         m.punches++;
-        // the old look lands with the nails' first-hit burst; the new one has no nails (Stark 2026-12-31)
-        Vec3 at = JjCommon.contact(itadori, target);
-        ItadoriNet.velho(() -> SubNet.send(level, SubNet.NB_BURST, 0, at, at.subtract(itadori.getEyePosition()).normalize(), 0.22f, 0.4f, 0));
-        ItadoriNet.cena(level, itadori, ItadoriNet.PUNHO, 1, at, target.position().subtract(itadori.position()), 0,
-                com.starkinhon.battlegroundsmod.combat.Blood.color(target));
-        Tasks.later(ECHO, () -> echo(itadori, level, target, false));
+        struck(itadori, level, target);
         if (m.punches == RING_PUNCH) {
             // the ring opens once the 4th punch's echo has landed
             Tasks.later(ECHO + 1, () -> {
@@ -179,6 +176,33 @@ public final class Itadori {
                     m.done = true;
                 }
             });
+        }
+    }
+
+    // A punch lands, its echo comes a moment later.
+    private static void struck(LivingEntity itadori, ServerLevel level, LivingEntity target) {
+        // the old look lands with the nails' first-hit burst; the new one has no nails (Stark 2026-12-31)
+        Vec3 at = JjCommon.contact(itadori, target);
+        ItadoriNet.velho(() -> SubNet.send(level, SubNet.NB_BURST, 0, at, at.subtract(itadori.getEyePosition()).normalize(), 0.22f, 0.4f, 0));
+        ItadoriNet.cena(level, itadori, ItadoriNet.PUNHO, 1, at, target.position().subtract(itadori.position()), 0,
+                com.starkinhon.battlegroundsmod.combat.Blood.color(target));
+        Tasks.later(ECHO, () -> echo(itadori, level, target, false));
+    }
+
+    // His fists lit without the mode (his ring), unless the mode has them lit already.
+    static void light(LivingEntity itadori, ServerLevel level) {
+        if (MODES.containsKey(itadori.getUUID())) {
+            return;
+        }
+        unlight(itadori, level);
+        ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_AURA, itadori.getId(), itadori.position(), Vec3.ZERO, 220, 0, 0));
+        ItadoriNet.cena(level, itadori, ItadoriNet.PUNHO, 0, itadori.position(), itadori.getLookAngle(), 0, 0);
+    }
+
+    static void unlight(LivingEntity itadori, ServerLevel level) {
+        if (!MODES.containsKey(itadori.getUUID())) {
+            ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_AURA, itadori.getId(), itadori.position(), Vec3.ZERO, 0, 0, 0));
+            ItadoriNet.cena(level, itadori, ItadoriNet.PUNHO, 7, itadori.position(), Vec3.ZERO, 0, 0);
         }
     }
 
@@ -229,6 +253,14 @@ public final class Itadori {
                 ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_AURA, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0));
                 ItadoriNet.cena(level, caster, ItadoriNet.PUNHO, 7, caster.position(), Vec3.ZERO, 0, 0);
                 cooldownAtLeast(caster, 0, COOLDOWN);
+                if (caster.isAlive() && ItadoriDomain.fighting(caster, null)) {
+                    // (a Black Flash of the mode is still on the screen for a while)
+                    Tasks.later(40, () -> {
+                        if (caster.isAlive() && ItadoriDomain.fighting(caster, null)) {
+                            light(caster, level);
+                        }
+                    });
+                }
                 return true;
             }
             return false;
@@ -253,16 +285,6 @@ public final class Itadori {
         ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_ECHO, 0, c, dir, big ? 1 : 0, 0, 0));
         ItadoriNet.cena(level, caster, ItadoriNet.PUNHO, 2, c, dir, 0, 0);
         MoveSound.loose(level, c, ModSounds.ITADORI_ECO);
-    }
-
-    // Damage on the soul (his domain): magic, and not counted again as a blow of his.
-    static void soulDamage(LivingEntity caster, LivingEntity t, float damage) {
-        echoing = true;
-        try {
-            Combat.hurtMagic(caster, t, damage);
-        } finally {
-            echoing = false;
-        }
     }
 
     // The 5th punch: the ring closes on the target; the echo waits for it.
@@ -365,6 +387,7 @@ public final class Itadori {
             echoing = false;
         }
         MoveSound.loose(level, contact, ModSounds.ITADORI_BF_BATE);
+        ItadoriDomain.held(caster, target);
         Tasks.add(a -> {
             if (!target.isAlive() || guard.broken()) {
                 Freeze.free(target);
@@ -385,6 +408,7 @@ public final class Itadori {
                 // thrown far: the finisher of the combo
                 target.setDeltaMovement(dir.scale(2.8).add(0, 0.6, 0));
                 target.hurtMarked = true;
+                ItadoriDomain.knockdown(caster, target);
                 JjCommon.crater(level, SubCommon.ground(level, contact), 2.4, 1.4, 14);
                 MoveSound.loose(level, contact, ModSounds.ITADORI_BF_SOLTA);
                 return true;
