@@ -27,6 +27,7 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.Db;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
+import com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbScar;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon;
 
@@ -78,6 +79,15 @@ public final class Kakashi {
                 Arrays.asList(null, null, null, new Ability(1800, 0, Kakashi::sennen), null));
     }
 
+    // One moment of a move's new look (KakashiNet).
+    private static void cena(ServerLevel level, LivingEntity caster, int golpe, int momento, Vec3 pos, Vec3 dir, float b, float c) {
+        GokuNet.cena(level, caster, golpe, momento, pos, dir, b, c);
+    }
+
+    private static void cut(ServerLevel level, LivingEntity caster, int golpe) {
+        cena(level, caster, golpe, GokuNet.CORTOU, caster.position(), Vec3.ZERO, 0, 0);
+    }
+
     private static Vec3 lowHand(LivingEntity caster) {
         Vec3 look = SubCommon.flat(caster.getLookAngle());
         Vec3 right = look.cross(new Vec3(0, 1, 0));
@@ -96,10 +106,12 @@ public final class Kakashi {
         SubCommon.pose(caster, "kakashi.raikiri_carga");
         SubCommon.busy(caster, form + 2);
         int voice = MoveSound.held(level, caster.position(), ModSounds.KAKASHI_RAI_CARGA, 1);
+        cena(level, caster, KakashiNet.RAIKIRI, 0, caster.position(), caster.getLookAngle(), ball, 0);
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "kakashi.raikiri");
                 MoveSound.release(level, voice);
+                cut(level, caster, KakashiNet.RAIKIRI);
                 SubNet.send(level, SubNet.CHIDORI, ball, caster.position(), Vec3.ZERO, 0, 1, 1);
                 return true;
             }
@@ -138,6 +150,7 @@ public final class Kakashi {
         SubCommon.setState(caster, NrCommon.UNTOUCHABLE, ticks + 2);
         SubCommon.busy(caster, ticks + 6);
         SubCommon.pose(caster, "kakashi.raikiri_corre");
+        cena(level, caster, KakashiNet.RAIKIRI, 1, start, d, 0, 0);
         int voice = MoveSound.flying(level, caster.position().add(SubCommon.flat(caster.getLookAngle()).scale(6)), ModSounds.KAKASHI_RAI_CORRE, 1);
         Tasks.add(age -> {
             if (guard.broken() || age > ticks) {
@@ -147,7 +160,12 @@ public final class Kakashi {
                 caster.hurtMarked = true;
                 SubNet.send(level, SubNet.CHIDORI, ball, lowHand(caster), Vec3.ZERO, 0, 0, 1);
                 Vec3 from = start.add(0, 0.9, 0);
-                SubNet.send(level, SubNet.BOLT_TRAIL, 0, from, caster.position().add(0, 0.9, 0).subtract(from), 0.87f, 0, 0);
+                GokuNet.velho(() -> SubNet.send(level, SubNet.BOLT_TRAIL, 0, from, caster.position().add(0, 0.9, 0).subtract(from), 0.87f, 0, 0));
+                if (guard.broken()) {
+                    cut(level, caster, KakashiNet.RAIKIRI);
+                } else {
+                    cena(level, caster, KakashiNet.RAIKIRI, 3, caster.position(), d, 0, 0);
+                }
                 return true;
             }
             caster.setDeltaMovement(d.x * speed, Math.min(caster.getDeltaMovement().y, 0.02), d.z * speed);
@@ -177,11 +195,14 @@ public final class Kakashi {
                     t.hurtMarked = true;
                 });
                 Vec3 c = Combat.center(t);
-                SubNet.send(level, SubNet.PIERCE, 0, c, d, 1, 0, 0);
+                cena(level, caster, KakashiNet.RAIKIRI, 2, c, d, t.getId(), 0);
+                GokuNet.velho(() -> SubNet.send(level, SubNet.PIERCE, 0, c, d, 1, 0, 0));
                 // the 1st update's cut: a zigzag bolt splitting the target across, and one impact frame (no flicker)
                 SubNet.send(level, SubNet.KK_CUT, t.getId(), t.position(), d, t.getBbHeight(), 0, 0);
-                DbCommon.screen(level, c, 38);
-                DbCommon.screen(level, c, 26);
+                GokuNet.velho(() -> {
+                    DbCommon.screen(level, c, 38);
+                    DbCommon.screen(level, c, 26);
+                });
                 JjCommon.crater(level, t.position().add(d.scale(0.6)), 1.6, 0.8, 6);
                 if (hit.size() == 1) {
                     MoveSound.release(level, voice);
@@ -201,6 +222,8 @@ public final class Kakashi {
         double speed = 0.75;
         double maxRun = 24;
         SubCommon.pose(caster, "kakashi.raiju");
+        cena(level, caster, KakashiNet.RAIKIRI, 4, caster.position(), Vec3.ZERO, 0, 0);
+        cena(level, caster, KakashiNet.RAIJU, 0, caster.position(), caster.getLookAngle(), dog, ball);
         SubCommon.busy(caster, slam + 4);
         int[] voice = {0};
         Vec3[] pos = {null};
@@ -210,6 +233,7 @@ public final class Kakashi {
         int[] bite = {-1};
         Tasks.add(age -> {
             if (guard.broken() && pos[0] == null) {
+                cut(level, caster, KakashiNet.RAIJU);
                 SubNet.send(level, SubNet.CHIDORI, ball, caster.position(), Vec3.ZERO, 0, 1, 1);
                 return true;
             }
@@ -224,7 +248,8 @@ public final class Kakashi {
                 MoveSound.loose(level, pos[0], ModSounds.KAKASHI_CAO_NASCE);
                 voice[0] = MoveSound.flying(level, pos[0].add(dir[0].scale(8)), ModSounds.KAKASHI_CAO_CORRE, 1);
                 JjCommon.crater(level, pos[0], 1.2, 0.5, 4);
-                DbCommon.hit(level, pos[0].add(0, 0.3, 0), 1, Db.BLUE);
+                cena(level, caster, KakashiNet.RAIJU, 1, pos[0], dir[0], 0, 0);
+                GokuNet.velho(() -> DbCommon.hit(level, pos[0].add(0, 0.3, 0), 1, Db.BLUE));
             }
             if (bite[0] >= 0) {
                 // The bite: the jaw opens, snaps, the hound fades in steps.
@@ -261,18 +286,23 @@ public final class Kakashi {
                 // 2026-11-20, the divines' rule).
                 if (com.starkinhon.battlegroundsmod.combat.Defense.blockGrab(t, caster)) {
                     bite[0] = age;
+                    cena(level, caster, KakashiNet.RAIJU, 2, next, dir[0], -1, 0);
                     break;
                 }
                 Combat.hurtMagic(caster, t, 13);
                 NrCommon.paralyze(level, t, JjCommon.control(caster, t, 40));
-                DbCommon.hit(level, Combat.center(t), 1, Db.BLUE);
-                DbCommon.screen(level, Combat.center(t), 0);
+                cena(level, caster, KakashiNet.RAIJU, 2, next, dir[0], t.getId(), 0);
+                GokuNet.velho(() -> {
+                    DbCommon.hit(level, Combat.center(t), 1, Db.BLUE);
+                    DbCommon.screen(level, Combat.center(t), 0);
+                });
                 MoveSound.loose(level, t.position(), ModSounds.KAKASHI_CAO_MORDE);
                 bite[0] = age;
                 break;
             }
             if (end && bite[0] < 0) {
                 bite[0] = age;
+                cena(level, caster, KakashiNet.RAIJU, 2, next, dir[0], -1, 0);
             }
             SubNet.send(level, SubNet.KK_HOUND, dog, next, dir[0], gait[0], 0, 0);
             return false;
@@ -318,6 +348,7 @@ public final class Kakashi {
         Tasks.add(age -> {
             Vec3 axis = caster.getEyePosition().subtract(c).normalize();
             if (age < vanish && guard.broken()) {
+                cut(level, caster, KakashiNet.KAMUI);
                 MoveSound.release(level, voice[0]);
                 SubNet.send(level, SubNet.KAMUI, id, c, Vec3.ZERO, 0, 0, 1);
                 caught.keySet().forEach(Freeze::free);
@@ -328,6 +359,7 @@ public final class Kakashi {
                 float k = SubCommon.smooth(t / 8f) * (1 - SubCommon.smooth((t - 25) / 5f));
                 SubNet.send(level, SubNet.KAMUI, id, c, axis, k * KAMUI_LOOK, Math.min(1, t / 26f), 0);
                 if (t == 0) {
+                    cena(level, caster, KakashiNet.KAMUI, 0, c, SubCommon.flat(c.subtract(caster.position())), id, 0);
                     voice[0] = MoveSound.held(level, c, ModSounds.KAKASHI_KAM_SUGA, 1);
                 }
                 // everyone in reach is caught (once) and dragged to the middle, faster as it closes
@@ -376,6 +408,7 @@ public final class Kakashi {
             if (age == vanish) {
                 SubNet.send(level, SubNet.KAMUI, id, c, axis, 0, 1, 1);
                 caught.keySet().removeIf(e -> !e.isAlive() || e.isRemoved());
+                cena(level, caster, KakashiNet.KAMUI, 1, c, Vec3.ZERO, caught.size(), 0);
                 // ~1.2 s in the other dimension (rebalance 2026-11-20, it was ~7 s); a boss only 0.8 s
                 for (LivingEntity e : caught.keySet()) {
                     limp(e, ModPayloads.Limp.OFF, 0, 0);
@@ -390,6 +423,9 @@ public final class Kakashi {
             }
             int back = vanish + gone[0];
             if (age > vanish && age < back + 12) {
+                if (age == back - 3) {
+                    cena(level, caster, KakashiNet.KAMUI, 2, c, Vec3.ZERO, 0, 0);
+                }
                 if (age >= back - 3) {
                     int t = age - back + 3;
                     float k = SubCommon.smooth(t / 5f) * (1 - SubCommon.smooth((t - 10) / 6f));
@@ -406,6 +442,7 @@ public final class Kakashi {
                         if (away.lengthSqr() < 1.0E-4) {
                             away = SubCommon.flat(c.subtract(caster.position()));
                         }
+                        cena(level, caster, KakashiNet.KAMUI, 3, c, Vec3.ZERO, who.getId(), 0);
                         spitOut(caster, level, who, c, e.getValue(), false, 12, away);
                     }
                 }
@@ -455,8 +492,10 @@ public final class Kakashi {
             Stun.apply(target, JjCommon.control(caster, target, 30));
             Combat.push(target, away, 0.8, 0.45);
             SubNet.send(level, SubNet.KK_SHARDS, SubNet.newId(), Combat.center(target), Vec3.ZERO, 0, 0, 0);
-            DbCommon.screen(level, at, 38);
-            DbCommon.screen(level, at, 4);
+            GokuNet.velho(() -> {
+                DbCommon.screen(level, at, 38);
+                DbCommon.screen(level, at, 4);
+            });
         }
         if (MoveSound.paced(level, caster, "kam_cospe", 2)) {
             MoveSound.loose(level, at, ModSounds.KAKASHI_KAM_COSPE);
@@ -488,6 +527,7 @@ public final class Kakashi {
         }
         SharinganMemory.forget(caster);
         SubCommon.pose(caster, "kakashi.copia");
+        cena(level, caster, KakashiNet.COPIA, 0, caster.position(), caster.getLookAngle(), cast.caster() == null ? -1 : cast.caster().getId(), 0);
         SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, 40, 3, 0);
         // the Sharingan in close-up on his own screen, the tomoe spinning fast
         SubNet.send(level, SubNet.KK_EYE, caster.getId(), caster.getEyePosition(), Vec3.ZERO, 1, 0, 0);
@@ -535,6 +575,7 @@ public final class Kakashi {
         int slam = 10;
         int armed = 800;
         SubCommon.pose(caster, "kakashi.ninken");
+        cena(level, caster, KakashiNet.CAES, 0, at, caster.getLookAngle(), id, 0);
         SubCommon.busy(caster, slam + 8);
         MoveSound.own(level, caster.position(), ModSounds.KAKASHI_NIN_MORDE);
         int[] lit = {-1};
@@ -544,6 +585,8 @@ public final class Kakashi {
             if (lit[0] < 0 && (age < bite + slam && guard.broken() || replaced || !caster.isAlive() || age > armed)) {
                 SubNet.send(level, SubNet.KK_SEAL, id, at, Vec3.ZERO, 0, 0, 1);
                 if (!replaced) {
+                    // (one that took its place is already the scene that shows)
+                    cut(level, caster, KakashiNet.CAES);
                     SEALS.remove(caster.getUUID());
                 }
                 return true;
@@ -551,6 +594,7 @@ public final class Kakashi {
             if (age == bite + slam) {
                 // The scroll hits the ground and the seal runs to where he aimed.
                 MoveSound.loose(level, caster.position(), ModSounds.KAKASHI_NIN_SELO);
+                cena(level, caster, KakashiNet.CAES, 1, caster.position().add(SubCommon.flat(caster.getLookAngle()).scale(0.9)), Vec3.ZERO, 0, 0);
             }
             if (age < bite + slam) {
                 return false;
@@ -579,8 +623,11 @@ public final class Kakashi {
                 PowerLogic.seal(t, hold + 15);
                 Stun.apply(t, hold + 15);
                 Combat.hurtMagic(caster, t, 6);
-                DbCommon.screen(level, Combat.center(t), 38);
-                DbCommon.screen(level, Combat.center(t), 4);
+                cena(level, caster, KakashiNet.CAES, 2, at, Vec3.ZERO, t.getId(), 0);
+                GokuNet.velho(() -> {
+                    DbCommon.screen(level, Combat.center(t), 38);
+                    DbCommon.screen(level, Combat.center(t), 4);
+                });
                 MoveSound.loose(level, at, ModSounds.KAKASHI_NIN_PEGA);
                 for (int i = 0; i < 8; i++) {
                     double a = i / 8.0 * Math.PI * 2 + 0.3;
@@ -600,7 +647,8 @@ public final class Kakashi {
             for (int i = 0; i < 8 && !gone; i++) {
                 if (b == Math.round(20 * (0.04f * i + 0.02f * ((i * 5) % 3)))) {
                     double a = i / 8.0 * Math.PI * 2 + 0.3;
-                    SubNet.send(level, SubNet.POOF, 0, at.add(Math.cos(a) * 2.6 * PU, 0.5, Math.sin(a) * 2.6 * PU), Vec3.ZERO, i == 0 ? 0.4f : 0.55f, 0, 0);
+                    float size = i == 0 ? 0.4f : 0.55f;
+                    GokuNet.velho(() -> SubNet.send(level, SubNet.POOF, 0, at.add(Math.cos(a) * 2.6 * PU, 0.5, Math.sin(a) * 2.6 * PU), Vec3.ZERO, size, 0, 0));
                 }
             }
             if (b > 0 && b % 10 == 0 && !gone) {
@@ -609,9 +657,10 @@ public final class Kakashi {
             }
             if (gone) {
                 // the dogs vanish in their poofs
+                cena(level, caster, KakashiNet.CAES, 3, t.position(), Vec3.ZERO, 0, 0);
                 for (int i = 0; i < 8; i++) {
                     double a = i / 8.0 * Math.PI * 2 + 0.3;
-                    SubNet.send(level, SubNet.POOF, 0, t.position().add(Math.cos(a) * 1.25 * PU, 0.5, Math.sin(a) * 1.25 * PU), Vec3.ZERO, 0.6f, 0, 0);
+                    GokuNet.velho(() -> SubNet.send(level, SubNet.POOF, 0, t.position().add(Math.cos(a) * 1.25 * PU, 0.5, Math.sin(a) * 1.25 * PU), Vec3.ZERO, 0.6f, 0, 0));
                 }
                 MoveSound.loose(level, t.position(), ModSounds.KAKASHI_PUF);
                 if (SEALS.get(caster.getUUID()) == mine) {
@@ -647,6 +696,7 @@ public final class Kakashi {
         Set<Integer> banished = new HashSet<>();
         List<LivingEntity> inside = new ArrayList<>();
         SubCommon.pose(caster, "kakashi.susanoo");
+        cena(level, caster, KakashiNet.SUSANOO, 0, feet, caster.getLookAngle(), sh[0], sh[1]);
         SubCommon.busy(caster, aim + 4);
         SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, aim + 60, 3, 0);
         MoveSound.own(level, caster.position(), ModSounds.KAKASHI_SUS_OLHO);
@@ -675,6 +725,7 @@ public final class Kakashi {
             caster.fallDistance = 0;
             boolean stop = guard.broken() && fadeAt[0] < 0;
             if (stop) {
+                cut(level, caster, KakashiNet.SUSANOO);
                 fadeAt[0] = age;
                 SubCommon.cutPose(caster, "kakashi.susanoo");
             }
@@ -709,6 +760,7 @@ public final class Kakashi {
                     SubNet.send(level, SubNet.KK_SHURIKEN, sh[i], p, front, (float) (1.0 * PU), a, 0);
                 }
                 if (age >= aim) {
+                    cena(level, caster, KakashiNet.SUSANOO, 1, caster.position(), Vec3.ZERO, 0, 0);
                     thrown[0] = age;
                     // Stark 2026-11-26: "não tem acerto": the shurikens go after the one he aims at (or the nearest
                     // in front), and only fall on the aimed spot when there is nobody
@@ -773,7 +825,8 @@ public final class Kakashi {
                     for (int i = 0; i < 2; i++) {
                         SubNet.send(level, SubNet.KK_SHURIKEN, sh[i], fly[i], vel[i], (float) (1.5 * PU), 0, 1);
                     }
-                    DbCommon.screen(level, center[0], 0);
+                    cena(level, caster, KakashiNet.SUSANOO, 2, center[0], center[0].subtract(feet.add(0, seat, 0)).normalize(), 0, 0);
+                    GokuNet.velho(() -> DbCommon.screen(level, center[0], 0));
                     // the hit itself: the ones the shurikens strike take it before the pull
                     for (LivingEntity e : Combat.inRadius(level, center[0], 3, caster)) {
                         Combat.hurtMagic(caster, e, 10);
@@ -826,7 +879,10 @@ public final class Kakashi {
                             // ~1.2 s away: with the vortex and the stun after, 4 s at most (rebalance 2026-11-20)
                             int gone = JjCommon.isBoss(e) ? 16 : 24;
                             banish(caster, level, e, gone);
-                            Tasks.later(gone, () -> spitOut(caster, level, e, c, was, !e.isAlive(), 30, Combat.center(e).subtract(feet)));
+                            Tasks.later(gone, () -> {
+                                cena(level, caster, KakashiNet.SUSANOO, 3, c, Vec3.ZERO, e.getId(), 0);
+                                spitOut(caster, level, e, c, was, !e.isAlive(), 30, Combat.center(e).subtract(feet));
+                            });
                         }
                     }
                 }
@@ -846,7 +902,9 @@ public final class Kakashi {
                     if (v != null && v.distanceTo(caster) < 72) {
                         victim[0] = v;
                         rkAt[0] = age;
+                        cena(level, caster, KakashiNet.SUSANOO, 5, caster.position(), Vec3.ZERO, v.getId(), rkSpiral);
                     } else {
+                        cena(level, caster, KakashiNet.SUSANOO, 4, feet, Vec3.ZERO, 0, 0);
                         fadeAt[0] = age;
                         SubCommon.cutPose(caster, "kakashi.susanoo");
                     }
@@ -885,6 +943,7 @@ public final class Kakashi {
         caster.fallDistance = 0;
         boolean seated = r < RK_IN;
         if (guard.broken() || !caster.isAlive() || (r < RK_HIT && (!target.isAlive() || target.isRemoved()))) {
+            cut(level, caster, KakashiNet.SUSANOO);
             SubNet.send(level, SubNet.CHIDORI, ball, caster.position(), Vec3.ZERO, 0, 1, 1);
             SubNet.send(level, SubNet.KAMUI, spiral, caster.position(), Vec3.ZERO, 0, 0, 1);
             SubNet.send(level, SubNet.KAMUI, spiral + 1, caster.position(), Vec3.ZERO, 0, 0, 1);
@@ -960,6 +1019,7 @@ public final class Kakashi {
             caster.removeEffect(MobEffects.INVISIBILITY);
             hold[0] = Freeze.holdLookFree(caster, RK_END - RK_OUT, a -> behind[0]);
             SubCommon.pose(caster, "kakashi.raikiri_kamui");
+            cena(level, caster, KakashiNet.SUSANOO, 6, spot, face, 0, 0);
             // the target stays dizzy until the blow
             Stun.apply(target, RK_HIT - RK_OUT + 4);
         }
@@ -981,9 +1041,13 @@ public final class Kakashi {
             Combat.hurtMagic(caster, target, 26);
             Stun.apply(target, JjCommon.control(caster, target, 30));
             // one impact frame (no flashing), the lightning out of its front and the shock over its body
-            DbCommon.screen(level, c, 38);
-            DbCommon.screen(level, c, 26);
-            SubNet.send(level, SubNet.PIERCE, 0, c, fwd, 1, 0, 0);
+            Vec3 through = fwd;
+            cena(level, caster, KakashiNet.SUSANOO, 7, c, through, target.getId(), 0);
+            GokuNet.velho(() -> {
+                DbCommon.screen(level, c, 38);
+                DbCommon.screen(level, c, 26);
+                SubNet.send(level, SubNet.PIERCE, 0, c, through, 1, 0, 0);
+            });
             SubNet.send(level, SubNet.PARALYZE, target.getId(), target.position(), Vec3.ZERO, 32, 0, 0);
             // A normal knockback and the 1.5 s stun: no rag doll, no long flight (Stark 2026-11-27).
             Combat.push(target, fwd, 1, 0.4);
@@ -1026,6 +1090,7 @@ public final class Kakashi {
         int star = poke + 9 + 30;
         boolean wasInvisible = caster.isInvisible();
         SubCommon.pose(caster, "kakashi.some");
+        cena(level, caster, KakashiNet.SENNEN, 0, caster.position(), caster.getLookAngle(), target.getId(), 0);
         SubCommon.busy(caster, poke + 10);
         // the target doesn't notice: held where it is from the poof to the poke
         Freeze.hold(target, poke + 1);
@@ -1035,11 +1100,13 @@ public final class Kakashi {
             if (age <= poke && (guard.broken() || !target.isAlive())) {
                 caster.setInvisible(wasInvisible);
                 SubCommon.cutPose(caster, "kakashi.sennen");
+                cut(level, caster, KakashiNet.SENNEN);
                 Freeze.free(target);
                 return true;
             }
             if (age == vanish) {
-                SubNet.send(level, SubNet.POOF, 0, caster.position().add(0, 0.9, 0), Vec3.ZERO, 1.1f, 0, 0);
+                cena(level, caster, KakashiNet.SENNEN, 1, caster.position(), Vec3.ZERO, 0, 0);
+                GokuNet.velho(() -> SubNet.send(level, SubNet.POOF, 0, caster.position().add(0, 0.9, 0), Vec3.ZERO, 1.1f, 0, 0));
                 MoveSound.loose(level, caster.position(), ModSounds.KAKASHI_PUF);
                 caster.setInvisible(true);
             }
@@ -1051,7 +1118,9 @@ public final class Kakashi {
                 }
                 NrCommon.teleport(caster, at, NrCommon.yawTo(at, target.position()));
                 caster.setInvisible(wasInvisible);
-                SubNet.send(level, SubNet.POOF, 0, at.add(0, 0.6, 0), Vec3.ZERO, 0.8f, 0, 0);
+                Vec3 there = at;
+                cena(level, caster, KakashiNet.SENNEN, 2, there, Vec3.ZERO, 0, 0);
+                GokuNet.velho(() -> SubNet.send(level, SubNet.POOF, 0, there.add(0, 0.6, 0), Vec3.ZERO, 0.8f, 0, 0));
                 MoveSound.loose(level, at, ModSounds.KAKASHI_PUF, 0.7f, 1.12f);
                 SubCommon.pose(caster, "kakashi.sennen");
                 SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, 40, 3, 0);
@@ -1065,7 +1134,8 @@ public final class Kakashi {
                 Stun.apply(target, JjCommon.control(caster, target, 14));
                 PowerLogic.seal(target, JjCommon.control(caster, target, 14));
                 Vec3 c = Combat.center(target);
-                DbCommon.screen(level, c, 0);
+                cena(level, caster, KakashiNet.SENNEN, 3, c, Vec3.ZERO, 0, 0);
+                GokuNet.velho(() -> DbCommon.screen(level, c, 0));
                 SubNet.send(level, SubNet.KK_SENNEN, target.getId(), c, Vec3.ZERO, 0, 0, 0);
                 MoveSound.loose(level, c, ModSounds.KAKASHI_SENNEN);
                 MoveSound.loose(level, c, ModSounds.KAKASHI_SENNEN_VOA);
@@ -1085,6 +1155,7 @@ public final class Kakashi {
                 target.setYBodyRot(yaw);
             }
             if (age == star) {
+                cena(level, caster, KakashiNet.SENNEN, 4, target.position(), Vec3.ZERO, 0, 0);
                 SubNet.send(level, SubNet.KK_SENNEN, target.getId(), Combat.center(target), Vec3.ZERO, 1, 0, 0);
                 MoveSound.loose(level, target.position(), ModSounds.KAKASHI_ESTRELA);
             }

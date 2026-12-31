@@ -12,6 +12,7 @@ import com.starkinhon.battlegroundsmod.client.fx.ScreenFx;
 import com.starkinhon.battlegroundsmod.client.fx.ult.FreezaPecas.Lote;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.VegetaNet;
+import com.starkinhon.battlegroundsmod.power.powers.sub.nr.KakashiNet;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
@@ -69,6 +70,11 @@ abstract class AtoGoku extends UltAto {
 
     // Is this stream's old look out while this act shows?
     boolean guarda(int kind, int id) {
+        return false;
+    }
+
+    // Draws this body another way while the act lasts (the pose is at its feet). True = it changed the pose.
+    boolean molda(LivingEntity e, com.mojang.blaze3d.vertex.PoseStack pose, float partial) {
         return false;
     }
 
@@ -263,6 +269,8 @@ abstract class AtoGoku extends UltAto {
             // Vegeta's and Freeza's go the same way
             case VegetaNet.LUCORA, VegetaNet.BIG_BANG, VegetaNet.GALICK, VegetaNet.IMPACTO, VegetaNet.FINAL_FLASH, VegetaNet.EXPLOSAO ->
                 AtoVegeta.novo(golpe, dono, pos, dir, b, c, agora);
+            case KakashiNet.RAIKIRI, KakashiNet.RAIJU, KakashiNet.KAMUI, KakashiNet.COPIA, KakashiNet.CAES, KakashiNet.SUSANOO, KakashiNet.SENNEN ->
+                AtoKakashi.novo(golpe, dono, pos, dir, b, c, agora);
             default -> AtoFreezaSub.novo(golpe, dono, pos, dir, b, c, agora);
         };
     }

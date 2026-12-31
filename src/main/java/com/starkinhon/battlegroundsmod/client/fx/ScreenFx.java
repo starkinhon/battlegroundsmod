@@ -180,6 +180,12 @@ public final class ScreenFx {
         }
     }
 
+    // Kakashi's Kamui for this frame only (warp mode 6): the place round pos wound into a spiral. turned: how far it has turned
+    // (radians), side: -1..1, which way and how closed its middle is.
+    public static void holdSpiral(Vec3 pos, float radius, float strength, float turned, float side) {
+        holdWarp(pos, radius, strength, 6, new Vec3(side, 0, 0), turned);
+    }
+
     private static boolean warping() {
         return !WARPS.isEmpty() || !HELD.isEmpty();
     }
@@ -505,7 +511,7 @@ public final class ScreenFx {
             Vector3f axis = VIEW.transformDirection(w.axis().toVector3f(), new Vector3f());
             Matrix4f m = new Matrix4f(
                     c.x, c.y, c.z, w.radius(),
-                    w.strength(), w.age(), 6, w.mode(),
+                    w.strength(), w.age(), w.mode() == 6 ? (float) w.axis().x : 6, w.mode(),
                     axis.x, axis.y, axis.z, 0,
                     1, 1, 1, 0);
             shader.safeGetUniform("Src" + count).set(m);
@@ -513,6 +519,9 @@ public final class ScreenFx {
         }
         if (count == 0) {
             return;
+        }
+        if (KakashiSusanoo.solido() && HELD.stream().anyMatch(w -> w.mode() == 6)) {
+            FxPost.refreshDepth();
         }
         shader.safeGetUniform("Count").set((float) count);
         shader.safeGetUniform("WarpProj").set(new Matrix4f(PROJ));

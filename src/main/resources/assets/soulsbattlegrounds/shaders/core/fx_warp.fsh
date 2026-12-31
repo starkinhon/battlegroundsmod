@@ -11,7 +11,9 @@
 // Modes: 0 ripple (rings running outwards), 1 swirl around the axis, 2 lens (pulls the middle in, like a black hole),
 // 3 whole screen (the edges of the screen wobble), 4 whirl only around the sphere (Gojo's Purple in flight),
 // 5 shock ring (Luffy's page: a ring on the screen that pushes out in front and pulls behind, each color shifted its own
-//   amount, with a glow on the ring; column 0 w = power, column 1 = glow, age, duration, 5, column 3 rgb = glow color).
+//   amount, with a glow on the ring; column 0 w = power, column 1 = glow, age, duration, 5, column 3 rgb = glow color),
+// 6 the Kamui (forja/kakashi-remake, the page's fx.js): the place itself is wound into a spiral on the screen and swallowed,
+//   only what is as deep as it or behind; column 1 = strength, how far it has turned, -1..1 (the side and how closed), 6.
 uniform sampler2D DiffuseSampler;
 uniform sampler2D DepthSampler;
 uniform mat4 WarpProj;
@@ -33,6 +35,13 @@ out vec4 fragColor;
 vec2 screenOf(vec3 view) {
     vec4 clip = WarpProj * vec4(view, 1.0);
     return clip.xy / clip.w * 0.5;
+}
+
+// How deep the scene is at a point of the screen.
+float behind(vec2 at) {
+    float d = texture(DepthSampler, clamp(at, 0.001, 0.999)).r;
+    vec4 scene = InverseProj * vec4(clamp(at, 0.001, 0.999) * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+    return d < 1.0 ? -scene.z / scene.w : 1.0e9;
 }
 
 void main() {
@@ -58,6 +67,9 @@ void main() {
     vec3 tint = vec3(1.0);
     vec2 shockOff = vec2(0.0);
     vec3 shockGlow = vec3(0.0);
+    vec2 kamuiOff = vec2(0.0);
+    vec3 kamuiDark = vec3(1.0);
+    vec3 kamuiLight = vec3(0.0);
     float aspect = WarpProj[1][1] / max(WarpProj[0][0], 1.0e-4);
     for (int i = 0; i < 8; i++) {
         if (float(i) >= Count) {
@@ -71,6 +83,47 @@ void main() {
         float speed = s[1].z;
         float mode = s[1].w;
 
+        if (mode > 5.5) {
+            float away = -c.z;
+            if (away < 0.3) {
+                continue;
+            }
+            float f = strength * smoothstep(0.0, 1.0, (length(c) - radius * 0.55) / (radius * 0.5));
+            f *= smoothstep(0.80, 1.02, sceneDist * -rd.z / max(away - radius * 0.3, 0.1));
+            vec2 d = (uv - screenOf(c) - 0.5) * vec2(aspect, 1.0);
+            float size = radius * WarpProj[1][1] / away * 0.5;
+            float len = length(d);
+            float r = len / size;
+            if (f < 0.0005 || r >= 1.0) {
+                continue;
+            }
+            float q = (1.0 - r) * (1.0 - r) * (1.0 + 0.6 * r);
+            float side = sign(speed);
+            float gulp = abs(speed);
+            float turn = side * f * q * mix(3.6, 6.8, gulp);
+            float r2 = r + f * q * 0.62 * gulp;
+            vec2 u = d / max(len, 1.0e-5);
+            u = vec2(u.x * cos(turn) - u.y * sin(turn), u.x * sin(turn) + u.y * cos(turn));
+            // what stands nearer than it (himself, his Susanoo) is never dragged into the spiral
+            vec2 to = u * r2 * size;
+            if (DepthOn > 0.5) {
+                float near = max(away - radius * 0.3, 0.1);
+                to = mix(d, to, smoothstep(0.80, 1.02, behind(uv + (to - d) / vec2(aspect, 1.0)) / near));
+            }
+            kamuiOff += to - d;
+            float a = atan(u.y, u.x);
+            float lg = log(r + 0.03) * 1.1;
+            float p1 = 0.5 + 0.5 * sin(a * 3.0 + side * (lg * 2.2 - age));
+            float p2 = 0.5 + 0.5 * sin(a * 5.0 - side * (lg * 3.4 + age * 1.6) + 2.0 * sin(a * 2.0 + age * 0.3));
+            float e = f * smoothstep(1.0, 0.62, r);
+            float folds = pow(p1, 2.2) * 0.62 + pow(p2, 3.0) * 0.30;
+            kamuiDark *= mix(1.0, 1.0 - 0.80 * folds * smoothstep(1.0, 0.3, r), e);
+            kamuiDark *= mix(vec3(1.0), vec3(0.03, 0.035, 0.06), e * mix(0.25, 1.0, gulp)
+                    * smoothstep(mix(0.16, 0.34, gulp), 0.05, r + 0.07 * (p1 - 0.5) + 0.03 * (p2 - 0.5)));
+            float threads = pow(clamp(1.0 - abs(p1 - 0.80) * 5.0, 0.0, 1.0), 3.0) + 0.6 * pow(clamp(1.0 - abs(p2 - 0.82) * 6.0, 0.0, 1.0), 3.0);
+            kamuiLight += vec3(0.62, 0.74, 0.95) * threads * e * smoothstep(0.10, 0.34, r) * smoothstep(0.95, 0.4, r) * 0.42;
+            continue;
+        }
         if (mode > 4.5) {
             // The page's SHOCK pass, line by line (its radius and width come from the distance and the power).
             float t = age / max(speed, 0.01);
@@ -167,11 +220,14 @@ void main() {
     if (pull > 0.06) {
         off *= 0.06 / pull;
     }
-    vec2 at = clamp(uv + off, 0.001, 0.999);
+    // (the Kamui winds the place round much further than that)
+    kamuiOff.x /= aspect;
+    vec2 at = clamp(uv + off + kamuiOff, 0.001, 0.999);
     // A hair of color split along the bend, like light through glass.
-    vec2 split = off * 0.08;
+    vec2 split = off * 0.08 + kamuiOff * 0.018;
     vec3 col = vec3(texture(DiffuseSampler, clamp(at + split - shockOff * 1.18, 0.001, 0.999)).r,
             texture(DiffuseSampler, clamp(at - shockOff, 0.001, 0.999)).g,
             texture(DiffuseSampler, clamp(at - split - shockOff * 0.82, 0.001, 0.999)).b);
+    col = col * kamuiDark + kamuiLight * (0.35 + 0.65 * min(1.0, dot(col, vec3(0.5)) + 0.2));
     fragColor = vec4(col * tint + shockGlow, 1.0);
 }

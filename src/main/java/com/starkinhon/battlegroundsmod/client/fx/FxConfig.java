@@ -167,7 +167,7 @@ public final class FxConfig {
     }
 
     // Reading a value before the file loads throws, so effects fall back to the defaults.
-    static boolean on(ModConfigSpec.BooleanValue value) {
+    public static boolean on(ModConfigSpec.BooleanValue value) {
         try {
             return value.get();
         } catch (IllegalStateException e) {
