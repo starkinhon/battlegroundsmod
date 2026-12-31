@@ -927,7 +927,7 @@ public final class GuidedPath {
                 // the tower climbed: the arrow goes on to the Sala do Tempo's door, behind Kami's palace (Stark
                 // 2026-11-20: up at the palace the arrow still pointed back down at Korin)
                 BlockPos tower = WorldSites.locate(level, WorldSites.KARIN, from, 6);
-                yield tower == null ? null : WorldSites.timeChamberDoor(tower);
+                yield tower == null ? null : WorldSites.timeChamberDoor(level, tower);
             }
             case "cam_nr1", "cam_nr2" -> orElse(npcNear(player, ModEntities.NPC_KAKASHI.get()),
                     () -> place(c -> NarutoSites.locate(level, NarutoStructGen.FOLHA, from, c), 5),

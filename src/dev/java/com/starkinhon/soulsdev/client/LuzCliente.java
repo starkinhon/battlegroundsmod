@@ -53,13 +53,17 @@ final class LuzCliente {
         if (mc.getSingleplayerServer() != null) {
             ServerLevel s = mc.getSingleplayerServer().getLevel(mc.level.dimension());
             BlockPos m = mc.player.blockPosition();
-            int vistos = 0, erros = 0;
+            int vistos = 0, erros = 0, escuros = 0;
             StringBuilder onde = new StringBuilder();
             for (BlockPos p : BlockPos.betweenClosed(m.offset(-raio, -raio, -raio), m.offset(raio, raio, raio))) {
                 if (mc.level.isOutsideBuildHeight(p)) {
                     continue;
                 }
                 vistos++;
+                if (s.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, p.getX(), p.getZ()) <= p.getY()
+                        && s.getBrightness(LightLayer.SKY, p) < 15 && escuros++ < 5) {
+                    onde.append(" escuro@").append(p.toShortString()).append(" = ").append(s.getBrightness(LightLayer.SKY, p));
+                }
                 for (LightLayer q : LightLayer.values()) {
                     int a = mc.level.getBrightness(q, p), b = s.getBrightness(q, p);
                     if (a != b && erros++ < 5) {
@@ -67,7 +71,7 @@ final class LuzCliente {
                     }
                 }
             }
-            luz = vistos + " blocos, " + erros + " diferentes do servidor" + onde;
+            luz = vistos + " blocos, " + erros + " diferentes do servidor, " + escuros + " a ceu aberto sem luz do ceu" + onde;
         }
         return "[luz da tela] fontes: " + pedacos + " pedacos em " + gasto / 10_000 / 100.0 + " ms, " + fontesErradas + " colunas erradas | " + luz;
     }
