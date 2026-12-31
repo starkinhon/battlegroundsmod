@@ -102,6 +102,11 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.Clone e) -> {
             com.starkinhon.battlegroundsmod.client.SkillAnimations.forget(e.getOldPlayer().getId());
             com.starkinhon.battlegroundsmod.client.SkillAnimations.forget(e.getNewPlayer().getId());
+            // Changing dimension too, and Minecraft gives the new body full life till the server says the real one a tick later:
+            // coming home hurt from an arena, ToroHealth showed the difference as a blow (a red 1664, Stark 2026-12-30).
+            if (e.getOldPlayer().isAlive()) {
+                e.getNewPlayer().setHealth(e.getOldPlayer().getHealth());
+            }
         });
         // Someone flying who leaves sight: their flight is dropped here and sent again when they come back (FlightClient.forget).
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e) -> {
