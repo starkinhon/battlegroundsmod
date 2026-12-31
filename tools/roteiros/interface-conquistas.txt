@@ -1,0 +1,108 @@
+# As Conquistas (L): as cinco paredes, uma alma aberta, as dicas e as outras abas.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=interface-conquistas
+espera 30
+devc janela 1920 1080
+soul escolher gojo
+/advancement grant @s only soulsbattlegrounds:almas/strongest
+/advancement grant @s only soulsbattlegrounds:almas/strongest_0
+/advancement grant @s only soulsbattlegrounds:almas/strongest_1
+/advancement grant @s only soulsbattlegrounds:almas/strongest_4
+/advancement grant @s only soulsbattlegrounds:almas/jinwoo
+/advancement grant @s only soulsbattlegrounds:almas/jinwoo_3
+/advancement grant @s from soulsbattlegrounds:almas/kuririn
+/advancement grant @s from soulsbattlegrounds:almas/goku
+/advancement grant @s only soulsbattlegrounds:almas/itadori
+/advancement grant @s only soulsbattlegrounds:almas/sukuna
+/advancement grant @s through soulsbattlegrounds:alvos/goku
+/advancement grant @s only soulsbattlegrounds:alvos/kakashi
+/advancement grant @s only soulsbattlegrounds:alvos/gojo
+/advancement grant @s only soulsbattlegrounds:alvos/kokushibo
+/advancement grant @s only soulsbattlegrounds:alvos/toji
+/advancement grant @s only soulsbattlegrounds:alvos/bestiario_dragonball raptor
+/advancement grant @s only soulsbattlegrounds:alvos/bestiario_dragonball saibaman
+/advancement grant @s only soulsbattlegrounds:tecnicas/tecnica_voo
+/advancement grant @s only soulsbattlegrounds:tecnicas/tecnica_reversao
+/advancement grant @s only soulsbattlegrounds:tecnicas/todas_tecnicas Flight
+/advancement grant @s only soulsbattlegrounds:exploracao/namek
+/advancement grant @s only soulsbattlegrounds:exploracao/shenlong
+/advancement grant @s only soulsbattlegrounds:exploracao/biomas_naruto Leaf Forest
+/advancement grant @s only soulsbattlegrounds:exploracao/biomas_naruto Mist Sea
+espera 10
+devc tecla l
+espera 40
+devc print icon/01-almas
+devc alvo cq_9
+espera 10
+devc print icon/02-dica
+devc alvo cq_col
+espera 10
+devc print icon/03-colecionador
+devc alvo cq_0
+devc clique
+espera 30
+devc print icon/04-gojo
+devc tecla escape
+espera 6
+devc alvo cq_7
+devc clique
+espera 30
+devc alvo dg_2
+espera 10
+devc print icon/05-jinwoo
+devc tecla escape
+espera 6
+devc alvo cp_1
+devc clique
+espera 40
+devc alvo be_dragonball
+espera 10
+devc print icon/06-alvos
+devc alvo af_devorador_de_deuses
+espera 10
+devc print icon/07-fim
+devc alvo cp_2
+devc clique
+espera 34
+devc print icon/08-tiers
+devc alvo ti_2
+espera 10
+devc print icon/09-tier2
+devc alvo cp_3
+devc clique
+espera 34
+devc alvo tc_todas_tecnicas
+espera 10
+devc print icon/10-tecnicas
+devc alvo cp_4
+devc clique
+espera 34
+devc alvo ex_biomas_naruto
+espera 10
+devc print icon/11-exploracao
+devc janela 1280 720
+espera 12
+devc print icon/12-720
+devc janela 1920 1009
+devc alvo cp_0
+devc clique
+espera 40
+devc print icon/13-1009
+devc alvo cp_1
+devc clique
+espera 40
+devc print icon/14-1009-alvos
+devc janela 2560 1080
+espera 20
+devc print icon/15-ultra
+devc alvo cp_2
+devc clique
+espera 34
+devc print icon/16-ultra-tiers
+devc janela 1920 1080
+devc alvo cp_mine
+devc clique
+espera 20
+devc print icon/17-outras
+devc fechar
+espera 4
+sair

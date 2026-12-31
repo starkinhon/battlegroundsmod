@@ -100,7 +100,7 @@ public final class FxConfig {
     public static final ModConfigSpec.BooleanValue HINTS = BUILDER
             .comment("Hint bubbles and cards (the soul swap card, the Souls world type bubble).")
             .define("hints", true);
-    // The tutorials already seen on this PC (client/DiarioTutorial, client/FirstTips): each shows once, on any world.
+    // The tutorials already seen on this PC (client/x1/Diario, client/FirstTips): each shows once, on any world.
     // "Mostrar dicas de novo" in the Experiência do jogador menu empties it.
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> TUTORIALS_SEEN = BUILDER
             .comment("Tutorials and first-time tips already shown on this PC.")

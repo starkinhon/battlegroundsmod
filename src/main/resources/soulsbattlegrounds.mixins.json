@@ -50,6 +50,7 @@
     "MobPeacefulAccessor",
     "MobPeacefulMixin",
     "LevelMixin",
+    "AdvancementVisibilityMixin",
     "PlayerAdvancementsMixin",
     "QuietHurtMixin",
     "QuietLevelMixin",
