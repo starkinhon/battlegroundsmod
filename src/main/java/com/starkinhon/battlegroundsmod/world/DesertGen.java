@@ -96,6 +96,8 @@ public final class DesertGen {
     // The first piece to claim a block keeps it (set); rock takes it over (force).
     public static final class Vox {
         final Map<Long, Byte> m = new HashMap<>();
+        // a piece of a world with the new land: closed heads of leaves (CrownGen)
+        boolean full;
 
         static long key(int x, int y, int z) {
             return LeafTreeGen.Keys.key(x, y, z);

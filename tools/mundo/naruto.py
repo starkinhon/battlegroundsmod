@@ -16,6 +16,7 @@ from ruido import Terra, onda, suave, h32, S
 from grid import cap, bent
 from arena_esferas import ball
 import geracao
+from mata import cresce, sombra, longe, roda, cordas
 FC, FO, FE = S + 'folhas_da_folha_clara_cheia', S + 'folhas_da_folha_cheia', S + 'folhas_da_folha_escura_cheia'
 MC, MO, ME = S + 'folhas_da_morte_clara_cheia', S + 'folhas_da_morte_cheia', S + 'folhas_da_morte_escura_cheia'
 PI, PE = S + 'folhas_de_pinheiro_cheia', S + 'folhas_de_pinheiro_escura_cheia'
@@ -61,7 +62,7 @@ def pedra(g, x, y, z, s, mat, alto=.8, sem=0):
     p, q = sorte(x, z, 95, 96); p *= 6; q *= 6
     g.fill((x - s * 1.3, y - 2, z - s * 1.3), (x + s * 1.3, y + s * max(1, alto) + 1, z + s * 1.3), lambda X, Y, Z: ((X - x) / s) ** 2 + ((Y - y) / (s * alto)) ** 2 + ((Z - z) / s) ** 2 < 1 + .22 * np.sin(np.arctan2(Z - z, X - x) * 3 + p) + .12 * np.sin(np.arctan2(Z - z, X - x) * 5 + q + Y), mat)
 
-def pinheiro_torto(L, x, z, H, y0, s=61, tons=(PI, PI, PE), log='spruce_log', lado=None):
+def pinheiro_torto(L, x, z, H, y0, s=61, tons=(PI, PI, PE), log='spruce_log[axis=y]', lado=None):
     """A sea pine bent by the wind: flat pads on one side."""
     g = L.g; a = sorte(x, z, s)[0] * 6.28 if lado is None else lado; ca, sa = math.cos(a), math.sin(a); p = bent([(x + .5, y0 - 1, z + .5), (x + .5 - ca * H * .12, y0 + H * .5, z + .5 - sa * H * .12), (x + .5 + ca * H * .42, y0 + H, z + .5 + sa * H * .42)], 9)
     for u, v in zip(p, p[1:]): g.fill(np.minimum(u, v) - 2, np.maximum(u, v) + 2, lambda X, Y, Z: cap((X, Y, Z), u, v, .8 if H > 9 else .62) < 0, log)
@@ -88,26 +89,20 @@ def arvore(L, x, z, H, q, y0, tons=(FC, FO, FE), log='oak_wood', grossa=None, ga
     copa(g, lob, tons)
 
 ROCHA_FOGO = ['dripstone_block', 'dripstone_block', 'granite', 'packed_mud', 'dripstone_block', 'terracotta', 'granite', 'dripstone_block', 'brown_terracotta']
-def folha(raio=165):
-    L = Terra(raio, 92, 14, 71); g = L.g; X, Z = L.X, L.Z; C, E = X + 1180., Z - 640.; h = np.floor(r_folha(C, E, 150., 1.)); w, _ = leito(C, E); n2, n3 = onda(X, Z, 22, 3, 902), onda(X, Z, 8, 2, 903); dv = queda(h); mata = onda(X, Z, 74, 3, 1104)
+def folha(raio=165, cheia=True):
+    L = Terra(raio, 100, 14, 71); g = L.g; X, Z = L.X, L.Z; C, E = X + 1180., Z - 640.; h = np.floor(r_folha(C, E, 150., 1.)); w, _ = leito(C, E); n2, n3 = onda(X, Z, 22, 3, 902), onda(X, Z, 8, 2, 903); dv = queda(h); mata = onda(X, Z, 74, 3, 1104)
     trilha = (np.abs(onda(X, Z, 190, 2, 1105)) < .016) & (h > 1) & (dv < 3); rocha = dv > 3
-    topo = L.ids('grass_block', ((n2 > .22), 'moss_block'), ((mata > .28) & (n3 > .1), 'podzol'), (trilha, 'dirt_path'), (rocha, 'dripstone_block'), (rocha & (n3 > .15), 'grass_block'), (h < 1, 'sand'), ((h < -2), 'gravel'), ((h < -2) & (n2 > .05), 'clay'))
+    topo = L.ids('grass_block', ((n2 > .22), 'moss_block'), ((mata > .28) & (n3 > .1), 'podzol'), ((dv >= 2) & (n3 > -.3), 'moss_block'), (trilha, 'dirt_path'), (rocha, 'dripstone_block'), (rocha & (n3 > .15), 'grass_block'), (h < 1, 'sand'), ((h < -2), 'gravel'), ((h < -2) & (n2 > .05), 'clay'))
     L.poe(h, topo, L.ids('dripstone_block', (~(dv > 2), 'dirt'))); faixas(L, 'dripstone_block', ROCHA_FOGO)
     v = np.isin(topo, [g.id('grass_block'), g.id('moss_block')]) & (h > 0); L.planta(v, .13, 'short_grass', 41); L.planta(v & (mata > .05), .11, 'fern', 42); L.planta(v & (n2 < -.24), .06, 'dandelion', 43); L.planta(v & (n3 > .32), .05, 'azure_bluet', 44); L.planta((topo == g.id('podzol')), .16, S + 'folhas_caidas', 45)
     L.planta((h == -1) | (h == -2), .05, 'air', 46)
-    def planta(x, z, a, b, c, d):
-        i, k = x + raio, z + raio; y = int(h[i, k]); m = mata[i, k]
-        if y < 1 or trilha[i, k] or dv[i, k] > 3: return
-        if c < .20 + .65 * suave(-.35, .15, m): grande = d > .80 and m > -.05; H = 21 + int(a * 9) if grande else 9 + int(d * 8); arvore(L, x, z, H, 8.6 + 1.6 * b if grande else 4.4 + 2.2 * b, y, ((FC, FO, FE), (FO, FO, FE), (FC, FC, FO))[int(a * 5.9) % 3])
-        elif c > .93: pedra(g, x, y, z, 1.6 + 2.4 * b, [('mossy_cobblestone', 2), ('andesite', 2), ('moss_block', 1)])
-        elif c > .84: copa(g, [(x, y + 1.2, z, 1.7 + b), (x + 2, y + 1, z + 1, 1.2 + a)], (FC, FO, FE))
-    grade(L, 9, 8, 71, planta)
-    def tronco(x, z, a, b, c, d):                                                  # a fallen trunk with moss
-        i, k = x + raio, z + raio; y = int(h[i, k])
-        if y < 1 or c > .5 or not limpa(L, x, z, 5): return
-        t = a * 6.28; e = 6 + b * 5; p, q = (x - math.cos(t) * e, y + 1.6, z - math.sin(t) * e), (x + math.cos(t) * e, y + 1.6, z + math.sin(t) * e); viga(g, [p, q], 1.7, 1.4, 'oak_wood'); viga(g, [(p[0], y + 3, p[2]), (q[0], y + 3, q[2])], .6, .5, 'moss_block', 'air')
-    grade(L, 46, 36, 1120, tronco)
+    onde = (h > 0) & ~trilha & (dv < 5); O = (-1180, 640); q = cresce(L, 'Leaf', O, 7, onde, dict(GIANT=(16, 7, 1, 60), MEDIUM=(10, 4, 1, 70), LOG=(12, 2, 1, 70), BUSH=(3, 2, 1, 70)), cheia=cheia)
+    if cheia:                                                                       # the new land's wood is closer: a second sowing between the first
+        cresce(L, 'Leaf', O, 107, onde & longe(L, O, q, 0, 7) & longe(L, O, q, 2, 6) & (mata > -.3), dict(MEDIUM=(10, 5, 1, 70), BUSH=(3, 3, 1, 70)))
+        s = sombra(L) & v; L.planta(s & (n3 > .02), .55, S + 'folhas_caidas', 46); L.planta(s, .16, 'fern', 47); L.planta(s & (n2 > .15), .05, 'red_mushroom', 48)
     return g.to_vox(), dict(tints=dict(grass=(118, 196, 72), foliage=(88, 170, 58), water=(84, 226, 244)))
+
+def folha_antes(): return folha(cheia=False)
 
 # ---- Floresta da Morte ------------------------------------------------------------------------------------------------------
 def r_morte(X, Z, D, F): p = onda(X, Z, 64, 3, 1201); return 5 + 4 * onda(X, Z, 120, 3, 36) + 9 * F * suave(.05, .5, onda(X, Z, 300, 2, 37)) - F * 7.5 * suave(.20, .36, p)
@@ -136,32 +131,24 @@ def cogumelo(L, x, z, H, q, y0):
     g.fill((x - q - 1, y0 + H - 1, z - q - 1), (x + q + 2, y0 + H + q, z + q + 2), lambda X, Y, Z: (np.hypot(X - x - .5, Z - z - .5) / q) ** 2 + ((Y - y0 - H) / (q * .62)) ** 2 < 1, lambda X, Y, Z, ax: np.where(h32(np.floor(X / 2), np.floor(Z / 2) * 57 + np.floor(Y / 2), 1230) > .84, g.id('white_terracotta'), g.id(S + 'chapeu_cogumelo')))
     g.fill((x - q, y0 + H - 1, z - q), (x + q + 1, y0 + H - 1, z + q + 1), lambda X, Y, Z: np.hypot(X - x - .5, Z - z - .5) < q - .6, 'mushroom_stem', 'solid')
 
-def morte(raio=150):
-    L = Terra(raio, 100, 12, 72); g = L.g; X, Z = L.X, L.Z; C, E = X - 310., Z + 905.; h = np.floor(r_morte(C, E, 150., 1.)); n1, n2, n3 = onda(X, Z, 40, 2, 901), onda(X, Z, 22, 3, 902), onda(X, Z, 8, 2, 903); dv = queda(h)
+def morte(raio=150, cheia=True):
+    L = Terra(raio, 112, 12, 72); g = L.g; X, Z = L.X, L.Z; C, E = X - 310., Z + 905.; h = np.floor(r_morte(C, E, 150., 1.)); n1, n2, n3 = onda(X, Z, 40, 2, 901), onda(X, Z, 22, 3, 902), onda(X, Z, 8, 2, 903); dv = queda(h)
     topo = L.ids('podzol', (n2 > .12, 'moss_block'), (n2 < -.22, 'rooted_dirt'), (n1 + n3 * .3 > .42, 'mud'), (h < 2, 'mud'), (h < 0, 'mud')); L.poe(h, topo, L.ids('mud', (n3 > .2, 'packed_mud')))
     s = h > 0; L.planta(s & (n2 > -.1), .16, 'fern', 42); L.planta(s & (n3 > .2), .10, S + 'raizes_expostas', 43); L.planta(s & (n2 < 0), .16, S + 'folhas_podres', 44); L.planta(s & (n1 < -.2) & (n3 > 0), .05, S + 'cogumelo_brilhante', 45); L.planta(s & (n3 < -.3), .05, 'brown_mushroom', 46)
-    ocup = []
-    def grandes(x, z, a, b, c, d):
-        y = int(h[x + raio, z + raio])
-        if c > .86 or y < 1 or not limpa(L, x, z, 4, True): return
-        ocup.append((x, z)); gigante(L, x, z, 44 + int(d * 20), 3.6 + 2.2 * b, y)
-    grade(L, 27, 18, 1240, grandes, 19)
-    longe = lambda x, z, q: all((x - u) ** 2 + (z - w) ** 2 > q * q for u, w in ocup)
-    def medio(x, z, a, b, c, d):
-        y = int(h[x + raio, z + raio])
-        if y < 1 or not longe(x, z, 9): return
-        if c < .42: arvore(L, x, z, 15 + int(d * 12), 4.8 + 2 * b, y, (MC, MO, ME), S + 'casca_ancestral')
-        elif c < .54: cogumelo(L, x, z, 3 + int(d * 6), 2.6 + 2.6 * b, y)
-        elif c < .66: pedra(g, x, y, z, 1.6 + 2.6 * b, [('mossy_cobblestone', 2), ('moss_block', 2), ('tuff', 1)])
-        elif c < .84: copa(g, [(x, y + 1.3, z, 1.9 + b), (x + 2, y + 1, z + 1, 1.4 + a)], (MC, MO, ME))
-    grade(L, 13, 11, 1250, medio)
+    O = (310, -905); onde = h > 0; q = cresce(L, 'Death', O, 11, onde, dict(GIANT=(16, 9, 0, 40), MEDIUM=(10, 5, 1, 60), LOG=(12, 3, 0, 60), MUSHROOM=(6, 2, 1, 60), FLOWER=(6, 2, 1, 60), BUSH=(3, 3, 1, 60)), cheia=cheia)
+    if cheia:                                                                       # a second sowing between the first: this wood is closed
+        p = longe(L, O, q, 0, 9) & longe(L, O, q, 2, 6); cresce(L, 'Death', O, 111, onde & p, dict(MEDIUM=(10, 5, 1, 60), MUSHROOM=(6, 2, 1, 60), FLOWER=(6, 2, 1, 60), BUSH=(3, 3, 1, 60)))
+    if cheia: e = sombra(L) & (h > 0); L.planta(e & (n3 > -.1), .10, S + 'cogumelo_brilhante', 49); L.planta(e, .10, 'fern', 50)
+    livre = longe(L, O, q, 0, 11); longe_g = lambda x, z, q: all(livre[min(2 * raio, max(0, round(x + a) + raio)), min(2 * raio, max(0, round(z + b) + raio))] for a in (-q / 2, 0, q / 2) for b in (-q / 2, 0, q / 2))
     def ponte(x, z, a, b, c, d):                                                    # fallen giants, hollow, crossing the pools
         if c > .55: return
         t = a * 6.28; e = 15; p, q = (x - math.cos(t) * e, z - math.sin(t) * e), (x + math.cos(t) * e, z + math.sin(t) * e)
-        if not (longe(*p, 9) and longe(*q, 9) and longe(x, z, 8)): return
+        if not (longe_g(*p, 9) and longe_g(*q, 9) and longe_g(x, z, 8)): return
         y = [max(1, L.em(round(u), round(w))) + 2.2 for u, w in (p, q)]; viga(g, [(p[0], y[0], p[1]), (q[0], y[1], q[1])], 3.2, 2.7, S + 'casca_ancestral_musgo'); g.fill((x - 17, min(y) - 3, z - 17), (x + 17, max(y) + 3, z + 17), lambda X, Y, Z: cap((X, Y, Z), (p[0] * 1.02 - x * .02, y[0], p[1] * 1.02 - z * .02), (q[0], y[1], q[1]), 1.9, 1.6) < 0, None)
-    grade(L, 62, 44, 1260, ponte, 20)
+    if cheia: grade(L, 62, 44, 1260, ponte, 20)
     return g.to_vox(), dict(tints=dict(grass=(84, 104, 52), foliage=(70, 92, 46), water=(58, 78, 52)))
+
+def morte_antes(): return morte(cheia=False)
 
 # ---- Vale do Fim ------------------------------------------------------------------------------------------------------------
 def garganta(X, Z):
@@ -175,7 +162,7 @@ def r_vale(X, Z, D, F):
     fundo = 1.6 + 2.5 * suave(20, 28, g) - 8 * (1 - suave(13, 21, g)); return (24 * (1 - F) + alto * F) * (1 - F) + F * np.where(e < 29, fundo, fundo + (alto - fundo) * muro)
 
 LAJES = ['stone', 'andesite', 'andesite', S + 'pedra_da_estatua', S + 'pedra_da_estatua', 'tuff', 'stone', S + 'pedra_da_estatua_escura', S + 'pedra_da_estatua', 'deepslate', 'andesite', S + 'pedra_da_estatua', 'cobbled_deepslate']
-def vale(raio=165):
+def vale(raio=165, cheia=True):
     L = Terra(raio, 104, 14, 73); g = L.g; X, Z = L.X, L.Z; CX, CZ = VALE; C, E = X + CX, Z + CZ; h = np.floor(r_vale(C, E, 150., 1.)); d, _, _ = garganta(C, E); n1, n2, n3 = onda(X, Z, 50, 3, 901), onda(X, Z, 22, 3, 902), onda(X, Z, 8, 2, 903); dv = queda(h); parede = (dv > 3)
     alto = h > 12; regos = (np.abs(onda(X, Z, 150, 2, 1310)) < .02) & (h > 30)
     topo = L.ids('grass_block', (n2 > .3, 'moss_block'), (alto & (d < 70) & (n3 > .1), 'stone'), (parede, S + 'pedra_da_estatua'), (parede & (n3 > .28), 'moss_block'), (~alto & (n2 > 0), 'gravel'), (~alto & (n2 <= 0) & (h > 1), 'grass_block'), (h < 1, 'gravel'), (h < -3, 'stone'))
@@ -187,16 +174,12 @@ def vale(raio=165):
         for (p, q, face) in ((1, 0, 'west'), (-1, 0, 'east'), (0, 1, 'north'), (0, -1, 'south')):
             if 0 <= a + p <= 2 * raio and 0 <= b + q <= 2 * raio and h[a, b] - h[a + p, b + q] > 5:
                 for m in range(2 + (a * 7 + b * 3) % 6): y = int(h[a, b]) - m; g.get(a + p - raio, y, b + q - raio) or g.set(a + p - raio, y, b + q - raio, 'vine[%s=true]' % face)
-    def planta(x, z, a, b, c, e):
-        i, k = x + raio, z + raio; y = int(h[i, k])
-        if y < 1 or parede[i, k] or regos[i, k]: return
-        if y > 30 and limpa(L, x, z, 2):
-            if c < .16 + .62 * suave(-.1, .25, n1[i, k]): arvore(L, x, z, 9 + int(e * 8), 4.4 + 2.2 * b, y)
-            elif c > .9: pedra(g, x, y, z, 2 + 2.6 * b, [(S + 'pedra_da_estatua', 2), ('andesite', 2), ('moss_block', 1)])
-        elif y > 12 and c < .5: pinheiro_torto(L, x, z, 6 + int(e * 5), y)
-        elif y <= 6 and c > .72: pedra(g, x, y, z, 2 + 3 * b, [(S + 'pedra_da_estatua', 2), ('andesite', 2), ('moss_block', 1)])
-        elif y <= 6 and c < .16 and limpa(L, x, z, 2): arvore(L, x, z, 8 + int(e * 4), 3.8 + b, y)
-    grade(L, 9, 8, 1320, planta)
+    T = {14: FO, 16: PI, 23: FE, 25: FC, 26: 'basalt[axis=y]', 1: 'stone'}; onde = (h > 1) & ~regos & ~parede; alto_ = dict(CRATER=(14, 4, 30, 90), CUT=(16, 5, 30, 90), OUTCROP=(9, 5, 1, 90), BOULDER=(4, 3, 1, 90), TREE=(5, 3, 1, 90))
+    if cheia: alto_.update(GREAT_CRATER=(30, 9, 30, 90), GREAT_CUT=(34, 40, 4, 90))
+    ys = np.arange(g.lo[1], g.hi[1] + 1)[None, :, None]; g.a[(g.a == 0) & (ys < h[:, None, :]) & (ys > h[:, None, :] - 26)] = g.id('miolo')      # the marks cut deep: whole rock under them
+    cresce(L, 'Vale', (840, 1290), 25, onde, alto_, T if cheia else None, cheia=cheia)
+    g.a[(g.a == g.id('dirt')) & (ys < h[:, None, :] - 2)] = g.id(S + 'pedra_da_estatua')
+    m = g.a == g.id('miolo'); v = np.zeros_like(m); q = g.a == 0; v[1:-1, 1:-1, 1:-1] = q[2:, 1:-1, 1:-1] | q[:-2, 1:-1, 1:-1] | q[1:-1, 2:, 1:-1] | q[1:-1, 1:-1, 2:] | q[1:-1, 1:-1, :-2]; g.a[m & v] = g.id(S + 'pedra_da_estatua'); faixas(L, S + 'pedra_da_estatua', LAJES, 1, None, 3.2)
     def rolada(x, z, a, b, c, e):                                                   # fallen blocks of the wall, in the river
         if d[x + raio, z + raio] < 17 and c < .5: pedra(g, x, -4, z, 3 + 3.4 * b, [(S + 'pedra_da_estatua', 2), ('andesite', 1), ('moss_block', 1)], 1.6)
     grade(L, 17, 12, 1330, rolada)
@@ -208,6 +191,8 @@ def vale(raio=165):
         if max(abs(x), abs(z)) > raio - 20 or h32(x, z, 1340) > .3 or any((x - u) ** 2 + (z - w) ** 2 < 62 ** 2 for u, w in feitas): continue
         feitas.append((x, z)); cachoeira(L, x, z, d, 3.6 + 2.5 * float(h32(x, z, 1341)))
     return g.to_vox(), dict(tints=dict(grass=(120, 186, 84), foliage=(88, 164, 66), water=(110, 196, 232)))
+
+def vale_antes(): return vale(cheia=False)
 
 def cachoeira(L, x, z, d, larg):
     """Water over the rim at x, z: the lip cut one deep, the sheet down the face, step by step, to the river."""
@@ -246,32 +231,21 @@ def torre(L, x, z, H, r, y0, s=1410):
     viga(g, [(x + .5, topo, z + .5), (x + .5, topo + H * .30, z + .5)], max(1.1, ry * .8), .55, MD)
     for q in range(3): t = q * 2.1 + c * 6; g.box(round(x + math.cos(t) * ry), topo, round(z + math.sin(t) * ry), round(x + math.cos(t) * ry), topo + 5 + q * 3, round(z + math.sin(t) * ry), 'iron_bars[east=false,north=false,south=false,west=false,waterlogged=false]')
 
-def chuva(raio=165):
+def chuva(raio=165, cheia=True):
     L = Terra(raio, 132, 14, 74); g = L.g; X, Z = L.X, L.Z; C, E = X + 420., Z + 2210.; h = np.floor(r_chuva(C, E, 150., 1.)); n1, n2, n3 = onda(X, Z, 40, 2, 901), onda(X, Z, 22, 3, 902), onda(X, Z, 8, 2, 903); dv = queda(h); laje = onda(X, Z, 46, 2, 1430) > .06; junta = ((X % 9 == 0) | (Z % 9 == 0))
     topo = L.ids('mud', (n2 > .15, 'gravel'), (n2 < -.2, 'moss_block'), (laje, 'gray_concrete'), (laje & (n3 > .2), 'light_gray_concrete'), (laje & (n3 < -.32), 'polished_andesite'), (laje & junta, 'polished_deepslate'), (h < 0, 'mud'), ((h < -2) & (n2 > 0), 'gravel'))
     poca = (h > 0) & (dv == 0) & (n3 + n2 * .5 > .34); q = np.pad(h, 1, mode='edge'); poca &= (np.minimum.reduce([q[:-2, 1:-1], q[2:, 1:-1], q[1:-1, :-2], q[1:-1, 2:]]) >= h); topo = np.where(poca, g.id('water[level=0]'), topo)
     L.poe(h, topo, L.ids('mud', (laje | (dv > 2), S + 'metal_da_chuva_escuro'), (n3 > .3, 'stone')))
     s = (h > 0) & ~laje & ~poca; L.planta(s, .08, 'dead_bush', 41); L.planta(s & (n2 < 0), .14, 'short_grass', 42); L.planta(s & (n3 > .1), .06, 'fern', 43)
-    fim = []
-    def torres(x, z, a, b, c, d):
-        if c > .62 or max(abs(x), abs(z)) > raio - 12: return
-        y = max(-3, L.em(x, z)); H = 32 + int(66 * d ** 1.5); fim.append((x, z, H)); torre(L, x, z, H, 3.2 + H * .046 + 1.4 * b, y)
-    grade(L, 44, 30, 1440, torres, 12)
-    for i, (x, z, H) in enumerate(fim):                                               # pipes from tower to tower
-        for u, w, K in fim[i + 1:]:
-            if 24 < math.hypot(u - x, w - z) < 52 and h32(x + u, z + w, 1450) < .5: y = min(H, K) * (.35 + .3 * float(h32(x, w, 1451))); viga(g, [(x, y, z), (u, y + 2, w)], 1.25, 1.25, S + 'cano_de_metal[axis=x]', 'air')
-    longe = lambda x, z, q: all((x - u) ** 2 + (z - w) ** 2 > q * q for u, w, _ in fim)
-    def resto(x, z, a, b, c, d):
-        i, k = x + raio, z + raio; y = int(h[i, k])
-        if not longe(x, z, 13): return
-        if c < .16: t = a * 6.28; e = 5 + b * 6; viga(g, [(x - math.cos(t) * e, y + 1, z - math.sin(t) * e), (x + math.cos(t) * e, y + 1.5 + d * 4, z + math.sin(t) * e)], 1.9, 1.9, S + 'cano_de_metal[axis=x]')
-        elif c < .30 and y > 0:                                                      # a drowned tree, bare
-            H = 7 + int(d * 6); viga(g, [(x + .5, y - 1, z + .5), (x + 1.2, y + H, z + .5)], .9, .5, 'dark_oak_log')
-            for m in range(4): t = m * 1.7 + a * 6; f = .45 + m * .15; viga(g, [(x + .7, y + H * f, z + .5), (x + .7 + math.cos(t) * 3.6, y + H * f + 2.6, z + .5 + math.sin(t) * 3.6)], .55, .5, 'dark_oak_log')
-        elif c < .40: pedra(g, x, y, z, 2 + 2 * b, [('gray_concrete', 2), ('cobbled_deepslate', 2), (S + 'metal_da_chuva_escuro', 1)])
-        elif c < .47: H = 6 + int(d * 9); g.box(x, y, z, x + 2, y + H, z + 2, S + 'metal_da_chuva_escuro'); g.box(x + 1, y + H, z + 1, x + 1, y + H + 4, z + 1, 'iron_bars[east=false,north=false,south=false,west=false,waterlogged=false]')
-    grade(L, 15, 13, 1460, resto, 14)
+    O = (-420, 2210); q = cresce(L, 'Rain', O, 19, h > -5, dict(TOWER=(20, 12, -5, 30), RUIN=(9, 6, -4, 30), ARCH=(16, 8, -5, 30), DEBRIS=(7, 6, -5, 30), LINK=(0, 99, -99, 99)), cheia=cheia)
+    pe = np.zeros(X.shape, bool); p = q[(q[:, 1] < 6)]; pe[p[:, 0] + raio, p[:, 2] + raio] = True; perto = np.argwhere(pe[::3, ::3]) * 3 - raio
+    longe = lambda x, z, q: not len(perto) or ((perto - (x, z)) ** 2).sum(1).min() > (q - 8) ** 2
+    if cheia:                                                                       # drowned trees, bare
+        m = np.array([[longe(x, z, 12) for z in L.xs[::3]] for x in L.xs[::3]]); m = np.kron(m, np.ones((3, 3), bool))[:X.shape[0], :X.shape[1]]
+        cresce(L, 'Desert', (-420, 2210), 61, (h > -2) & (h < 8) & m, dict(TREE=(8, 5, -2, 9)), {11: 'dark_oak_wood'}, True, (5,))
     return g.to_vox(), dict(tints=dict(grass=(96, 110, 92), foliage=(78, 96, 80), water=(74, 92, 112)))
+
+def chuva_antes(): return chuva(cheia=False)
 
 # ---- Monte Myoboku ----------------------------------------------------------------------------------------------------------
 def agulhas(X, Z, cel, s0, s1, H0, H1, sem, falta=.2, n=0., pot=4., saia=12., bico=0.):
@@ -349,10 +323,11 @@ def r_nevoa(X, Z, D, F):
     m = onda(X, Z, 230, 4, 69); n = onda(X, Z, 30, 2, 1601); baixo = -(9 + 13 * F) + 3 * onda(X, Z, 90, 2, 70) + 34 * suave(.10, .30, m) * F; baixo = np.where(baixo > 2, 2 + (baixo - 2) * .62, baixo); return baixo + F * agulhas(X, Z, 78., 7, 17, 30, 78, 1610, .30, 3 * n + 2.6 * onda(X, Z, 9, 2, 1602), 4., 9., .42) * suave(-.42, -.18, m)
 
 BREU = ['deepslate', 'cobbled_deepslate', 'deepslate', 'tuff', 'cobbled_deepslate', 'deepslate', 'tuff', 'andesite', 'tuff']
-def nevoa(raio=165):
+def nevoa(raio=165, cheia=True):
     L = Terra(raio, 112, 20, 76); g = L.g; X, Z = L.X, L.Z; C, E = X + 1500., Z + 2600.; h = np.floor(np.clip(r_nevoa(C, E, 150., 1.), -17, 100)); n1, n2, n3 = onda(X, Z, 40, 2, 901), onda(X, Z, 22, 3, 902), onda(X, Z, 8, 2, 903); dv = queda(h); roch = dv > 3
     topo = L.ids('grass_block', (n2 > .05, 'moss_block'), ((n2 < -.3) & (h < 14), 'podzol'), (roch, 'deepslate'), (roch & (n3 > .3), 'moss_block'), (h < 3, 'gravel'), ((h < 3) & (n2 > .1), 'stone'), (h < -5, 'stone'), ((h < -5) & (n2 > 0), 'gravel')); L.poe(h, topo, L.ids('deepslate', (dv < 2, 'dirt'), (h < 1, 'stone'))); veios(L, 'deepslate', BREU)
     s = np.isin(topo, [g.id('grass_block'), g.id('podzol'), g.id('moss_block')]) & (h > 2) & ~roch; L.planta(s, .20, 'short_grass', 41); L.planta(s & (n2 > 0), .12, 'fern', 42)
+    q = cresce(L, 'Sea', (-1500, 2600), 23, h < -3, dict(PILLAR=(9, 14, -20, -2), ISLET=(18, 14, -20, -2), STACKS=(8, 14, -20, -2), PIER=(14, 12, -20, -1), BRIDGE=(0, 99, -99, 99)), troca={1: 'tuff', 3: 'cobbled_deepslate', 2: 'andesite'} if cheia else None, cheia=cheia); cordas(L, q)
     def planta(x, z, a, b, c, d):
         i, k = x + raio, z + raio; y = int(h[i, k])
         if y < 3:
@@ -364,12 +339,14 @@ def nevoa(raio=165):
         elif c < .64: H = 14 + int(d * 9); cone(L, x, z, H, 3.4 + b, y)
         elif c < .74: pedra(g, x, y, z, 2 + 2.6 * b, [('deepslate', 2), ('tuff', 2), ('moss_block', 1)])
         elif c < .84: copa(g, [(x, y + 1.2, z, 1.8 + b), (x + 2, y + 1, z + 1, 1.3 + a)], (PI, PI, PE))
-    grade(L, 9, 8, 1620, planta)
+    if cheia: grade(L, 9, 8, 1620, planta)
     def arco(x, z, a, b, c, d):                                                       # a bow of rock standing in the sea
         if c > .5 or not -40 < L.em(x, z) < -3: return
         t = a * 6.28; e = 10 + 4 * b; H = 20 + 12 * d; viga(g, [(x - math.cos(t) * e, -14, z - math.sin(t) * e), (x - math.cos(t) * e * .9, H * 1.35, z - math.sin(t) * e * .9), (x + math.cos(t) * e * .7, H * 1.5, z + math.sin(t) * e * .7), (x + math.cos(t) * e, -14, z + math.sin(t) * e)], 5.2, 4, [('deepslate', 3), ('tuff', 2), ('stone', 2), ('cobbled_deepslate', 1)], None, 14)
-    grade(L, 88, 60, 1630, arco, 20)
+    if cheia: grade(L, 88, 60, 1630, arco, 20)
     return g.to_vox(), dict(tints=dict(grass=(92, 128, 92), foliage=(74, 112, 84), water=(52, 100, 108)))
+
+def nevoa_antes(): return nevoa(cheia=False)
 
 def cone(L, x, z, H, q, y0, tons=(PI, PI, PE), log='spruce_log'):
     """A dark fir in ragged tiers."""
@@ -379,33 +356,35 @@ def cone(L, x, z, H, q, y0, tons=(PI, PI, PE), log='spruce_log'):
 
 # ---- Deserto do Vento -------------------------------------------------------------------------------------------------------
 def r_vento(X, Z, D, F):
-    n = onda(X, Z, 90, 2, 38); m = onda(X, Z, 260, 3, 39) + .035 * onda(X, Z, 34, 3, 1701); u = (X * .8 + Z * .6 + 26 * n + 9 * onda(X, Z, 40, 2, 1702)) / 62; f = u - np.floor(u); du = np.where(f < .74, (f / .74) ** 1.5, (1 - f) / .26); amp = .35 + .65 * suave(-.4, .3, onda(X, Z, 150, 2, 40))
-    fenda = np.abs(onda(X + 10 * n, Z, 96, 3, 1703)); fd = suave(.018, .050, fenda); alt = (30 * suave(.150, .170, m) + 12 * suave(.225, .235, m) + 10 * suave(.31, .32, m)) * (.10 + .90 * fd); return 8 + F * (15 * du * amp * suave(.19, .08, m) + alt)
+    """The hard ground: the tableland and its cracks over a plain. The dunes come on top of it, from DesertGen, as in the game."""
+    m = mesas(X, Z); fenda = np.abs(onda(X + 10 * onda(X, Z, 90, 2, 38), Z, 96, 3, 1703)); fd = suave(.018, .050, fenda); return 8 + F * (30 * suave(.150, .170, m) + 12 * suave(.225, .235, m) + 10 * suave(.31, .32, m)) * (.10 + .90 * fd)
+def mesas(X, Z): return onda(X, Z, 260, 3, 39) + .035 * onda(X, Z, 34, 3, 1701)
 
 OURO = [S + 'deserto_areia', S + 'deserto_rocha_clara', S + 'deserto_areia', S + 'deserto_areia', S + 'deserto_rocha_clara', 'smooth_sandstone', S + 'deserto_areia', S + 'deserto_rocha_clara', S + 'deserto_rocha', S + 'deserto_rocha_clara', S + 'deserto_areia', S + 'deserto_areia']
-def vento(raio=165):
+DOURADO = {1: S + 'deserto_areia', 2: S + 'deserto_rocha_clara', 3: 'smooth_sandstone', 4: S + 'deserto_rocha', 5: S + 'deserto_rocha', 6: S + 'deserto_areia', 7: S + 'deserto_rocha_clara', 8: S + 'deserto_rocha', 9: S + 'deserto_rocha', 11: 'stripped_birch_wood', 14: S + 'deserto_rocha_clara'}
+def vento(raio=165, cheia=True):
     from kame import palma
-    L = Terra(raio, 86, 12, 77); g = L.g; X, Z = L.X, L.Z; C, E = X + SUNA[0], Z + SUNA[1]; h = np.floor(r_vento(C, E, 150., 1.)); R0 = np.hypot(X - OASIS[0], (Z - OASIS[1]) * 1.2) + 4 * onda(X, Z, 22, 2, 1710); h = np.where(R0 < 34, np.minimum(h, np.floor(1.5 + (h - 1.5) * suave(17, 34, R0))), h); h = np.where(R0 < 12, -3 + np.floor(np.clip(R0 - 8, 0, 4) * .8), h)
-    n1, n2, n3 = onda(X, Z, 50, 3, 901), onda(X, Z, 22, 3, 902), onda(X, Z, 8, 2, 903); dv = queda(h); roch = dv > 2; mesa = h > 28; vela = onda((X * .8 + Z * .6) * 1., (Z * .8 - X * .6) * .22, 9, 3, 1711); verde = R0 < 19 + n3 * 4
-    topo = L.ids(S + 'deserto_areia', (mesa & (vela > .02), 'smooth_sandstone'), (mesa & (vela > .24), 'sand'), (mesa & (vela < -.30), S + 'deserto_rocha_clara'), (roch & (h > 12), S + 'deserto_rocha'), (verde, 'grass_block'), (verde & (n3 > .3), 'moss_block'), (h < 1, S + 'areia_molhada'))
-    L.poe(h, topo, L.ids(S + 'deserto_areia', ((h > 24) | (dv > 3), S + 'deserto_rocha'))); faixas(L, S + 'deserto_rocha', OURO, 2, None, 3)
-    L.planta((topo == g.id(S + 'deserto_areia')) & (h > 0), .006, S + 'capim_seco', 41); L.planta((topo == g.id(S + 'deserto_areia')) & (n2 > .2), .012, 'dead_bush', 42); L.planta((topo == g.id('grass_block')) & (h > 0), .4, 'short_grass', 43); L.planta(verde & (h > 0), .14, 'fern', 44)
-    def planta(x, z, a, b, c, d):
-        i, k = x + raio, z + raio; y = int(h[i, k])
-        if R0[i, k] < 26 or dv[i, k] > 3: return
-        if y > 28 and c > .965: H = 9 + int(d * 14); g.fill((x - 6, y - 2, z - 6), (x + 7, y + H, z + 7), lambda X, Y, Z: np.hypot(X - x, Z - z) < (2.6 + 2 * b) * (1.25 - .55 * (Y - y) / H + .22 * np.sin((Y - y) * .8 + a * 6)), S + 'deserto_rocha'); return
-        if c < .07: pedra(g, x, y, z, 2 + 4 * b, [(S + 'deserto_rocha', 3), (S + 'deserto_rocha_clara', 2), ('smooth_sandstone', 1)], 1 + d)
-    grade(L, 11, 9, 1720, planta)
+    L = Terra(raio, 86, 12, 77); g = L.g; X, Z = L.X, L.Z; C, E = X + SUNA[0], Z + SUNA[1]; h = np.floor(r_vento(C, E, 150., 1.)); R0 = np.hypot(X - OASIS[0], (Z - OASIS[1]) * 1.2) + 4 * onda(X, Z, 22, 2, 1710)
+    d = np.zeros(X.shape); chao = np.zeros(X.shape, int); L.h = h.astype(int); q = roda('Dunes', L, SUNA, 31, h > 0, {}); d[q[:, 0] + raio, q[:, 2] + raio] = q[:, 1]; chao[q[:, 0] + raio, q[:, 2] + raio] = q[:, 3]
+    d *= suave(.17, .10, mesas(C, E)) * (h < 12); t = np.round(h * 8 + 8 + d).astype(int); h, oit = t // 8 - 1, t % 8                                     # the dunes, in eighths of a block
+    b = np.where(R0 < 34, np.minimum(h, np.floor(1.5 + (h - 1.5) * suave(17, 34, R0))), h); b = np.where(R0 < 12, -3 + np.floor(np.clip(R0 - 8, 0, 4) * .8), b); oit = np.where(b == h, oit, 0); h = b.astype(int)
+    n1, n2, n3 = onda(X, Z, 50, 3, 901), onda(X, Z, 22, 3, 902), onda(X, Z, 8, 2, 903); dv = queda(h); roch = (dv > 2) & (h > 12); mesa = h > 28; vela = onda((X * .8 + Z * .6) * 1., (Z * .8 - X * .6) * .22, 9, 3, 1711); verde = R0 < 19 + n3 * 4; duro = d < 1
+    AR, CL, RO = (S + 'deserto_areia', S + 'deserto_rocha_clara', S + 'deserto_rocha') if cheia else ('sand', 'cut_sandstone', 'sandstone')
+    topo = L.ids(AR, (duro & (chao == 14), CL), (duro & (chao == 4), RO if cheia else 'red_sand'), (mesa & (vela > .02), 'smooth_sandstone'), (mesa & (vela > .24), 'sand'), (mesa & (vela < -.30), CL), (roch, RO), (verde, 'grass_block'), (verde & (n3 > .3), 'moss_block'), (h < 1, S + 'areia_molhada'))
+    L.poe(h, topo, L.ids(AR, ((h > 24) | (dv > 3), RO)))
+    if cheia: faixas(L, RO, OURO, 2, None, 3)
+    i, k = np.nonzero((oit > 0) & (h > 0) & (dv < 3) & (topo == g.id(AR))); j = h[i, k] + 1 - g.lo[1]; g.a[i, j, k] = np.array([0] + [g.id(S + ('camada_de_areia_dourada' if cheia else 'camada_de_areia') + '[layers=%d]' % e) for e in range(1, 8)], np.uint16)[oit[i, k]]
+    livre = R0 > 30; q = cresce(L, 'Desert', SUNA, 31, livre & (h > 2) & (h < 24) & (R0 > 52), dict(MESA=(26, 9, 2, 20), ARCH=(18, 9, 2, 20), SKELETON=(26, 16, 2, 24), HOODOO=(12, 7, 2, 20), MUSHROOM=(6, 5, 2, 22), TREE=(8, 5, 2, 22), BOULDER=(3, 4, 2, 22)), DOURADO if cheia else None, cheia, (2, 5))
+    cresce(L, 'Desert', SUNA, 132, livre & (h > 2) & (h < 24) & (R0 > 50), dict(SKELETON=(26, 16, 2, 24)), DOURADO if cheia else None, cheia, (2,))                    # more of the fallen beasts
+    if cheia:
+        pe = np.ones(X.shape, bool); p = q[q[:, 4] <= 3]; pe[p[:, 0] + raio, p[:, 2] + raio] = False                          # the new bones keep off what already stands
+        for _ in range(12): pe[1:] &= pe[:-1].copy(); pe[:-1] &= pe[1:].copy(); pe[:, 1:] &= pe[:, :-1].copy(); pe[:, :-1] &= pe[:, 1:].copy()
+        cresce(L, 'Bones', SUNA, 31, livre & pe & (h > 2) & (h < 24), dict(SERPENT=(38, 18, 2, 24), SKULL=(14, 14, 2, 24), CLAW=(10, 14, 2, 24)), DOURADO, cheia, (0, 1, 2))
+    a = topo == g.id(AR); L.planta(a & duro & (h > 0) & (oit == 0), .02, S + 'capim_seco', 41); L.planta(a & duro & (n2 > .1) & (oit == 0), .014, 'dead_bush', 42); L.planta((topo == g.id('grass_block')) & (h > 0), .4, 'short_grass', 43); L.planta(verde & (h > 0), .14, 'fern', 44)
     for q in range(8):                                                                 # the palms of the oasis, in clumps
         a, b, c = sorte(q, 5, 1740, 1741, 1742); t = q * .785 + a * .5; r = 14.5 + 7 * b; x, z = round(OASIS[0] + math.cos(t) * r), round(OASIS[1] + math.sin(t) * r / 1.2)
         if L.em(x, z) > 0: palma(L, x, z, 8 + int(c * 8), a * 6.28, 3 + 2 * b)
-    def agulha(x, z, a, b, c, d):                                                     # wind-cut pillars and bows
-        i, k = x + raio, z + raio; y = int(h[i, k])
-        if y > 24 or R0[i, k] < 40: return
-        if c < .36:
-            H = 16 + int(d * 22); r = 3.4 + 2.4 * b
-            g.fill((x - r * 2, y - 3, z - r * 2), (x + r * 2, y + H, z + r * 2), lambda X, Y, Z: np.hypot(X - x - (Y - y) * .06, Z - z) < r * (.72 + .20 * np.sin((Y - y) * .42 + a * 6) * .6 + .42 * np.clip(1 - (Y - y) / 6, 0, 1) + .36 * np.clip((Y - y) / H - .76, 0, 1) * 1.5) + .5 * np.sin(np.arctan2(Z - z, X - x) * 4 + a * 6), S + 'deserto_rocha')
-        elif c < .60: t = a * 6.28; e = 9 + 4 * b; H = 15 + 9 * d; ya, yb = (L.em(round(x + q * math.cos(t) * e), round(z + q * math.sin(t) * e)) for q in (-1, 1)); viga(g, [(x - math.cos(t) * e, ya - 3, z - math.sin(t) * e), (x - math.cos(t) * e, y + H * 1.5, z - math.sin(t) * e), (x + math.cos(t) * e * .8, y + H * 1.35, z + math.sin(t) * e * .8), (x + math.cos(t) * e, yb - 3, z + math.sin(t) * e)], 4.6, 3.2, S + 'deserto_rocha', None, 14)
-    grade(L, 58, 44, 1730, agulha, 20); faixas(L, S + 'deserto_rocha', OURO, 2, None, 3)
-    return g.to_vox(), dict(tints=dict(grass=(150, 186, 80), foliage=(110, 160, 60), water=(70, 190, 200)))
+    import base64
+    return g.to_vox(), dict(tints=dict(grass=(150, 186, 80), foliage=(110, 160, 60), water=(70, 190, 200)), vento=dict(n=2 * raio + 1, chao=base64.b64encode(np.maximum((np.maximum(h, -1) + 1) * 8 + oit, 0).astype('<u2').tobytes()).decode()))
+def vento_antes(): return vento(cheia=False)
 VALE = (-840, -1290); SUNA = (-3304, 1704); OASIS = (40, 60)

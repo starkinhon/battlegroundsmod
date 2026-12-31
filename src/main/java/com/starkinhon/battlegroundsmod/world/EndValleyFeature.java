@@ -611,6 +611,8 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
             case ValeGen.STATUE_MOSS -> ModBlocks.STATUE_STONE_MOSS.get().defaultBlockState();
             case ValeGen.STATUE_DARK -> ModBlocks.STATUE_STONE_SHADOW.get().defaultBlockState();
             case ValeGen.COARSE -> Blocks.COARSE_DIRT.defaultBlockState();
+            case ValeGen.LEAVES_LIGHT -> leaves(ModBlocks.FULL_LEAVES_LIGHT.get());
+            case ValeGen.SCORCH -> Blocks.BASALT.defaultBlockState();
             case ValeGen.LEAVES_DARK -> leaves(Blocks.DARK_OAK_LEAVES);
             case ValeGen.VINE -> Blocks.VINE.defaultBlockState().setValue(VineBlock.NORTH, true);
             default -> Blocks.STONE.defaultBlockState();

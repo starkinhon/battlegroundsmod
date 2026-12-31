@@ -4,7 +4,10 @@ import json, os
 import numpy as np
 from PIL import Image
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/main/resources/assets/soulsbattlegrounds'); S = 'soulsbattlegrounds:'
-NOMES = ['folhas_da_folha_escura', 'folhas_da_morte', 'folhas_da_morte_clara', 'folhas_da_morte_escura', 'folhas_de_pinheiro', 'folhas_de_pinheiro_escura']
+NOMES = ['folhas_da_folha_escura', 'folhas_da_morte', 'folhas_da_morte_clara', 'folhas_da_morte_escura', 'folhas_de_pinheiro', 'folhas_de_pinheiro_escura',
+    'folhas_de_cedro', 'folhas_de_cedro_clara', 'folhas_de_sakura_branca', 'folhas_de_sakura_clara', 'folhas_de_sakura_escura', 'folhas_de_bordo_carmim', 'folhas_de_bordo_vermelhas', 'folhas_de_bordo_laranjas',
+    'folhas_de_bordo_douradas', 'folhas_de_ginkgo', 'folhas_de_bambu', 'folhas_de_cipreste', 'folhas_de_cipreste_claras', 'folhas_de_hanami', 'folhas_de_hanami_claras', 'folhas_de_hanami_vivas', 'folhas_negras',
+    'folhas_negras_musgo', 'folhas_violeta', 'folhas_de_rua', 'folhas_de_rua_escuras']
 def put(p, o): json.dump(o, open(os.path.join(A, p), 'w'), indent=2)
 for n in NOMES:
     im = np.array(Image.open(f'{A}/textures/block/{n}.png').convert('RGBA')).astype(float); on = im[..., 3] > 127; dark = np.percentile(im[on][:, :3], 12, axis=0) * .82; im[~on, :3] = dark; im[..., 3] = 255
