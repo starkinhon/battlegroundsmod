@@ -120,9 +120,7 @@ public final class BossFalas {
             case "shigaraki" -> new int[] {0x5A0E0E, 0xDADCE4};
             case "hashirama" -> new int[] {0x3E5A2C, 0xF2D49A};
             case "freeza_total" -> new int[] {0x4A1A78, 0xE2B8FF};
-            case "freeza_divino" -> new int[] {0x5A1E8A, 0xF0D0FF};
             case "toji" -> new int[] {0x1E1E24, 0xE8E6E2};
-            case "toji_divino" -> new int[] {0x1E1E24, 0xC9D2F0};
             case "barbanegra" -> new int[] {0x1C1418, 0xE8C27A};
             case "gilgamesh" -> new int[] {0x7A4A08, 0xFFD978};
             case "jinwoo" -> new int[] {0x12309A, 0x7FB0FF};
@@ -168,9 +166,7 @@ public final class BossFalas {
                     case "manipulator" -> "fala.soulsbattlegrounds.aizen.inicio";
                     case "hashirama" -> "fala.soulsbattlegrounds.hashirama.inicio";
                     case "freeza_total" -> "fala.soulsbattlegrounds.freeza_total.inicio";
-                    case "freeza_divino" -> "fala.soulsbattlegrounds.freeza_divino.inicio";
                     case "toji" -> "fala.soulsbattlegrounds.toji.inicio";
-                    case "toji_divino" -> "fala.soulsbattlegrounds.toji_divino.inicio";
                     case "barbanegra" -> "fala.soulsbattlegrounds.barbanegra.inicio";
                     case "gilgamesh" -> "fala.soulsbattlegrounds.gilgamesh.inicio";
                     case "jinwoo" -> "fala.soulsbattlegrounds.jinwoo.inicio";

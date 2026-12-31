@@ -976,7 +976,7 @@ public final class UltCena {
             }
             case "gaara" -> GaaraPecas.aquece();
             case "uchiha_ghost" -> Rocha.prepara();
-            case "toji", "toji_divino" -> TojiPecas.VIDRO.aquece();
+            case "toji" -> TojiPecas.VIDRO.aquece();
             default -> {
             }
         }
