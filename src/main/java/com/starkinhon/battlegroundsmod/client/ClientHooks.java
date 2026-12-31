@@ -479,7 +479,11 @@ public final class ClientHooks {
         JwTela.receive(data, open);
     }
 
-    public static void subFx(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+    public static void subFx(int tipo, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        int kind = tipo >= com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.ANTIGO ? tipo - com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.ANTIGO : tipo;
+        if (kind != tipo && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza()) {
+            return;
+        }
         if (id == com.starkinhon.battlegroundsmod.power.powers.freezaboss.FzNet.SELO || id == com.starkinhon.battlegroundsmod.power.powers.hashirama.HsNet.SELO
                 || id == com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.SELO) {
             // an old effect of Freeza Poder Total's, of Hashirama's or of a Dragon Ball soul's: the new look has its own, only the shake of the ground stays

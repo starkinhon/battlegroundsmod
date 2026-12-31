@@ -437,6 +437,74 @@ final class GokuPecas {
             RenderSystem.disablePolygonOffset();
         }
 
+        // The soul of Itadori's B: the same body made of light. des: how far out of him it is; fo: how strong; onda: how much it
+        // ripples; puxa: which way its threads are pulled; miolo: how solid its middle is.
+        void alma(UltAto a, float t, Vector3f des, float fo, float onda, Vector3f puxa, float miolo) {
+            if (fo > .01f) {
+                UltGl.texture("uSkin", pele);
+                a.desenha("it_alma", malha(), 0, UltGl.VEU, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uK", t).set("uDz", des.x, des.y, des.z).set("uFo", fo).set("uOd", onda)
+                        .set("uPuxa", puxa.x, puxa.y, puxa.z).set("uMi", miolo));
+            }
+        }
+
+        // Itadori's veins under the skin: bat how far from the heart the beat has gone, bracos only the arms.
+        void veias(UltAto a, float bat, float fo, boolean bracos) {
+            if (fo <= .01f) {
+                return;
+            }
+            Mesh m = malha();
+            if (!parado) {
+                parado = true;
+                m.data(3, 3, repouso());
+            }
+            UltGl.texture("uSkin", pele);
+            RenderSystem.enablePolygonOffset();
+            RenderSystem.polygonOffset(-.2f, -14);
+            a.desenha("it_veia", m, 0, UltGl.ALFA, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uBat", bat).set("uFo", fo).set("uSoMao", bracos ? 1 : 0));
+            RenderSystem.polygonOffset(0, 0);
+            RenderSystem.disablePolygonOffset();
+        }
+
+        // where each box of a player's skin starts on it, its size, and the corner of the body it stands on (pixels, x to the left)
+        private static final int[][] CAIXAS = {{0, 0, 8, 8, 8, -4, 32, -4}, {32, 0, 8, 8, 8, -4, 32, -4}, {16, 16, 8, 12, 4, -4, 24, -2}, {16, 32, 8, 12, 4, -4, 24, -2}, {40, 16, 4, 12, 4, -8, 24, -2}, {40, 32, 4, 12, 4, -8, 24, -2},
+                {32, 48, 4, 12, 4, 4, 24, -2}, {48, 48, 4, 12, 4, 4, 24, -2}, {0, 16, 4, 12, 4, -4, 12, -2}, {0, 32, 4, 12, 4, -4, 12, -2}, {16, 48, 4, 12, 4, 0, 12, -2}, {0, 48, 4, 12, 4, 0, 12, -2}};
+        private boolean parado;
+
+        // What point of the body standing still each corner is, read from its place on the skin.
+        private float[] repouso() {
+            float[] r = new float[l.size() / 4 * 12];
+            for (int i = 0; i < r.length / 12; i++) {
+                float mu = 0, mv = 0;
+                for (int k = 0; k < 4; k++) {
+                    mu += l.get(i * 4 + k)[6] * 16;
+                    mv += l.get(i * 4 + k)[7] * 16;
+                }
+                int[] c = CAIXAS[2];
+                for (int[] x : CAIXAS) {
+                    c = mu > x[0] && mu < x[0] + 2 * (x[2] + x[4]) && mv > x[1] && mv < x[1] + x[3] + x[4] ? x : c;
+                }
+                for (int k = 0; k < 4; k++) {
+                    float u = l.get(i * 4 + k)[6] * 64 - c[0], v = l.get(i * 4 + k)[7] * 64 - c[1], w = c[2], p = c[4], x, y, z;
+                    if (mv - c[1] < p) {
+                        // top and bottom
+                        boolean cima = mu - c[0] < p + w;
+                        x = u - p - (cima ? 0 : w);
+                        y = cima ? 0 : c[3];
+                        z = v;
+                    } else {
+                        y = v - p;
+                        x = u < p ? 0 : u < p + w ? u - p : u < 2 * p + w ? w : 2 * w + 2 * p - u;
+                        z = u < p ? u : u < p + w ? p : u < 2 * p + w ? 2 * p + w - u : 0;
+                    }
+                    int o = (i * 4 + k) * 3;
+                    r[o] = (c[5] + x) * .0586f;
+                    r[o + 1] = (c[6] - y) * .0586f;
+                    r[o + 2] = (c[7] + z) * .0586f;
+                }
+            }
+            return r;
+        }
+
         // The copy the Sharingan leaves (Sasuke), moved by desloca: k 0 whole, 1 gone, torn from corte on.
         void vulto(UltAto a, float k, float forte, Vector3f corte, Vector3f desloca) {
             if (k <= 0 || k >= 1) {

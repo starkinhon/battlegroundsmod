@@ -12,6 +12,7 @@ import com.starkinhon.battlegroundsmod.client.fx.ScreenFx;
 import com.starkinhon.battlegroundsmod.client.fx.ult.FreezaPecas.Lote;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.VegetaNet;
+import com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.MiwaNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.nr.InoNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.nr.KakashiNet;
@@ -278,6 +279,7 @@ abstract class AtoGoku extends UltAto {
                 AtoKakashi.novo(golpe, dono, pos, dir, b, c, agora);
             case NarutoNet.RASENGAN, NarutoNet.CLONES, NarutoNet.FUMO, NarutoNet.TROCA, NarutoNet.RENDAN, NarutoNet.SABIO, NarutoNet.EMBOSCA, NarutoNet.RASENSHURIKEN, NarutoNet.FUUMA ->
                 AtoNaruto.novo(golpe, dono, pos, dir, b, c, agora);
+            case ItadoriNet.PUNHO, ItadoriNet.TEIA, ItadoriNet.CORTE, ItadoriNet.CLIVAR, ItadoriNet.SANGUE, ItadoriNet.ALMA, ItadoriNet.ESCAMA -> AtoItadori.novo(golpe, dono, pos, dir, b, c, agora);
             case ShikaNet.KAGEMANE, ShikaNet.NUI, ShikaNet.PAPEIS, ShikaNet.ESTOURO, ShikaNet.XEQUE, ShikaNet.SINAL -> AtoShika.novo(golpe, dono, pos, dir, b, c, agora);
             case SasukeNet.KATON, SasukeNet.CHIDORI, SasukeNet.SENBON, SasukeNet.SHARINGAN, SasukeNet.KIRIN -> AtoSasuke.novo(golpe, dono, pos, dir, b, agora);
             case MiwaNet.BATTO, MiwaNet.DOMINIO, MiwaNet.LINHA, MiwaNet.CONTRA, MiwaNet.LUA -> AtoMiwa.novo(golpe, dono, pos, dir, b, c, agora);
