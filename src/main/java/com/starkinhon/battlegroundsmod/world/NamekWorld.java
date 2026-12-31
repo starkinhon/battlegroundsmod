@@ -8,25 +8,23 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import com.starkinhon.battlegroundsmod.ModBlocks;
 import com.starkinhon.battlegroundsmod.challenge.Universes;
 
-// Namek (Stark, 2026-11-10; redone 2026-11-11 as the Dragon Ball's "gran finale"): a planet of its own, a dimension of
-// the Dragon Ball universe with generated terrain (tools/biomes/namek.py: seas and islands, blue-green grass, the smooth
-// rock towers of NamekSpireFeature, the Namekian trees; DragonWind gives it the green haze and three suns). Freeza's
-// ship has landed here, a Capsule Corp ship too, a Namekian village, Guru's house. The way there is the pad by Capsule
-// Corp on the Earth (WorldSites: Bulma's ship went to Namek); the pad here takes you back to the one you came from.
+// Namek (Stark, 2026-11-10; the land, the places and the sky made again on 2026-12-31 from the preview he approved): a planet of its
+// own, a dimension of the Dragon Ball universe. The land is NamekTerrain's, the sky client/fx/ArenaSky's. Freeza's ship has landed
+// here, a Capsule Corp ship too, a Namekian village, Guru's house on its needle of rock (tools/mundo/exporta.py). The way there is the
+// pad by Capsule Corp on the Earth (WorldSites: Bulma's ship went to Namek); the pad here takes you back to the one you came from.
 public final class NamekWorld {
     public static final String MAP = "namek";
     public static final ResourceKey<Level> LEVEL = Universes.key(MAP);
-    public static final String PAD_PLACE = "chegada";
-    // The arrival: a pad on a round platform of rock at a fixed height near the middle of the planet.
-    private static final int PAD_Y = 80;
+    // The places of the land as it is now. A world from before keeps the ones it has built (MapPlaces.old): the same id without this.
+    static final String NOW = "@2";
+    static final String OLD_PAD = "chegada";
+    public static final String PAD_PLACE = OLD_PAD + NOW;
+    private static final int PAD_Y = NamekGenerator.groundOf(NamekTerrain.ARRIVAL), OLD_PAD_Y = 80;
 
     private NamekWorld() {
-    }
-
-    private static BlockPos pad() {
-        return new BlockPos(0, PAD_Y, 0);
     }
 
     // Where a pad to Namek lands you: beside Namek's pad, never on it.
@@ -34,17 +32,22 @@ public final class NamekWorld {
         return new BlockPos(0, PAD_Y, 3);
     }
 
+    // The same on a Namek from before 2026-12-31, whose pad stands on the old land.
+    static BlockPos besideOldPad() {
+        return new BlockPos(0, OLD_PAD_Y, 3);
+    }
+
     // The old drawn Dragon Ball map had its own pad to Namek; the way back now goes to the Earth pad you came from.
     public static void linkBack(BlockPos besideEarthPad) {
     }
 
     public static void register() {
-        BlockPos p = pad();
+        BlockPos p = new BlockPos(0, PAD_Y, 0);
         MapPlaces.add(MAP, new MapPlaces.Place(PAD_PLACE, p.getX(), p.getZ(), m -> {
             Build b = new Build(p.getX(), p.getY(), p.getZ(), 1);
             b.clearUp(7.5, 1, 12);
-            b.foundation(7, 50, s(Blocks.GRASS_BLOCK), s(com.starkinhon.battlegroundsmod.ModBlocks.NAMEK_ROCK.get()));
-            b.disc(0, 0, 0, 7, s(Blocks.GRASS_BLOCK));
+            b.foundation(7, 50, ModBlocks.NAMEK_ROCK.get().defaultBlockState(), ModBlocks.NAMEK_ROCK.get().defaultBlockState());
+            b.disc(0, 0, 0, 7, ModBlocks.NAMEK_GRASS.get().defaultBlockState());
             b.disc(0, 0, 0, 2.6, s(Blocks.SMOOTH_STONE));
             b.disc(0, 0, 0, 1.6, s(Blocks.LIGHT_BLUE_CONCRETE));
             b.set(0, 0, 0, Blocks.SEA_LANTERN);
@@ -55,40 +58,33 @@ public final class NamekWorld {
         }, null));
         MapPlaces.add(MAP, new MapPlaces.Pad("voltar_terra", PAD_PLACE, p, null, null, "message.soulsbattlegrounds.pad_terra",
                 MapPlaces.EARTH));
-        structure("nave_freeza", -80, -60, 36, 26, "dragonball/freeza_ship");
-        structure("nave_capsula", 65, 85, 14, 20, "dragonball/namek_capsule");
-        structure("vila", 85, -50, 30, 16, "dragonball/namek_village");
-        structure("guru", -105, 90, 16, 22, "dragonball/guru_house");
+        MapPlaces.add(MAP, new MapPlaces.Pad("voltar_terra_antiga", OLD_PAD, new BlockPos(0, OLD_PAD_Y, 0), null, null,
+                "message.soulsbattlegrounds.pad_terra", MapPlaces.EARTH));
+        structure("nave_freeza", NamekTerrain.SHIP, 0, 40, "dragonball/namek_ship");
+        structure("nave_capsula", NamekTerrain.CAPSULE, 0, 17, "dragonball/namek_goku_ship");
+        structure("vila", NamekTerrain.VILLAGE, 0, 44, "dragonball/namek_vila");
+        structure("guru", NamekTerrain.GURU, NamekTerrain.NEEDLE - 1, 14, "dragonball/namek_guru");
     }
 
-    // A building on the generated ground: its floor is the ground's middle height around it (or just over the sea), on
-    // a round foot of grass and rock so it never hangs over a slope or the water.
-    private static void structure(String id, int x, int z, double clear, int height, String file) {
-        MapPlaces.add(MAP, new MapPlaces.Place(id, x, z, map -> {
-            int y = groundAt(x, z, (int) clear);
-            Build b = new Build(x, y + 1, z, id.hashCode());
-            b.clearUp(clear, 0, height);
-            b.foundation(clear - 1, 30, s(Blocks.GRASS_BLOCK), s(com.starkinhon.battlegroundsmod.ModBlocks.NAMEK_ROCK.get()));
+    // A building where the land was made level for it. Where the land is an old one, from before (its chunks were already there but
+    // not the building), its own ground is poured under it and what stands in the way is cut.
+    private static void structure(String id, NamekTerrain.Flat flat, int above, double radius, String file) {
+        int ground = NamekGenerator.groundOf(flat) + above;
+        MapPlaces.add(MAP, new MapPlaces.Place(id + NOW, flat.x(), flat.z(), map -> {
+            Build b = new Build(flat.x(), ground + 1, flat.z(), id.hashCode());
+            if (oldLand(flat, ground)) {
+                b.clearUp(radius, 0, 40);
+                b.skirt(radius, 60, 0, ModBlocks.NAMEK_ROCK.get().defaultBlockState(), ModBlocks.NAMEK_ROCK.get().defaultBlockState());
+            }
             return b.template(file, 0, 0, 0);
         }, null));
     }
 
-    private static int groundAt(int x, int z, int radius) {
+    private static boolean oldLand(NamekTerrain.Flat flat, int ground) {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         var level = server == null ? null : server.getLevel(LEVEL);
-        if (level == null) {
-            return WorldMap.SEA;
-        }
-        int[] h = new int[9];
-        int n = 0;
-        int step = Math.max(1, radius / 2);
-        for (int dx = -step; dx <= step; dx += step) {
-            for (int dz = -step; dz <= step; dz += step) {
-                h[n++] = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x + dx, z + dz) - 1;
-            }
-        }
-        java.util.Arrays.sort(h);
-        return Math.max(h[4], level.getSeaLevel());
+        return level != null && level.getBlockState(new BlockPos(flat.x(), ground, flat.z())).getBlock() != ModBlocks.NAMEK_GRASS.get()
+                && level.getBlockState(new BlockPos(flat.x() + flat.radius() - 1, NamekGenerator.groundOf(flat), flat.z())).getBlock() != ModBlocks.NAMEK_GRASS.get();
     }
 
     private static BlockState s(net.minecraft.world.level.block.Block block) {

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "soulsbattlegrounds:block/cadeira_de_carvalho"
+  },
+  "facing=east": {
+   "model": "soulsbattlegrounds:block/cadeira_de_carvalho",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "soulsbattlegrounds:block/cadeira_de_carvalho",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "soulsbattlegrounds:block/cadeira_de_carvalho",
+   "y": 270
+  }
+ }
+}

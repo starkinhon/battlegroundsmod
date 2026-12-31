@@ -223,6 +223,27 @@ public final class ModBlocks {
                     return SHAPE;
                 }
             });
+    // The chairs of the houses (Stark 2026-12-31), the sign of the Kame House and the full leaves of the new Dragon Ball places:
+    // a leaf block with no holes, so a round crown costs a tenth of the see-through ones to draw.
+    public static final DeferredBlock<com.starkinhon.battlegroundsmod.world.ChairBlock> OAK_CHAIR = BLOCKS.register("cadeira_de_carvalho",
+            () -> new com.starkinhon.battlegroundsmod.world.ChairBlock(BlockBehaviour.Properties.ofFullCopy(
+                    net.minecraft.world.level.block.Blocks.OAK_PLANKS).strength(1.0f, 3.0f).noOcclusion()));
+    public static final DeferredBlock<com.starkinhon.battlegroundsmod.world.ChairBlock> CHERRY_CHAIR = BLOCKS.register("cadeira_de_cerejeira",
+            () -> new com.starkinhon.battlegroundsmod.world.ChairBlock(BlockBehaviour.Properties.ofFullCopy(
+                    net.minecraft.world.level.block.Blocks.CHERRY_PLANKS).strength(1.0f, 3.0f).noOcclusion()));
+    public static final DeferredBlock<com.starkinhon.battlegroundsmod.world.ChairBlock> METAL_CHAIR = BLOCKS.register("cadeira_de_metal",
+            () -> new com.starkinhon.battlegroundsmod.world.ChairBlock(BlockBehaviour.Properties.ofFullCopy(
+                    net.minecraft.world.level.block.Blocks.IRON_BLOCK).strength(1.0f, 3.0f).noOcclusion()));
+    public static final DeferredBlock<com.starkinhon.battlegroundsmod.world.KameSignBlock> KAME_SIGN = BLOCKS.register("letreiro_kame",
+            () -> new com.starkinhon.battlegroundsmod.world.KameSignBlock(BlockBehaviour.Properties.ofFullCopy(
+                    net.minecraft.world.level.block.Blocks.WHITE_CONCRETE).noLootTable()));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> FULL_LEAVES = fullLeaves("folhas_da_folha_cheia");
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> FULL_LEAVES_LIGHT = fullLeaves("folhas_da_folha_clara_cheia");
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> NAMEK_LEAVES = fullLeaves("namek_leaves");
+    // Namek's blue ground: its own block, so it never turns into the green of the biome next door.
+    public static final DeferredBlock<Block> NAMEK_GRASS = BLOCKS.registerSimpleBlock("namek_grass",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.6f).sound(SoundType.GRASS));
+
     // Old tube TV for the houses (Stark 2026-11-22: the black block TVs floated on a trapdoor top).
     public static final DeferredBlock<com.starkinhon.battlegroundsmod.world.TvBlock> TV = BLOCKS.register("televisao",
             () -> new com.starkinhon.battlegroundsmod.world.TvBlock(BlockBehaviour.Properties.ofFullCopy(
@@ -236,6 +257,13 @@ public final class ModBlocks {
         BLOCK_ITEMS.registerSimpleBlockItem(OAK_TABLE);
         BLOCK_ITEMS.registerSimpleBlockItem(CHERRY_TABLE);
         BLOCK_ITEMS.registerSimpleBlockItem(TV);
+        BLOCK_ITEMS.registerSimpleBlockItem(OAK_CHAIR);
+        BLOCK_ITEMS.registerSimpleBlockItem(CHERRY_CHAIR);
+        BLOCK_ITEMS.registerSimpleBlockItem(METAL_CHAIR);
+        BLOCK_ITEMS.registerSimpleBlockItem(FULL_LEAVES);
+        BLOCK_ITEMS.registerSimpleBlockItem(FULL_LEAVES_LIGHT);
+        BLOCK_ITEMS.registerSimpleBlockItem(NAMEK_LEAVES);
+        BLOCK_ITEMS.registerSimpleBlockItem(NAMEK_GRASS);
         BLOCK_ITEMS.registerSimpleBlockItem(FOUR_STAR_BALL);
         BLOCK_ITEMS.registerSimpleBlockItem(VERMILION_WOOD);
         BLOCK_ITEMS.registerSimpleBlockItem(BLACK_LACQUER);
@@ -316,6 +344,18 @@ public final class ModBlocks {
     }
 
     private ModBlocks() {
+    }
+
+    private static DeferredBlock<net.minecraft.world.level.block.LeavesBlock> fullLeaves(String name) {
+        return BLOCKS.register(name, () -> new net.minecraft.world.level.block.LeavesBlock(
+                BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.OAK_LEAVES)) {
+            // always the solid model: hides the faces between two of them whatever the graphics are set to
+            @Override
+            protected boolean skipRendering(net.minecraft.world.level.block.state.BlockState state,
+                    net.minecraft.world.level.block.state.BlockState beside, net.minecraft.core.Direction side) {
+                return beside.is(this) || super.skipRendering(state, beside, side);
+            }
+        });
     }
 
     private static DeferredBlock<net.minecraft.world.level.block.LeavesBlock> leaves(String name) {
