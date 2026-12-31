@@ -88,7 +88,9 @@ public final class X1 {
             // teams: a = 2 or 3 opens the picking; CALL a friend (a) to a spot (b); KICK gives a spot (b) back to the bot; WATCH the next mate
             TEAM = 16, CALL = 17, KICK = 18, WATCH = 19;
     // The steps (ModPayloads.X1Sync "fase").
-    public static final int SOULS = 1, ARENA = 2, LOAD = 3, ROUND = 4, FIGHT = 5, KO = 6, CHANGE = 7, END = 8, LEAVING = 9;
+    public static final int SOULS = 1, ARENA = 2, LOAD = 3, ROUND = 4, FIGHT = 5, KO = 6, CHANGE = 7, END = 8, LEAVING = 9,
+            // only in the Gauntlet: its opening (before the round) and its ending (the villain won)
+            SCENE = 10;
 
     public static final int SECONDS = 300, WINS = 2;
     private static final int INVITE_TICKS = 20 * 30;
@@ -97,7 +99,7 @@ public final class X1 {
     private static final int AHEAD_AFTER = 8;
     private static final int AHEAD_EVERY = 40;
     // The VS screen, the roulette of a random arena before it, and the longest the fight waits for a slow client to load.
-    private static final int VS = 55, ROULETTE = 38, SLOW = 20 * 30;
+    private static final int VS = 55, VS_GAUNTLET = 62, ROULETTE = 38, SLOW = 20 * 30;
     private static final int INTRO = 30, ABRE = 17, KO_TICKS = 54, WIPE = 7;
     // Between rounds: the moves see the interrupt and close themselves, whatever they left going is cut DROP ticks later, and only
     // SWEEP ticks later (their last tick over) the arena is emptied and put back. The longest it goes on being put back.
@@ -182,12 +184,21 @@ public final class X1 {
         int need = WINS;
         // the souls a Makima of this fight comes with (in a tournament: whoever she beat on the way)
         List<String> pets = List.of();
+        // the Gauntlet's (one villain, on the last spot, against size heroes): its own clock, falls and moves; null in any other fight
+        final GauntletLuta luta;
+        // the ending of the Gauntlet is what plays in SCENE, not its opening
+        boolean ending;
 
         Match(MinecraftServer server, boolean bot, int size) {
+            this(server, bot, size, null);
+        }
+
+        Match(MinecraftServer server, boolean bot, int size, GauntletLuta luta) {
             this.server = server;
             this.bot = bot;
             this.size = size;
-            spots = size * 2;
+            this.luta = luta;
+            spots = luta == null ? size * 2 : size + 1;
             ids = new UUID[spots];
             names = new String[spots];
             java.util.Arrays.fill(names, "");
@@ -197,7 +208,7 @@ public final class X1 {
             }
             pick = new String[spots];
             for (int k = 0; k < spots; k++) {
-                pick[k] = START[side(k)][k % size];
+                pick[k] = START[side(k)][k % size % 3];
             }
             ok = new boolean[spots];
             ready = new boolean[spots];
@@ -224,6 +235,11 @@ public final class X1 {
 
         int side(int spot) {
             return spot / size;
+        }
+
+        // the spot after the last one of that side
+        int end(int side) {
+            return Math.min(spots, (side + 1) * size);
         }
 
         // -1: not one of them
@@ -272,7 +288,7 @@ public final class X1 {
         // Still up in this round.
         int up(int side) {
             int n = 0;
-            for (int k = side * size; k < (side + 1) * size; k++) {
+            for (int k = side * size; k < end(side); k++) {
                 n += down[k] ? 0 : 1;
             }
             return n;
@@ -289,6 +305,7 @@ public final class X1 {
                 if (p != null) {
                     borrow(p);
                     lend(p, pick[k], pets);
+                    dress(this, k);
                     release(this, k);
                     ChallengeArenas.x1Place(this, k, p);
                     hold(this, k);
@@ -529,7 +546,7 @@ public final class X1 {
                 }
             }
             case REMATCH -> {
-                if (m != null && m.phase == END) {
+                if (m != null && m.phase == END && m.luta == null) {
                     m.vote[side] = true;
                     if (m.all(m.vote)) {
                         newFight(m);
@@ -546,7 +563,7 @@ public final class X1 {
             }
             case NEW_SOULS, NEW_ARENA -> {
                 // (against the bot the client goes back to its own menu, and sends BOT again)
-                if (m != null && m.phase == END && !m.bot && (m.size == 1 || side == 0)) {
+                if (m != null && m.phase == END && !m.bot && m.luta == null && (m.size == 1 || side == 0)) {
                     m.phase(act == NEW_SOULS ? SOULS : ARENA);
                     if (act == NEW_SOULS) {
                         java.util.Arrays.fill(m.ok, false);
@@ -864,6 +881,83 @@ public final class X1 {
         return true;
     }
 
+    // One fight of the Gauntlet: ids and souls by spot, the villain on the last one, null = a bot. The people of the last one are
+    // still in its arena, with their souls lent, and go straight to this one. False: it could not start, and nobody is in it.
+    static boolean gauntlet(MinecraftServer server, UUID[] ids, String[] names, String[] souls, boolean breaks, GauntletLuta luta,
+                            java.util.function.IntConsumer onEnd) {
+        Match m = new Match(server, false, ids.length - 1, luta);
+        for (int k = 0; k < m.spots; k++) {
+            m.ids[k] = ids[k];
+            m.names[k] = names[k];
+            m.bots[k] = ids[k] == null;
+            m.pick[k] = souls[k];
+            m.ok[k] = true;
+        }
+        List<ServerPlayer> players = m.players();
+        for (ServerPlayer p : players) {
+            Match old = MATCHES.get(p.getUUID());
+            if (old != null ? old.luta == null || old.phase != END : refuses(p) != null) {
+                return false;
+            }
+        }
+        for (ServerPlayer p : players) {
+            cancelInvites(p);
+            Match old = MATCHES.get(p.getUUID());
+            if (old != null) {
+                clearBots(old);
+                for (int k = 0; k < old.spots; k++) {
+                    release(old, k);
+                }
+            }
+        }
+        for (ServerPlayer p : players) {
+            MATCHES.put(p.getUUID(), m);
+        }
+        m.breaks = breaks;
+        m.need = 1;
+        m.onEnd = onEnd;
+        luta.m = m;
+        if (start(m, luta.arena())) {
+            return true;
+        }
+        if (players.stream().anyMatch(X1::lent)) {
+            stop(m, "");
+        } else {
+            for (ServerPlayer p : players) {
+                MATCHES.remove(p.getUUID());
+                send(p);
+            }
+        }
+        return false;
+    }
+
+    // The fight of the Gauntlet this one is in, or null.
+    static GauntletLuta gauntlet(Entity e) {
+        Match m = of(e);
+        return m == null ? null : m.luta;
+    }
+
+    // Everyone in the scene of the Gauntlet asked to skip it.
+    static void skip(ServerPlayer p) {
+        Match m = MATCHES.get(p.getUUID());
+        if (m != null && m.phase == SCENE) {
+            m.vote[m.spotOf(p)] = true;
+            if (m.all(m.vote)) {
+                m.t = Integer.MAX_VALUE / 2;
+            } else {
+                send(m);
+            }
+        }
+    }
+
+    // The villain of a Gauntlet is bigger, with a life for the whole team (and anybody else has none of that left on).
+    private static void dress(Match m, int k) {
+        LivingEntity f = m.fighter(k);
+        if (f != null) {
+            GauntletLuta.dress(f, m.luta != null && k == m.luta.villain() ? m.luta : null);
+        }
+    }
+
     // ---- the fight
 
     private static void newFight(Match m) {
@@ -880,7 +974,7 @@ public final class X1 {
     // arena "" = any that is free.
     private static boolean start(Match m, String arena) {
         List<String> all = arenas(m.size);
-        if (!arena.isEmpty() && !all.contains(arena)) {
+        if (!arena.isEmpty() && !all.contains(arena) && m.luta == null) {
             return false;
         }
         m.random = arena.isEmpty();
@@ -926,7 +1020,7 @@ public final class X1 {
 
     private static String who(Match m, int side) {
         List<String> list = new ArrayList<>();
-        for (int k = side * m.size; k < (side + 1) * m.size; k++) {
+        for (int k = side * m.size; k < m.end(side); k++) {
             list.add((m.bots[k] ? "bot" : m.names[k]) + " (" + m.pick[k] + ")");
         }
         return String.join(" + ", list);
@@ -1163,12 +1257,13 @@ public final class X1 {
                     waits[slot] = Math.max(waits[slot], BOT_ULT);
                 }
             }
+            dress(m, k);
         }
         return m.bodies[k] != null;
     }
 
     // Who a team's bot goes for: the nearest of the others, though not all of them on the same one.
-    private static LivingEntity prey(Match m, int k) {
+    static LivingEntity prey(Match m, int k) {
         LivingEntity me = m.fighter(k), best = null;
         double least = Double.MAX_VALUE;
         for (int o = 0; o < m.spots; o++) {
@@ -1200,6 +1295,9 @@ public final class X1 {
         m.downAt[k] = m.t;
         m.combo[k] = 0;
         limp(m, k, null);
+        if (m.luta != null) {
+            m.luta.fell(k);
+        }
         if (f instanceof Mob mob) {
             mob.setTarget(null);
         }
@@ -1222,6 +1320,9 @@ public final class X1 {
             }
             int lying = m.t - m.downAt[k];
             ServerPlayer p = m.player(k);
+            if (lying == LYING && m.luta != null && m.fighter(k) != null) {
+                m.luta.lies(k, m.fighter(k).position());
+            }
             if (lying == LYING) {
                 if (p != null) {
                     settle(p);
@@ -1249,7 +1350,7 @@ public final class X1 {
             return;
         }
         List<LivingEntity> up = new ArrayList<>();
-        for (int o = m.side(k) * m.size; o < (m.side(k) + 1) * m.size; o++) {
+        for (int o = m.side(k) * m.size; o < m.end(m.side(k)); o++) {
             if (!m.down[o] && m.fighter(o) != null && !m.fighter(o).isRemoved()) {
                 up.add(m.fighter(o));
             }
@@ -1258,6 +1359,33 @@ public final class X1 {
         if (at != null && p.getCamera() != at) {
             p.setCamera(at);
         }
+    }
+
+    // Back in the fight where they fell, with part of a life (the Gauntlet's heroes).
+    static void comeBack(Match m, int k, Vec3 at, float life) {
+        ServerPlayer p = m.player(k);
+        if (p != null) {
+            rise(p);
+            lend(p, m.pick[k], m.pets);
+            dress(m, k);
+            p.teleportTo((ServerLevel) p.level(), at.x, at.y, at.z, p.getYRot(), 0);
+            CombatMode.enter(p);
+        } else if (m.bots[k] && spawnBot(m, k)) {
+            m.bodies[k].moveTo(at.x, at.y, at.z, m.bodies[k].getYRot(), 0);
+        } else {
+            return;
+        }
+        m.down[k] = false;
+        LivingEntity f = m.fighter(k);
+        f.setHealth(Math.max(1, f.getMaxHealth() * life));
+        m.had[k] = f.getHealth();
+        m.botLife[k] = life;
+        Intangible.hold(f, 30);
+        if (f instanceof Mob mob) {
+            mob.setTarget(prey(m, k));
+        }
+        send(m);
+        bars(m, true);
     }
 
     // Everyone who watched is a fighter again.
@@ -1293,7 +1421,7 @@ public final class X1 {
         com.starkinhon.battlegroundsmod.combat.Combat.push(f, away, 0.9, 0.55);
     }
 
-    private static float life(Match m, int k) {
+    static float life(Match m, int k) {
         LivingEntity f = m.fighter(k);
         if (f == null || !f.isAlive() || m.down[k]) {
             return 0;
@@ -1303,7 +1431,7 @@ public final class X1 {
 
     private static float lives(Match m, int side) {
         float sum = 0;
-        for (int k = side * m.size; k < (side + 1) * m.size; k++) {
+        for (int k = side * m.size; k < m.end(side); k++) {
             sum += life(m, k);
         }
         return sum;
@@ -1323,6 +1451,7 @@ public final class X1 {
             ServerPlayer p = m.player(k);
             if (p != null) {
                 lend(p, m.pick[k], m.pets);
+                dress(m, k);
                 ChallengeArenas.x1Place(m, k, p);
                 hold(m, k);
             } else if (m.bots[k]) {
@@ -1333,6 +1462,9 @@ public final class X1 {
                 }
                 hold(m, k);
             }
+        }
+        if (m.luta != null) {
+            m.luta.begin();
         }
         m.phase(ROUND);
         send(m);
@@ -1360,11 +1492,14 @@ public final class X1 {
     }
 
     // One of them is out: the round goes on while there is a mate up.
-    private static void beaten(Match m, int k, Entity by) {
+    static void beaten(Match m, int k, Entity by) {
         if (m.phase != FIGHT || m.down[k]) {
             return;
         }
         int o = by == null ? -1 : m.spotOf(by);
+        if (o < 0 && m.luta != null && k != m.luta.villain()) {
+            o = m.luta.villain();
+        }
         if (o >= 0 && m.side(o) != m.side(k)) {
             m.kos[o]++;
         }
@@ -1376,13 +1511,16 @@ public final class X1 {
     }
 
     // The round is over: loser is the side that is down (-1 = the clock ran out with both the same), last the one who fell now.
-    private static void over(Match m, int loser, String how, int last) {
+    static void over(Match m, int loser, String how, int last) {
         if (m.phase != FIGHT) {
             return;
         }
         m.winner = loser < 0 ? -1 : 1 - loser;
         m.how = how.equals("ko") && (m.size > 1 ? m.up(m.winner) == m.size : life(m, m.winner) > 0.999f) ? "perfeito" : how;
-        m.fought += SECONDS * 20 - m.clock;
+        m.fought += m.luta == null ? SECONDS * 20 - m.clock : m.luta.age;
+        if (m.luta != null) {
+            m.luta.end();
+        }
         if (loser >= 0) {
             m.wins[m.winner]++;
         }
@@ -1405,6 +1543,13 @@ public final class X1 {
         m.phase(KO);
         send(m);
         bars(m, true);
+    }
+
+    private static void scene(Match m, boolean ending) {
+        m.ending = ending;
+        java.util.Arrays.fill(m.vote, false);
+        m.phase(SCENE);
+        send(m);
     }
 
     private static void finish(Match m) {
@@ -1454,7 +1599,7 @@ public final class X1 {
                 tell(m, o, "saiu", player.getDisplayName());
             }
         }
-        if (m.size > 1 && k > 0) {
+        if (goesOn(m, k)) {
             leave(m, k, player);
             send(m);
         } else {
@@ -1468,6 +1613,19 @@ public final class X1 {
         if (m != null && m.phase != LEAVING) {
             stop(m, "");
         }
+    }
+
+    // The fight goes on without the one on that spot: a team's friend, or anyone of a Gauntlet with somebody else still in it.
+    private static boolean goesOn(Match m, int k) {
+        if (m.luta == null) {
+            return m.size > 1 && k > 0;
+        }
+        for (int o = 0; o < m.spots; o++) {
+            if (o != k && !m.bots[o] && m.ids[o] != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // A friend goes home alone, and a bot with the same soul takes the spot.
@@ -1486,6 +1644,7 @@ public final class X1 {
         m.ok[k] = m.phase != SOULS;
         if (borrowed) {
             ChallengeArenas.dungeonStop(p);
+            GauntletLuta.dress(p, null);
             giveBack(p);
         }
         send(p);
@@ -1556,6 +1715,7 @@ public final class X1 {
             release(m, k);
             ChallengeArenas.dungeonStop(p);
             MATCHES.remove(p.getUUID());
+            GauntletLuta.dress(p, null);
             giveBack(p);
             send(p);
         }
@@ -1613,7 +1773,7 @@ public final class X1 {
         }
     }
 
-    private static boolean groundBelow(ServerLevel level, BlockPos at) {
+    static boolean groundBelow(ServerLevel level, BlockPos at) {
         for (int y = Math.min(at.getY(), level.getMaxBuildHeight() - 1); y >= level.getMinBuildHeight(); y--) {
             if (level.getBlockState(at.atY(y)).blocksMotion()) {
                 return true;
@@ -1649,7 +1809,7 @@ public final class X1 {
                 }
             }
             m.ids[k] = null;
-            if (m.size == 1 || k == 0) {
+            if (!goesOn(m, k)) {
                 stop(m, "");
                 return;
             }
@@ -1720,7 +1880,7 @@ public final class X1 {
             // taken out of the arena by something else (a command), or the arena itself is gone
             boolean out = p != null && m.phase >= LOAD && (arena == null || m.built && p.level() != arena);
             if (gone || out) {
-                if (m.size > 1 && k > 0 && p != null) {
+                if (p != null && goesOn(m, k)) {
                     leave(m, k, p);
                     send(m);
                     continue;
@@ -1755,20 +1915,33 @@ public final class X1 {
             }
             case LOAD -> {
                 boolean seen = m.all(m.ready);
-                if (m.built && m.t >= VS + (m.size > 1 ? 4 : 0) + (m.random ? ROULETTE : 0) && m.t >= m.builtAt + 10 && (seen || m.t > SLOW) && !ChallengeArenas.x1Mending(m)
+                if (m.built && m.t >= (m.luta != null ? VS_GAUNTLET : VS + (m.size > 1 ? 4 : 0) + (m.random ? ROULETTE : 0)) && m.t >= m.builtAt + 10 && (seen || m.t > SLOW) && !ChallengeArenas.x1Mending(m)
                         && (ChallengeArenas.x1Alive(m) || m.t > SLOW)) {
-                    nextRound(m);
+                    if (m.luta != null && m.luta.scene(false) > 0) {
+                        scene(m, false);
+                    } else {
+                        nextRound(m);
+                    }
+                }
+            }
+            case SCENE -> {
+                if (m.t >= m.luta.scene(m.ending)) {
+                    if (m.ending) {
+                        finish(m);
+                    } else {
+                        nextRound(m);
+                    }
                 }
             }
             case ROUND -> {
-                if (m.t >= INTRO + (m.round == 1 ? ABRE : 0)) {
+                if (m.t >= (m.luta != null ? GauntletLuta.BAND : INTRO + (m.round == 1 ? ABRE : 0))) {
                     go(m);
                 }
             }
             case FIGHT -> fight(m);
             case KO -> {
                 if (m.t == 12 && m.winner >= 0) {
-                    for (int k = m.winner * m.size; k < (m.winner + 1) * m.size; k++) {
+                    for (int k = m.winner * m.size; k < m.end(m.winner); k++) {
                         if (m.bots[k] && m.bodies[k] != null) {
                             hold(m, k);     // the bot stands over the loser
                         }
@@ -1778,7 +1951,9 @@ public final class X1 {
                     closeDomains(m);        // (its own closing scene, over before the ink)
                 }
                 if (m.t >= KO_TICKS) {
-                    if (m.winner >= 0 && m.wins[m.winner] >= m.need) {
+                    if (m.luta != null && m.winner == 1 && m.luta.scene(true) > 0) {
+                        scene(m, true);
+                    } else if (m.winner >= 0 && m.wins[m.winner] >= m.need) {
                         finish(m);
                     } else {
                         m.phase(CHANGE);
@@ -1864,7 +2039,7 @@ public final class X1 {
             m.had[k] = f.getHealth();
             if (m.bots[k]) {
                 m.botLife[k] = life(m, k);
-                if (m.t % 10 == 0 && f instanceof Mob mob && (mob.getTarget() == null || m.size > 1 && mob instanceof SoulBoss boss && !hunts(boss, mob.getTarget()))) {
+                if (m.t % 10 == 0 && f instanceof Mob mob && (m.luta == null || !m.luta.sent(k)) && (mob.getTarget() == null || m.size > 1 && mob instanceof SoulBoss boss && !hunts(boss, mob.getTarget()))) {
                     mob.setTarget(prey(m, k));
                 }
             }
@@ -1873,6 +2048,13 @@ public final class X1 {
             }
         }
         fallen(m);
+        if (m.luta != null) {
+            m.luta.tick();
+            if (m.phase == FIGHT && m.t % 2 == 0) {
+                bars(m, m.t % 20 == 0);
+            }
+            return;
+        }
         // nobody loses by the clock what an Izanami is about to take back
         if (--m.clock <= 0) {
             m.clock = 0;
@@ -1910,6 +2092,8 @@ public final class X1 {
             event.setCanceled(true);
         } else if (m != null && m.phase == FIGHT && m.down[Math.max(0, m.spotOf(event.getEntity()))]) {
             event.setCanceled(true);        // already out of this round
+        } else if (m != null && m.luta != null && m.phase == FIGHT) {
+            m.luta.hurt(event, m.spotOf(event.getEntity()));
         } else if (m != null && m.phase < LOAD && event.getEntity() instanceof ServerPlayer p && lent(p)) {
             event.setCanceled(true);        // picking again, still in the arena of the last fight
         }
@@ -1987,6 +2171,12 @@ public final class X1 {
             tag.putBoolean("bot", m.bot);
             tag.putInt("tam", m.size);
             tag.putBoolean("outro", m.onEnd != null);
+            if (m.luta != null) {
+                tag.putBoolean("gauntlet", true);
+                tag.putInt("vagas", m.spots);
+                tag.putBoolean("final", m.ending);
+                tag.putInt("cena", m.phase == SCENE ? Math.max(0, m.luta.scene(m.ending) - m.t) : 0);
+            }
             tag.putInt("meta", m.need);
             for (int k = 0; k < m.spots; k++) {
                 tag.putString("nome" + k, m.names[k]);

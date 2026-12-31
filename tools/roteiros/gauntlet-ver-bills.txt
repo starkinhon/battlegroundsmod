@@ -1,0 +1,12 @@
+# Gauntlet: lutas só de bots, assistidas, pra medir o equilíbrio ([gauntlet] resultado no log).
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=gauntlet-ver-bills
+espera 60
+gamemode survival @s
+tick rate 60
+soul gauntlet ver bills 4 3
+espera 1200
+devc print gauntlet/ver-bills-1
+espera 1200
+devc print gauntlet/ver-bills-2
+espera 7000
+sair

@@ -75,8 +75,12 @@ public final class X1Client {
     static boolean quebra = true;
     // fighters in each team (1, 2 or 3) and, by spot, who they are: 0..tam-1 the blue team's, the rest the red one's
     static int tam = 1;
-    static final int VAGAS = 6;
-    static String[] nome = {"", "", "", "", "", ""}, alma = {"gojo", "sukuna", "gojo", "gojo", "gojo", "gojo"}, chamado = {"", "", "", "", "", ""};
+    // a fight of the Gauntlet: tam heroes and, on the last spot, the villain. Its screens and its bars are GauntletScreen's and
+    // GauntletHud's, not the X1's. gente: spots in use.
+    static boolean gauntlet, cenaFinal;
+    static int gente = 2;
+    static final int VAGAS = 7;
+    static String[] nome = {"", "", "", "", "", "", ""}, alma = {"gojo", "sukuna", "gojo", "gojo", "gojo", "gojo", "gojo"}, chamado = {"", "", "", "", "", "", ""};
     static boolean[] ok = new boolean[VAGAS], voto = new boolean[VAGAS], robo = new boolean[VAGAS], caiu = new boolean[VAGAS];
     static int[] ko = new int[VAGAS], dano = new int[VAGAS], id = new int[VAGAS];
     // rounds to win the fight; what comes after it is somebody else's (the tournament): no rematch screen
@@ -93,7 +97,7 @@ public final class X1Client {
     // when this step began (Util.getMillis)
     static long faseAt;
 
-    static final float[] VIDA = {1, 1, 1, 1, 1, 1}, FANTASMA = {1, 1, 1, 1, 1, 1};
+    static final float[] VIDA = {1, 1, 1, 1, 1, 1, 1}, FANTASMA = {1, 1, 1, 1, 1, 1, 1};
     static final int[] COMBO = new int[VAGAS];
     static final long[] COMBO_AT = new long[VAGAS];
     static int relogio = X1.SECONDS * 20;
@@ -121,13 +125,14 @@ public final class X1Client {
         // while the X1's own screen covers everything, the trip to the arena and back shows no "Carregando terreno"
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (ScreenEvent.Opening e) -> {
             if ((e.getNewScreen() instanceof ReceivingLevelScreen || e.getNewScreen() instanceof ProgressScreen)
-                    && e.getCurrentScreen() instanceof X1Screen x && x.cobre()) {
+                    && (e.getCurrentScreen() instanceof X1Screen x && x.cobre() || e.getCurrentScreen() instanceof GauntletScreen g && g.cobre())) {
                 e.setCanceled(true);
             }
         });
         X1Menu.register();
         X1Time.register();
         TorneioClient.register();
+        GauntletClient.register();
     }
 
     static void manda(int act, String a, String b, String c) {
@@ -231,6 +236,7 @@ public final class X1Client {
         X1.clientFoe = "";
         X1.clientMates = X1.clientFoes = java.util.Set.of();
         tam = 1;
+        gauntlet = false;
         if (camera != null) {
             Minecraft.getInstance().options.setCameraType(camera);
             camera = null;
@@ -251,11 +257,15 @@ public final class X1Client {
             vencedor = -1;
             emprestado = pronta = false;
             placar = new int[2];
+            gauntlet = false;
         } else {
             eu = tag.getInt("eu");
             bot = tag.getBoolean("bot");
-            tam = Math.clamp(tag.getInt("tam"), 1, VAGAS / 2);
-            for (int i = 0; i < tam * 2; i++) {
+            gauntlet = tag.getBoolean("gauntlet");
+            cenaFinal = tag.getBoolean("final");
+            tam = Math.clamp(tag.getInt("tam"), 1, gauntlet ? VAGAS - 1 : 3);
+            gente = gauntlet ? Math.min(VAGAS, tag.getInt("vagas")) : tam * 2;
+            for (int i = 0; i < gente; i++) {
                 nome[i] = tag.getString("nome" + i);
                 alma[i] = tag.getString("alma" + i);
                 ok[i] = tag.getBoolean("ok" + i);
@@ -305,7 +315,7 @@ public final class X1Client {
         X1.clientFoe = fase >= X1.LOAD && !bot && tam == 1 ? nome[1 - eu] : "";
         java.util.Set<Integer> meus = new java.util.HashSet<>(), deles = new java.util.HashSet<>();
         if (fase >= X1.LOAD && tam > 1) {
-            for (int i = 0; i < tam * 2; i++) {
+            for (int i = 0; i < gente; i++) {
                 if (i != eu && id[i] != 0) {
                     (i / tam == eu / tam ? meus : deles).add(id[i]);
                 }
@@ -314,6 +324,10 @@ public final class X1Client {
         X1.clientMates = meus;
         X1.clientFoes = deles;
         Minecraft mc = Minecraft.getInstance();
+        if (gauntlet) {
+            GauntletClient.x1(antes);
+            return;
+        }
         X1Screen tela = mc.screen instanceof X1Screen x ? x : null;
         if (tela == null && (fase == X1.SOULS || fase == X1.ARENA || fase == X1.LOAD || fase == X1.END || fase == X1.LEAVING && emprestado)) {
             tela = new X1Screen(null);
@@ -346,13 +360,15 @@ public final class X1Client {
         }
     }
 
-    // The same call, for a tournament ("" = it is over): conviteTam 0.
-    static void conviteTorneio(String de, int ticks) {
+    // The same call, for a tournament or a Gauntlet ("" = it is over): conviteTam TORNEIO and GAUNTLET.
+    static final int TORNEIO = 0, GAUNTLET = -1;
+
+    static void conviteTorneio(String de, int ticks, int qual) {
         if (!de.isEmpty()) {
             conviteAt = Util.getMillis();
-            conviteTam = 0;
+            conviteTam = qual;
             conviteAte = conviteAt + ticks * 50L;
-        } else if (conviteTam != 0) {
+        } else if (conviteTam != qual) {
             return;
         }
         convite = de;
@@ -409,6 +425,7 @@ public final class X1Client {
             arcade = true;
             if (q.length == 0) {
                 TorneioClient.mundo();
+                GauntletClient.mundo();
                 return;
             }
             X1Screen s = new X1Screen(null);
@@ -434,7 +451,7 @@ public final class X1Client {
             }
         }
         // something else closed it
-        if ((fase == X1.LOAD || fase == X1.END) && (mc.screen == null || mc.screen instanceof ReceivingLevelScreen)) {
+        if (!gauntlet && (fase == X1.LOAD || fase == X1.END) && (mc.screen == null || mc.screen instanceof ReceivingLevelScreen)) {
             X1Screen s = ultima == null ? new X1Screen(null) : ultima;
             boolean nova = s != ultima;
             mc.setScreen(s);
@@ -462,6 +479,7 @@ public final class X1Client {
         Runnable volta = () -> {
             pendente = null;
             TorneioClient.naoAbriu();
+            GauntletClient.naoAbriu();
             mc.setScreen(new TitleScreen());
         };
         if (mc.getLevelSource().levelExists(MUNDO)) {

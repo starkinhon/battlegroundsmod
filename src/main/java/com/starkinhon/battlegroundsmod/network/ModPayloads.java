@@ -620,6 +620,40 @@ public final class ModPayloads {
         }
     }
 
+    // Client -> server: a step in the Gauntlet (challenge/Gauntlet.act): which one, a name or a soul, a number.
+    public record GauntletAct(int act, String a, int n) implements CustomPacketPayload {
+        public static final Type<GauntletAct> TYPE = payloadType("gauntlet_act");
+        public static final StreamCodec<ByteBuf, GauntletAct> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, GauntletAct::act, ByteBufCodecs.STRING_UTF8, GauntletAct::a, ByteBufCodecs.VAR_INT, GauntletAct::n, GauntletAct::new);
+
+        @Override
+        public Type<GauntletAct> type() {
+            return TYPE;
+        }
+    }
+
+    // Server -> client: the Gauntlet around the fight (challenge/Gauntlet.manda): the lobby, the roulette, the souls, the result.
+    public record GauntletSync(net.minecraft.nbt.CompoundTag data) implements CustomPacketPayload {
+        public static final Type<GauntletSync> TYPE = payloadType("gauntlet_sync");
+        public static final StreamCodec<ByteBuf, GauntletSync> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.TRUSTED_COMPOUND_TAG, GauntletSync::data, GauntletSync::new);
+
+        @Override
+        public Type<GauntletSync> type() {
+            return TYPE;
+        }
+    }
+
+    // Server -> client: what is going on in the Gauntlet's fight (challenge/GauntletLuta.send): its clock and the villain's moves.
+    public record GauntletFight(net.minecraft.nbt.CompoundTag data) implements CustomPacketPayload {
+        public static final Type<GauntletFight> TYPE = payloadType("gauntlet_fight");
+        public static final StreamCodec<ByteBuf, GauntletFight> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.TRUSTED_COMPOUND_TAG, GauntletFight::data, GauntletFight::new);
+
+        @Override
+        public Type<GauntletFight> type() {
+            return TYPE;
+        }
+    }
+
     // Server -> client: how the player's Modo X1 stands now (challenge/X1.send): the step, who fights, what each picked, the rounds.
     // Empty = in none.
     public record X1Sync(net.minecraft.nbt.CompoundTag data) implements CustomPacketPayload {
@@ -3072,7 +3106,7 @@ public final class ModPayloads {
         }));
         registrar.playToServer(X1Act.TYPE, X1Act.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player && !(payload.act() == com.starkinhon.battlegroundsmod.challenge.X1.QUIT
-                    && com.starkinhon.battlegroundsmod.challenge.Torneio.desiste(player))) {
+                    && (com.starkinhon.battlegroundsmod.challenge.Torneio.desiste(player) || com.starkinhon.battlegroundsmod.challenge.Gauntlet.desiste(player)))) {
                 com.starkinhon.battlegroundsmod.challenge.X1.act(player, payload.act(), payload.a(), payload.b(), payload.c());
             }
         }));
@@ -3083,6 +3117,15 @@ public final class ModPayloads {
         }));
         registrar.playToClient(TorneioSync.TYPE, TorneioSync.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> com.starkinhon.battlegroundsmod.client.x1.TorneioClient.sync(payload.data())));
+        registrar.playToServer(GauntletAct.TYPE, GauntletAct.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.starkinhon.battlegroundsmod.challenge.Gauntlet.act(player, payload.act(), payload.a(), payload.n());
+            }
+        }));
+        registrar.playToClient(GauntletSync.TYPE, GauntletSync.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> com.starkinhon.battlegroundsmod.client.x1.GauntletClient.sync(payload.data())));
+        registrar.playToClient(GauntletFight.TYPE, GauntletFight.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> com.starkinhon.battlegroundsmod.client.x1.GauntletClient.fight(payload.data())));
         registrar.playToClient(X1Sync.TYPE, X1Sync.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> com.starkinhon.battlegroundsmod.client.x1.X1Client.sync(payload.data())));
         registrar.playToClient(X1Bars.TYPE, X1Bars.STREAM_CODEC, (payload, context) -> context.enqueueWork(

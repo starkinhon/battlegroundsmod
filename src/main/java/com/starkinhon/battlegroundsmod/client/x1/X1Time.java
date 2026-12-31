@@ -72,7 +72,7 @@ final class X1Time {
     }
 
     private static int vagas() {
-        return X1Client.tam * 2;
+        return X1Client.gauntlet ? X1Client.gente : X1Client.tam * 2;
     }
 
     private static boolean dono() {
@@ -511,13 +511,17 @@ final class X1Time {
 
     // The tournament comes in here once it exists: who opens it.
     static Runnable torneio;
-    private final float[] larguras = {1, 1, 1, 1};
+    static Runnable gauntlet;
+    private final float[] larguras = {1, 1, 1, 1, 1};
 
     private static List<Fatia> fatias() {
         List<Fatia> l = new ArrayList<>(List.of(new Fatia("m1", "1V1", "saitama", new String[] {"saitama"}), new Fatia("m2", "2V2", "gojo", new String[] {"gojo", "itadori"}),
                 new Fatia("m3", "3V3", "sukuna", new String[] {"sukuna", "bills", "pain"})));
         if (torneio != null) {
             l.add(new Fatia("m4", "", "gilgamesh", new String[] {"gilgamesh"}));
+        }
+        if (gauntlet != null) {
+            l.add(new Fatia("m5", "", "madara", new String[] {"madara", "naruto", "goku", "itadori", "sasuke", "vegeta"}));
         }
         return l;
     }
@@ -570,6 +574,10 @@ final class X1Time {
             }
             float up = -a.fora;
             a.entre(j == 0 ? -100 : X[j], j == 0 ? -100 : X[j] - 86, j == m - 1 ? GW + 100 : X[j + 1], j == m - 1 ? GW + 100 : X[j + 1] - 86, () -> {
+                if (q.id.equals("m5")) {
+                    contra(q.gente, meio(b0, b1, 232), dy + up, hv);
+                    return;
+                }
                 if (q.letras.isEmpty()) {
                     chave(meio(b0, b1, 232), dy + up, r, hv);
                     return;
@@ -620,6 +628,14 @@ final class X1Time {
 
     private float meio(java.util.function.IntToDoubleFunction b0, java.util.function.IntToDoubleFunction b1, int y) {
         return (float) (Math.max(0, b0.applyAsDouble(y)) + Math.min(GW, b1.applyAsDouble(y))) / 2;
+    }
+
+    // The Gauntlet's slice: the villain, enormous, and the small ones who came for him.
+    private void contra(String[] l, float cx, float dy, boolean hv) {
+        a.parado(X1Arte.indice(l[0]), 1, cx + 6, 262 + dy, hv ? 7.2f : 6.8f, -14, new Modo().semFx());
+        for (int k = 1; k < l.length; k++) {
+            a.parado(X1Arte.indice(l[k]), 0, cx + (k - 3) * 27 - (k - 3) * 3, 268 + dy + k % 2 * 5, hv ? 1.9f : 1.75f, 150, new Modo().semFx());
+        }
     }
 
     // The bracket of the tournament's slice.
@@ -1237,6 +1253,7 @@ final class X1Time {
                         }
                     }
                     case "m4" -> torneio.run();
+                    case "m5" -> gauntlet.run();
                     case "voltar" -> x.sair();
                     default -> {
                     }
