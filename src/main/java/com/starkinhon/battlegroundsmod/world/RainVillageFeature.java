@@ -61,8 +61,11 @@ public final class RainVillageFeature extends Feature<NoneFeatureConfiguration> 
         IntBinaryOperator spot = (x, z) -> TerrainHeight.spot(generator, level, random, x, z); // for the searches
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-        // 1. The ground.
-        for (int x = x0; x <= x1; x++) {
+        SoulsLand land = SoulsWorld.land(level.getLevel());
+        boolean full = land != null;
+
+        // 1. The ground (SoulsGround makes the new land's).
+        for (int x = x0; x <= x1 && !full; x++) {
             for (int z = z0; z <= z1; z++) {
                 int foot = ground.applyAsInt(x, z), g = foot - 1;
                 if (!level.getBiome(pos.set(x, foot, z)).is(ModWorldgen.VILA_DA_CHUVA)) {
@@ -98,11 +101,11 @@ public final class RainVillageFeature extends Feature<NoneFeatureConfiguration> 
         }
 
         // 2. Towers, stumps and pipes.
-        List<RainGen.Obj> objs = RainGen.objectsNear(x0, z0, x1, z1, seed, o -> goodKept(o, worldKey, generator, random, spot, sea));
+        List<RainGen.Obj> objs = RainGen.objectsNear(x0, z0, x1, z1, seed, full ? o -> fitsKept(land, o, worldKey) : o -> goodKept(o, worldKey, generator, random, spot, sea));
         objs.sort((a, b) -> Integer.compare(order(a), order(b)));
         for (RainGen.Obj o : objs) {
             int foot = o.kind() == RainGen.Kind.LINK ? 0 : ground.applyAsInt(o.x(), o.z());
-            int[] vox = voxels(o, foot, ground);
+            int[] vox = voxels(o, foot, ground, full);
             boolean solid = o.kind().solid();
             int low = o.kind() == RainGen.Kind.TOWER ? foot - 3 : foot - 2;
             for (int i = 0; i < vox.length; i += 4) {
@@ -126,7 +129,50 @@ public final class RainVillageFeature extends Feature<NoneFeatureConfiguration> 
                 }
             }
         }
+        if (full) {
+            drowned(level, land, seed, worldKey, x0, z0, x1, z1);
+        }
         return true;
+    }
+
+    // The new land's drowned trees: the desert's bare ones in dark wood, on the lake's shallows, clear of the towers.
+    private static void drowned(WorldGenLevel level, SoulsLand land, int seed, int worldKey, int x0, int z0, int x1, int z1) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (DesertGen.Obj o : DesertGen.objectsNear(x0, z0, x1, z1, seed + 61, o -> o.kind() == DesertGen.Kind.TREE
+                && Looks.fits(land, SoulsLand.RAIN, o.x(), o.z(), 8, 8, 5, -2, 7) && !towerNear(land, seed, worldKey, o.x(), o.z()))) {
+            int[] vox = DesertGen.build(o, land.top(o.x(), o.z()) + 1).pack();
+            for (int i = 0; i < vox.length; i += 4) {
+                if (vox[i] >= x0 && vox[i] <= x1 && vox[i + 2] >= z0 && vox[i + 2] <= z1 && level.getBlockState(pos.set(vox[i], vox[i + 1], vox[i + 2])).canBeReplaced()) {
+                    level.setBlock(pos, Blocks.DARK_OAK_WOOD.defaultBlockState(), 2);
+                }
+            }
+        }
+    }
+
+    private static boolean towerNear(SoulsLand land, int seed, int worldKey, int x, int z) {
+        for (RainGen.Obj p : RainGen.objectsNear(x, z, x, z, seed, o -> fitsKept(land, o, worldKey))) {
+            if (p.kind() != RainGen.Kind.LINK && Math.hypot(p.x() - x, p.z() - z) < (p.kind() == RainGen.Kind.TOWER ? 22 : p.kind() == RainGen.Kind.ARCH ? 26 : 14)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean fitsKept(SoulsLand land, RainGen.Obj o, int worldKey) {
+        if (o.kind() == RainGen.Kind.LINK) {
+            return true; // both its towers are asked about on their own
+        }
+        long key = ((long) o.x() << 36) ^ ((long) (o.z() & 0xFFFFFFFL) << 8) ^ o.kind().ordinal() + 16 ^ ((long) worldKey * 0x9E3779B97F4A7C15L);
+        try {
+            return GOOD.get(key, () -> switch (o.kind()) {
+                case TOWER -> Looks.fits(land, SoulsLand.RAIN, o.x(), o.z(), 20, 20, 12, -5, 30);
+                case RUIN -> Looks.fits(land, SoulsLand.RAIN, o.x(), o.z(), 9, 9, 6, -4, 30);
+                case ARCH -> Looks.fits(land, SoulsLand.RAIN, o.x(), o.z(), 27, 16, 8, -5, 30);
+                default -> Looks.fits(land, SoulsLand.RAIN, o.x(), o.z(), 7, 7, 6, -5, 30);
+            });
+        } catch (ExecutionException e) {
+            return false;
+        }
     }
 
     private static int order(RainGen.Obj o) {
@@ -141,12 +187,17 @@ public final class RainVillageFeature extends Feature<NoneFeatureConfiguration> 
         boolean water = there.getFluidState().is(Fluids.WATER);
         boolean open = there.isAir() || water || there.canBeReplaced();
         boolean land = there.is(BlockTags.DIRT) || there.is(BlockTags.SAND) || there.is(Blocks.GRAVEL) || there.is(Blocks.CLAY)
-                || there.is(BlockTags.BASE_STONE_OVERWORLD) || there.is(Blocks.POLISHED_TUFF) || there.is(Blocks.SNOW_BLOCK);
+                || there.is(BlockTags.BASE_STONE_OVERWORLD) || there.is(Blocks.POLISHED_TUFF) || paved(there) || there.is(Blocks.SNOW_BLOCK);
         if (kind == RainGen.Kind.LINK ? !open : !(open || land)) {
             return false;
         }
         level.setBlock(pos, state, 2);
         return true;
+    }
+
+    // The new land's old paving.
+    private static boolean paved(BlockState there) {
+        return there.is(Blocks.GRAY_CONCRETE) || there.is(Blocks.LIGHT_GRAY_CONCRETE) || there.is(Blocks.POLISHED_ANDESITE) || there.is(Blocks.POLISHED_DEEPSLATE);
     }
 
     private static BlockState block(int t) {
@@ -173,15 +224,20 @@ public final class RainVillageFeature extends Feature<NoneFeatureConfiguration> 
 
     // The same search place() makes for a chunk, before its turn (Ahead): fills the caches.
     static void ahead(Ahead.Place p) {
+        SoulsLand land = SoulsWorld.land(p.generator(), p.random());
+        if (land != null) {
+            RainGen.objectsNear(p.x0(), p.z0(), p.x1(), p.z1(), p.worldKey() ^ 0x0A3E6A, o -> fitsKept(land, o, p.worldKey()));
+            return;
+        }
         RainGen.objectsNear(p.x0(), p.z0(), p.x1(), p.z1(), p.worldKey() ^ 0x0A3E6A,
                 o -> goodKept(o, p.worldKey(), p.generator(), p.random(), p::spot, p.generator().getSeaLevel()));
     }
 
-    private static int[] voxels(RainGen.Obj o, int foot, IntBinaryOperator ground) {
+    private static int[] voxels(RainGen.Obj o, int foot, IntBinaryOperator ground, boolean full) {
         long key = ((long) o.seed() << 20) ^ ((long) o.x() * 341873128712L) ^ ((long) o.z() * 132897987541L) ^ ((long) foot << 8)
-                ^ o.kind().ordinal();
+                ^ o.kind().ordinal() ^ (full ? Long.MIN_VALUE : 0);
         try {
-            return PIECES.get(key, () -> RainGen.build(o, foot, ground).pack());
+            return PIECES.get(key, () -> RainGen.build(o, foot, ground, full).pack());
         } catch (ExecutionException e) {
             return new int[0];
         }
