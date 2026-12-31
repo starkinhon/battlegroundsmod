@@ -51,10 +51,11 @@ public abstract class ApertaRecursos extends DefaultTask {
             if (c.getFileType() == FileType.DIRECTORY) {
                 continue;
             }
-            if (c.getNormalizedPath().contains(TOGETHER)) {
+            String path = path(c);
+            if (path.contains(TOGETHER)) {
                 together = true;
             } else if (c.getChangeType() == ChangeType.REMOVED) {
-                Files.deleteIfExists(out.resolve(c.getNormalizedPath()));
+                Files.deleteIfExists(out.resolve(path));
             } else {
                 list.add(c);
             }
@@ -62,10 +63,10 @@ public abstract class ApertaRecursos extends DefaultTask {
         AtomicLong before = new AtomicLong(), after = new AtomicLong();
         list.parallelStream().forEach(c -> {
             try {
-                byte[] file = Files.readAllBytes(c.getFile().toPath()), packed = Aperta.pack(c.getNormalizedPath(), file);
+                byte[] file = Files.readAllBytes(c.getFile().toPath()), packed = Aperta.pack(path(c), file);
                 before.addAndGet(file.length);
                 after.addAndGet(packed.length);
-                write(out.resolve(c.getNormalizedPath()), packed);
+                write(out.resolve(path(c)), packed);
             } catch (IOException e) {
                 throw new UncheckedIOException(c.getNormalizedPath(), e);
             }
@@ -98,6 +99,11 @@ public abstract class ApertaRecursos extends DefaultTask {
             }
         }
         getLogger().lifecycle("Recursos apertados: {} KB viraram {} KB em {} s", before.get() / 1024, after.get() / 1024, (System.nanoTime() - start) / 1_000_000_000);
+    }
+
+    // sempre com barras (no Windows também)
+    private static String path(FileChange c) {
+        return c.getNormalizedPath().replace('\\', '/');
     }
 
     private static void write(Path to, byte[] b) throws IOException {
