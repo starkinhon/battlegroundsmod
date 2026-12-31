@@ -155,7 +155,7 @@
  "kame": {
   "botao": "Kame House",
   "nome": "Kame House",
-  "texto": "A ilha do Mestre Kame no Mar do Sul, com a casa no tamanho da arena e dá pra entrar.",
+  "texto": "A ilha do Mestre Kame no Mar do Sul. Dá pra entrar em todos os andares.",
   "ceu": "kame",
   "neblina": [
    "#99e0e8",
@@ -164,101 +164,120 @@
   ],
   "gente": [
    [
-    12,
+    7,
     1,
-    26
+    17
+   ],
+   [
+    -2,
+    1,
+    24
    ]
   ],
   "cams": [
    [
     "Chegando",
     [
-     50,
-     16,
-     84
+     32,
+     11,
+     54
     ],
     [
      0,
-     16,
+     10,
      0
     ]
    ],
    [
     "Porta",
     [
-     14,
-     3.6,
-     34
+     10,
+     3,
+     25
     ],
     [
-     10,
-     9,
-     8
+     5,
+     6,
+     7
     ],
     1
    ],
    [
     "Sala",
     [
-     2,
-     4.6,
-     8.5
+     1,
+     4.4,
+     5
     ],
     [
-     -12,
-     3,
-     -5
+     -9,
+     2.6,
+     -4
     ],
     1
    ],
    [
-    "Andar de cima",
+    "Quarto do Kame",
     [
-     -5,
-     16,
-     -5
+     0.6,
+     10.4,
+     -3.6
     ],
     [
-     -10,
-     12,
-     8
+     3.4,
+     8.4,
+     6
+    ],
+    1
+   ],
+   [
+    "Quarto da Lunch",
+    [
+     -2,
+     10.6,
+     -2.5
+    ],
+    [
+     -6.5,
+     8.4,
+     6
     ],
     1
    ],
    [
     "Sótão",
     [
-     6,
-     24.5,
-     7
+     4,
+     16.5,
+     4
     ],
     [
      -4,
-     22,
-     -12
+     14.6,
+     -9
     ],
     1
    ],
    [
     "Porão",
     [
-     7,
-     -3.4,
-     7
+     4,
+     -2.6,
+     5
     ],
     [
-     -6,
-     -5,
-     -6
+     -4,
+     -4,
+     -5
     ],
     1
    ],
    [
     "De cima",
     [
-     70,
-     90,
-     110
+     50,
+     65,
+     80
     ],
     [
      0,
