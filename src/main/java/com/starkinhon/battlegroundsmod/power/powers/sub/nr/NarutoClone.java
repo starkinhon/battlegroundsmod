@@ -134,9 +134,9 @@ public class NarutoClone extends PathfinderMob {
     // Gone in a puff of white smoke.
     public void poof() {
         if (level() instanceof ServerLevel server && !isRemoved()) {
-            SubNet.send(server, SubNet.POOF, 0, position().add(0, 0.9, 0), Vec3.ZERO, 1, 0, 0);
+            LivingEntity who = ownerEntity() != null ? ownerEntity() : this;
+            NarutoNet.fumaca(server, who, position().add(0, 0.95, 0), 1, isNoAi() ? 0.87f : 1, 1);
             // Several go out on the same tick when a move ends: one puff is enough.
-            Entity who = ownerEntity() != null ? ownerEntity() : this;
             if (MoveSound.paced(server, who, "naruto_poof", 1)) {
                 MoveSound.loose(server, position(), ModSounds.NARUTO_FUMACA, 0.8f, MoveSound.vary());
             }
