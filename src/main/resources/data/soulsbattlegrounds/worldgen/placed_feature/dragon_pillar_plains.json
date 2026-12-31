@@ -2,6 +2,10 @@
   "feature": "soulsbattlegrounds:dragon_pillar",
   "placement": [
     {
+      "type": "soulsbattlegrounds:souls_land",
+      "is": false
+    },
+    {
       "type": "minecraft:rarity_filter",
       "chance": 3
     },

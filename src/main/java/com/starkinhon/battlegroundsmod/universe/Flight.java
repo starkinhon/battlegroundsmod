@@ -56,6 +56,9 @@ public final class Flight {
     // a soul flown by the combat flight's page on a client (client/PreviewFight), taken by one of the player's skills
     // (a real stun or a hold): the server moves it, the page follows it until the skill lets go
     public static final int HELD = 128;
+    // with TIRED: the air combat is off in this world and this player is in combat mode (BossFlightLock.AIR_COMBAT_OFF):
+    // down fast, the fight is waiting on the ground
+    public static final int DIVE = 256;
 
     private static final Map<UUID, Integer> SENT = new HashMap<>();
     private static final Map<UUID, Boolean> BOOSTING = new HashMap<>();
@@ -162,6 +165,15 @@ public final class Flight {
             send(player, 0);
             return;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.gloved(player)) {
+            // held down in Itadori's ring; mayfly stays, there are no blocks under them there
+            if (player.getAbilities().flying) {
+                player.getAbilities().flying = false;
+                player.onUpdateAbilities();
+            }
+            send(player, 0);
+            return;
+        }
         // Gaara's sand platform runs its own flight (speed and stamina) while it lasts.
         if (com.starkinhon.battlegroundsmod.power.powers.sub.nr.Gaara.flying(player)) {
             return;
@@ -236,7 +248,7 @@ public final class Flight {
             TIRED_NOW.put(player.getUUID(), tired);
             // the combat flight's ki dash (rush) counts as a boost for whoever watches: the aura only lights on it
             boolean rush = com.starkinhon.battlegroundsmod.combat.AirFight.dashing(player);
-            state = FLYING | (boosting || rush ? BOOST : 0) | (tired ? TIRED : 0)
+            state = FLYING | (boosting || rush ? BOOST : 0) | (tired ? TIRED : 0) | (descending && BossFlightLock.toFight(lock) ? DIVE : 0)
                     | (com.starkinhon.battlegroundsmod.combat.AirFight.active(player) ? COMBAT : 0);
         } else {
             BOOSTING.remove(player.getUUID());

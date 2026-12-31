@@ -1089,12 +1089,19 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> ITADORI_ALMA_ARRANCA = register("itadori_alma_arranca", 128);
     public static final Supplier<SoundEvent> ITADORI_ESCAMA = register("itadori_escama", 80);
     public static final Supplier<SoundEvent> ITADORI_DOM_SINAL = register("itadori_dom_sinal", 96);
-    public static final Supplier<SoundEvent> ITADORI_DOM_ABRE = register("itadori_dom_abre", 192);
+    public static final Supplier<SoundEvent> ITADORI_RING_SINO = register("itadori_ring_sino", 96);
+    public static final Supplier<SoundEvent> ITADORI_RING_CONTA = register("itadori_ring_conta", 64);
+    public static final Supplier<SoundEvent> ITADORI_RING_REFLETOR = register("itadori_ring_refletor", 64);
+    public static final Supplier<SoundEvent> ITADORI_RING_POSTE = register("itadori_ring_poste", 64);
+    public static final Supplier<SoundEvent> ITADORI_RING_CORDAS = register("itadori_ring_cordas", 64);
+    public static final Supplier<SoundEvent> ITADORI_RING_CORDA = register("itadori_ring_corda", 64);
+    public static final Supplier<SoundEvent> ITADORI_RING_LUVA = register("itadori_ring_luva", 48);
+    public static final Supplier<SoundEvent> ITADORI_RING_APAGA = register("itadori_ring_apaga", 48);
+    public static final Supplier<SoundEvent> ITADORI_RING_QUEDA = register("itadori_ring_queda", 64);
+    public static final Supplier<SoundEvent> ITADORI_RING_PLATEIA = register("itadori_ring_plateia", 96);
+    public static final Supplier<SoundEvent> ITADORI_RING_DELIRIO = register("itadori_ring_delirio", 96);
+    public static final Supplier<SoundEvent> ITADORI_RING_SUSTO = register("itadori_ring_susto", 96);
     public static final Supplier<SoundEvent> ITADORI_DOM_FECHA = register("itadori_dom_fecha", 96);
-    public static final Supplier<SoundEvent> ITADORI_DOM_TREM_PASSA = register("itadori_dom_trem_passa", 160);
-    public static final Supplier<SoundEvent> ITADORI_DOM_TREM_BATE = register("itadori_dom_trem_bate", 128);
-    public static final Supplier<SoundEvent> ITADORI_DOM_CORTE = register("itadori_dom_corte", 80);
-    public static final Supplier<SoundEvent> ITADORI_DOM_ALMA = register("itadori_dom_alma", 64);
     public static final Supplier<SoundEvent> ITADORI_DOM_RACHA = register("itadori_dom_racha", 80);
     public static final Supplier<SoundEvent> ITADORI_DOM_QUEBRA = register("itadori_dom_quebra", 192);
 

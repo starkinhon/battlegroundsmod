@@ -85,6 +85,16 @@ public final class LutaArte {
             long volta, float copia, int dono, boolean variante) {
     }
 
+    // Where a skill was painted last, in the game's own grid.
+    record Lugar(float x, float y, float t, ResourceLocation icone, String nome) {
+    }
+
+    private static final java.util.Map<Integer, Lugar> LUGARES = new java.util.HashMap<>();
+
+    static Lugar lugar(int slot) {
+        return LUGARES.get(slot);
+    }
+
     // How much of a card's turn is done, from the ms since Shift changed; past the middle it shows the new side.
     public static float vira(long ms, int j) {
         return lim((ms - j * 45) / 260f);
@@ -127,6 +137,7 @@ public final class LutaArte {
                         y += 4;
                     }
                     float x = gw - 10 - (zu + t) / 2f + (1 - passa(lim((nasce - 120 - j * 55) / 320f), 1.3f)) * 70;
+                    LUGARES.put(c.slot, new Lugar(x, y, t, c.icone, c.nome));
                     float cos = giram[j] ? Math.abs(Mth.cos(vira(turno, j) * Mth.PI)) : 1;
                     carta(a, g, c, x, y, t, cos, R, sai(lim((ini - 60 - j * 50) / 220f)) * lim(nomes / 300f), fase);
                     y += t + gap;

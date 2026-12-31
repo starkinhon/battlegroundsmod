@@ -171,7 +171,7 @@ public final class FxWorld {
             // Inside Gojo's domain the void takes the place of the world.
             DomainScene.backdrop(event);
         } else if (ItadoriDomainScene.inside()) {
-            // Itadori's domain: the station in the black, in place of the world.
+            // Itadori's domain: the ring in the dark, in place of the world.
             ItadoriDomainScene.backdrop(event);
         } else if (SukunaDomainScene.active()) {
             // Sukuna's domain: the world drowning in the black water, then the shrine's arena in its place.
@@ -453,6 +453,8 @@ public final class FxWorld {
             com.starkinhon.battlegroundsmod.client.fx.ult.ShigPele.render(camera);
             // The same moves in ink, his remake (client/fx/ult/Tinta).
             com.starkinhon.battlegroundsmod.client.fx.ult.Tinta.render(camera);
+            // The auras AuraFx lit this frame (client/fx/ult/AuraNova).
+            com.starkinhon.battlegroundsmod.client.fx.ult.AuraNova.render(camera);
             // Shigaraki's kit: the Decadência, the hands, the scream, the power, the dust (client/fx/shig).
             com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.render(camera, partial);
             // Barba Negra's kit: the Reticula, the pools, the light bubbles, the cracked plates, the wave (client/fx/BnFx).

@@ -10445,12 +10445,111 @@
       }
     ]
   },
-  "itadori_dom_abre": {
-    "subtitle": "subtitles.soulsbattlegrounds.itadori_dom_abre",
+  "itadori_ring_sino": {
+    "subtitle": "subtitles.soulsbattlegrounds.itadori_ring_sino",
     "sounds": [
       {
-        "name": "soulsbattlegrounds:itadori/dom_abre",
-        "attenuation_distance": 192
+        "name": "soulsbattlegrounds:itadori/ring_sino",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "itadori_ring_conta": {
+    "subtitle": "subtitles.soulsbattlegrounds.itadori_ring_conta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:itadori/ring_conta",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "itadori_ring_refletor": {
+    "subtitle": "subtitles.soulsbattlegrounds.itadori_ring_refletor",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:itadori/ring_refletor",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "itadori_ring_poste": {
+    "subtitle": "subtitles.soulsbattlegrounds.itadori_ring_poste",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:itadori/ring_poste",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "itadori_ring_cordas": {
+    "subtitle": "subtitles.soulsbattlegrounds.itadori_ring_cordas",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:itadori/ring_cordas",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "itadori_ring_corda": {
+    "subtitle": "subtitles.soulsbattlegrounds.itadori_ring_corda",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:itadori/ring_corda",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "itadori_ring_luva": {
+    "subtitle": "subtitles.soulsbattlegrounds.itadori_ring_luva",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:itadori/ring_luva",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "itadori_ring_apaga": {
+    "subtitle": "subtitles.soulsbattlegrounds.itadori_ring_apaga",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:itadori/ring_apaga",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "itadori_ring_queda": {
+    "subtitle": "subtitles.soulsbattlegrounds.itadori_ring_queda",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:itadori/ring_queda",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "itadori_ring_plateia": {
+    "subtitle": "subtitles.soulsbattlegrounds.itadori_ring_plateia",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:itadori/ring_plateia",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "itadori_ring_delirio": {
+    "subtitle": "subtitles.soulsbattlegrounds.itadori_ring_delirio",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:itadori/ring_delirio",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "itadori_ring_susto": {
+    "subtitle": "subtitles.soulsbattlegrounds.itadori_ring_susto",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:itadori/ring_susto",
+        "attenuation_distance": 96
       }
     ]
   },
@@ -10460,50 +10559,6 @@
       {
         "name": "soulsbattlegrounds:itadori/dom_fecha",
         "attenuation_distance": 96
-      }
-    ]
-  },
-  "itadori_dom_trem_passa": {
-    "subtitle": "subtitles.soulsbattlegrounds.itadori_dom_trem_passa",
-    "sounds": [
-      {
-        "name": "soulsbattlegrounds:itadori/dom_trem_passa",
-        "attenuation_distance": 160
-      }
-    ]
-  },
-  "itadori_dom_trem_bate": {
-    "subtitle": "subtitles.soulsbattlegrounds.itadori_dom_trem_bate",
-    "sounds": [
-      {
-        "name": "soulsbattlegrounds:itadori/dom_trem_bate",
-        "attenuation_distance": 128
-      }
-    ]
-  },
-  "itadori_dom_corte": {
-    "subtitle": "subtitles.soulsbattlegrounds.itadori_dom_corte",
-    "sounds": [
-      {
-        "name": "soulsbattlegrounds:itadori/dom_corte",
-        "attenuation_distance": 80
-      }
-    ]
-  },
-  "itadori_dom_alma": {
-    "subtitle": "subtitles.soulsbattlegrounds.itadori_dom_alma",
-    "sounds": [
-      {
-        "name": "soulsbattlegrounds:itadori/dom_alma_1",
-        "attenuation_distance": 64
-      },
-      {
-        "name": "soulsbattlegrounds:itadori/dom_alma_2",
-        "attenuation_distance": 64
-      },
-      {
-        "name": "soulsbattlegrounds:itadori/dom_alma_3",
-        "attenuation_distance": 64
       }
     ]
   },

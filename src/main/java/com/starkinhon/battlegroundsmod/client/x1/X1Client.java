@@ -12,7 +12,6 @@ import com.starkinhon.battlegroundsmod.client.FalaRender;
 import com.starkinhon.battlegroundsmod.client.FormKanji;
 import com.starkinhon.battlegroundsmod.client.GrabCutscene;
 import com.starkinhon.battlegroundsmod.client.HakaiCutscene;
-import com.starkinhon.battlegroundsmod.client.JwTela;
 import com.starkinhon.battlegroundsmod.client.ScreenShake;
 import com.starkinhon.battlegroundsmod.client.ShoulderCutscene;
 import com.starkinhon.battlegroundsmod.client.SkillAnimations;
@@ -183,7 +182,7 @@ public final class X1Client {
         }
         Minecraft mc = Minecraft.getInstance();
         // a menu of a soul left open (the Shadow Arsenal), and the smoke still in the air
-        if (mc.screen instanceof JwTela || mc.screen instanceof MakimaSheet || mc.screen instanceof MakimaWheel) {
+        if (mc.screen instanceof Arsenal || mc.screen instanceof MakimaSheet || mc.screen instanceof MakimaWheel) {
             mc.setScreen(null);
         }
         if (mc.level != null) {

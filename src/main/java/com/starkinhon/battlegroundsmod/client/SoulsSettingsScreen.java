@@ -209,7 +209,7 @@ public class SoulsSettingsScreen extends Screen {
             }));
             list.add(new Opt("rpg", offOn, () -> b(FxConfig.hudRpg()), v -> FxConfig.set(FxConfig.HUD_RPG, v == 1)));
             list.add(new Opt("hints", offOn, () -> b(FxConfig.hints()), v -> FxConfig.set(FxConfig.HINTS, v == 1)));
-            // the Diário's light and the first-time tips (DiarioTutorial, FirstTips) show once per PC; this brings them back
+            // the Diário's light and the first-time tips (x1/Diario, FirstTips) show once per PC; this brings them back
             list.add(new Opt("hints_again", labels("seen", "again"), () -> FxConfig.anySeen() ? 0 : 1, v -> {
                 if (v == 1) {
                     FxConfig.resetSeen();
@@ -231,7 +231,7 @@ public class SoulsSettingsScreen extends Screen {
             }));
         } else {
             // the order of world/SoulsRules.rules(), then the free world (power/WorldOrigin)
-            String[] rules = {"rule_destruction", "rule_hurl", "rule_clash", "rule_bots", "rule_kokushibo", "rule_tier0", "rule_blocks", "rule_souls", "rule_free"};
+            String[] rules = {"rule_destruction", "rule_hurl", "rule_clash", "rule_bots", "rule_kokushibo", "rule_tier0", "rule_blocks", "rule_souls", "rule_aircombat", "rule_free"};
             for (int i = 0; i < rules.length; i++) {
                 int bit = 1 << i, index = i;
                 list.add(new Opt(rules[i], offOn, () -> b((ruleBits & bit) != 0), v -> {
