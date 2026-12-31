@@ -51,14 +51,12 @@ public final class JwNet {
     public static final int HAND = 5;
     // The run of the held Z: id = Jinwoo. [stage, yaw, more]; POINT brings the points of this tick: [stage, yaw, x y z yaw each, from pos];
     public static final int RUSH = 6;
-    public static final int RUSH_CHARGE = 0, RUSH_GO = 1, RUSH_POINT = 2, RUSH_STOP = 3, RUSH_BURST = 4, RUSH_CUT = 5, RUSH_GHOST = 6;
+    public static final int RUSH_GO = 1, RUSH_POINT = 2, RUSH_STOP = 3, RUSH_BURST = 4, RUSH_CUT = 5, RUSH_GHOST = 6;
     // The loose daggers, every tick: id = Jinwoo, pos = what they fly round, [stage (Soltas), seconds in it, how wide they swing, the phase of the
     // swing, how long the way back takes].
     public static final int BLADES = 7;
     // The territory: id = whose, pos = its centre, [radius now, purple, seconds it lasts, stage].
     public static final int DOMAIN = 8;
-    // An afterimage of someone: [seconds, vx vy vz].
-    public static final int GHOST = 9;
     // A burst of blue (or red) light in the air: id = whose shadow it comes from (0: no shadow's), [strength, seconds, red, camera shake, wisps].
     public static final int BOOM = 10;
     // Dust off the ground: [how many, radius, speed, size, (anything: without the little bits of ground)].
@@ -71,13 +69,9 @@ public final class JwNet {
     public static final int CLOAK = 14;
     // A shadow going back to him: id = the shadow, pos = where it was, [the owner's id, height, (anything: one of the legion)].
     public static final int GOING = 15;
-    // The Arsenal: what he has. To him only (client/x1/Arsenal).
-    public static final int ARSENAL = 16;
     // The soul over a body that can be taken: id = nobody's (a number of its own), pos = the body, [how it goes: 0 there, 1 he calls it,
     // 2 it resisted, 3 gone, 4 it is his; kind; height; whose]. 10: the word of the order itself (kind: how many; height: yaw).
     public static final int SOUL = 17;
-    // The hands of the army: id = who they hold, pos = the ground under them, [seconds, height, 1 = ends now].
-    public static final int HANDS = 18;
     // A mage's ball: id = the mage, pos = where it leaves, [its end x y z relative, seconds, big]; it bursts there.
     public static final int BALL = 19;
     // He and a shadow change places: id = Jinwoo, pos = where he was, [where it was, from there; its height; its id].
@@ -91,7 +85,7 @@ public final class JwNet {
     private static final double VIEW = 224;
 
     // Client to server: the wheel while the hand is out; what the Arsenal's window orders.
-    public static final int ASK_SCROLL = 0, ASK_SUMMON = 1, ASK_RECALL = 2, ASK_RENAME = 3, ASK_DISCARD = 4, ASK_GROUP = 5, ASK_OPEN = 6, ASK_FOLLOW = 7,
+    public static final int ASK_SCROLL = 0, ASK_SUMMON = 1, ASK_RECALL = 2, ASK_RENAME = 3, ASK_DISCARD = 4, ASK_GROUP = 5, ASK_FOLLOW = 7,
             ASK_SKIP = 8;
 
     private JwNet() {
@@ -125,10 +119,6 @@ public final class JwNet {
                 PacketDistributor.sendToPlayer(player, msg);
             }
         }
-    }
-
-    public static void one(ServerPlayer to, int kind, int id, Vec3 pos, double... f) {
-        PacketDistributor.sendToPlayer(to, new ModPayloads.JwMsg(kind, id, pos, floats(f)));
     }
 
     static void play(ServerLevel level, Entity who, String clip, Vec3 origin, float yaw, double far, double skip, int flags, double rise, double body, List<? extends Entity> foes) {
@@ -177,9 +167,5 @@ public final class JwNet {
 
     public static void dust(ServerLevel level, Vec3 at, int n, double radius, double speed, double size) {
         send(level, DUST, 0, at, n, radius, speed, size);
-    }
-
-    static void ghost(ServerLevel level, Entity who, double seconds, Vec3 v) {
-        send(level, GHOST, who.getId(), who.position(), seconds, v.x, v.y, v.z);
     }
 }

@@ -346,10 +346,6 @@ public final class AtoClash extends AtoGoku {
         }
     }
 
-    public boolean vivo() {
-        return UltCena.temAto(this);
-    }
-
     @Override
     boolean dura() {
         return true;

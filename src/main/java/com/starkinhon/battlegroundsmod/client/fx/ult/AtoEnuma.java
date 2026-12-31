@@ -16,7 +16,7 @@ final class AtoEnuma extends UltAto {
 
     private GgUlt.Espada ea;
     // when each thing of the server's came, in seconds since the call
-    private float corte = -1, chega = -1, rasga = -1, fecha = -1, t0 = -1;
+    private float corte = -1, chega = -1, rasga = -1, fecha = -1;
     private Vector3f fim = new Vector3f(), fenda = new Vector3f(), guarda = new Vector3f(), ponta = new Vector3f();
     private float giraA, correA, giraC, antes = -1;
     private int abriu = -1, cavou = -1;

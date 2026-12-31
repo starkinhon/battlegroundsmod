@@ -85,10 +85,6 @@ public final class OpmMesh {
         QUEUE.add(new Cmd(mesh, new Matrix4f(model), p.copy(), sides, c.length(), order));
     }
 
-    public static boolean pending() {
-        return !QUEUE.isEmpty();
-    }
-
     // glow false: into the frame; true: into the glow layer (between FxPost.beginGlow and endGlow).
     public static void flush(boolean glow) {
         if (QUEUE.isEmpty() || !ready()) {

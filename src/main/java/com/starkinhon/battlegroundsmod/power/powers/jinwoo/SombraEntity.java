@@ -59,7 +59,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
     private static final EntityDataAccessor<Integer> RISE = SynchedEntityData.defineId(SombraEntity.class, EntityDataSerializers.INT);
     // held by a real stun (its own effects are only known to the server)
     private static final EntityDataAccessor<Boolean> DAZED = SynchedEntityData.defineId(SombraEntity.class, EntityDataSerializers.BOOLEAN);
-    public static final int DOWN = 1, ACROSS = 2, STAB = 3, LEAP = 4, CAST = 5;
+    public static final int DOWN = 1, LEAP = 4, CAST = 5;
 
     // The eight in Sombras.NAMED's order, then the soldier and the mage.
     public enum Kind {

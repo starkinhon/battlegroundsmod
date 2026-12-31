@@ -146,14 +146,6 @@ abstract class AtoGaara extends AtoNaruto {
         return f;
     }
 
-    static float e3(float k) {
-        return 1 - (float) Math.pow(1 - cl(k, 0, 1), 3);
-    }
-
-    static float cos(double x) {
-        return (float) Math.cos(x);
-    }
-
     static Vector3f v3(double x, double y, double z) {
         return FreezaPecas.v3(x, y, z);
     }

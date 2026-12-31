@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
 // (BL_ICE), at the same moments.
 final class Rk {
     // styles of BL_ICE (who froze them: the shards and the screen differ)
-    static final int TSUKI = 0, HAKUREN = 1, SHIRA = 2, TRAP = 3, FLOWER = 4;
+    static final int TSUKI = 0, HAKUREN = 1, TRAP = 3, FLOWER = 4;
 
     private Rk() {
     }

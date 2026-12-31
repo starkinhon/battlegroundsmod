@@ -5,3 +5,4 @@ No jogo, /souls panorama salva uma pasta pronta em screenshots/souls_panorama/.
 Copie a pasta inteira pra ca (nome em minusculas, sem espaco; o nome que o comando da ja serve).
 Cada vez que o jogo abre, o menu sorteia uma das pastas. Sem nenhuma, fica o panorama do Minecraft.
 Pasta com face faltando e ignorada.
+As faces pesadas ficam em .jpg: quem faz isso e tools/peso/imagens.py panoramas (o jogo le os dois; com os dois, vale o .png).

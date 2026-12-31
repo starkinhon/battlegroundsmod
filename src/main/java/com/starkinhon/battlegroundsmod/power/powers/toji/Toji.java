@@ -203,13 +203,7 @@ public final class Toji {
         RuinNet.dust(level, at, R, H, life, Math.max(4, life / 8), DUST);
     }
 
-    static void hitFx(ServerLevel level, LivingEntity e) {
-        dust(level, e.position(), 5, 4, 32);
-        SubCommon.sound(level, e.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1.4f, 0.6f);
-        SubCommon.sound(level, e.position(), SoundEvents.ANVIL_LAND, 0.7f, 1.6f);
-    }
-
-    // The final boss's hit (hitFx is what the tournament's Toji, TjDivino, still sounds like).
+    // The final boss's hit.
     static void pega(LivingEntity caster, ServerLevel level, LivingEntity e) {
         dust(level, e.position(), 5, 4, 32);
         if (MoveSound.paced(level, caster, "tj_pega", 2)) {
@@ -269,14 +263,7 @@ public final class Toji {
         return out.size() > max ? new ArrayList<>(out.subList(0, max)) : out;
     }
 
-    // A building falls over whole the way dirCode says (0 +x, 1 -x, 2 +z, 3 -z): the client draws it from a copy of its
-    // blocks, the server takes them away as it starts and crushes whatever it lands on.
-    static void topple(ServerLevel level, LivingEntity caster, int[] b, int street, int dirCode, int delay, int seed) {
-        topple(level, caster, b, street, dirCode, delay, seed, -1);
-    }
-
-    // som: which of the boss's falling-building sounds it takes (0 to 2), 3 = none (six at once are only noise),
-    // -1 = Minecraft's (TjDivino).
+    // som: which of the boss's falling-building sounds it takes (0 to 2), 3 = none (six at once are only noise).
     static void topple(ServerLevel level, LivingEntity caster, int[] b, int street, int dirCode, int delay, int seed, int som) {
         if (!BlockRules.canBreak(level)) {
             return;

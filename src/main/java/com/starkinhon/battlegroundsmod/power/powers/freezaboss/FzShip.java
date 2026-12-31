@@ -64,7 +64,6 @@ public final class FzShip {
         final List<BlockPos> placed = new ArrayList<>();
         final List<BlockState> states = new ArrayList<>();
         UUID freeza;
-        boolean leaving;
         // How long nobody has been near the ship or near Freeza, in ticks (counted every 20).
         int emptyFor;
     }

@@ -105,11 +105,6 @@ public final class SubHud {
         REPORTED.remove(event.getEntity().getUUID());
     }
 
-    public static void clear() {
-        SENT.clear();
-        REPORTED.clear();
-    }
-
     // ---------- client ----------
 
     public static void receive(int ready, int kind, float value) {
@@ -130,9 +125,5 @@ public final class SubHud {
 
     public static float clientValue() {
         return clientValue;
-    }
-
-    public static long clientAt() {
-        return clientAt;
     }
 }

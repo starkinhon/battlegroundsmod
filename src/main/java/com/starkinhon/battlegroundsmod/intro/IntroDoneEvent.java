@@ -20,9 +20,4 @@ public class IntroDoneEvent extends Event {
     public ServerPlayer getPlayer() {
         return player;
     }
-
-    // true when the player skipped it (pause menu button) instead of playing to the end
-    public boolean isSkipped() {
-        return skipped;
-    }
 }

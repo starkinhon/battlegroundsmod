@@ -421,19 +421,28 @@ public final class UltGl {
             return comFundo(frag, s);
         }
         if (frag.equals("mistura")) {
-            return s.replace(MAIN, "void peca_(){") + BRUMA + """
+            return s.replace(MAIN, "void peca_(){") + BRUMA + Luzes.GLSL + """
                     uniform sampler2D uProf;
-                    void main(){ peca_(); if(uBrm.x<.5) return; float d=texture(uProf,vT).r; if(d<.9999) o*=1.-bruma_(vT,d*1000.); }
+                    uniform mat4 uBrmI;
+                    vec3 onde_(vec2 q){ float d=texture(uProf,q).r; vec4 p=uBrmI*vec4(q*2.-1.,1.,1.); return normalize(p.xyz/p.w)*(d<.9999?d*1000.:-1.); }
+                    vec3 lado_(vec3 a, vec3 v, vec3 b){ vec3 x=v-a, y=b-v; bool A=dot(a,v)>0., B=dot(b,v)>0.; return !A&&!B?vec3(0.):!A?y:!B?x:dot(x,x)<dot(y,y)?x:y; }
+                    void main(){ peca_(); if(uBrm.x<.5&&uBrmL<.5) return; float d=texture(uProf,vT).r; if(d>=.9999) return; d*=1000.;
+                      if(uBrmL>.5){ vec3 v=onde_(vT); vec2 e=2.5/vec2(textureSize(uProf,0));
+                        vec3 n=cross(lado_(onde_(vT-vec2(e.x,0.)),v,onde_(vT+vec2(e.x,0.))),lado_(onde_(vT-vec2(0.,e.y)),v,onde_(vT+vec2(0.,e.y)))); float k=length(n);
+                        n=k<1e-7?vec3(0.):dot(n,v)>0.?-n/k:n/k; o.rgb+=acende_(o.rgb,luz_(v,n,uBrm.y)*1.3,o.a)*smoothstep(.15,.5,o.a); }
+                      if(uBrm.x>.5) o*=1.-bruma_(vT,d); }
                     """;
         }
         if (vert.equals("tela")) {
             return s;
         }
         // the picture behind takes its place little by little; a trace of it stays, or nobody could dodge what is in there
-        return s.replace(MAIN, "void peca_(){") + BRUMA + """
+        return s.replace(MAIN, "void peca_(){") + BRUMA + Luzes.GLSL + """
                 uniform sampler2D uBrmT; uniform mat4 uBrmI; uniform float uBrmM; uniform vec2 uBrmV;
-                void main(){ peca_(); if(uBrm.x<.5||uBrmM<.5) return; vec2 q=gl_FragCoord.xy/uBrmV; vec4 p=uBrmI*vec4(vec3(q,gl_FragCoord.z)*2.-1.,1.);
-                  float k=bruma_(q,length(p.xyz/p.w)); if(uBrmM<1.5) o*=1.-k; else o.rgb=mix(o.rgb,texelFetch(uBrmT,ivec2(gl_FragCoord.xy),0).rgb,k); }
+                void main(){ peca_(); if(uBrmM<.5||uBrm.x<.5&&uBrmL<.5) return; vec2 q=gl_FragCoord.xy/uBrmV; vec4 p=uBrmI*vec4(vec3(q,gl_FragCoord.z)*2.-1.,1.); vec3 v=p.xyz/p.w;
+                  if(uBrmL>.5&&fract(uBrmM)<.1){ vec3 n=uBrmM>1.5?face_(v):vec3(0.); o.rgb+=acende_(o.rgb,luz_(v,n,uBrm.y),uBrmM<1.5?o.a:1.); }
+                  if(uBrm.x<.5) return;
+                  float k=bruma_(q,length(v)); if(uBrmM<1.5) o*=1.-k; else o.rgb=mix(o.rgb,texelFetch(uBrmT,ivec2(gl_FragCoord.xy),0).rgb,k); }
                 """;
     }
 
@@ -472,14 +481,16 @@ public final class UltGl {
     // What is drawn now fades into the smoke of anybody but this one, until solta() (or end()). uBrm: whether it does, whose it is, in
     // how many blocks it is gone, how much of it always shows.
     public static final float SOME = 2.2f, SOBRA = .13f;
-    private static final float[] BRM = {0, 0, SOME, SOBRA}, BRM_I = new float[16], BRM_M = {0}, BRM_V = {1, 1};
+    private static final float[] BRM = {0, 0, SOME, SOBRA}, BRM_I = new float[16], BRM_M = {0}, BRM_V = {1, 1}, BRM_L = {0};
     private static Runnable retrato;
 
     // copia: takes the picture as it is, for the solid ones to fade to. It is asked for only when the first of them comes.
-    static void afunda(float dono, Matrix4f volta, int w, int h, Runnable copia) {
+    // nevoa: is there any smoke to sink in; luzes: how many lights to look at (Luzes).
+    static void afunda(float dono, Matrix4f volta, int w, int h, Runnable copia, boolean nevoa, int luzes) {
         BRM_V[0] = w;
         BRM_V[1] = h;
-        BRM[0] = 1;
+        BRM[0] = nevoa ? 1 : 0;
+        BRM_L[0] = luzes;
         BRM[1] = dono;
         volta.get(BRM_I);
         retrato = copia;
@@ -487,14 +498,15 @@ public final class UltGl {
 
     // What is drawn meanwhile holds numbers, not a picture.
     static void semNevoa(Runnable desenho) {
-        float antes = BRM[0];
-        BRM[0] = 0;
+        float antes = BRM[0], luzes = BRM_L[0];
+        BRM[0] = BRM_L[0] = 0;
         desenho.run();
         BRM[0] = antes;
+        BRM_L[0] = luzes;
     }
 
     static void solta() {
-        BRM[0] = 0;
+        BRM[0] = BRM_L[0] = 0;
         retrato = null;
     }
 
@@ -548,6 +560,9 @@ public final class UltGl {
             case "uBrm" -> BRM;
             case "uBrmI" -> BRM_I;
             case "uBrmV" -> BRM_V;
+            case "uBrmL" -> BRM_L;
+            case "uBrmP" -> Luzes.P;
+            case "uBrmC" -> Luzes.C;
             default -> BRM_M;
         };
     }
@@ -638,8 +653,8 @@ public final class UltGl {
     // The same with a mesh that isn't one of ours (a sculpture's part): desenho binds it and draws it.
     static void alheia(String shader, int mode, Vals common, Vals own, Runnable desenho) {
         // 1: added or laid over, it thins out; 2: solid, it turns into what is behind; what shows through everything stays whole
-        BRM_M[0] = mode == ATRAS || mode == FRENTE || mode == FUNDURA ? 0 : mode == SOMA || mode == ALFA || mode == VEU || mode == DUAS || mode == VERSO || mode == ANVERSO ? 1 : 2;
-        if (BRM[0] > 0 && BRM_M[0] > 1 && retrato != null) {
+        BRM_M[0] = mode == ATRAS || mode == FRENTE || mode == FUNDURA ? 0 : mode == SOMA ? 1.25f : mode == ALFA || mode == VEU || mode == DUAS || mode == VERSO || mode == ANVERSO ? 1 : 2;
+        if (BRM[0] > 0 && BRM_M[0] > 1.5f && retrato != null) {
             retrato.run();
             retrato = null;
         }

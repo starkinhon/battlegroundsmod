@@ -50,10 +50,7 @@ public final class NrFx {
     private static final float[] BOLT_HOT = FxDraw.rgb(0xEEF9FF);
     private static final float[] RAIKIRI = FxDraw.rgb(0xB4E0FF);
     private static final float[] PURPLE = FxDraw.rgb(0xB05CFF);
-    private static final float[] LILAC = FxDraw.rgb(0xE6CCFF);
     private static final float[] SHADOW = {0.012f, 0.012f, 0.018f};
-    private static final float[] SAND = FxDraw.rgb(0xC9A76B);
-    private static final float[] SAND_D = FxDraw.rgb(0x8A6A3C);
     private static final float[] DUST = FxDraw.rgb(0xCDB88E);
     private static final float[] HOT = FxDraw.rgb(0xFFF1C0);
     private static final float[] RED = FxDraw.rgb(0xFF1A2A);
@@ -66,14 +63,9 @@ public final class NrFx {
     private static final float[] KB_COR = FxDraw.rgb(0xFF4A0A);
     private static final float[] KB_COR2 = FxDraw.rgb(0xFFF3B0);
     private static final float[] KB_SMOKE = FxDraw.rgb(0x2A2224);
-    private static final float[][] SAND_TONES = {FxDraw.rgb(0xC9A76B), FxDraw.rgb(0x8A6A3C), FxDraw.rgb(0xD9BF8A), FxDraw.rgb(0xA8854E),
-            FxDraw.rgb(0xE6D2A4)};
     private static final float[] KUNAI = {0.15f, 0.15f, 0.18f};
     private static final float[] PAPER = FxDraw.rgb(0xEEE2C4);
     private static final float[] PAPER_RED = FxDraw.rgb(0xC01818);
-    private static final float[] KAMUI_DARK = {0.06f, 0.04f, 0.08f};
-    private static final float[] KAMUI_LIT = FxDraw.rgb(0x9A6AD0);
-    private static final float[] KAMUI_RING = FxDraw.rgb(0x6A4A8A);
     private static final float[] STORM = {0.13f, 0.13f, 0.17f};
     private static final Vector3f UP = new Vector3f(0, 1, 0);
     private static final float[] POOF_SMOKE = {0.74f, 0.76f, 0.8f};
@@ -136,9 +128,9 @@ public final class NrFx {
 
     private static boolean stream(int kind) {
         return switch (kind) {
-            case SubNet.RASENGAN, SubNet.DRILL, SubNet.RASENSHURIKEN, SubNet.SAGE_GATHER, SubNet.CHIDORI, SubNet.SAND_HAND, SubNet.SAND_SHELL,
-                    SubNet.SAND_PLAT, SubNet.SHADOW, SubNet.BODY_SHADOW, SubNet.NECK_HAND, SubNet.SPIKES, SubNet.TAG, SubNet.SPIRIT, SubNet.THREAD,
-                    SubNet.RAIJU, SubNet.KAMUI, SubNet.KK_HOUND, SubNet.KK_VORTEX, SubNet.KK_SEAL, SubNet.KK_DOGS, SubNet.GA_HAND, SubNet.GA_COFFIN, SubNet.GA_STREAM, SubNet.GA_PLAT, SubNet.GA_QUICK, SubNet.GA_WAVE, SubNet.KATON, SubNet.SHADOW_SEA, SubNet.FLARE, SubNet.HENGE -> true;
+            case SubNet.RASENGAN, SubNet.DRILL, SubNet.RASENSHURIKEN, SubNet.SAGE_GATHER, SubNet.CHIDORI,
+                    SubNet.SHADOW, SubNet.BODY_SHADOW, SubNet.NECK_HAND, SubNet.SPIKES, SubNet.TAG,
+                    SubNet.KAMUI, SubNet.KK_HOUND, SubNet.KK_VORTEX, SubNet.KK_SEAL, SubNet.KK_DOGS, SubNet.GA_HAND, SubNet.GA_COFFIN, SubNet.GA_STREAM, SubNet.GA_PLAT, SubNet.GA_QUICK, SubNet.GA_WAVE, SubNet.KATON, SubNet.SHADOW_SEA, SubNet.FLARE, SubNet.HENGE -> true;
             default -> false;
         };
     }
@@ -153,7 +145,7 @@ public final class NrFx {
 
     // Kinds that last a while on one message, following an entity (a = ticks, 0 stops).
     private static boolean timed(int kind) {
-        return kind == SubNet.EYES || kind == SubNet.PARALYZE || kind == SubNet.CONFUSED;
+        return kind == SubNet.EYES || kind == SubNet.PARALYZE;
     }
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
@@ -301,12 +293,8 @@ public final class NrFx {
             case SubNet.KIRIN -> 50;
             case SubNet.AFTERIMAGE -> 22;
             case SubNet.SAND_WALL -> 54;
-            case SubNet.SAND_BURST -> 62;
-            case SubNet.SAND_FLOW -> f.a + 10;
             case SubNet.KUNAI -> f.a + 1;
             case SubNet.FIRE_BOOM -> 82;
-            case SubNet.MIND_WAVE -> 17;
-            case SubNet.PULSE -> 9;
             case SubNet.DUST -> 52;
             case SubNet.KATON_BOOM -> 60;
             case SubNet.KK_SENNEN -> 14;
@@ -320,9 +308,6 @@ public final class NrFx {
         return switch (f.kind) {
             case SubNet.SHADOW, SubNet.SPIKES, SubNet.SHADOW_SEA -> 6;
             case SubNet.FLARE -> 12;
-            case SubNet.SAND_SHELL -> 2;
-            case SubNet.SAND_PLAT -> 4;
-            case SubNet.SAND_HAND -> 10;
             case SubNet.EYES -> 6;
             case SubNet.KATON -> 2;
             case SubNet.KK_SEAL -> 12;
@@ -418,12 +403,8 @@ public final class NrFx {
                 case SubNet.KIRIN -> kirin(f, age);
                 case SubNet.AFTERIMAGE -> afterimage(f, age);
                 case SubNet.SAND_WALL -> gaWall(f, age);
-                case SubNet.SAND_BURST -> sandBurstFx(f, age);
-                case SubNet.SAND_FLOW -> sandFlow(f, age);
                 case SubNet.KUNAI -> kunai(f, age);
                 case SubNet.FIRE_BOOM -> cartoonBoom(rel(f.pos), age, f.a, (int) f.c, (float) (f.dir.x - DbFx.cam.y));
-                case SubNet.MIND_WAVE -> mindWave(f, age);
-                case SubNet.PULSE -> pulse(f, age);
                 case SubNet.DUST -> dust(f, age);
                 case SubNet.KATON_BOOM -> katonBoom(f, age);
                 case SubNet.KK_SENNEN -> star(f, age);
@@ -453,9 +434,6 @@ public final class NrFx {
                 case SubNet.EYES -> eyes(f, age, partial, out);
                 case SubNet.CHIDORI -> chidoriFx(f, age, out);
                 case SubNet.PARALYZE -> paralyze(f, age, partial, out);
-                case SubNet.SAND_HAND -> sandHand(f, age, out);
-                case SubNet.SAND_SHELL -> sandShell(f, age, out);
-                case SubNet.SAND_PLAT -> sandPlat(f, age, partial, out);
                 case SubNet.SHADOW -> shadowGround(f, age, out);
                 case SubNet.SHADOW_SEA -> shadowSea(f, age, out);
                 case SubNet.FLARE -> flare(f, age, out);
@@ -463,9 +441,6 @@ public final class NrFx {
                 case SubNet.NECK_HAND -> neckHand(f, age, partial, out);
                 case SubNet.SPIKES -> spikes(f, age, out);
                 case SubNet.TAG -> tag(f, age, out);
-                case SubNet.SPIRIT -> spirit(f, age, out);
-                case SubNet.CONFUSED -> confused(f, age, partial, out);
-                case SubNet.THREAD -> thread(rel(f.pos), rel(f.pos.add(f.dir)), f.a, f.b * out, age);
                 case SubNet.KK_HOUND -> hound(f, age, out);
                 case SubNet.KK_VORTEX -> bigVortex(f, age, out);
                 case SubNet.KK_SEAL -> seal(f, age, out);
@@ -904,78 +879,6 @@ public final class NrFx {
             p.y += 0.025f + i * 0.00002f;
             float tip = u > prog - 0.06f ? 1.25f : 1;
             dsk(p, UP, w * tip * (1 + 0.18f * Mth.sin(u * 23 + t * 0.2f + seed)), FxDraw.DISC, 0.12f, SHADOW, op, false);
-        }
-    }
-
-    // Real sand: grains sifting from points of a box and falling to the ground (gy).
-    static void sandSift(Vector3f c, float sx, float sy, float sz, int n, float t, int seed, float op, float life, float gy) {
-        if (op <= 0.01f) {
-            return;
-        }
-        for (int i = 0; i < n; i++) {
-            float lf = life * (0.7f + 0.6f * hash(seed, i, 1));
-            float ph = (t + hash(seed, i, 2) * lf) / lf;
-            int cyc = (int) Math.floor(ph);
-            float u = ph - cyc;
-            float tt = u * lf;
-            int s2 = seed + cyc * 7;
-            Vector3f p = add(c, (hash(s2, i, 3) - 0.5f) * 2 * sx, (hash(s2, i, 4) - 0.5f) * 2 * sy, (hash(s2, i, 5) - 0.5f) * 2 * sz);
-            p.x += (hash(s2, i, 6) - 0.5f) * 0.02f * tt;
-            p.z += (hash(s2, i, 7) - 0.5f) * 0.02f * tt;
-            p.y -= 0.0045f * tt * tt;
-            if (p.y < gy + 0.02f) {
-                continue;
-            }
-            bb(p, 0.035f + 0.05f * hash(seed, i, 8), 0, FxDraw.DISC, 0.4f, SAND_TONES[i % 5], op * (1 - u * 0.4f), false);
-        }
-    }
-
-    // Haze of fine dust (sand-colored smoke, low and slow), c on the ground.
-    static void sandHaze(Vector3f c, float r, int n, float t, int seed, float op, float rise) {
-        if (op <= 0.01f) {
-            return;
-        }
-        for (int i = 0; i < n; i++) {
-            float ph = fract(t * 0.012f + hash(seed, i, 1));
-            float ang = hash(seed, i, 2) * Mth.TWO_PI + ph * 0.6f;
-            float rr = r * (0.3f + 0.8f * hash(seed, i, 3)) * (0.8f + 0.4f * ph);
-            bb(add(c, Mth.cos(ang) * rr, 0.25f + ph * rise * r + hash(seed, i, 4) * 0.5f, Mth.sin(ang) * rr), r * (0.5f + 0.5f * hash(seed, i, 5)) * (0.8f + 0.6f * ph),
-                    i + t * 0.004f, FxDraw.SMOKE, 0.38f, i % 3 != 0 ? DUST : SAND, op * Mth.sin(ph * Mth.PI) * 0.55f, false);
-        }
-    }
-
-    // Grains climbing in a spiral up the surface of an ellipsoid (c on the ground, radius rx, half height hy) up to top.
-    static void sandClimb(Vector3f c, float rx, float hy, float top, int n, float t, int seed, float op) {
-        if (op <= 0.01f) {
-            return;
-        }
-        for (int i = 0; i < n; i++) {
-            float u = fract(t * (0.02f + 0.015f * hash(seed, i, 1)) + hash(seed, i, 2));
-            float y = u * top;
-            float dy = (y - hy) / hy;
-            float rr = rx * (float) Math.sqrt(Math.max(0, 1 - dy * dy)) + 0.04f + 0.05f * hash(seed, i, 3);
-            float ang = hash(seed, i, 4) * Mth.TWO_PI + u * 5;
-            bb(add(c, Mth.cos(ang) * rr, y, Mth.sin(ang) * rr), 0.04f + 0.05f * hash(seed, i, 5), 0, FxDraw.DISC, 0.4f, SAND_TONES[i % 5],
-                    op * Mth.sin(u * Mth.PI), false);
-        }
-    }
-
-    // Grains bursting out of c (ballistic).
-    static void sandBurst(Vector3f c, float age, int n, float sp, int seed, float life, float gy) {
-        if (age < 0 || age > life) {
-            return;
-        }
-        for (int i = 0; i < n; i++) {
-            Vector3f d = sphere(seed, i);
-            d.y = Math.abs(d.y) * 0.9f + 0.1f;
-            d.normalize();
-            float vv = sp * (0.4f + 0.8f * hash(seed, i, 1));
-            Vector3f p = at(c, d, vv * age);
-            p.y -= 0.006f * age * age;
-            if (p.y < gy + 0.03f) {
-                p.y = gy + 0.03f;
-            }
-            bb(p, 0.04f + 0.07f * hash(seed, i, 2), 0, FxDraw.DISC, 0.4f, SAND_TONES[i % 5], 1 - smooth((age - life * 0.6f) / (life * 0.4f)), false);
         }
     }
 
@@ -1589,219 +1492,6 @@ public final class NrFx {
             obox(at(add(p, 0, 0.37f * s, 0), side, i * 0.12f * s), new Vector3f(side).mul(0.12f * s), v(0, 0.37f * s, 0), new Vector3f(fw).mul(0.12f * s), col, op);
             obox(at(add(p, 0, 1.12f * s, 0), side, i * 0.37f * s), new Vector3f(side).mul(0.12f * s), v(0, 0.37f * s, 0), new Vector3f(fw).mul(0.12f * s), col, op);
         }
-    }
-
-    // ---------- Gaara: sand ----------
-
-    // The Sand Hand (the Visualizador's lumpy boxes: forearm, palm, jointed fingers, thumb), 1.45 times its size.
-    private static void sandHand(Fx f, float t, float out) {
-        Vector3f base = rel(f.pos);
-        Vector3f fw = vec(f.dir);
-        fw.y = 0;
-        if (fw.lengthSquared() < 1.0E-4f) {
-            fw.set(0, 0, 1);
-        }
-        fw.normalize();
-        Vector3f xr = new Vector3f(fw).cross(UP).normalize();
-        float rise = f.a;
-        float swing = f.b;
-        boolean closed = f.c == 2;
-        float sc = 1.45f;
-        float y = Mth.lerp(rise, -4.6f, 0.2f);
-        Vector3f o = add(base, 0, y, 0);
-        // Tipped forward by swing round its x.
-        Vector3f yy = new Vector3f(UP).mul(Mth.cos(swing)).add(new Vector3f(fw).mul(Mth.sin(swing)));
-        Vector3f zz = new Vector3f(fw).mul(Mth.cos(swing)).sub(new Vector3f(UP).mul(Mth.sin(swing)));
-        if (rise > 0.01f) {
-            float op = out;
-            hb(o, xr, yy, zz, sc, 0, -0.9f, -0.1f, 1.0f, 2.6f, 0.9f, 0, op, base.y);
-            hb(o, xr, yy, zz, sc, 0, 0.45f, 0, 1.25f, 0.5f, 0.95f, 1, op, base.y);
-            hb(o, xr, yy, zz, sc, 0, 1.2f, 0.05f, 1.4f, 1.3f, 0.5f, 2, op, base.y);
-            float curl = closed ? 1.6f : t < 14 ? 0.9f * (1 - rise) : 0;
-            for (int i = 0; i < 4; i++) {
-                float fx = -0.5f + i * 0.335f;
-                float tilt = (i - 1.5f) * -0.08f;
-                Vector3f fxAxis = xr;
-                Vector3f fy = rot(yy, zz, curl, fxAxis, tilt, true);
-                Vector3f fz = rot(zz, yy, curl, fxAxis, tilt, false);
-                Vector3f knuckle = local(o, xr, yy, zz, sc, fx, 1.85f, 0.05f);
-                box(knuckle, xr, fy, fz, sc, 0, 0.3f, 0, 0.27f, 0.62f, 0.32f, 3 + i, op, base.y);
-                Vector3f joint = at(knuckle, fy, 0.6f * sc);
-                Vector3f jy = new Vector3f(fy).mul(Mth.cos(curl * 1.2f)).add(new Vector3f(fz).mul(Mth.sin(curl * 1.2f)));
-                Vector3f jz = new Vector3f(fz).mul(Mth.cos(curl * 1.2f)).sub(new Vector3f(fy).mul(Mth.sin(curl * 1.2f)));
-                box(joint, xr, jy, jz, sc, 0, 0.24f, 0, 0.24f, 0.5f - (i == 3 ? 0.12f : 0), 0.28f, 7 + i, op, base.y);
-            }
-            Vector3f th = local(o, xr, yy, zz, sc, 0.72f, 0.95f, 0.15f);
-            Vector3f ty = new Vector3f(yy).mul(Mth.cos(-0.9f)).add(new Vector3f(xr).mul(-Mth.sin(-0.9f)));
-            Vector3f tx = new Vector3f(xr).mul(Mth.cos(-0.9f)).add(new Vector3f(yy).mul(Mth.sin(-0.9f)));
-            box(th, tx, ty, zz, sc, 0, 0.35f, 0, 0.28f, 0.75f, 0.32f, 11, op, base.y);
-            // Loose sand: grains falling off it all the time, haze on the ground.
-            Vector3f hc = local(o, xr, yy, zz, sc, 0, 0.6f, 0);
-            sandSift(hc, 0.9f, 1.5f, 0.5f, 90, t, 31, 0.9f * out, 20, base.y);
-            sandHaze(base, 1.7f, 14, t, 33, (t < 34 ? 1 : 0.6f) * out * Math.min(1, rise * 2), 0.3f);
-            if (rise < 0.9f) {
-                for (int i = 0; i < 24; i++) {
-                    float a = hash(i, 22, 1) * Mth.TWO_PI;
-                    float r = (1 - rise) * 1.6f + 0.3f;
-                    bb(add(base, Mth.cos(a) * r, 0.05f, Mth.sin(a) * r), 0.25f, 0, FxDraw.DISC, 0.4f, SAND, 0.9f, false);
-                }
-            }
-        }
-    }
-
-    // One lumpy box of the hand: center (lx, ly, lz) in the hand's frame, size (w, h, d), not below the ground.
-    private static void hb(Vector3f o, Vector3f xr, Vector3f yy, Vector3f zz, float sc, float lx, float ly, float lz, float w, float h, float d,
-            int seed, float op, float gy) {
-        box(local(o, xr, yy, zz, sc, lx, 0, lz), xr, yy, zz, sc, 0, ly, 0, w, h, d, seed, op, gy);
-    }
-
-    private static void box(Vector3f o, Vector3f xr, Vector3f yy, Vector3f zz, float sc, float lx, float ly, float lz, float w, float h, float d,
-            int seed, float op, float gy) {
-        Vector3f c = local(o, xr, yy, zz, sc, lx, ly, lz);
-        if (c.y + h * sc * 0.5f < gy) {
-            return;
-        }
-        float lump = 1 + (hash(seed, 3, 9) - 0.5f) * 0.12f;
-        obox(c, new Vector3f(xr).mul(w * 0.5f * sc * lump), new Vector3f(yy).mul(h * 0.5f * sc), new Vector3f(zz).mul(d * 0.5f * sc * lump),
-                SAND_TONES[seed % 5], op);
-    }
-
-    private static Vector3f local(Vector3f o, Vector3f xr, Vector3f yy, Vector3f zz, float sc, float x, float y, float z) {
-        return new Vector3f(o).add(new Vector3f(xr).mul(x * sc)).add(new Vector3f(yy).mul(y * sc)).add(new Vector3f(zz).mul(z * sc));
-    }
-
-    // A finger's own axes: bent by curl round x (toward the palm), leaned by tilt round z.
-    private static Vector3f rot(Vector3f a, Vector3f b, float curl, Vector3f x, float tilt, boolean isY) {
-        Vector3f r = isY ? new Vector3f(a).mul(Mth.cos(curl)).add(new Vector3f(b).mul(Mth.sin(curl)))
-                : new Vector3f(a).mul(Mth.cos(curl)).sub(new Vector3f(b).mul(Mth.sin(curl)));
-        if (isY) {
-            r.add(new Vector3f(x).mul(-Mth.sin(tilt)));
-        }
-        return r.normalize();
-    }
-
-    // The Sand Coffin: a lumpy shell (a sphere of sand quads) swallowing the whole body, grains climbing it in a spiral
-    // and sifting off it.
-    private static void sandShell(Fx f, float t, float out) {
-        Vector3f feet = rel(f.pos);
-        float s = (float) f.dir.x;
-        float grow = f.a;
-        float crush = f.b;
-        if (grow <= 0.01f) {
-            return;
-        }
-        float sy = 1.25f * grow * s;
-        float sx = (0.62f + 0.36f * grow) * (1 - 0.16f * crush) * s;
-        float syy = sy * (1 - 0.08f * crush);
-        Vector3f c = add(feet, 0, sy, 0);
-        if (!DbFx.pass) {
-            int nu = 22;
-            int nv = 14;
-            float spin = t * 0.02f;
-            for (int i = 0; i < nu; i++) {
-                for (int j = 0; j < nv; j++) {
-                    Vector3f p00 = shellPoint(c, sx, syy, i, j, nu, nv, spin);
-                    Vector3f p10 = shellPoint(c, sx, syy, i + 1, j, nu, nv, spin);
-                    Vector3f p11 = shellPoint(c, sx, syy, i + 1, j + 1, nu, nv, spin);
-                    Vector3f p01 = shellPoint(c, sx, syy, i, j + 1, nu, nv, spin);
-                    if (p00.y < feet.y && p11.y < feet.y) {
-                        continue;
-                    }
-                    Vector3f n = new Vector3f(p10).sub(p00).cross(new Vector3f(p01).sub(p00));
-                    if (n.dot(new Vector3f(p00).sub(c)) < 0) {
-                        n.negate();
-                    }
-                    n.normalize();
-                    float light = 0.55f + 0.45f * Math.max(0, n.y * 0.7f + 0.35f + n.x * 0.15f);
-                    float[] col = SAND_TONES[(int) (hash(i, j, 77) * 5) % 5];
-                    FxDraw.quad(p00, p10, p11, p01, FxDraw.SOLID, 0, new float[] {col[0] * light, col[1] * light, col[2] * light}, out, false);
-                }
-            }
-        }
-        sandClimb(feet, sx, sy, 2 * sy, 120, t, 5, grow < 1 ? 1 : 0.45f);
-        sandSift(add(feet, 0, sy * 1.1f, 0), sx * 0.95f, sy * 0.85f, sx * 0.95f, 90, t, 6, 0.9f, 18, feet.y);
-        sandHaze(feet, 1.5f * s, 12, t, 8, grow < 1 ? 1 : 0.55f, 0.3f);
-        dsk(add(feet, 0, 0.025f, 0), UP, sx * 3.4f, FxDraw.SOFT, 0.55f, SAND, 0.85f * grow, false);
-    }
-
-    private static Vector3f shellPoint(Vector3f c, float rx, float ry, int i, int j, int nu, int nv, float spin) {
-        float th = i / (float) nu * Mth.TWO_PI + spin;
-        float ph = j / (float) nv * Mth.PI;
-        float x = Mth.sin(ph) * Mth.cos(th);
-        float y = Mth.cos(ph);
-        float z = Mth.sin(ph) * Mth.sin(th);
-        float n = Mth.sin(x * 7 + 3) * Mth.sin(y * 5 + 6) * Mth.sin(z * 6 + 9) * 0.6f + (hash(i % nu, j, 3) - 0.5f) * 0.5f;
-        float k = 1 + n * 0.14f;
-        return add(c, x * rx * k, y * ry * k, z * rx * k);
-    }
-
-    private static void sandBurstFx(Fx f, float a) {
-        Vector3f c = rel(f.pos);
-        float s = f.a;
-        float gy = c.y - 1.3f * Math.max(0.5f, s / 2.2f);
-        sandBurst(c, a, (int) (60 + 80 * Math.min(1, s / 2.2f)), 0.1f + 0.06f * s, 170 + f.id, 50, gy);
-        Vector3f floor = v(c.x, gy, c.z);
-        nrDust(add(floor, 0, 0.4f, 0), a, 17, 20, 1.2f * s, DUST, 60);
-        sandHaze(floor, 0.9f * s, 10, a, 19, 0.5f * (1 - smooth((a - 20) / 40)), 0.6f);
-        if (a < 40) {
-            dsk(add(floor, 0, 0.03f, 0), UP, (0.7f + a * 0.03f) * s, FxDraw.DISC, 0.3f, SAND, 0.9f * (1 - smooth((a - 20) / 20)), false);
-        }
-    }
-
-    // The platform under his feet: a lumpy dish of sand, sand sifting off it, its shadow and haze on the ground.
-    private static void sandPlat(Fx f, float t, float partial, float out) {
-        Entity e = FxAnchor.entity(f.id);
-        Vector3f feet = e != null ? rel(e.getPosition(partial)) : rel(f.pos);
-        float ground = (float) (f.dir.x - DbFx.cam.y);
-        float form = f.a;
-        float melt = f.b;
-        float k = form * (1 - melt * 0.6f) * out;
-        if (k <= 0.02f) {
-            return;
-        }
-        if (!DbFx.pass) {
-            DbFx.cylinder(add(feet, 0, -0.42f * form * (1 - melt), 0), 1.15f * k, 0.7f * k, 0, 0.42f * form * (1 - melt), 0, SAND, 1);
-        }
-        sandSift(add(feet, 0, -0.35f, 0), 0.8f, 0.12f, 0.8f, 100, t, 53, 0.95f * (1 - melt) * out, 26, ground);
-        Vector3f floor = v(feet.x, ground, feet.z);
-        float above = feet.y - ground;
-        if (above > 0.5f) {
-            dsk(add(floor, 0, 0.02f, 0), UP, 2.6f, FxDraw.SOFT, 0.5f, new float[] {0.1f, 0.08f, 0.06f}, 0.45f * Math.max(0.3f, 1 - above / 8) * out, false);
-        }
-        sandHaze(floor, 1.5f, 8, t, 55, 0.5f * (1 - melt) * out, 0.5f);
-    }
-
-    // Sand running along the ground to a point, or gathering in round it.
-    private static void sandFlow(Fx f, float age) {
-        Vector3f from = rel(f.pos);
-        float run = Math.max(1, f.a);
-        if (f.b >= 1) {
-            float r0 = (float) f.dir.x;
-            float k = clamp(age / run, 0, 1);
-            for (int i = 0; i < 90; i++) {
-                float a = hash(i, 41, 1) * Mth.TWO_PI;
-                float u = clamp(k * 1.3f - hash(i, 41, 2) * 0.3f, 0, 1);
-                float r = Mth.lerp(u, r0 + 1.5f * hash(i, 41, 3), 0.4f);
-                bb(add(from, Mth.cos(a + u * 2) * r, 0.03f + 0.15f * u * hash(i, 41, 4), Mth.sin(a + u * 2) * r), 0.05f + 0.06f * hash(i, 41, 5), 0,
-                        FxDraw.DISC, 0.4f, SAND_TONES[i % 5], 0.95f * (1 - smooth((age - run) / 8)), false);
-            }
-            sandHaze(from, 1.4f, 10, age, 51, smooth(k * 3) * (1 - smooth((age - run) / 8)), 0.3f);
-            return;
-        }
-        Vector3f to = rel(f.pos.add(f.dir));
-        Vector3f d = new Vector3f(to).sub(from);
-        Vector3f side = v(-d.z, 0, d.x);
-        if (side.lengthSquared() < 1.0E-6f) {
-            side.set(1, 0, 0);
-        }
-        side.normalize();
-        for (int i = 0; i < 90; i++) {
-            float u = clamp(age / (run - 2) - i / 110f, 0, 1);
-            Vector3f p = at(lerp(from, to, u), side, (hash(i, 9, 1) - 0.5f) * 0.9f);
-            p.y += 0.04f + 0.1f * hash(i, 9, 2);
-            bb(p, 0.05f + 0.07f * hash(i, 9, 3), 0, FxDraw.DISC, 0.4f, SAND_TONES[i % 5], 0.95f * (1 - smooth((age - run) / 8)), false);
-        }
-        sandHaze(lerp(from, to, clamp(age / run, 0, 1)), 0.9f, 6, age, 61, 0.8f * (1 - smooth((age - run) / 8)), 0.3f);
     }
 
     // ---------- Gaara (forja/gaara-kit/gaara.js v1): real sand in the page's sand material (GaaraSand) ----------
@@ -2584,99 +2274,9 @@ public final class NrFx {
         nrDust(floor, age - 4, seed + 90, 14, r * 0.8f, new float[] {0.35f, 0.3f, 0.27f}, 50);
     }
 
-    // ---------- Ino: mind ----------
-
-    // Her spirit: a see-through purple copy of her, flying leaned forward, sparks trailing behind.
-    private static void spirit(Fx f, float t, float out) {
-        Vector3f p = rel(f.pos);
-        float a = f.a * out;
-        if (a <= 0.01f) {
-            return;
-        }
-        Vector3f fw = vec(f.dir);
-        fw.y = 0;
-        if (fw.lengthSquared() < 1.0E-4f) {
-            fw.set(0, 0, 1);
-        }
-        fw.normalize();
-        Vector3f side = new Vector3f(fw).cross(UP).normalize();
-        // Leaned 20 degrees forward.
-        Vector3f up = new Vector3f(UP).mul(Mth.cos(0.35f)).add(new Vector3f(fw).mul(Mth.sin(0.35f)));
-        Vector3f back = new Vector3f(fw).mul(Mth.cos(0.35f)).sub(new Vector3f(UP).mul(Mth.sin(0.35f)));
-        float[] col = {0.75f, 0.5f, 1f};
-        float op = 0.45f * a;
-        Vector3f hip = add(p, 0, 0.75f, 0);
-        obox(at(hip, up, 0.37f), new Vector3f(side).mul(0.23f), new Vector3f(up).mul(0.35f), new Vector3f(back).mul(0.12f), col, op);
-        obox(at(hip, up, 0.95f), new Vector3f(side).mul(0.23f), new Vector3f(up).mul(0.23f), new Vector3f(back).mul(0.23f), col, op);
-        for (int i = -1; i <= 1; i += 2) {
-            obox(at(at(at(hip, side, i * 0.12f), UP, -0.34f), fw, -0.15f), new Vector3f(side).mul(0.11f), new Vector3f(up).mul(0.34f), new Vector3f(back).mul(0.11f), col, op);
-            obox(at(at(at(hip, up, 0.4f), side, i * 0.34f), fw, -0.12f), new Vector3f(side).mul(0.09f), new Vector3f(up).mul(0.32f), new Vector3f(back).mul(0.09f), col, op);
-        }
-        bb(add(p, 0, 0.9f, 0), 2.2f, 0, FxDraw.SOFT, 0.2f, PURPLE, 0.35f * a, true);
-        for (int i = 0; i < 8; i++) {
-            float u = fract(t * 0.08f + i / 8f);
-            bb(at(at(add(p, 0, 0.4f + hash(i, 18, 2) * 1.2f, 0), side, (hash(i, 18, 1) - 0.5f) * 0.5f), fw, -u * 1.4f), 0.12f, 0, FxDraw.SOFT, 0.8f, LILAC,
-                    0.7f * a * (1 - u), true);
-        }
-    }
-
-    private static void mindWave(Fx f, float a) {
-        Vector3f head = rel(f.pos);
-        Vector3f n = vec(f.dir).normalize();
-        if (a >= 16) {
-            return;
-        }
-        float k = a / 12;
-        for (int i = 0; i < 3; i++) {
-            float r = 1 + 8 * clamp(k - i * 0.1f, 0, 1);
-            dsk(at(head, n, r * 0.95f), n, r * 0.9f, FxDraw.RING, 0.04f, PURPLE, 0.8f * (1 - a / 16), true);
-        }
-    }
-
-    private static void confused(Fx f, float t, float partial, float out) {
-        Entity e = FxAnchor.entity(f.id);
-        if (e == null) {
-            return;
-        }
-        Vector3f c = rel(e.getPosition(partial).add(0, e.getBbHeight() + 0.05, 0));
-        for (int i = 0; i < 6; i++) {
-            float ang = t * (0.25f + i * 0.05f) * (i % 2 != 0 ? 1 : -1) + i;
-            float r = 0.32f + 0.05f * Mth.sin(t * 0.3f + i);
-            rib(add(c, Mth.cos(ang) * r, Mth.sin(ang * 1.7f) * 0.06f, Mth.sin(ang) * r),
-                    add(c, Mth.cos(ang + 0.6f) * r, Mth.sin((ang + 0.6f) * 1.7f) * 0.06f, Mth.sin(ang + 0.6f) * r), 0.05f, FxDraw.STREAK, 0.8f, LILAC, 0.9f * out, true);
-        }
-        bb(c, 0.9f, 0, FxDraw.SOFT, 0.2f, PURPLE, 0.35f * out, true);
-    }
-
-    static void thread(Vector3f a, Vector3f b, float k, float op, float t) {
-        if (op <= 0.01f || k <= 0) {
-            return;
-        }
-        Vector3f last = a;
-        for (int j = 1; j <= 14; j++) {
-            float u = j / 14f * k;
-            Vector3f p = add(lerp(a, b, u), 0, Mth.sin(u * Mth.PI) * 0.4f + Mth.sin(u * 12 + t * 0.2f) * 0.04f, 0);
-            rib(last, p, 0.035f, FxDraw.STREAK, 0.9f, LILAC, op, true);
-            last = p;
-        }
-        if (k >= 0.99f) {
-            bb(b, 0.5f, 0, FxDraw.SOFT, 0.5f, PURPLE, 0.6f * op, true);
-        }
-    }
-
-    private static void pulse(Fx f, float age) {
-        Vector3f a = rel(f.pos);
-        Vector3f b = rel(f.pos.add(f.dir));
-        float k = age / 8;
-        if (k > 0 && k < 1) {
-            bb(add(lerp(a, b, k), 0, Mth.sin(k * Mth.PI) * 0.4f, 0), 0.5f, 0, FxDraw.SOFT, 0.9f, LILAC, 1, true);
-        }
-    }
-
     // ---------- Kakashi (forja/kakashi-kit v13: kakashi.js houndBolts, VORT_F; kakashi2.js NINKEN, SEAL_F) ----------
 
     private static final float[] KK_BODY = FxDraw.rgb(0xD6ECFF);
-    private static final float[] KK_EDGE = FxDraw.rgb(0x4F86FF);
     private static final float[] VORT_BODY = FxDraw.rgb(0x5FC8FF);
     private static final float[] VORT_EDGE = FxDraw.rgb(0x122A8F);
     private static final float[] STAR = FxDraw.rgb(0xFFF6C8);

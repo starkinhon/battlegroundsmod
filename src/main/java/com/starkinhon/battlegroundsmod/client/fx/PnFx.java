@@ -89,7 +89,6 @@ public final class PnFx {
         final List<Piece> toBake = new ArrayList<>();
         final List<BakedBlocks> baked = new ArrayList<>();
         double lastR;
-        Vec3 ringAt;
         double born;
         int max;
 
@@ -1492,7 +1491,7 @@ public final class PnFx {
                 sh.safeGetUniform("FillCol").set(0.70f, 0.56f, 1f);
                 sh.safeGetUniform("FillAmt").set(o.style == 1 ? 0.12f * left : 0.06f * amt);
             }
-            FxPost.kaioOutline(sh);
+            FxPost.kaioOutline(sh, living.getId(), d);
         }
     }
 

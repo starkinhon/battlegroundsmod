@@ -43,7 +43,6 @@ public final class Rukia {
     // How long the Rikujokoro's bars hold (2.5 s; the client's Rk.Riku fades them out at the same time).
     public static final int RIKUJO_TICKS = 50;
     // the old effects' numbers (client/fx/SubFx, IceShell still read them; nothing sends those effects any more)
-    public static final int TSUKI_HOLD = 60;
     public static final int BANKAI_X = 40;
     public static final int BANKAI_FROST = 20;
     public static final int BANKAI_W = 80;

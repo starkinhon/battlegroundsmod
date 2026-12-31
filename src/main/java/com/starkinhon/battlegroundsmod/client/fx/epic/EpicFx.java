@@ -77,6 +77,7 @@ public final class EpicFx {
         boolean resting;
     }
 
+    private static final float[] FOGO = {1.15f, .5f, .16f};
     private static final List<Vol> VOLS = new ArrayList<>();
     private static final List<Wave> WAVES = new ArrayList<>();
     private static final List<Deb> DEBRIS = new ArrayList<>();
@@ -744,6 +745,10 @@ public final class EpicFx {
             sh.safeGetUniform("Shape").set((float) v.shape);
             sh.safeGetUniform("Ground").set(v.shape == 3 ? -1.0E4f : e.y - 0.5f);
             box(sh, mn, mx);
+            if (!v.ring && v.mode == RuinNet.MODE_FIRE && v.dono > 0) {
+                // it burns out into smoke
+                com.starkinhon.battlegroundsmod.client.fx.ult.Luzes.poe(v.at.add(0, H * .4, 0), FOGO, Math.min(1.4f, v.heat * 1.3f) * fade * (float) Math.exp(-k * 3.2f), 3 + R * .8f, v.dono);
+            }
         }
         if (half) {
             main.bindWrite(true);

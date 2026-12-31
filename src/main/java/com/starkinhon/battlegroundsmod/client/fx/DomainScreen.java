@@ -28,29 +28,6 @@ final class DomainScreen {
     private DomainScreen() {
     }
 
-    // The white light: the whole view goes white, soft clouds of it closing in from the edges first.
-    static void whiteout(GuiGraphics graphics, float a, double t) {
-        if (a <= 0.002f) {
-            return;
-        }
-        int w = graphics.guiWidth();
-        int h = graphics.guiHeight();
-        graphics.fill(0, 0, w, h, argb(a, 0xFFFFFF));
-        if (a < 1) {
-            graphics.flush();
-            BufferBuilder b = begin();
-            Matrix4f m = graphics.pose().last().pose();
-            for (int k = 0; k < 14; k++) {
-                float ang = FxWorld.hash(1101, k, 1) * Mth.TWO_PI;
-                float cx = w / 2f + Mth.cos(ang) * w * 0.6f;
-                float cy = h / 2f + Mth.sin(ang) * h * 0.6f;
-                float r = Math.max(w, h) * (0.25f + 0.6f * a) * (0.7f + 0.5f * FxWorld.hash(1101, k, 2));
-                blob(b, m, cx, cy, r, 0.18f, 1101 + k, (float) t * 0.02f, argb(Math.min(1, a * 1.6f), 0xFFFFFF), argb(0, 0xFFFFFF));
-            }
-            end(b);
-        }
-    }
-
     // The white tearing open into the tunnel (k from 0 to 1): dark holes with streaks of light open in it, from the
     // middle out, and it breaks into round puffs of white that shrink and fly off the screen, showing the tunnel behind.
     static void whiteBurst(GuiGraphics graphics, float k, double t) {

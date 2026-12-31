@@ -3,7 +3,6 @@
 package com.starkinhon.battlegroundsmod.client.x1;
 
 import static com.starkinhon.battlegroundsmod.client.livro.Pincel.BRANCO;
-import static com.starkinhon.battlegroundsmod.client.livro.Pincel.mist;
 import static com.starkinhon.battlegroundsmod.client.x1.X1Arte.GH;
 import static com.starkinhon.battlegroundsmod.client.x1.X1Arte.GW;
 import static com.starkinhon.battlegroundsmod.client.x1.X1Arte.TINTA;
@@ -235,9 +234,5 @@ final class Cena {
         if (n > 1) {
             a.esc(String.valueOf(n), x + t + 1, y + t - 6, X1Arte.PAPEL, 3, 1, 1, false, TINTA);
         }
-    }
-
-    static int entre(int[] r, int i, int j, float t) {
-        return mist(r[i], r[j], t);
     }
 }

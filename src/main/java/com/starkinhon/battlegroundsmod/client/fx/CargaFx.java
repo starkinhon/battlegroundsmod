@@ -211,6 +211,15 @@ public final class CargaFx {
         source.endBatch();
     }
 
+    static void luzes(float partial) {
+        for (Fx f : ALL.values()) {
+            GokuFx.Light l = fora(f) ? null : f.light(partial);
+            if (l != null) {
+                com.starkinhon.battlegroundsmod.client.fx.ult.Luzes.poe(l.pos(), l.col(), l.amt(), l.radius() * .45f, Mescla.quem(f.id));
+            }
+        }
+    }
+
     static GokuFx.Light light(float partial) {
         GokuFx.Light best = null;
         for (Fx f : ALL.values()) {
@@ -275,7 +284,7 @@ public final class CargaFx {
             sh.safeGetUniform("ColCore").set(cols[2][0], cols[2][1], cols[2][2]);
             sh.safeGetUniform("FillCol").set(fc[0], fc[1], fc[2]);
             sh.safeGetUniform("FillAmt").set(Mth.clamp(fill, 0, 1));
-            FxPost.kaioOutline(sh);
+            FxPost.kaioOutline(sh, f.id, d);
         }
     }
 

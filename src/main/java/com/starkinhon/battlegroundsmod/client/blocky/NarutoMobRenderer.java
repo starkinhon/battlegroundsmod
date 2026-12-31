@@ -2,12 +2,10 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.client.blocky;
 
-import java.io.Reader;
 import java.util.ArrayList;
 import java.util.List;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
@@ -71,8 +69,7 @@ public class NarutoMobRenderer extends MobRenderer<NarutoMob, BlockyModel<Naruto
         this.animLo = anim(context, id + "_low");
         for (int v = 0; ; v++) {
             String name = id + "_" + v;
-            ResourceLocation loc = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "blocky/" + folder + "/" + name + ".json");
-            if (context.getResourceManager().getResource(loc).isEmpty()) {
+            if (!BlockyJson.exists(context.getResourceManager(), "blocky/" + folder + "/" + name + ".json")) {
                 break;
             }
             JsonObject jHi = json(context, "blocky/" + folder + "/" + name + ".json");
@@ -96,12 +93,7 @@ public class NarutoMobRenderer extends MobRenderer<NarutoMob, BlockyModel<Naruto
     }
 
     private static JsonObject json(EntityRendererProvider.Context context, String path) {
-        ResourceLocation loc = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, path);
-        try (Reader reader = context.getResourceManager().getResourceOrThrow(loc).openAsReader()) {
-            return JsonParser.parseReader(reader).getAsJsonObject();
-        } catch (Exception e) {
-            throw new IllegalStateException("Souls: " + loc + " não abriu", e);
-        }
+        return BlockyJson.read(context.getResourceManager(), path);
     }
 
     private BakedAnim anim(EntityRendererProvider.Context context, String name) {

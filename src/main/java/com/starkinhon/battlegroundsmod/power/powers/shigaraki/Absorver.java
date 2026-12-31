@@ -257,12 +257,6 @@ public final class Absorver {
         return 1 - (1 - x) * (1 - x) * (1 - x);
     }
 
-    // The power B would steal now (or -1), for the HUD and the bosses.
-    public static int stolen(LivingEntity caster) {
-        State s = STATE.get(caster);
-        return s != null && s.element >= 0 && caster.level().getGameTime() < s.until ? s.element : -1;
-    }
-
     private static LivingEntity closest(LivingEntity caster, ServerLevel level) {
         LivingEntity aimed = Combat.raycastTarget(caster, RANGE);
         if (aimed != null) {

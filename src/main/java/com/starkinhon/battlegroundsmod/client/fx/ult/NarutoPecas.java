@@ -123,10 +123,6 @@ final class NarutoPecas {
             }
         }
 
-        void desenha(UltAto a, float t, Vector3f c, Vector3f e, float raio, float concha, float rasga, float giro, float al) {
-            desenha(a, t, c, e, raio, concha, rasga, giro, al, oco);
-        }
-
         void livra() {
             m.livra();
         }

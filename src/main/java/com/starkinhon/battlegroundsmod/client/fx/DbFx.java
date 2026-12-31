@@ -50,10 +50,6 @@ public final class DbFx {
     static final int SAW = 30;
     static final int GENKI = 31;
     static final int TONGUE = 32;
-    // Jujutsu: cursed energy as flat flame with a thick ink outline (tongue on a ribbon when param < 0.5, else a blob),
-    // and the Divergent Fist's opaque brush aura.
-    static final int CEINK = 33;
-    static final int BRUSH = 34;
 
     private static final float[][] COLORS = {
             FxDraw.rgb(0x5AB8FF), FxDraw.rgb(0xE8F8FF), FxDraw.rgb(0xFFD84A), FxDraw.rgb(0xFFF6C8), FxDraw.rgb(0xFF3A2A),
@@ -66,7 +62,6 @@ public final class DbFx {
     }
     private static final float[] DIRT = FxDraw.rgb(0x5A4632);
     private static final float[] DUST = FxDraw.rgb(0xCDB88E);
-    private static final float[] AIR = FxDraw.rgb(0xE8F4FF);
     private static final float[] SMOKE_GREY = {0.3f, 0.27f, 0.25f};
     private static final float[] PEBBLE = {0.3f, 0.28f, 0.26f};
 
@@ -502,7 +497,6 @@ public final class DbFx {
             case SHOCK -> f.dir.x + 2;
             case SubNet.SOLAR -> 31;
             case SubNet.STREAK -> Math.max(1, f.c);
-            case SubNet.RAIN -> 14 + f.b + 22;
             case SubNet.SHOT -> Math.max(f.a * 2.2 + 1, f.a + 13);
             case SubNet.VANISH -> 9;
             case SubNet.FLEX -> 42;
@@ -571,7 +565,6 @@ public final class DbFx {
                 case SubNet.MAKANKO -> makanko(f, age);
                 case SubNet.SOLAR -> solar(f, age);
                 case SubNet.STREAK -> streak(f, age);
-                case SubNet.RAIN -> rain(f, age);
                 case SubNet.SHOT -> shot(f, age);
                 case SubNet.VANISH -> vanish(f, age);
                 case SubNet.FLEX -> flex(f, age);
@@ -666,10 +659,6 @@ public final class DbFx {
 
     // ---------- the Visualizador's shared ki effects ----------
 
-    static void kiBeam(Vector3f from, Vector3f to, float w, float[] col, float t, float a, int seed) {
-        kiBeam(from, to, w, col, t, a, seed, -1);
-    }
-
     // tail: how far (blocks) the beam's end has left the hand once it was let go, -1 while it is still fired.
     static void kiBeam(Vector3f from, Vector3f to, float w, float[] col, float t, float a, int seed, float tail) {
         if (a <= 0) {
@@ -749,11 +738,6 @@ public final class DbFx {
 
     static float[] pale(float[] col, float k) {
         return new float[] {col[0] + (1 - col[0]) * k, col[1] + (1 - col[1]) * k, col[2] + (1 - col[2]) * k};
-    }
-
-    // The ki aura in the mod's style (v58): fire of glow rising round the body, white jets, wind on the ground, pebbles.
-    static void kiAura(Vector3f feet, float t, float[] col, float a, float s, int seed, boolean self) {
-        kiAura(feet, t, col, a, s, seed, self, a, 0, null);
     }
 
     // growth: how far the 3D shell has grown (0 to 1, it rises from the feet); flash: the burst when it is lit (1 to 0).
@@ -2700,36 +2684,6 @@ public final class DbFx {
         if (!pass) {
             FxDraw.band(rel(f.pos), rel(f.pos.add(f.dir)), Math.max(0.35f, f.a * k * 2.5f), 0.8f, FxDraw.ENERGIA, FxDraw.styled(FxDraw.ENERGIA_AR, f.id),
                     pale(color(f.b), 0.4f), 0.85f * k, false, false);
-        }
-    }
-
-    // Kakusandan: the ball bursts high up into ~30 bolts that fan out and rain down one by one on the area.
-    private static void rain(Fx f, float a) {
-        Vector3f top = rel(f.pos);
-        Vec3 mid = f.dir;
-        int seed = (int) f.c;
-        if (a < 10) {
-            bb(top, 3 * (1 - a / 10) + 1, 0, FxDraw.FLARE, 8 / 32f, COLORS[Db.GOLD_W], 1 - a / 10, true);
-        }
-        float[] gold = COLORS[Db.GOLD];
-        for (int i = 0; i < 30; i++) {
-            float t0 = 14 + Db.rainTime(seed, i, f.b);
-            Vector3f g = rel(mid.add(Db.rainSpot(seed, i, f.a))).add(0, 0.05f, 0);
-            Vector3f fanned = new Vector3f(top).add((Db.hash(i, 10 + seed, 4) - 0.5f) * 3, 1 + Db.hash(i, 10 + seed, 5), (Db.hash(i, 10 + seed, 6) - 0.5f) * 3);
-            if (a < t0) {
-                kiBall(new Vector3f(top).lerp(fanned, smooth(a / t0)), 0.1f, gold, 0.8f, a);
-            } else if (a < t0 + 4) {
-                float k = (a - t0) / 4;
-                Vector3f bt = new Vector3f(fanned).lerp(g, Math.max(0, k - 0.4f)), bh = new Vector3f(fanned).lerp(g, k);
-                if (!pass) {
-                    FxDraw.band(bt, bh, 0.32f, 0.5f, FxDraw.ENERGIA, FxDraw.styled(FxDraw.ENERGIA_KI, seed + i), gold, 1, false, false);
-                }
-                bb(bh, 0.6f, 0, FxDraw.SOFT, 0.5f, gold, 0.6f, true);
-            } else if (a < t0 + 20) {
-                float b = (a - t0 - 4) / 16;
-                bb(new Vector3f(g).add(0, 0.3f, 0), 1 + b, i, FxDraw.FIRE, 0.25f + b * 0.4f, gold, 0.8f * (1 - b), true);
-                bb(new Vector3f(g).add(0, 0.5f + b, 0), 1 + b, i, FxDraw.SMOKE, 0.35f, SMOKE_GREY, 0.5f * (1 - b), false);
-            }
         }
     }
 

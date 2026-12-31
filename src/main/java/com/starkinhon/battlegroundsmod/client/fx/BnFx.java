@@ -504,16 +504,6 @@ public final class BnFx {
 
     // ---------- the Reticula and the dust ----------
 
-    private static int count(int style) {
-        int n = 0;
-        for (Part p : PARTS) {
-            if (p.style == style) {
-                n++;
-            }
-        }
-        return n;
-    }
-
     private static int dots, dusts;
 
     // PS.dots.add(p, v, size, life, {grow, drag, rise, att, attS, sw})

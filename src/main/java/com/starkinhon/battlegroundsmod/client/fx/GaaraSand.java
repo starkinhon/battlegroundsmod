@@ -320,24 +320,6 @@ public final class GaaraSand {
             return new Matrix3f(m).invert().transpose();
         }
 
-        // A unit sphere (radius 1) under m.
-        void sphere(Matrix4f m, int ws, int hs) {
-            Matrix3f nm = normals(m);
-            for (int i = 0; i < hs; i++) {
-                for (int j = 0; j < ws; j++) {
-                    float[] a = sp(j, i, ws, hs), b2 = sp(j + 1, i, ws, hs), c = sp(j, i + 1, ws, hs), d = sp(j + 1, i + 1, ws, hs);
-                    quad(m, nm, a, b2, c, d);
-                }
-            }
-        }
-
-        private static float[] sp(int j, int i, int ws, int hs) {
-            float u = (float) j / ws, w = (float) i / hs;
-            float phi = u * (float) Math.PI * 2, th = w * (float) Math.PI;
-            float x = (float) (-Math.cos(phi) * Math.sin(th)), y = (float) Math.cos(th), z = (float) (Math.sin(phi) * Math.sin(th));
-            return new float[] {x, y, z, x, y, z, u, 1 - w};
-        }
-
         // three's CylinderGeometry: centered, y from -h/2 to h/2, x = r sin(theta), z = r cos(theta).
         void cylinder(Matrix4f m, float rTop, float rBot, float h, int radial, int hseg, boolean open, float th0, float thLen) {
             Matrix3f nm = normals(m);

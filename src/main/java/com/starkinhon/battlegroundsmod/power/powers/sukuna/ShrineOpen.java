@@ -69,7 +69,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // Nobody can dodge it, so it has to be survivable and deadly at once (Stark 2026-12-29): the cuts alone take about 60% of
 // the life of someone of the same tier who stays in for all of it.
 public final class ShrineOpen {
-    public static final String SKILL = "sukuna.dominio_aberto";
     // The pose of the sign, the V's own.
     private static final String POSE = ShrineDomain.SKILL;
     public static final double RADIUS = ShrineOpenTimes.RADIUS;
@@ -708,16 +707,6 @@ public final class ShrineOpen {
     public static boolean blocks(LivingEntity entity) {
         for (Active a : ACTIVE) {
             if (a.scene() && a.caster != entity && a.holds.containsKey(entity)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    // Someone else's open Domain has entity in reach.
-    public static boolean around(LivingEntity entity) {
-        for (Active a : ACTIVE) {
-            if (a.caster != entity && !a.closing() && a.level == entity.level() && entity.position().distanceToSqr(a.center) <= RADIUS * RADIUS) {
                 return true;
             }
         }

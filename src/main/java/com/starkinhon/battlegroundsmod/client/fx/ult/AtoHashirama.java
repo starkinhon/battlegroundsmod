@@ -22,7 +22,7 @@ import org.joml.Vector3f;
 // the page's own space (pal: its zero where the page has it, its z the way of the move) and by the page's clock; the server's own
 // events (HsNet) say when each moment comes.
 abstract class AtoHashirama extends UltAto {
-    static final float TK = .05f, INICIO = .5f, VOLTA = (float) (2 * Math.PI);
+    static final float INICIO = .5f;
     // a move that lost its server never stays longer than this without a word
     private static final float MUDO = 14;
 

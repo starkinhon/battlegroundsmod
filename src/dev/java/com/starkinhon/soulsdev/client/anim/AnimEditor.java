@@ -168,7 +168,7 @@ public final class AnimEditor {
         if (res.isEmpty()) {
             return null;
         }
-        try (Reader r = res.get().openAsReader()) {
+        try (Reader r = com.starkinhon.battlegroundsmod.pacote.Pacote.reader(res.get().open())) {
             return AnimDoc.fromJson(JsonParser.parseReader(r).getAsJsonObject(), true);
         } catch (Exception e) {
             SoulsDev.log("editor: animação do mod ilegível " + nome + ": " + e);

@@ -18,7 +18,7 @@ public final class Subida {
     public static final double VOA = 1.5, SENTA = 1.7;
     // the ticks (from the key) when he chooses, when the foot lands and when he walks
     public static final int TRAVA = 104, PISOU = 130, ANDA = 167;
-    public static final double GIGA = 5, OLHO = 1.62 * GIGA;
+    public static final double GIGA = 5;
     // how high his feet go, how far back, and how far ahead of the scene's start the foot lands and he ends up standing
     public static final double ALTO = 121, RECUA = 40, ALVO = 13, FICA = 8;
 

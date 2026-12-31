@@ -406,10 +406,6 @@ public final class SeaGen {
             this.reach = reach;
             this.salt = salt;
         }
-
-        public boolean rock() {
-            return this == PILLAR || this == ISLET || this == STACKS;
-        }
     }
 
     private static final Kind[] CELLS = {Kind.PILLAR, Kind.ISLET, Kind.STACKS, Kind.PIER};

@@ -2,13 +2,11 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.world;
 
-import static com.starkinhon.battlegroundsmod.world.JjkGen.cos;
 import static com.starkinhon.battlegroundsmod.world.JjkGen.floor;
 import static com.starkinhon.battlegroundsmod.world.JjkGen.hash3;
 import static com.starkinhon.battlegroundsmod.world.JjkGen.hashInt;
 import static com.starkinhon.battlegroundsmod.world.JjkGen.hypot;
 import static com.starkinhon.battlegroundsmod.world.JjkGen.round;
-import static com.starkinhon.battlegroundsmod.world.JjkGen.sin;
 import static com.starkinhon.battlegroundsmod.world.JjkGen.valueNoise;
 
 import java.util.ArrayList;
@@ -226,111 +224,4 @@ public final class ColoniaGen {
         w.force(axis == 'x' ? x : x + 1, GROUND + 3, axis == 'x' ? z + 1 : z, SIGN);
     }
 
-    // ---------------------------------------------------------------- the colony
-
-    public static Vox colony(int seed, int half, boolean dome) {
-        Vox w = new Vox(-half, -half, half - 1, half - 1);
-        Rng rng = new Rng(seed);
-        for (int x = -half; x < half; x++) {
-            for (int z = -half; z < half; z++) {
-                street(w, x, z, seed);
-            }
-        }
-        // the big fight's crater in the middle
-        final int CR = dome ? 20 : 0;
-        // buildings: one or two a block
-        List<int[]> blds = new ArrayList<>();
-        for (int bx = floor((double) -half / BLOCK) - 1; bx <= (int) Math.ceil((double) half / BLOCK); bx++) {
-            for (int bz = floor((double) -half / BLOCK) - 1; bz <= (int) Math.ceil((double) half / BLOCK); bz++) {
-                int lx = bx * BLOCK + ROAD + 2, lz = bz * BLOCK + ROAD + 2, L = BLOCK - ROAD - 4;
-                if (lx < -half + 2 || lz < -half + 2 || lx + L > half - 2 || lz + L > half - 2) {
-                    continue;
-                }
-                int s = hashInt(bx, 0, bz, seed + 10);
-                Rng r = new Rng(s);
-                double centerDist = hypot(lx + L / 2.0, lz + L / 2.0);
-                if (CR != 0 && centerDist < CR + 14) {
-                    continue;
-                }
-                boolean split = r.next() < 0.45;
-                int[][] parts = split ? new int[][] {{lx, lz, L / 2 - 1, L}, {lx + L / 2 + 1, lz, L - L / 2 - 1, L}}
-                        : new int[][] {{lx + 1, lz + 1, L - 2, L - 2}};
-                for (int[] p : parts) {
-                    boolean tall = r.next() < 0.3;
-                    int floors = tall ? r.nextInt(9, 16) : r.nextInt(3, 8);
-                    boolean stump = r.next() < 0.18;
-                    int fl = stump ? r.nextInt(1, 3) : floors;
-                    int cuts = stump ? 1 : r.nextInt(1, 3);
-                    building(w, p[0], p[1], p[2], p[3], fl, hashInt(p[0], 1, p[1], seed + 11), cuts);
-                    blds.add(p);
-                }
-            }
-        }
-        // craters, cars, barricades and fire along the streets
-        for (int i = 0; i < half * half / 900; i++) {
-            int x = rng.nextInt(-half + 6, half - 6), z = rng.nextInt(-half + 6, half - 6);
-            int u = Math.floorMod(x, BLOCK), v = Math.floorMod(z, BLOCK);
-            double r = rng.next();
-            if (u >= ROAD && v >= ROAD) {
-                continue;
-            }
-            if (r < 0.3) {
-                crater(w, x, z, rng.nextInt(3, 6), hashInt(x, 0, z, seed + 12));
-            } else if (r < 0.7) {
-                car(w, x, z, u < ROAD ? 'z' : 'x', hashInt(x, 1, z, seed + 13));
-            } else if (r < 0.82) {
-                barricade(w, x, z, u < ROAD ? 'x' : 'z', hashInt(x, 2, z, seed + 14));
-            } else {
-                fire(w, x, GROUND + 1, z, seed + 15);
-            }
-        }
-        // fire on top of rubble
-        for (int[] b : blds) {
-            if (hash3(b[0], 3, b[1], seed) < 0.3) {
-                fire(w, b[0] - 2, GROUND + 1, b[1] + b[3] / 2, seed + 16);
-            }
-        }
-        // the big crater with the toppled building across it
-        if (CR != 0) {
-            crater(w, 0, 0, CR, seed + 17);
-            for (int x = -CR - 4; x <= CR + 4; x++) {
-                for (int z = -CR - 4; z <= CR + 4; z++) {
-                    double d = hypot(x, z);
-                    if (d < CR + 4 && d > CR - 1 && hash3(x, 4, z, seed) < 0.35) {
-                        for (int k = 1; k <= (hash3(x, 5, z, seed) < 0.25 ? 2 : 1); k++) {
-                            w.force(x, GROUND + k, z, RUBBLE);
-                        }
-                    }
-                }
-            }
-            // the toppled building: a long box lying down, tilted into the crater
-            double a = rng.range(0, Math.PI), ca = cos(a), sa = sin(a);
-            final int Lb = 46;
-            final double Wb = 9;
-            for (int s = -Lb / 2; s <= Lb / 2; s++) {
-                for (double t = -Wb / 2; t <= Wb / 2; t++) {
-                    int x = round(ca * s - sa * t), z = round(sa * s + ca * t);
-                    int base = GROUND - 6 + round((s + Lb / 2.0) / Lb * 10);
-                    for (int k = 0; k < 9; k++) {
-                        boolean edge = Math.abs(t) >= Wb / 2 - 0.5 || k == 0 || k == 8;
-                        int sl = round(s + Lb / 2.0);
-                        boolean fy = sl % 4 == 0;
-                        w.force(x, base + k, z, edge ? (fy || k == 0 || k == 8 ? CONCRETE_DARK
-                                : (k % 3 != 0 && sl % 4 != 1) ? (hash3(x, base + k, z, seed) < 0.12 ? AIR : WINDOW) : CONCRETE_DARK)
-                                : fy ? FLOOR : AIR);
-                    }
-                }
-            }
-            for (int i = 0; i < 7; i++) {
-                int fx = rng.nextInt(-CR + 4, CR - 4), fz = rng.nextInt(-CR + 4, CR - 4);
-                int fy = GROUND + 12;
-                while (fy > GROUND - 14 && w.get(fx, fy - 1, fz) == 0) {
-                    fy--;
-                }
-                fire(w, fx, fy, fz, seed + 18 + i);
-            }
-        }
-        // (the preview draws the Kogane floating over the streets here; in the game it is not a block)
-        return w;
-    }
 }

@@ -316,18 +316,6 @@ public final class ShibuyaFeature extends Feature<NoneFeatureConfiguration> {
             cityQuarts.put(k, all);
             return all;
         }
-
-        // The distance (in blocks, square) to the nearest city column, up to max (more is max + 1).
-        int distance(int x, int z, int max) {
-            for (int d = 1; d <= max; d++) {
-                for (int a = -d; a <= d; a++) {
-                    if (at(x + a, z - d) || at(x + a, z + d) || at(x - d, z + a) || at(x + d, z + a)) {
-                        return d;
-                    }
-                }
-            }
-            return max + 1;
-        }
     }
 
     // A metro station under the scramble crossing of 'x' i and 'z' j, only with the city all along it. Built once, packed

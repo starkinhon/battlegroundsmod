@@ -487,11 +487,6 @@ public final class KyotoGen {
 
     // ---------------------------------------------------------------- terrain and the hills, piece by piece
 
-    public static int heightAt(int x, int z, int seed) {
-        double big = valueNoise(x, z, seed, 70), mid = valueNoise(x, z, seed + 1, 24), sm = valueNoise(x, z, seed + 2, 8);
-        return floor(16 + (big - 0.5) * 26 + (mid - 0.5) * 9 + (sm - 0.5) * 2);
-    }
-
     public static void ground0(Vox w, int x, int z, int h, int seed) {
         w.force(x, h, z, valueNoise(x, z, seed + 40, 6) > 0.64 ? MOSS : GRASS);
         for (int k = 1; k <= 3; k++) {
@@ -550,46 +545,6 @@ public final class KyotoGen {
         w.force(x, h - 2, z, GRAVEL);
         if (hash3(x, 6, z, seed) < 0.06) {
             w.force(x, h - 1, z, ROCK_MOSS);
-        }
-    }
-
-    // The preview's hills (for the parity check).
-    public static void hills(Vox w, int half, int seed, IntBinaryOperator ground, BiPredicate<Integer, Integer> keepOut) {
-        for (int x = -half; x < half; x++) {
-            for (int z = -half; z < half; z++) {
-                if (!keepOut.test(x, z)) {
-                    ground0(w, x, z, ground.applyAsInt(x, z), seed);
-                }
-            }
-        }
-        for (int gx = -half; gx < half; gx += 8) {
-            for (int gz = -half; gz < half; gz += 8) {
-                int x = gx + floor(hash3(gx, 1, gz, seed + 20) * 8), z = gz + floor(hash3(gx, 2, gz, seed + 20) * 8);
-                if (keepOut.test(x, z) || Math.abs(x) > half - 6 || Math.abs(z) > half - 6) {
-                    continue;
-                }
-                int[] s = treeSpot(gx, gz, seed);
-                if (s == null) {
-                    continue;
-                }
-                treeAt(w, s, ground.applyAsInt(x, z), seed, ground);
-            }
-        }
-        for (int x = -half; x < half; x++) {
-            for (int z = -half; z < half; z++) {
-                if (keepOut.test(x, z) || !grove(x, z, seed)) {
-                    continue;
-                }
-                groveAt(w, x, z, ground.applyAsInt(x, z), seed);
-            }
-        }
-        for (int x = -half; x < half; x++) {
-            for (int z = -half; z < half; z++) {
-                if (keepOut.test(x, z) || !stream(x, z, seed)) {
-                    continue;
-                }
-                streamAt(w, x, z, ground.applyAsInt(x, z), seed);
-            }
         }
     }
 }

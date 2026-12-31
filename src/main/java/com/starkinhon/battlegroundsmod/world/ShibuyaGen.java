@@ -92,17 +92,6 @@ public final class ShibuyaGen {
             return t == null || t == CARVE ? 0 : t;
         }
 
-        public void set(int x, int y, int z, int t) {
-            if (!in(x, z)) {
-                return;
-            }
-            long k = LeafTreeGen.Keys.key(x, y, z);
-            Integer there = m.get(k);
-            if (there == null || there == CARVE) {
-                m.put(k, t);
-            }
-        }
-
         public void force(int x, int y, int z, int t) {
             if (!in(x, z)) {
                 return;
@@ -1519,55 +1508,4 @@ public final class ShibuyaGen {
         }
     }
 
-    // ---------------------------------------------------------------- the preview's piece
-
-    // The preview's shibuyaPiece(seed, half), for the parity check.
-    public static Vox piece(int seed, int half) {
-        Vox w = new Vox(-half, -half, half - 1, half - 1);
-        for (int x = -half; x < half; x++) {
-            for (int z = -half; z < half; z++) {
-                int g = groundAt(x, z, seed);
-                w.force(x, 0, z, g < 0 ? LOT : g);
-                w.force(x, -1, z, SOIL);
-                w.force(x, -2, z, STONE);
-            }
-        }
-        int lo = floor((-half - 20) / (double) CELL), hi = (int) Math.ceil((half + 20) / (double) CELL);
-        List<Plan> blocks = new ArrayList<>();
-        for (int i = lo; i < hi; i++) {
-            for (int j = lo; j < hi; j++) {
-                Plan plan = blockPlan(i, j, seed);
-                if (plan.x1 < -half || plan.x0 >= half || plan.z1 < -half || plan.z0 >= half) {
-                    continue;
-                }
-                blocks.add(plan);
-                for (int[] a : plan.alleys) {
-                    for (int x = a[0]; x <= a[1]; x++) {
-                        for (int z = a[2]; z <= a[3]; z++) {
-                            w.force(x, 0, z, ALLEY);
-                        }
-                    }
-                }
-            }
-        }
-        metro(w, seed, half, 0, 0);
-        for (Plan plan : blocks) {
-            if (plan.towerAv != null) {
-                skyscraper(w, plan, seed);
-            }
-        }
-        for (Plan plan : blocks) {
-            for (Lot lot : plan.lots) {
-                if (lot.kind.equals("shrine")) {
-                    shrine(w, lot, seed);
-                } else if (lot.kind.equals("parking")) {
-                    parking(w, lot);
-                } else {
-                    building(w, lot, seed);
-                }
-            }
-        }
-        furniture(w, seed, lo, hi, lo, hi, -half, half, -half, half, half);
-        return w;
-    }
 }

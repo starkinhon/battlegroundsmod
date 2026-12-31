@@ -34,7 +34,7 @@ public final class RingueCena {
     private static final float HR = (float) ItadoriDomain.HALF, ALT = 4.6f, FUNDO = -1.75f, TETO = 13;
     private static final float[] CORDAS = {1.05f, 1.95f, 2.85f, 3.75f};
     // seconds after it opens
-    private static final float FOCO = ItadoriDomain.LAMP / 20f, CORDA = ItadoriDomain.ROPES / 20f + .02f, SINO = ItadoriDomain.BELL / 20f, LUVA = ItadoriDomain.GLOVES / 20f;
+    private static final float FOCO = ItadoriDomain.LAMP / 20f, CORDA = ItadoriDomain.ROPES / 20f + .02f, SINO = ItadoriDomain.BELL / 20f;
     private static final float[] POSTE = {.75f, .90f, 1.05f, 1.20f}, LUZES = {1.75f, 1.87f, 1.99f, 2.11f};
     private static final int AMARELO = 0xFFFFD35A, SOMBRAS = 8;
 

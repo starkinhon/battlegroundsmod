@@ -67,7 +67,6 @@ public final class GgUlt {
     private static final class Tear {
         Vec3 p;
         float dx, dz, half, t, seed;
-        boolean closed;
     }
 
     private GgUlt() {

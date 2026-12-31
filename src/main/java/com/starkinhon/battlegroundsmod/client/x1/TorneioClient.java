@@ -9,7 +9,6 @@ import com.starkinhon.battlegroundsmod.challenge.Torneio;
 import com.starkinhon.battlegroundsmod.challenge.X1;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -224,9 +223,5 @@ public final class TorneioClient {
             tela.fecha();
             tela = null;
         }
-    }
-
-    static float desde(long at) {
-        return Util.getMillis() - at;
     }
 }

@@ -777,13 +777,4 @@ public final class DbMobs {
         });
         return true;
     }
-
-    // ================= Dinosaurs (called from animal/Dinosaur) =================
-
-    private static final Map<Integer, Integer> BLEEDING = new HashMap<>();
-
-    // The world closed (ServerReset): nothing of it is kept for the next one (old entities, old game times).
-    public static void resetStatics() {
-        BLEEDING.clear();
-    }
 }
