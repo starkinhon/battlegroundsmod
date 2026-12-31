@@ -3114,9 +3114,9 @@ public final class ModPayloads {
             }
         }));
         registrar.playToClient(DungeonChoices.TYPE, DungeonChoices.STREAM_CODEC, (payload, context) -> context.enqueueWork(
-                () -> com.starkinhon.battlegroundsmod.client.DungeonChoiceScreen.choices(payload)));
+                () -> com.starkinhon.battlegroundsmod.client.x1.DungeonChoiceScreen.choices(payload)));
         registrar.playToClient(DungeonModeAsk.TYPE, DungeonModeAsk.STREAM_CODEC, (payload, context) -> context.enqueueWork(
-                () -> com.starkinhon.battlegroundsmod.client.DungeonChoiceScreen.mode(payload)));
+                () -> com.starkinhon.battlegroundsmod.client.x1.DungeonChoiceScreen.mode(payload)));
         registrar.playToServer(DungeonMode.TYPE, DungeonMode.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 com.starkinhon.battlegroundsmod.challenge.Dungeon.mode(player, payload.chaos());

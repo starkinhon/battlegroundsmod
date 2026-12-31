@@ -179,9 +179,7 @@ public final class DevCliente {
                         .then(Commands.argument("altura", IntegerArgumentType.integer(240, 4320)).executes(c -> {
                             int w = IntegerArgumentType.getInteger(c, "largura");
                             int h = IntegerArgumentType.getInteger(c, "altura");
-                            GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), w, h);
-                            // num canto: fora da tela o cursor falso bate na borda
-                            GLFW.glfwSetWindowPos(Minecraft.getInstance().getWindow().getWindow(), 0, 0);
+                            tamanho(w, h);
                             return ok(c, "janela " + w + "x" + h);
                         }))));
         root.then(Commands.literal("print")
@@ -232,6 +230,64 @@ public final class DevCliente {
                         .executes(c -> alvo(c, StringArgumentType.getString(c, "tipo"), ""))
                         .then(Commands.argument("valor", StringArgumentType.word())
                                 .executes(c -> alvo(c, StringArgumentType.getString(c, "tipo"), StringArgumentType.getString(c, "valor"))))));
+        // Escreve na tela aberta, letra por letra.
+        root.then(Commands.literal("letras").then(Commands.argument("texto", StringArgumentType.greedyString()).executes(c -> {
+            var tela = Minecraft.getInstance().screen;
+            if (tela == null) {
+                return erro(c, "nenhuma tela aberta");
+            }
+            for (char l : StringArgumentType.getString(c, "texto").toCharArray()) {
+                tela.charTyped(l, 0);
+            }
+            return ok(c, "letras");
+        })));
+        // O olho da Makima e o contrato do Ritual sem ter fantoches: /devc makima roda <guardados> <fora> | ritual <linhas>
+        root.then(Commands.literal("makima").then(Commands.argument("que", StringArgumentType.greedyString()).executes(c -> {
+            String[] a = StringArgumentType.getString(c, "que").split("\\s+");
+            int n = Integer.parseInt(a[1]);
+            java.util.ArrayList<String> l = new java.util.ArrayList<>();
+            if (a[0].equals("roda")) {
+                int fora = Integer.parseInt(a[2]);
+                String[] fs = {"minecraft:skeleton|Esqueleto", "soulsbattlegrounds:sukuna|Sukuna", "minecraft:creeper|Creeper", "minecraft:pillager|Saqueador"};
+                String[] gs = {"minecraft:zombie|Zumbi", "minecraft:husk|Zumbi-múmia", "minecraft:drowned|Afogado", "minecraft:iron_golem|Golem de Ferro", "minecraft:spider|Aranha",
+                        "minecraft:enderman|Enderman", "minecraft:witch|Bruxa", "minecraft:wolf|Lobo", "minecraft:ravager|Devastador"};
+                for (int i = 0; i < fora; i++) {
+                    l.add("@" + (900000 + i) + "|" + (i == 1 ? 1 : 0) + "|" + (i + 1) % 4 + "|" + fs[i]);
+                }
+                for (int i = 0; i < n; i++) {
+                    l.add(gs[i].split("\\|")[1] + "|" + gs[i].split("\\|")[0]);
+                }
+                com.starkinhon.battlegroundsmod.client.ClientHooks.makimaOpen(0, fora, l);
+                try {
+                    // ninguém segura o C de verdade
+                    var f = com.starkinhon.battlegroundsmod.client.x1.MakimaWheel.class.getDeclaredField("age");
+                    f.setAccessible(true);
+                    f.setInt(Minecraft.getInstance().screen, -100000);
+                } catch (ReflectiveOperationException e) {
+                    return erro(c, e.toString());
+                }
+            } else {
+                l.addAll(List.of("Ryomen Sukuna|ratos|sukuna|sukuna,Rei das Maldições|Rei das Maldições", "Son Goku|olhos|goku|goku|Saiyajin da Terra", "Zumbi|olhos|zombie|zombie|",
+                        "Esqueleto|golpe|skeleton|skeleton|", "Dev|golpe|player||", "Satoru Gojo|ratos|six_eyes|gojo|O Mais Forte", "Sasuke Uchiha|golpe|sasuke|sasuke|O Vingador"));
+                com.starkinhon.battlegroundsmod.client.ClientHooks.makimaOpen(1, n, l);
+            }
+            return ok(c, "makima " + a[0]);
+        })));
+        // As telas da Dungeon sem jogar a dungeon: /devc dungeon modo|vitoria|cartas <normal|caos> <chefe> <alma> [cartas] [vencidas]
+        root.then(Commands.literal("dungeon").then(Commands.argument("que", StringArgumentType.greedyString()).executes(c -> {
+            String[] a = StringArgumentType.getString(c, "que").split("\\s+");
+            Minecraft.getInstance().setScreen(null);
+            if (a[0].equals("modo")) {
+                com.starkinhon.battlegroundsmod.client.x1.DungeonChoiceScreen.mode(new com.starkinhon.battlegroundsmod.network.ModPayloads.DungeonModeAsk(3, 35, 2));
+                return ok(c, "dungeon modo");
+            }
+            boolean caos = a[1].equals("caos");
+            List<String> venc = List.of((a.length > 5 ? a[5] : "kuririn,kakashi,goku,rukia,sukuna").split(","));
+            com.starkinhon.battlegroundsmod.client.x1.DungeonChoiceScreen.choices(new com.starkinhon.battlegroundsmod.network.ModPayloads.DungeonChoices(caos,
+                    List.of((a.length > 4 ? a[4] : caos ? "roubar,roleta,ginyu,kit" : "senzu,acaso,escolhida").split(",")), 3, venc.size() + 1, 35,
+                    a[3].equals("-") ? "" : a[3], a[0].equals("vitoria") ? a[2] : "", a[2], venc, false, caos));
+            return ok(c, "dungeon " + a[0]);
+        })));
         // A tela final do 2v2/3v3 com essas almas, sem lutar: /devc x1fim sukuna,kakashi,gojo,goku
         root.then(Commands.literal("x1fim").then(Commands.argument("almas", StringArgumentType.greedyString()).executes(c -> {
             String[] a = StringArgumentType.getString(c, "almas").split(",");
@@ -253,6 +309,7 @@ public final class DevCliente {
             return ok(c, "fim " + a[0]);
         })));
         root.then(Commands.literal("clique").executes(c -> ok(c, TelaMouse.clicar(true, true))));
+        root.then(Commands.literal("direito").executes(c -> ok(c, TelaMouse.direito())));
         root.then(Commands.literal("segurar").executes(c -> ok(c, TelaMouse.clicar(true, false))));
         root.then(Commands.literal("soltar").executes(c -> ok(c, TelaMouse.clicar(false, true))));
         root.then(Commands.literal("pausa").executes(c -> {
@@ -390,5 +447,11 @@ public final class DevCliente {
             Minecraft.getInstance().gui.getChat().clearMessages(false);
         }
         return r;
+    }
+
+    static void tamanho(int w, int h) {
+        GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), w, h);
+        // num canto: fora da tela o cursor falso bate na borda
+        GLFW.glfwSetWindowPos(Minecraft.getInstance().getWindow().getWindow(), 0, 0);
     }
 }

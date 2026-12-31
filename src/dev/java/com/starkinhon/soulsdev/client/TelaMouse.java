@@ -40,6 +40,16 @@ final class TelaMouse {
         }
     }
 
+    static String direito() {
+        Screen tela = Minecraft.getInstance().screen;
+        if (tela == null) {
+            return "nenhuma tela aberta";
+        }
+        tela.mouseClicked(gx, gy, 1);
+        tela.mouseReleased(gx, gy, 1);
+        return "botão direito em " + gx + " " + gy;
+    }
+
     static String clicar(boolean apertar, boolean soltar) {
         Screen tela = Minecraft.getInstance().screen;
         if (tela == null) {
@@ -72,7 +82,7 @@ final class TelaMouse {
             return "mouse no convite " + b[0] + " " + b[1];
         }
         try {
-            Field f = tela.getClass().getDeclaredField("hits");
+            Field f = hits(tela.getClass());
             f.setAccessible(true);
             for (Object h : (List<?>) f.get(tela)) {
                 if (casa(h, tipo, valor)) {
@@ -142,7 +152,7 @@ final class TelaMouse {
             if (tela == null) {
                 return false;
             }
-            Field f = tela.getClass().getDeclaredField("hits");
+            Field f = hits(tela.getClass());
             f.setAccessible(true);
             for (Object h : (List<?>) f.get(tela)) {
                 if (get(h, "id").equals(id)) {
@@ -167,5 +177,17 @@ final class TelaMouse {
     private static boolean casa(Object h, String tipo, String valor) throws ReflectiveOperationException {
         Object id = get(h, "id");
         return id.equals(valor.isEmpty() ? tipo : tipo + ":" + valor) || valor.isEmpty() && id.equals(tipo + ":");
+    }
+
+    // a lista de áreas da tela, dela mesma ou da classe de onde ela vem (x1/Folha)
+    private static Field hits(Class<?> c) throws NoSuchFieldException {
+        for (; c != null && c != Object.class; c = c.getSuperclass()) {
+            try {
+                return c.getDeclaredField("hits");
+            } catch (NoSuchFieldException e) {
+                // na de cima
+            }
+        }
+        throw new NoSuchFieldException("hits");
     }
 }

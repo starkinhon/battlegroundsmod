@@ -50,7 +50,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 // every frame with the same math (universe/shenlong/Shen); the timeline, the camera shots, the lines and the letterbox
 // are the preview's. Everything is laid out in the preview's scene space (the summoner at the origin looking +Z) and
 // moved to the world by SceneMat. Whoever is near sees the dragon; the summoner also gets the cinema camera, the bars
-// and the wish menu (client/ShenlongWishScreen).
+// and the wish menu (client/x1/ShenlongWishScreen).
 public final class ShenlongScene {
     private static int summoner = -1;
     private static Vec3 origin = Vec3.ZERO;
@@ -81,18 +81,24 @@ public final class ShenlongScene {
         origin = new Vec3(s.x(), s.y(), s.z());
         yaw = s.yaw();
         start = s.start();
+        boolean agora = wish.isEmpty() && !s.wish().isEmpty() && !fresh;
         wish = s.wish();
         picked = s.picked();
         if (fresh) {
             lastT = -1;
+            ShenlongVivo.zera();
+        } else if (agora) {
+            ShenlongVivo.ruge();
+            clarao = net.minecraft.Util.getMillis();
         }
         Minecraft mc = Minecraft.getInstance();
         if (mine() && !camOpen) {
             CutsceneCamera.begin("shenlong");
             camOpen = true;
         }
-        if (!wish.isEmpty() && mc.screen instanceof com.starkinhon.battlegroundsmod.client.ShenlongWishScreen) {
-            mc.setScreen(null);
+        if (!wish.isEmpty() && mc.screen instanceof com.starkinhon.battlegroundsmod.client.x1.ShenlongWishScreen tela) {
+            // it slides out by itself
+            tela.realizado();
         }
     }
 
@@ -103,7 +109,7 @@ public final class ShenlongScene {
             CutsceneCamera.end("shenlong");
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof com.starkinhon.battlegroundsmod.client.ShenlongWishScreen) {
+        if (mc.screen instanceof com.starkinhon.battlegroundsmod.client.x1.ShenlongWishScreen) {
             mc.setScreen(null);
         }
     }
@@ -130,6 +136,15 @@ public final class ShenlongScene {
     public static String wish() {
         return wish;
     }
+
+    // Seconds since he was called: this one never stops (ShenlongVivo).
+    private static double vida(float partial) {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level == null ? 0 : Math.max(0, (mc.level.getGameTime() + partial - start) / 20.0);
+    }
+
+    // when the wish was granted, for the white of the screen
+    private static long clarao = -1000;
 
     // The scene's time in seconds: held at the menu until the wish comes.
     public static double time(float partial) {
@@ -161,9 +176,14 @@ public final class ShenlongScene {
         }
         if (mine()) {
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-            if (wish.isEmpty() && t >= Shen.T_MENU - 0.01 && !(mc.screen instanceof com.starkinhon.battlegroundsmod.client.ShenlongWishScreen)) {
-                mc.setScreen(new com.starkinhon.battlegroundsmod.client.ShenlongWishScreen());
+            if (wish.isEmpty() && t >= Shen.T_MENU - 0.01 && !(mc.screen instanceof com.starkinhon.battlegroundsmod.client.x1.ShenlongWishScreen)) {
+                mc.setScreen(new com.starkinhon.battlegroundsmod.client.x1.ShenlongWishScreen());
             }
+        }
+        double v = vida(0);
+        if (ShenlongVivo.trovao(v - 0.06, v)) {
+            // far away, behind him
+            play(SoundEvents.LIGHTNING_BOLT_THUNDER, 0.35f, 0.6f);
         }
         sounds(lastT, t);
         lastT = t;
@@ -257,6 +277,11 @@ public final class ShenlongScene {
     }
 
     private static Head head(double headArc, double time, double look, double settle) {
+        return head(headArc, time, look, settle, true);
+    }
+
+    // vivo: with what he does while he waits (the camera looks at where the head was, so that he moves on the screen)
+    private static Head head(double headArc, double time, double look, double settle, boolean vivo) {
         Shen.Frame fr = Shen.frame(headArc);
         double[] neck = fr.p();
         double[] F = fr.t();
@@ -266,7 +291,12 @@ public final class ShenlongScene {
         up = Shen.norm(Shen.lerp(Shen.norm(fr.n()), Shen.norm(up), Math.max(look, Shen.sm(Shen.HELIX_END, Shen.L, headArc))));
         double[] xs = Shen.cross(up, F);
         double[] bob = {Math.sin(time * 0.8) * 0.25 * settle, Math.sin(time * 1.1 + 1) * 0.2 * settle};
-        double[] pos = Shen.add(Shen.add(neck, Shen.mul(F, 1.2 * Shen.HEAD_S)), Shen.add(Shen.mul(xs, bob[0]), Shen.mul(up, bob[1])));
+        double[] base = Shen.add(neck, Shen.mul(F, 1.2 * Shen.HEAD_S));
+        if (vivo && ShenlongVivo.m > 0) {
+            double[][] c = ShenlongVivo.cabeca(xs, up, F, bob);
+            return new Head(Shen.add(base, c[3]), c[0], c[1], c[2]);
+        }
+        double[] pos = Shen.add(base, Shen.add(Shen.mul(xs, bob[0]), Shen.mul(up, bob[1])));
         return new Head(pos, xs, up, F);
     }
 
@@ -339,9 +369,17 @@ public final class ShenlongScene {
         }
         double t = time(partial);
         double[] headPos = Shen.dragonVisible(t)
-                ? head(Shen.headArc(t), t, Shen.look(t), Shen.settle(t)).pos()
+                ? head(Shen.headArc(t), t, Shen.look(t), Shen.settle(t), false).pos()
                 : new double[] {0, 30, 15};
         double[] c = cinema(t, headPos);
+        double mv = t < 25.6 ? ShenlongVivo.m : 0, l = ShenlongVivo.life;
+        if (mv > 0) {
+            // the camera breathes too
+            c[0] += Math.sin(l * .23) * .35 * mv;
+            c[1] += Math.sin(l * .31 + 1) * .12 * mv;
+            c[3] += Math.sin(l * .19) * .35 * mv;
+            c[4] += Math.sin(l * .27) * .2 * mv;
+        }
         lastCam = c;
         Vec3 p = world(new double[] {c[0], c[1], c[2]}), at = world(new double[] {c[3], c[4], c[5]});
         // The preview's ground is flat; the Mine's is not: the low shots rise over hills, trees and grass in the way.
@@ -355,7 +393,7 @@ public final class ShenlongScene {
     public static void onComputeFov(ViewportEvent.ComputeFov event) {
         if (mine()) {
             // the preview's 60-degree lens
-            event.setFOV(60);
+            event.setFOV(60 - ShenlongVivo.forca * 4);
         }
     }
 
@@ -391,13 +429,17 @@ public final class ShenlongScene {
         double t = time(delta.getGameTimeDeltaPartialTick(false));
         int w = g.guiWidth(), h = g.guiHeight();
         if (mine()) {
-            int bar = (int) Math.round(Shen.letterbox(t) * 0.09 * h);
+            int bar = (int) Math.round(Shen.letterbox(t) * 0.09 * h * (1 - ShenlongVivo.m));
             if (bar > 0) {
                 g.fill(0, 0, w, bar, 0xFF000000);
                 g.fill(0, h - bar, w, h, 0xFF000000);
             }
         }
-        Component line = speech(t);
+        long ms = net.minecraft.Util.getMillis() - clarao;
+        if (mine() && ms < 500) {
+            g.fill(0, 0, w, h, Math.round((1 - ms / 500f) * .4f * 255) << 24 | 0xFFFFFF);
+        }
+        Component line = mc.screen instanceof com.starkinhon.battlegroundsmod.client.x1.ShenlongWishScreen ? null : speech(t);
         if (line == null) {
             return;
         }
@@ -495,6 +537,7 @@ public final class ShenlongScene {
     private static void draw(RenderLevelStageEvent event) {
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         double t = time(partial);
+        ShenlongVivo.passo(vida(partial), t, wish.isEmpty());
         Vec3 cam = event.getCamera().getPosition();
         Matrix4f sceneMat = sceneMat(cam);
         double[] camL = local(cam);
@@ -510,10 +553,16 @@ public final class ShenlongScene {
                 u.bolt = Shen.norm(new double[] {segs.get(0)[0], segs.get(0)[1], segs.get(0)[2]});
             }
         }
-        u.ballPow = Shen.ballPow(t);
+        double longe = ShenlongVivo.clarao();
+        if (longe > u.flash) {
+            u.flash = longe;
+            double[] s0 = ShenlongVivo.segs.get(0);
+            u.bolt = Shen.norm(new double[] {s0[0], s0[1], s0[2]});
+        }
+        u.ballPow = Shen.ballPow(t) + ShenlongVivo.m * (ShenlongVivo.forca * .75 + Math.sin(ShenlongVivo.life * 2) * .05);
         u.emerge = Shen.emerge(t);
         u.dissolve = Shen.dissolve(t);
-        u.eye = Shen.eye(t);
+        u.eye = Shen.eye(t) + ShenlongVivo.forca * .5;
 
         // 1. the world goes dark under the storm (the preview's ground: x mix(1, (0.32, 0.38, 0.42), storm))
         if (u.storm > 0.001) {
@@ -584,7 +633,7 @@ public final class ShenlongScene {
         sh.safeGetUniform("CamL").set(0f, 0f, 0f);
         sh.safeGetUniform("uStorm").set((float) u.storm);
         sh.safeGetUniform("uFlash").set((float) u.flash);
-        sh.safeGetUniform("uTime").set((float) t);
+        sh.safeGetUniform("uTime").set((float) (Math.min(t, Shen.T_MENU) + ShenlongVivo.ceu));
         sh.safeGetUniform("uBolt").set((float) u.bolt[0], (float) u.bolt[1], (float) u.bolt[2]);
         RenderSystem.enableDepthTest();
         RenderSystem.depthFunc(515);
@@ -672,7 +721,9 @@ public final class ShenlongScene {
         sh.safeGetUniform("uEmerge").set((float) u.emerge);
         sh.safeGetUniform("uDissolve").set((float) u.dissolve);
         sh.safeGetUniform("uArcMax").set((float) Shen.BODY_L);
-        sh.safeGetUniform("uTime").set((float) t);
+        sh.safeGetUniform("uTime").set((float) ShenlongVivo.life);
+        sh.safeGetUniform("uCrina").set(0f);
+        sh.safeGetUniform("uVida").set((float) ShenlongVivo.life);
         sh.safeGetUniform("uEye").set((float) u.eye);
     }
 
@@ -690,18 +741,20 @@ public final class ShenlongScene {
         sh.safeGetUniform("Mirror").set(1f);
         RenderSystem.setShader(() -> sh);
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
-        body(b, headArc, t, settle);
-        spikes(b, headArc, t, settle);
+        body(b, headArc, settle);
+        spikes(b, headArc, settle);
         Head hd = head(headArc, t, Shen.look(t), settle);
         Matrix4f headScaled = hd.matrix().scale((float) Shen.HEAD_S);
-        whiskers(b, headScaled, headArc, t);
+        whiskers(b, headScaled, headArc, ShenlongVivo.life);
         MeshData mesh = b.build();
         if (mesh != null) {
             BufferUploader.drawWithShader(mesh);
         }
         // the sculpted parts, from their buffers
+        sh.safeGetUniform("uCrina").set((float) ShenlongVivo.m);
         part(sh, ShenlongMesh.HEAD, headScaled, headArc + 2, 1, view, proj);
-        Matrix4f jaw = new Matrix4f(headScaled).translate(0, -0.15f, -0.35f).rotateX((float) Shen.jaw(t)).translate(0, 0.15f, 0.35f);
+        sh.safeGetUniform("uCrina").set(0f);
+        Matrix4f jaw = new Matrix4f(headScaled).translate(0, -0.15f, -0.35f).rotateX((float) ShenlongVivo.balanco(Shen.jaw(t), ShenlongVivo.boca)).translate(0, 0.15f, 0.35f);
         part(sh, ShenlongMesh.JAW, jaw, headArc + 2, 1, view, proj);
         for (int i = 0; i < 4; i++) {
             double d = Shen.LEG_AT[i][0], side = Shen.LEG_AT[i][1];
@@ -711,12 +764,14 @@ public final class ShenlongScene {
             }
             Shen.Frame f = Shen.frame(a);
             double r = Shen.radius(d);
-            double[] sw = Shen.sway(a, d, t, settle);
-            double[] c = Shen.add(f.p(), Shen.add(Shen.mul(f.b(), sw[0]), Shen.mul(f.n(), sw[1])));
+            double[] c = ShenlongVivo.centro(f, a, d, settle);
             double[] sideDir = Shen.mul(f.b(), side);
             double[] sh0 = Shen.add(Shen.add(c, Shen.mul(sideDir, r * 0.82)), Shen.mul(f.n(), -r * 0.25));
             double[] X = sideDir, Y = f.n(), Z = Shen.cross(X, Y);
             boolean mirror = Shen.dot(Z, f.t()) < 0;
+            double[][] mexe = ShenlongVivo.gira(Y, Z, Math.sin(ShenlongVivo.life * 1.2 + i * 1.9) * .13 * ShenlongVivo.m);
+            Y = mexe[0];
+            Z = mexe[1];
             Matrix4f m = new Matrix4f((float) X[0], (float) X[1], (float) X[2], 0, (float) Y[0], (float) Y[1], (float) Y[2], 0,
                     (float) Z[0], (float) Z[1], (float) Z[2], 0, (float) sh0[0], (float) sh0[1], (float) sh0[2], 1);
             if (mirror) {
@@ -747,7 +802,7 @@ public final class ShenlongScene {
                 .setNormal((float) n[0], (float) n[1], (float) n[2]);
     }
 
-    private static void body(BufferBuilder b, double headArc, double time, double settle) {
+    private static void body(BufferBuilder b, double headArc, double settle) {
         int rings = Shen.RINGS, sides = Shen.SIDES;
         double step = Shen.BODY_L / (rings - 1);
         double[][] prevQ = null, prevN = null;
@@ -759,9 +814,8 @@ public final class ShenlongScene {
                 break;
             }
             Shen.Frame f = Shen.frame(Math.max(0, a));
-            double r = Shen.radius(d);
-            double[] sw = Shen.sway(a, d, time, settle);
-            double[] c = Shen.add(f.p(), Shen.add(Shen.mul(f.b(), sw[0]), Shen.mul(f.n(), sw[1])));
+            double r = ShenlongVivo.respira(d, Shen.radius(d));
+            double[] c = ShenlongVivo.centro(f, a, d, settle);
             double[][] q = new double[sides + 1][], nn = new double[sides + 1][];
             for (int s = 0; s <= sides; s++) {
                 double th = (double) s / sides * Math.PI * 2, ct = Math.cos(th), st = Math.sin(th);
@@ -792,7 +846,7 @@ public final class ShenlongScene {
         v(b, q, n, Shen.BODY_L - d, th * r, (double) s / Shen.SIDES, 0, r, a);
     }
 
-    private static void spikes(BufferBuilder b, double headArc, double time, double settle) {
+    private static void spikes(BufferBuilder b, double headArc, double settle) {
         for (Shen.Spike sp : Shen.SPIKES) {
             double a = headArc - sp.d();
             if (a < 0.5) {
@@ -800,8 +854,7 @@ public final class ShenlongScene {
             }
             Shen.Frame f = Shen.frame(a);
             double r = Shen.radius(sp.d());
-            double[] sw = Shen.sway(a, sp.d(), time, settle);
-            double[] c = Shen.add(f.p(), Shen.add(Shen.mul(f.b(), sw[0]), Shen.mul(f.n(), sw[1])));
+            double[] c = ShenlongVivo.centro(f, a, sp.d(), settle);
             double[] base = Shen.add(c, Shen.mul(f.n(), r * 0.9));
             double[] front = Shen.add(base, Shen.mul(f.t(), sp.w() * 0.5)), back = Shen.sub(base, Shen.mul(f.t(), sp.w() * 0.5));
             double[] tip = Shen.add(Shen.add(base, Shen.mul(f.n(), sp.h())), Shen.mul(f.t(), -sp.w() * sp.lean()));
@@ -959,10 +1012,11 @@ public final class ShenlongScene {
         }
         Head hd = head(Shen.headArc(t), t, Shen.look(t), Shen.settle(t));
         Matrix4f headScaled = hd.matrix().scale((float) Shen.HEAD_S);
-        glowUniforms(sh, sceneMat, camL, 1f, 0.2f, 0.05f, u.eye * 0.7, 0, t, false);
+        glowUniforms(sh, sceneMat, camL, 1f, 0.2f, 0.05f, (Shen.eye(t) * 0.7 + ShenlongVivo.m * (Math.sin(ShenlongVivo.life * 2.1) * .12 + ShenlongVivo.forca)), 0, ShenlongVivo.life, false);
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
         for (int s : new int[] {1, -1}) {
-            Matrix4f m = new Matrix4f(headScaled).translate(0.86f * s, 1.24f, 1.78f).scale(1.25f, 0.6f, 1f);
+            Matrix4f m = new Matrix4f(headScaled).translate(0.86f * s, 1.24f, 1.78f)
+                    .scale(1.25f + (float) ShenlongVivo.forca * .7f, 0.6f + (float) ShenlongVivo.forca * .48f, 1f);
             sphere(b, m, 0.42, 16, 24);
         }
         BufferUploader.drawWithShader(b.buildOrThrow());
@@ -1055,8 +1109,10 @@ public final class ShenlongScene {
         if (sh == null) {
             return;
         }
-        for (double[] bolt : Shen.BOLTS) {
-            float life = (float) Shen.boltLife(t, bolt[0]);
+        for (int i = 0; i <= Shen.BOLTS.length; i++) {
+            // the last one is what falls far behind him while he waits
+            boolean longe = i == Shen.BOLTS.length;
+            float life = (float) (longe ? ShenlongVivo.clarao() : Shen.boltLife(t, Shen.BOLTS[i][0]));
             if (life <= 0) {
                 continue;
             }
@@ -1066,8 +1122,8 @@ public final class ShenlongScene {
             RenderSystem.disableCull();
             RenderSystem.setShader(() -> sh);
             BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-            for (double[] s : boltSegs(bolt)) {
-                ribbonQuad(b, new double[] {s[0], s[1], s[2]}, new double[] {s[3], s[4], s[5]}, 0.55 * s[6], camL, life);
+            for (double[] s : longe ? ShenlongVivo.segs : boltSegs(Shen.BOLTS[i])) {
+                ribbonQuad(b, new double[] {s[0], s[1], s[2]}, new double[] {s[3], s[4], s[5]}, (longe ? 0.95 : 0.55) * s[6], camL, life);
             }
             MeshData mesh = b.build();
             if (mesh != null) {

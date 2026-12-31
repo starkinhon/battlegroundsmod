@@ -173,6 +173,13 @@ public final class Shen {
         return new double[] {Math.sin(a * 0.11 - time * 1.3) * 0.7 * w, Math.sin(a * 0.07 - time * 0.9 + 1.3) * 0.5 * w};
     }
 
+    // The same wave wide awake, while he waits for the wish (interface of 2026-12-31): wider, and a shorter one over it.
+    public static double[] swayLive(double a, double d, double time) {
+        double w = sm(0, 14, a) * sm(2, 20, d) * (0.4 + 0.6 * sm(45, 85, a));
+        return new double[] {(Math.sin(a * 0.11 - time * 1.15) * 1.25 + Math.sin(a * 0.23 - time * 1.9 + 0.7) * 0.32) * w,
+                (Math.sin(a * 0.07 - time * 0.8 + 1.3) * 0.95 + Math.sin(a * 0.19 - time * 1.5) * 0.25) * w};
+    }
+
     // the spikes of the back: each its own width, height and lean
     public record Spike(double d, double w, double h, double lean) {
     }
@@ -327,6 +334,20 @@ public final class Shen {
             return s[0] / 2147483647.0;
         };
         double[] from = {to[0] * 0.4 + (rnd.getAsDouble() - 0.5) * 30, 120, to[2] * 0.6 + 30};
+        java.util.List<double[]> segs = new java.util.ArrayList<>();
+        split(from, to, 7, 1, rnd, segs);
+        return segs;
+    }
+
+    // a bolt far behind him, for the wait (its own sequence)
+    public static java.util.List<double[]> boltFar(int seed) {
+        long[] s = {seed};
+        java.util.function.DoubleSupplier rnd = () -> {
+            s[0] = (s[0] * 16807) % 2147483647L;
+            return s[0] / 2147483647.0;
+        };
+        double x = (rnd.getAsDouble() - 0.5) * 130;
+        double[] to = {x * 1.5, 8, 120 + rnd.getAsDouble() * 30}, from = {x * 0.5 + (rnd.getAsDouble() - 0.5) * 30, 150, 70};
         java.util.List<double[]> segs = new java.util.ArrayList<>();
         split(from, to, 7, 1, rnd, segs);
         return segs;
