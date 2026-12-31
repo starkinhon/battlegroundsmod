@@ -95,6 +95,19 @@ public final class RingueCena {
         return k <= 0 ? 0 : k < 1 ? k * k : 1 + .03f * exp(-(k - 1) * 1.2f) * Mth.sin(k * 6);
     }
 
+    // The camera steps back to show the ring coming together, and returns for the fight.
+    static UltAto.Lente lente(double a) {
+        float k = a < 0 ? 0 : su(((float) a - .35f) / .85f) * (1 - su(((float) a - 2.4f) / .5f));
+        if (k <= .001f) {
+            return null;
+        }
+        UltAto.Lente c = new UltAto.Lente();
+        c.d += 6.2f * k;
+        c.lado += .8f * k;
+        c.alto += 2 * k;
+        return c;
+    }
+
     // One frame: who is in the ring (feet, in its frame) and what they do to it.
     public static void quadro(Estado e, float a, Matrix4f vista, Matrix4f proj, Vec3 cam, List<LivingEntity> gente, Vec3 arena, float yaw, float parcial) {
         Vals v = e.v;
@@ -218,7 +231,7 @@ public final class RingueCena {
                 if (q > 0 && q < 1.35f) {
                     float f = su(q / .06f) * (1 - su((q - 1.05f) / .3f)) * (q < .22f && (int) (q * 25) % 2 == 1 ? .4f : 1);
                     Letras l = aviso();
-                    l.poe(e.v, vira(e, p.x, p.y + g.getBbHeight() + 1.1, p.z), 3.6f * l.w / 48f * (1.25f + .5f * exp(-q * 14)), f);
+                    l.poe(e.v, vira(e, p.x, p.y + g.getBbHeight() + (g == net.minecraft.client.Minecraft.getInstance().player ? .6 : 1.1), p.z), 3.6f * l.w / 48f * (1.25f + .5f * exp(-q * 14)) * (g == net.minecraft.client.Minecraft.getInstance().player ? .4f : 1), f);
                 }
                 float w = e.a - e.contaEm;
                 if (g.getId() == e.caido && e.conta > 0 && e.conta < 4 && w >= 0 && w < .56f) {

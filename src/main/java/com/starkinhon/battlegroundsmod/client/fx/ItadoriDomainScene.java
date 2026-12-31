@@ -308,6 +308,13 @@ public final class ItadoriDomainScene {
         return insideNow(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) != null;
     }
 
+    // Seconds since the ring the local player is in began to come together, -1 = in none.
+    public static double ring() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        Dom d = DOMS.isEmpty() || player == null ? null : insideNow(player.position());
+        return d == null ? -1 : (now() - d.openAt) / 20;
+    }
+
     private static Matrix4f localToRel(Vec3 origin, float yaw, Vec3 camera) {
         Vec3 o = origin.subtract(camera);
         return new Matrix4f().translation((float) o.x, (float) o.y, (float) o.z).rotateY(-yaw * Mth.DEG_TO_RAD);

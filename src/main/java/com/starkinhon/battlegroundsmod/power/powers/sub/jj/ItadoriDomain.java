@@ -715,6 +715,12 @@ public final class ItadoriDomain {
             lean(active, entity);
             double y = active.arena.y;
             if (entity instanceof ServerPlayer player) {
+                Vec3 v = player.getDeltaMovement();
+                if (v.y < 0 && player.getY() < y + 0.1) {
+                    // no block under them: the server's own idea of their fall grows, and a punch's step sent it to them, down
+                    // through the canvas
+                    player.setDeltaMovement(v.x, 0, v.z);
+                }
                 if (player.getAbilities().flying && (active.granted.contains(player) || active.caught.contains(player))) {
                     player.getAbilities().flying = false;
                     player.onUpdateAbilities();

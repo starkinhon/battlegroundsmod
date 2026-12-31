@@ -596,7 +596,8 @@ public final class UltCena {
 
     // Do the effects of his (Freeza's, Toji's) the new look takes the place of stay out?
     public static boolean freeza() {
-        return on() && !escondido(Minecraft.getInstance().gameRenderer.getMainCamera()) && !coberto;
+        // Itadori's ring lights itself from these acts, so his moves keep their new look in there; the other expansions use the old one
+        return on() && !escondido(Minecraft.getInstance().gameRenderer.getMainCamera()) && (!coberto || ItadoriDomainScene.inside());
     }
 
     // Nanami's ruler on this one: is it up (medido), did it break just now (quebrou)?
@@ -2008,6 +2009,10 @@ public final class UltCena {
             Lente g = G5Cena.lente(Minecraft.getInstance().player, partial);
             if (g == null) {
                 g = LuffyPele.lente(Minecraft.getInstance().player);
+            }
+            // and Itadori's ring while it comes together round them
+            if (g == null) {
+                g = RingueCena.lente(ItadoriDomainScene.ring());
             }
             // and Makima's
             return g != null ? g : MakimaPele.lente(Minecraft.getInstance().player);
