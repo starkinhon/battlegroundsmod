@@ -162,6 +162,15 @@ public final class Flight {
             send(player, 0);
             return;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.gloved(player)) {
+            // held down in Itadori's ring; mayfly stays, there are no blocks under them there
+            if (player.getAbilities().flying) {
+                player.getAbilities().flying = false;
+                player.onUpdateAbilities();
+            }
+            send(player, 0);
+            return;
+        }
         // Gaara's sand platform runs its own flight (speed and stamina) while it lasts.
         if (com.starkinhon.battlegroundsmod.power.powers.sub.nr.Gaara.flying(player)) {
             return;

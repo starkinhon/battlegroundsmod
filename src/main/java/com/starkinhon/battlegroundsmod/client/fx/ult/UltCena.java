@@ -2053,6 +2053,24 @@ public final class UltCena {
         return DomainScene.inVoid() || ItadoriDomainScene.inside() || SukunaDomainScene.covers();
     }
 
+    // The strongest light an attack is throwing near here, for a place that lights itself (RingueCena). Null = none.
+    record Clarao(Vec3 onde, float r, float g, float b, float luz, float alcance) {
+    }
+
+    static Clarao clarao(Vec3 perto, double raio) {
+        UltAto melhor = null;
+        for (UltAto a : ATOS) {
+            if (a.v.get("uLuz") > .01f && a.v.all("uCorL") != null && a.centro().distanceToSqr(perto) < raio * raio && (melhor == null || a.v.get("uLuz") > melhor.v.get("uLuz"))) {
+                melhor = a;
+            }
+        }
+        if (melhor == null) {
+            return null;
+        }
+        float[] p = melhor.v.all("uBola"), c = melhor.v.all("uCorL");
+        return new Clarao(melhor.ancora.add(p[0], p[1], p[2]), c[0], c[1], c[2], melhor.v.get("uLuz"), melhor.v.get("uAlc"));
+    }
+
     static boolean coberto() {
         return coberto;
     }

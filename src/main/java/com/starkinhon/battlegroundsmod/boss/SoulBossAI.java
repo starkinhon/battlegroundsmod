@@ -811,7 +811,7 @@ public class SoulBossAI extends Goal {
     // Off cooldown and, for a special technique, past the gap since the last one.
     private boolean ready(BossSpec spec, String name) {
         BossSpec.Skill skill = spec.skills().get(name);
-        return off(spec, name) && (techniqueGap <= 0 || basic(skill) || tactics() != null && tactics().basic(name));
+        return off(spec, name) && !com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.forbids(boss, skill.slot()) && (techniqueGap <= 0 || basic(skill) || tactics() != null && tactics().basic(name));
     }
 
     // Only the skill's own cooldown: the defenses (counter, hakaizinho on an attack) don't wait for the gap.
