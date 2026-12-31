@@ -177,7 +177,7 @@ public final class Tinta {
                 LAMINAS.add(l);
             }
         }
-        AREAS.add(new Area(t, t + alc / vel + 1.5, o, d, null, lado, alc, 0, 0));
+        AREAS.add(new Area(t, t + alc / vel + 1.5, o, d, null, lado, alc, 0, 0, sukuna()));
     }
 
     private static void desenha(Lamina l, double t, Vec3 cam, Vals c) {
@@ -549,7 +549,6 @@ public final class Tinta {
         if (FxPost.sceneDepth() == 0) {
             return;
         }
-        boolean nevoa = UltCena.nevoa(c, false);
         // the newest three: more than that is only fog
         for (int i = Math.max(0, POEIRAS.size() - 3); i < POEIRAS.size(); i++) {
             Poeira p = POEIRAS.get(i);
@@ -559,7 +558,6 @@ public final class Tinta {
             }
             Vals v = new Vals();
             olho(v, p.de, cam);
-            v.set("uNev", nevoa && p.dono != SEM ? 1 : 0, UltCena.quem(p.dono), 1, 0);
             v.set("uPassos", 14).set("uPiso", -40).set("uCinza", cinza);
             String shader;
             if (p.rumo == null) {
@@ -581,7 +579,7 @@ public final class Tinta {
                         .set("uVS", (float) m.x, (lo + hi) / 2 + .6f, (float) m.z, (float) (Math.max(zz - p.ini, 1) / 2 + 3 * p.E + p.abre + (hi - lo) / 2));
                 shader = "vol_corte";
             }
-            volume(shader, c, v, p.luz);
+            volume(shader, c, v, p.luz, p.dono);
         }
     }
 
@@ -589,7 +587,8 @@ public final class Tinta {
     static float cinza;
 
     // A cloud into the finished world: marched small, laid over. v says where it is (uVS) and how it is seen; luz: how lit.
-    static void volume(String shader, Vals c, Vals v, float luz) {
+    // It stops at the smoke of anybody but dono.
+    static void volume(String shader, Vals c, Vals v, float luz, int dono) {
         RenderTarget tela = Minecraft.getInstance().getMainRenderTarget();
         int w = Math.max(2, tela.width / 3), h = Math.max(2, tela.height / 3), prof = FxPost.sceneDepth();
         float[] onde = UltCena.quadro(junta(c, v));
@@ -602,7 +601,9 @@ public final class Tinta {
         fumaca.bindWrite(true);
         UltCena.recorta(onde, w, h, 1);
         UltGl.texture("uProf", prof);
+        UltCena.afunda(dono);
         UltGl.screen(shader, c, v, false);
+        UltGl.solta();
         tela.bindWrite(true);
         UltCena.recorta(onde, tela.width, tela.height, 4);
         UltGl.texture("uE", fumaca.getColorTextureId());
@@ -613,7 +614,7 @@ public final class Tinta {
     // ---------- the faces a cut has just opened: white hot, cooling (the page's uAceso) ----------
 
     // Where blocks that vanish were cut by him. a null: anywhere within S of the line; else only in the blade's own plane.
-    private record Area(double t0, double fim, Vec3 o, Vec3 d, Vec3 n, double S, double alc, double meia, int cor) {
+    private record Area(double t0, double fim, Vec3 o, Vec3 d, Vec3 n, double S, double alc, double meia, int cor, int dono) {
         boolean tem(double t, Vec3 p) {
             if (t < t0 - .2 || t > fim) {
                 return false;
@@ -630,7 +631,7 @@ public final class Tinta {
         }
     }
 
-    private record Vaga(BlockPos pos, double t, int cor) {
+    private record Vaga(BlockPos pos, double t, int cor, int dono) {
     }
 
     private static final int FACES = 6000;
@@ -642,29 +643,35 @@ public final class Tinta {
     private static int faces, proxima;
     private static Vec3 fAncora = Vec3.ZERO;
     private static double fEpoca, fUltima = -99;
+    // whose the newest of them are (they are drawn all at once)
+    private static int fDono;
+
+    private static int sukuna() {
+        return UltCena.donoDe(AtoAberta.class, AtoFlecha.class, AtoFlechaDivina.class);
+    }
 
     private static void areas(Vec3 o, Vec3 d, Vec3 a, double S, double vel, double alc, boolean mundo) {
         double t = agora();
-        AREAS.add(new Area(t, t + alc / vel + (mundo ? 3 : .8), o, d, a.cross(d).normalize(), S * 1.15 + 1, alc, mundo ? 2.4 : 1.9, 0));
+        AREAS.add(new Area(t, t + alc / vel + (mundo ? 3 : .8), o, d, a.cross(d).normalize(), S * 1.15 + 1, alc, mundo ? 2.4 : 1.9, 0, sukuna()));
     }
 
     // The same for Madara's Susanoo: the stone it opens is born gold.
-    static void ouro(Vec3 o, Vec3 d, Vec3 a, double S, double vel, double alc) {
+    static void ouro(Vec3 o, Vec3 d, Vec3 a, double S, double vel, double alc, int dono) {
         double t = agora();
-        AREAS.add(new Area(t, t + alc / vel + .8, o, d, a.cross(d).normalize(), S * 1.15 + 1, alc, 2.4, 3));
+        AREAS.add(new Area(t, t + alc / vel + .8, o, d, a.cross(d).normalize(), S * 1.15 + 1, alc, 2.4, 3, dono));
     }
 
     // Blocks that vanish within r of c in the next seconds are his cuts' too.
     public static void corta(Vec3 c, double r, double segundos) {
         double t = agora();
-        AREAS.add(new Area(t, t + segundos, c, null, null, r, 0, 0, 0));
+        AREAS.add(new Area(t, t + segundos, c, null, null, r, 0, 0, 0, sukuna()));
     }
 
     // The same for someone else's cuts, in their colour (corte_brasa: 1 the moon's gold, 2 the awakened moon's lilac, 3 Madara's gold): within r
     // of c, or of the line that runs alc blocks from c along d.
-    static void quente(Vec3 c, Vec3 d, double r, double alc, double segundos, int cor) {
+    static void quente(Vec3 c, Vec3 d, double r, double alc, double segundos, int cor, int dono) {
         double t = agora();
-        AREAS.add(new Area(t, t + segundos, c, d, null, r / (d == null ? 1 : 1.414), alc, 0, cor));
+        AREAS.add(new Area(t, t + segundos, c, d, null, r / (d == null ? 1 : 1.414), alc, 0, cor, dono));
     }
 
     // A block changed (ClientLevelCutMixin): is it one he cut?
@@ -680,7 +687,7 @@ public final class Tinta {
         }
         for (Area a : AREAS) {
             if (a.tem(t, p)) {
-                VAGAS.add(new Vaga(pos.immutable(), t, a.cor));
+                VAGAS.add(new Vaga(pos.immutable(), t, a.cor, a.dono));
                 return;
             }
         }
@@ -726,6 +733,7 @@ public final class Tinta {
                     fHora[(proxima * 4 + k) * 2] = (float) (g.t - fEpoca);
                     fHora[(proxima * 4 + k) * 2 + 1] = g.cor;
                 }
+                fDono = g.dono;
                 proxima = (proxima + 1) % FACES;
                 faces = Math.min(FACES, faces + 1);
                 novas = true;
@@ -769,6 +777,7 @@ public final class Tinta {
         }
         olho(BRASA, fAncora, cam);
         BRASA.set("uK", (float) (t - fEpoca));
+        UltCena.afunda(fDono);
         UltGl.mesh("corte_brasa", brasas, 0, UltGl.ALFA, c, BRASA);
     }
 
@@ -885,6 +894,7 @@ public final class Tinta {
         UltGl.begin();
         try {
             brasas(t, cam, c);
+            UltCena.afunda(sukuna());
             for (Iterator<Lamina> it = LAMINAS.iterator(); it.hasNext();) {
                 Lamina l = it.next();
                 if (t - l.t0 > l.fim() || t < l.t0 - 60) {

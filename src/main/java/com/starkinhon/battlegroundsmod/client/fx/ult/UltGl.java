@@ -113,7 +113,7 @@ public final class UltGl {
             {3, "aQ"}, {4, "aP2"}, {5, "aN2"}, {4, "aAnc"}, {3, "aAnt"}, {4, "aSeg"}, {5, "aX"}, {6, "iO"}, {8, "iS"}, {8, "iE"}, {9, "iT"}};
     // Each picture has its own texture unit; the 3D noise has one to itself (the game never binds a 3D texture).
     private static final Map<String, Integer> UNITS = Map.ofEntries(Map.entry("uCena", 0), Map.entry("uProf", 1), Map.entry("uAlt", 2), Map.entry("uE", 3), Map.entry("uA", 4), Map.entry("uB", 5), Map.entry("uC", 6),
-            Map.entry("uN3", 7), Map.entry("uAtlas", 8), Map.entry("uSkin", 8), Map.entry("uIm", 8), Map.entry("uLuzes", 9), Map.entry("uTorr", 10), Map.entry("uNevoa", 5), Map.entry("uTela", 6));
+            Map.entry("uN3", 7), Map.entry("uAtlas", 8), Map.entry("uSkin", 8), Map.entry("uIm", 8), Map.entry("uLuzes", 9), Map.entry("uTorr", 10), Map.entry("uBruma", 5), Map.entry("uBrmT", 6));
 
     private static final Map<String, Program> PROGRAMS = new HashMap<>();
     private static final Map<String, Integer> TEXTURES = new HashMap<>();
@@ -338,7 +338,7 @@ public final class UltGl {
     // Hands it to the card, and asks nothing: any question would wait for the answer.
     private static Espera pede(String vert, String frag) throws java.io.IOException {
         aoLado();
-        String tv = texto(vert + ".vsh"), tf = comNevoa(frag, texto(frag + ".fsh"));
+        String tv = texto(vert + ".vsh"), tf = comNevoa(vert, frag, texto(frag + ".fsh"));
         int v = compile(GL20.GL_VERTEX_SHADER, tv), f = compile(GL20.GL_FRAGMENT_SHADER, tf), id = GL20.glCreateProgram();
         GL20.glAttachShader(id, v);
         GL20.glAttachShader(id, f);
@@ -386,32 +386,100 @@ public final class UltGl {
         return id;
     }
 
-    // Pieces that sink into another attack's smoke instead of being drawn over it (UltCena.nevoa), and dust that stops at it.
-    private static final java.util.Set<String> AFUNDA = java.util.Set.of("lua_lamina", "lua_lasca", "lua_foice"), PARA = java.util.Set.of("vol_anel", "vol_corte");
-    // uNevoa is small: nine of its points, weighed so that its edge is as soft as the smoke's own (mistura)
-    private static final String NEVOA = """
-            uniform sampler2D uNevoa; uniform vec4 uNev;
-            float nevoa(vec2 q, float d, float macio){
-              vec2 n=vec2(textureSize(uNevoa,0)), x=q*n-.5, i=floor(x+.5), f=x-i; vec2 a=.5*(.5-f)*(.5-f), b=.75-f*f, c=.5*(.5+f)*(.5+f); float k=0.;
-              for(int y=-1;y<2;y++) for(int z=-1;z<2;z++){
-                vec4 e=texelFetch(uNevoa,ivec2(clamp(i+vec2(z,y),vec2(0.),n-1.)),0); if(e.g<=0.||abs(e.b-uNev.y)<.5) continue;
-                k+=(z<0?a.x:z>0?c.x:b.x)*(y<0?a.y:y>0?c.y:b.y)*e.g*(1.-exp(-max(d-e.r,0.)/macio)); }
-              return k; }
-            """;
+    // Attacks of different people in one place (UltCena.afunda): every volume says where its smoke begins, and every piece drawn
+    // after it fades into it instead of showing whole on top. It is put in here, when they are read, so that the shaders taken
+    // from the previews stay as they are and the ones still to come have it too.
+    private static final java.util.Set<String> PARA = java.util.Set.of("vol_anel", "vol_corte", "vol_makima", "vol_grito"), RASOS = new java.util.HashSet<>();
+    // uBruma is small: nine of its points, weighed so that its edge is as soft as the smoke's own (mistura)
+    private static final String BRUMA = """
 
-    private static String comNevoa(String frag, String s) {
-        if (AFUNDA.contains(frag)) {
-            // the picture behind takes its place little by little; a trace of it stays, or nobody could dodge what is in there
-            return s.replace("void main(){", "void peca(){") + NEVOA + """
-                    uniform sampler2D uTela; uniform mat4 uNevI;
-                    void main(){ peca(); if(uNev.x<.5) return; vec2 q=gl_FragCoord.xy/vec2(textureSize(uTela,0)); vec4 p=uNevI*vec4(vec3(q,gl_FragCoord.z)*2.-1.,1.);
-                      float k=nevoa(q,length(p.xyz/p.w),uNev.z); o.rgb=mix(o.rgb,texelFetch(uTela,ivec2(gl_FragCoord.xy),0).rgb,k*(1.-uNev.w)); }
-                    """;
+            uniform sampler2D uBruma; uniform vec4 uBrm;
+            float bruma_(vec2 q, float d){
+              vec2 n=vec2(textureSize(uBruma,0)), x=q*n-.5, i=floor(x+.5), f=x-i; vec2 a=.5*(.5-f)*(.5-f), b=.75-f*f, c=.5*(.5+f)*(.5+f); float k=0.;
+              for(int y=-1;y<2;y++) for(int z=-1;z<2;z++){
+                vec4 e=texelFetch(uBruma,ivec2(clamp(i+vec2(z,y),vec2(0.),n-1.)),0); if(e.g<=0.||abs(e.b-uBrm.y)<.5) continue;
+                k+=(z<0?a.x:z>0?c.x:b.x)*(y<0?a.y:y>0?c.y:b.y)*e.g*(1.-exp(-max(d-e.r,0.)/uBrm.z)); }
+              return k*(1.-uBrm.w); }
+            """;
+    private static final String MAIN = "void main(){", SAIDA = "out vec4 o;";
+
+    private static String comNevoa(String vert, String frag, String s) {
+        if (!s.contains(MAIN) || !s.contains(SAIDA)) {
+            return s;
         }
         if (PARA.contains(frag)) {
-            return s.replace("void main(){", NEVOA + "void main(){").replace(":length(wp-uCam);", ":length(wp-uCam); vec4 ne=texture(uNevoa,vT); if(uNev.x>.5&&ne.g>.5&&abs(ne.b-uNev.y)>.5) cena=min(cena,ne.r+1.);");
+            return s.replace(MAIN, BRUMA + MAIN).replace(":length(wp-uCam);", ":length(wp-uCam); vec4 ne=texture(uBruma,vT); if(uBrm.x>.5&&ne.g>.5&&abs(ne.b-uBrm.y)>.5) cena=min(cena,ne.r+1.);");
         }
-        return s;
+        if (frag.startsWith("vol_")) {
+            return comFundo(frag, s);
+        }
+        if (frag.equals("mistura")) {
+            return s.replace(MAIN, "void peca_(){") + BRUMA + """
+                    uniform sampler2D uProf;
+                    void main(){ peca_(); if(uBrm.x<.5) return; float d=texture(uProf,vT).r; if(d<.9999) o*=1.-bruma_(vT,d*1000.); }
+                    """;
+        }
+        if (vert.equals("tela")) {
+            return s;
+        }
+        // the picture behind takes its place little by little; a trace of it stays, or nobody could dodge what is in there
+        return s.replace(MAIN, "void peca_(){") + BRUMA + """
+                uniform sampler2D uBrmT; uniform mat4 uBrmI; uniform float uBrmM; uniform vec2 uBrmV;
+                void main(){ peca_(); if(uBrm.x<.5||uBrmM<.5) return; vec2 q=gl_FragCoord.xy/uBrmV; vec4 p=uBrmI*vec4(vec3(q,gl_FragCoord.z)*2.-1.,1.);
+                  float k=bruma_(q,length(p.xyz/p.w)); if(uBrmM<1.5) o*=1.-k; else o.rgb=mix(o.rgb,texelFetch(uBrmT,ivec2(gl_FragCoord.xy),0).rgb,k); }
+                """;
+    }
+
+    // Where the volume begins on each pixel goes in gl_FragDepth, a thousand blocks to the 1: the skin a solid one was hit on, or how
+    // far in a cloud already hides a fifth of what is behind it. uEsF: blocks in one of its own units.
+    private static String comFundo(String frag, String s) {
+        String c = switch (frag) {
+            case "vol_azul" -> s.replace("T*=1.-orb.a;", "T*=1.-orb.a; if(orb.a>.2) gFu=min(gFu,te);").replace("T*=1.-a; }", "T*=1.-a; if(T<.8) gFu=min(gFu,t); }");
+            case "vol_surra" -> s.replace("A*=1.-orb.a;", "A*=1.-orb.a; if(orb.a>.2) gFu=min(gFu,te);").replace("A*=1.-a; }", "A*=1.-a; if(A<.8) gFu=min(gFu,t); }");
+            case "vol_enuma" -> s.replace(" sai(c,a.a*b.a); }", " gFu=min(pa,pb); sai(c,a.a*b.a); }");
+            case "vol_irrestrito" -> s.replace("acc+=T*a*c; T*=1.-a; }", "acc+=T*a*c; T*=1.-a; if(T<.8) gFu=min(gFu,t); }").replace("T*=1.-A.a; sai(acc,T); }", "T*=1.-A.a; gFu=min(A.a>.2?tA:1e9,B.a>.2?tB:1e9); sai(acc,T); }");
+            case "vol_flecha_divina" -> antes(s, "gFu=te; ");
+            default -> s.contains("T*=1.-al;") ? s.replace("T*=1.-al;", "T*=1.-al; if(T<.8) gFu=min(gFu,t);") : s.contains("ac=true") ? antes(s, "gFu=t; ") : s;
+        };
+        if (c.equals(s)) {
+            RASOS.add(frag);
+            BattlegroundsMod.LOGGER.warn("The volume {} doesn't say where it begins: other people's attacks show whole on top of it", frag);
+            return s;
+        }
+        return c.replace(SAIDA, SAIDA + " float gFu=1e9;").replace(MAIN, "void peca_(){") + """
+
+                uniform float uEsF;
+                void main(){ peca_(); float d=gFu*uEsF; gl_FragDepth=o.a>.02&&d<990.?max(d,0.)/1000.:1.; }
+                """;
+    }
+
+    private static String antes(String s, String que) {
+        int i = s.lastIndexOf("sai(");
+        return i < 0 ? s : s.substring(0, i) + que + s.substring(i);
+    }
+
+    static boolean temFundo(String frag) {
+        return !RASOS.contains(frag);
+    }
+
+    // What is drawn now fades into the smoke of anybody but this one, until solta() (or end()). uBrm: whether it does, whose it is, in
+    // how many blocks it is gone, how much of it always shows.
+    private static final float[] BRM = {0, 0, 2.2f, .13f}, BRM_I = new float[16], BRM_M = {0}, BRM_V = {1, 1};
+    private static Runnable retrato;
+
+    // copia: takes the picture as it is, for the solid ones to fade to. It is asked for only when the first of them comes.
+    static void afunda(float dono, Matrix4f volta, int w, int h, Runnable copia) {
+        BRM_V[0] = w;
+        BRM_V[1] = h;
+        BRM[0] = 1;
+        BRM[1] = dono;
+        volta.get(BRM_I);
+        retrato = copia;
+    }
+
+    static void solta() {
+        BRM[0] = 0;
+        retrato = null;
     }
 
     private static String texto(String file) throws java.io.IOException {
@@ -450,13 +518,22 @@ public final class UltGl {
                 }
                 continue;
             }
-            float[] v = own == null ? null : own.all(u.name());
+            float[] v = u.name().startsWith("uBrm") ? bruma(u.name()) : own == null ? null : own.all(u.name());
             if (v == null) {
                 v = common.all(u.name());
             }
             send(u, v);
         }
         return true;
+    }
+
+    private static float[] bruma(String nome) {
+        return switch (nome) {
+            case "uBrm" -> BRM;
+            case "uBrmI" -> BRM_I;
+            case "uBrmV" -> BRM_V;
+            default -> BRM_M;
+        };
     }
 
     private static final float[] ZERO = new float[64];
@@ -544,6 +621,12 @@ public final class UltGl {
 
     // The same with a mesh that isn't one of ours (a sculpture's part): desenho binds it and draws it.
     static void alheia(String shader, int mode, Vals common, Vals own, Runnable desenho) {
+        // 1: added or laid over, it thins out; 2: solid, it turns into what is behind; what shows through everything stays whole
+        BRM_M[0] = mode == ATRAS || mode == FRENTE || mode == FUNDURA ? 0 : mode == SOMA || mode == ALFA || mode == VEU || mode == DUAS ? 1 : 2;
+        if (BRM[0] > 0 && BRM_M[0] > 1 && retrato != null) {
+            retrato.run();
+            retrato = null;
+        }
         if (!use(shader, shader, common, own)) {
             return;
         }
@@ -597,6 +680,7 @@ public final class UltGl {
     }
 
     static void end() {
+        solta();
         GlStateManager._glUseProgram(0);
         GlStateManager._glBindVertexArray(0);
         GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);

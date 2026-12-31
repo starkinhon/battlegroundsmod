@@ -71,7 +71,7 @@ final class AtoChuva extends AtoDestruicao {
         if (y != p.y) {
             Energia.po(po, dado, n(60), new Vector3f(p.x, y, p.z), 4.6f, t + .2f, 2.4f, 1.6f, 1.1f, 1.4f, .18f);
         }
-        Tinta.quente(pos, null, 6.4, 0, .5, 2);
+        Tinta.quente(pos, null, 6.4, 0, .5, 2, dono);
     }
 
     // Loose blocks of the holes it opens: one here and there.

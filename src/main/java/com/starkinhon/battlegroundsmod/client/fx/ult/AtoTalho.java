@@ -78,7 +78,7 @@ final class AtoTalho extends AtoMadara {
         rumo(dir.x, dir.z);
         hd = (float) Math.hypot(dir.x, dir.z);
         pancadas.add(new Susano.Pancada(t, new Vector3f(o).add(new Vector3f(d).mul(1.5f)), 4.4f, .24f, a, .5f, 5.1f));
-        Tinta.ouro(origem, dir, eixo, MEIA * k, vel, alcance);
+        Tinta.ouro(origem, dir, eixo, MEIA * k, vel, alcance, dono);
         chao();
         ScreenFx.radialBlur(origem, .6f, 8);
         Tinta.depois(.1, () -> {
