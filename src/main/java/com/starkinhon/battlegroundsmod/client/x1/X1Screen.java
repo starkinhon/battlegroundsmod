@@ -686,7 +686,7 @@ public final class X1Screen extends Screen {
         } finally {
             a.termina(g);
         }
-        float k = (float) (a.p.S / minecraft.getWindow().getGuiScale());
+        float k = a.k();
         hits.clear();
         for (Area q : areas) {
             hits.add(new Hit(q.id, Math.round((q.x + a.OX) * k), Math.round((q.y + a.OY) * k), Math.round(q.w * k), Math.round(q.h * k)));

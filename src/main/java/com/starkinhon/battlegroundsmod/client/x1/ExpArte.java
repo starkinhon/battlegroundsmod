@@ -257,7 +257,7 @@ public final class ExpArte {
 
     private void alvo(String id, float x, float y, float w, float h) {
         alvos.add(new Alvo(id, x, y, w, h));
-        float k = (float) (p.S / Minecraft.getInstance().getWindow().getGuiScale());
+        float k = a.k();
         hits.add(new Hit(id, Math.round((x + a.OX) * k), Math.round((y + a.OY) * k), Math.round(w * k), Math.round(h * k)));
     }
 

@@ -140,7 +140,7 @@ abstract class Folha extends Screen {
     }
 
     protected void bota(String id, float x, float y, float w, float h, Runnable faz, Runnable dir) {
-        double k = p.S / Minecraft.getInstance().getWindow().getGuiScale();
+        double k = a.k();
         hits.add(new Area(id, (int) Math.round((x + a.OX) * k), (int) Math.round((y + a.OY) * k), (int) Math.round(w * k), (int) Math.round(h * k), x, y, w, h, faz, dir));
     }
 

@@ -35,13 +35,11 @@ import com.starkinhon.battlegroundsmod.client.livro.Tela;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.Mth;
 import net.neoforged.bus.api.EventPriority;
@@ -58,11 +56,11 @@ final class Pausa implements Renderable {
     // left out on purpose: Mojang's own feedback pages
     private static final Set<String> FORA = Set.of("menu.sendFeedback", "menu.reportBugs", "menu.feedback");
     private static final List<String> SAIR = List.of("menu.returnToMenu", "menu.disconnect", "gui.disconnect");
-    private static final List<List<String>> LINHAS = List.of(List.of("menu.returnToGame"), List.of("screen.soulsbattlegrounds.x1", "screen.soulsbattlegrounds.torneio"),
+    private static final List<List<String>> LINHAS = List.of(List.of("menu.returnToGame"), List.of("screen.soulsbattlegrounds.x1"),
             List.of("screen.soulsbattlegrounds.x1.desistir"), List.of("gui.advancements", "gui.stats"), List.of("screen.soulsbattlegrounds.exp.button"),
             List.of("menu.options", "fml.menu.mods"), List.of("menu.shareToLan"), List.of("menu.playerReporting"), List.of("menu.server_links"));
 
-    // A button on the page. tipo: 0 plain, 1 back to the game, 2 the X1, 3 the tournament, 4 the player's experience, 5 leave.
+    // A button on the page. tipo: 0 plain, 1 back to the game, 2 the X1 (the tournament is inside it, Stark 2026-12-31), 4 the player's experience, 5 leave.
     private static final class Item {
         final AbstractWidget w;
         final int tipo, linha;
@@ -134,13 +132,6 @@ final class Pausa implements Renderable {
         List<AbstractWidget> resto = new ArrayList<>(meio);
         List<List<AbstractWidget>> linhas = new ArrayList<>();
         AbstractWidget sair = null;
-        for (AbstractWidget w : meio) {
-            if (chave(w).equals("screen.soulsbattlegrounds.x1")) {
-                Button t = Button.builder(Component.translatable("screen.soulsbattlegrounds.torneio"), b -> TorneioClient.menu()).build();
-                e.addListener(t);
-                resto.add(t);
-            }
-        }
         for (List<String> ks : LINHAS) {
             List<AbstractWidget> l = new ArrayList<>();
             for (String k : ks) {
@@ -184,10 +175,10 @@ final class Pausa implements Renderable {
             for (int i = 0; i < l.size(); i++) {
                 AbstractWidget w = l.get(i);
                 String k = chave(w);
-                Item t = new Item(w, k.equals("menu.returnToGame") ? 1 : x1 ? 2 + i : k.equals("screen.soulsbattlegrounds.exp.button") ? 4
+                Item t = new Item(w, k.equals("menu.returnToGame") ? 1 : x1 ? 2 : k.equals("screen.soulsbattlegrounds.exp.button") ? 4
                         : w == sair || k.equals("screen.soulsbattlegrounds.x1.desistir") ? 5 : 0, n);
-                t.l = x1 ? l.size() == 1 ? 216 : i == 0 ? 146 : 62 : l.size() == 1 ? 220 : 112;
-                t.x = x1 ? i == 0 ? 212 : 366 : x + i * 108;
+                t.l = x1 ? 216 : l.size() == 1 ? 220 : 112;
+                t.x = x1 ? 212 : x + i * 108;
                 t.y = y;
                 t.h = h;
                 itens.add(t);
@@ -197,7 +188,7 @@ final class Pausa implements Renderable {
             n++;
         }
         // little buttons (icons of other mods) side by side at the foot of the ink
-        float k = (float) (p.S / Minecraft.getInstance().getWindow().getGuiScale());
+        float k = a.k();
         int larg = miudos.stream().mapToInt(w -> w.getWidth() + 4).sum() - 4, mx = mid - larg / 2;
         for (AbstractWidget w : miudos) {
             w.setPosition(mx, Math.min(tela.height - w.getHeight() - 2, Math.round((y + 4 + a.OY) * k)));
@@ -448,10 +439,6 @@ final class Pausa implements Renderable {
             faixa(x, y, q.l, h, on, v);
             return;
         }
-        if (q.tipo == 3) {
-            torneio(q.w.getMessage().getString(), x, y, q.l, h, on, v);
-            return;
-        }
         boolean sair = q.tipo == 5, xp = q.tipo == 4, volta = q.tipo == 1;
         int cor = sair ? VERMELHO : R[4];
         float w = q.l - h * .3f;
@@ -502,35 +489,6 @@ final class Pausa implements Renderable {
         a.cabeca(eu.pele(), X + 5 + g, Y + h - t - 5, t, 1);
         a.cabeca(ele.pele(), X + w - 5 - t - g, Y + h - t - 5, t, 1);
         a.titulo("X1", X + w / 2, Y + h / 2, h < 50 ? 6 : 8, PAPEL, BRANCO, -1, 1);
-    }
-
-    private static final String[] TACA = {"#########", "#########", ".#######.", "..#####..", "...###...", "....#....", "..#####.."};
-
-    private void torneio(String n, float X, float Y, float w, float h, boolean on, float v) {
-        int o = mist(0xCE8618, 0xFABA38, v), sombra = mist(o, TINTA, .55f);
-        p.caixa(on ? PAPEL : 0x46363A, X - 2, Y - 2, w + 4, h + 4);
-        p.caixa(o, X, Y, w, h);
-        for (int j = 1; j < h; j += 2) {
-            for (int k = j * 3 % 6; j > h * .42f && k < w - 1; k += 6) {
-                p.caixa(mist(o, TINTA, .22f), X + k, Y + j, 2, 1);
-            }
-        }
-        float cx = X + w / 2;
-        for (int d = 1; d >= 0; d--) {
-            int c = d == 1 ? sombra : TINTA;
-            for (int l = -1; l < 2; l += 2) {
-                for (int[] b : new int[][] {{-27, 9, 9, 3}, {-27, 31, 9, 3}, {-18, 9, 3, 25}, {-18, 20, 9, 3}}) {
-                    p.caixa(c, l < 0 ? cx + d + b[0] : cx + d - b[0] - b[2], Y + b[1] + d, b[2], b[3]);
-                }
-            }
-        }
-        for (int d = 1; d >= 0; d--) {
-            for (int j = 0; j < TACA.length; j++) {
-                int i = TACA[j].indexOf('#'), f = TACA[j].lastIndexOf('#') + 1;
-                p.caixa(d == 1 ? sombra : BRANCO, cx - 9 + i * 2 + d, Y + 13 + j * 2 + d, (f - i) * 2, 2);
-            }
-        }
-        a.esc(n, cx, Y + h - 15, TINTA, p.larg(n, 4, false) > w - 4 ? 3 : 4, 0, 1, false, -1);
     }
 
     // What makes the player's experience stand out: a light crossing it and little stars on its rim.

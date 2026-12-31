@@ -20,7 +20,6 @@
     "CubeMapMixin",
     "CreativeScreenMixin",
     "ItemInHandLayerMixin",
-    "GameRendererMixin",
     "InventoryScreenMixin",
     "ItemInHandRendererMixin",
     "LevelRendererMixin",
