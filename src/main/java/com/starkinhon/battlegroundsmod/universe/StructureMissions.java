@@ -82,7 +82,9 @@ public final class StructureMissions {
     private static final String KORIN_DONE = "souls_korin_subiu";
     // reached Korin's floor: the room's floor sits a few blocks under WorldSites.KORIN_FLOOR (in the test the climb stood
     // at 157 of 161 inside the room)
-    private static final int KORIN_DONE_AT = WorldSites.KORIN_FLOOR - 8;
+    private static int korinDoneAt(WorldSites.Site tower) {
+        return tower.korinFloor() - (tower.remade() ? 1 : 8);
+    }
     // How high up the tower a climb has to be before flying ends it with Korin's "Voando não vale!".
     private static final int CLIMB_SCOLD = 12;
     private static final String GURU_DONE = "souls_guru_despertou";
@@ -157,7 +159,8 @@ public final class StructureMissions {
                         return 0;
                     }
                     if ("topo".equals(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "onde"))) {
-                        player.teleportTo(s.x() + 14.5, s.y() + WorldSites.KORIN_FLOOR + 1, s.z() + 3.5);
+                        BlockPos up = s.besideKorinPad();
+                        player.teleportTo(up.getX() + 0.5, up.getY() + 1, up.getZ() + 0.5);
                         return 1;
                     }
                     // the first open spot over the ground on the side away from the palace
@@ -296,7 +299,7 @@ public final class StructureMissions {
     private static Here dragonBall(ServerPlayer player, ServerLevel level, BlockPos pos) {
         var tag = player.getPersistentData();
         WorldSites.Site s;
-        if ((s = at(level, WorldSites.CAPSULE, pos, 40)) != null) {
+        if ((s = at(level, WorldSites.CAPSULE, pos, 46)) != null) {
             return new Here(key(s), DbActivities.dailyFree(player, DbActivities.CAPSULE_DAY) ? "est_capsula" : "est_capsula_feito",
                     DbActivities.count(player, net.minecraft.world.item.Items.IRON_INGOT), DbActivities.CAPSULE_IRON, 0x8FD3FF);
         }
@@ -312,7 +315,7 @@ public final class StructureMissions {
             }
             Integer from = CLIMB.get(player.getUUID());
             if (from != null) {
-                int top = s.y() + KORIN_DONE_AT;
+                int top = s.y() + korinDoneAt(s);
                 return new Here(key(s), "est_karin_subindo", Math.max(0, player.getBlockY() - from), Math.max(1, top - from), 0xE6D27A);
             }
             return new Here(key(s), "est_karin", 0, 0, 0xE6D27A);
@@ -335,7 +338,7 @@ public final class StructureMissions {
             }
             return new Here(key(s), "est_raditz", 0, 0, 0xD04A3A);
         }
-        if ((s = at(level, WorldSites.BABIDI, pos, 26)) != null) {
+        if ((s = at(level, WorldSites.BABIDI, pos, 40)) != null && (s.remade() || s.pos().distToCenterSqr(pos.getX(), s.y(), pos.getZ()) < 26 * 26)) {
             boolean free = DbActivities.dailyFree(player, "souls_babidi_dia");
             String id;
             if (free) {
@@ -345,7 +348,7 @@ public final class StructureMissions {
             }
             return new Here(key(s), id, 0, 0, 0xB04AD0);
         }
-        if ((s = at(level, WorldSites.BUU, pos, 22)) != null) {
+        if ((s = at(level, WorldSites.BUU, pos, 44)) != null && (s.remade() || s.pos().distToCenterSqr(pos.getX(), s.y(), pos.getZ()) < 22 * 22)) {
             return new Here(key(s), DbActivities.dailyFree(player, "souls_boo_dia") ? "est_buu" : "est_buu_feito", 0, 0, 0xF29AC8);
         }
         if ((s = at(level, WorldSites.KAME, pos, 38)) != null) {
@@ -453,7 +456,7 @@ public final class StructureMissions {
             }
             return;
         }
-        if (player.getBlockY() >= s.y() + KORIN_DONE_AT) {
+        if (player.getBlockY() >= s.y() + korinDoneAt(s)) {
             CLIMB.remove(player.getUUID());
             player.getPersistentData().putBoolean(KORIN_DONE, true);
             DbActivities.title(player, Component.translatable("message.soulsbattlegrounds.korin_agua"),

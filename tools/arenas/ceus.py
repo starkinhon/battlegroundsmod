@@ -44,8 +44,8 @@ JSON = dict(vertex='soulsbattlegrounds:souls_arena_sky', fragment='', samplers=[
     u('Time', 0.), u('Veil', 0., 0., 0., 0.), u('SmallSize', 0., 0.), u('Picture', 1., 1.)])
 if __name__ == '__main__':
     base = open(HERE + '/ceus/base.glsl').read()
-    # the arenas' and, from the preview of the Souls world (tools/mundo), Namek's and Mount Paozu's
-    for f in sorted(os.listdir(HERE + '/ceus')) + ['../../mundo/ceus/namek.glsl', '../../mundo/ceus/paozu.glsl']:
+    # the arenas' and, from the preview of the Souls world (tools/mundo), the lands'
+    for f in sorted(os.listdir(HERE + '/ceus')) + ['../../mundo/ceus/%s.glsl' % k for k in ('namek', 'paozu', 'terras', 'karin', 'deserto')]:
         k = os.path.basename(f)[:-5]
         if k == 'base': continue
         s = open(HERE + '/ceus/' + f).read(); n = 'souls_ceu_' + k
