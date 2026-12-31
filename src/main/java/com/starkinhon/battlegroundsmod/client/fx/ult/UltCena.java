@@ -1177,8 +1177,12 @@ public final class UltCena {
         }
     }
 
+    static boolean temAto(UltAto a) {
+        return ATOS.contains(a);
+    }
+
     // The newest one of a kind this person is still in the middle of.
-    private static <T extends UltAto> T acha(Class<T> tipo, int id) {
+    static <T extends UltAto> T acha(Class<T> tipo, int id) {
         for (int i = ATOS.size() - 1; i >= 0; i--) {
             if (ATOS.get(i).dono == id && tipo.isInstance(ATOS.get(i)) && !ATOS.get(i).cortado()) {
                 return tipo.cast(ATOS.get(i));

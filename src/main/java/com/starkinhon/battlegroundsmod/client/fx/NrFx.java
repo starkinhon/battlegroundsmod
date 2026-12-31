@@ -148,6 +148,10 @@ public final class NrFx {
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
         double now = ScreenFx.now();
+        if (kind == SubNet.EYES && ((int) b == 2 || a <= 0)) {
+            // the lilac ones have a look of their own
+            com.starkinhon.battlegroundsmod.client.fx.ult.AtoMentes.olhos(id, a);
+        }
         if (kind == SubNet.GA_PLAT) {
             // sent every tick while it flies (b = 0); crumbling (b > 0) or gone (c = 1) it no longer carries him
             Minecraft mc = Minecraft.getInstance();
@@ -393,7 +397,7 @@ public final class NrFx {
         boolean novo = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza();
         for (Fx f : TRACKED.values()) {
             if (novo && (com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.daCena(f.kind) || com.starkinhon.battlegroundsmod.power.powers.sub.nr.ShikaNet.daCena(f.kind)
-                    || f.kind == SubNet.TAG && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.papel(f.id, f.pos) || f.kind == SubNet.EYES && (int) f.b == 0)) {
+                    || f.kind == SubNet.TAG && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.papel(f.id, f.pos) || f.kind == SubNet.EYES && ((int) f.b == 0 || (int) f.b == 2))) {
                 continue;
             }
             float age = (float) (now - f.born);

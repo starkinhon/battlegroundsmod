@@ -101,6 +101,7 @@ public final class Ino {
         Vec3 pos;
         long until;
         int wilt = -1;
+        int age;
     }
 
     private Ino() {
@@ -276,12 +277,14 @@ public final class Ino {
         SubNet.send(level, SubNet.INO_SEAL, caster.getId(), caster.position().add(0, 1.32, 0).add(look.scale(0.62)), look.scale(-1), 0.275f, 0, 0);
         // The pollen's mark: the spirit homes in on him.
         LivingEntity homing = marked(level, caster);
+        InoNet.cena(level, caster, InoNet.SHINTEN, 0, caster.position(), look, id, homing == null ? 0 : 1);
         // 0 seal, 1 rising out, 2 flying, 3 going in, 4 driving, 5 coming back
         int[] state = {0};
         int[] mark = {0};
         int[] control = {0};
         int[] voice = {0};
         boolean[] miss = {false};
+        boolean[] voltando = {false};
         boolean[] bodyHit = {false};
         float[] lastHealth = {caster.getHealth()};
         Vec3[] spirit = {caster.position()};
@@ -292,6 +295,7 @@ public final class Ino {
             if (state[0] == 0) {
                 if (dead || guard.broken()) {
                     SubCommon.cutPose(caster, "ino.losango");
+                    InoNet.corta(level, caster, InoNet.SHINTEN);
                     SPIRITS.remove(caster.getId());
                     return true;
                 }
@@ -378,6 +382,7 @@ public final class Ino {
                     from[0] = spirit[0];
                     clearMark(hit);
                     SubNet.send(level, SubNet.INO_HIT, 1, Combat.center(hit), Vec3.ZERO, 70, 1, 0);
+                    InoNet.cena(level, caster, InoNet.SHINTEN, 1, hit.getEyePosition(), dir[0], hit.getId(), 0);
                     MoveSound.loose(level, hit.position(), ModSounds.INO_ESP_ENTRA);
                     return false;
                 }
@@ -430,6 +435,7 @@ public final class Ino {
                     return false;
                 }
                 release(level, caster, s);
+                InoNet.cena(level, caster, InoNet.SHINTEN, 3, t.getEyePosition(), Vec3.ZERO, s.exit && t.isAlive() ? 1 : 0, 0);
                 if (s.exit && t.isAlive()) {
                     // Exit: the body she leaves hurts itself.
                     Combat.hurtMagic(caster, t, 9);
@@ -448,6 +454,10 @@ public final class Ino {
             }
             // Coming back to her body.
             int back = bodyHit[0] ? 4 : 12;
+            if (!voltando[0]) {
+                voltando[0] = true;
+                InoNet.cena(level, caster, InoNet.SHINTEN, 5, from[0], Vec3.ZERO, back - 1, 0);
+            }
             float k = SubCommon.smooth((age - mark[0]) / (float) back);
             Vec3 to = body[0].add(0, 0.2, 0);
             Vec3 p = from[0].lerp(to, k);
@@ -457,6 +467,7 @@ public final class Ino {
                 return false;
             }
             SPIRITS.remove(caster.getId());
+            InoNet.cena(level, caster, InoNet.SHINTEN, 6, caster.position(), Vec3.ZERO, 0, 0);
             SubCommon.pose(caster, "ino.acorda");
             MoveSound.loose(level, caster.position(), ModSounds.INO_ESP_VOLTA);
             if (miss[0] || bodyHit[0]) {
@@ -589,6 +600,7 @@ public final class Ino {
         release(level, caster, s);
         SPIRITS.remove(caster.getId());
         SubNet.send(level, SubNet.INO_SPIRIT, id, at, Vec3.ZERO, 0, 1, 1);
+        InoNet.corta(level, caster, InoNet.SHINTEN);
     }
 
     // ---------- X: Shinranshin ----------
@@ -601,8 +613,10 @@ public final class Ino {
         int aim = 6;
         SubCommon.pose(caster, "ino.shinranshin");
         SubCommon.busy(caster, aim + 8);
+        InoNet.cena(level, caster, InoNet.SHINRAN, 0, caster.position(), SubCommon.flat(caster.getLookAngle()), 0, 0);
         Tasks.add(age -> {
             if (guard.broken()) {
+                InoNet.corta(level, caster, InoNet.SHINRAN);
                 return true;
             }
             if (age < aim) {
@@ -610,6 +624,7 @@ public final class Ino {
             }
             Vec3 head = forehead(caster);
             SubNet.send(level, SubNet.INO_WAVE, caster.getId(), head, caster.getLookAngle(), 0, 0, 0);
+            InoNet.cena(level, caster, InoNet.SHINRAN, 1, head, caster.getLookAngle(), 0, 0);
             MoveSound.loose(level, caster.position(), ModSounds.INO_SHI_ONDA);
             List<LivingEntity> caught = Combat.inCone(caster, 12, 0.8);
             if (caught.isEmpty()) {
@@ -634,7 +649,8 @@ public final class Ino {
         if (MoveSound.paced(level, caster, "shi_pega", 2)) {
             MoveSound.loose(level, t.position(), ModSounds.INO_SHI_PEGA);
         }
-        SubNet.send(level, SubNet.INO_SPIRAL, t.getId(), t.position(), Vec3.ZERO, ticks, 0, 0);
+        // b = 1: he sees himself double (the new look)
+        SubNet.send(level, SubNet.INO_SPIRAL, t.getId(), t.position(), Vec3.ZERO, ticks, 1, 0);
         SubNet.send(level, SubNet.EYES, t.getId(), t.getEyePosition(), Vec3.ZERO, ticks, 2, 0);
         SubNet.send(level, SubNet.INO_HIT, 0, t.getEyePosition(), Vec3.ZERO, 45, 0, 0);
         if (t instanceof ServerPlayer p) {
@@ -675,7 +691,9 @@ public final class Ino {
         int[] toIno = new int[n];
         int[] between = new int[n];
         boolean[] snapped = new boolean[n];
+        InoNet.cena(level, caster, InoNet.ELO, 0, caster.position(), SubCommon.flat(caster.getLookAngle()), 0, n);
         for (int i = 0; i < n; i++) {
+            InoNet.cena(level, caster, InoNet.ELO, 1, all.get(i).getEyePosition(), Vec3.ZERO, all.get(i).getId(), i);
             toIno[i] = SubNet.newId();
             between[i] = SubNet.newId();
         }
@@ -700,6 +718,7 @@ public final class Ino {
                 boolean snap = !m.isAlive() || !next.isAlive() || m.distanceTo(next) > 12;
                 if (snap && age >= 8) {
                     snapped[i] = true;
+                    InoNet.cena(level, caster, InoNet.ELO, 2, head, Vec3.ZERO, i, 0);
                     MoveSound.loose(level, head.lerp(nh, 0.5), ModSounds.INO_LIG_SOLTA);
                     SubNet.send(level, SubNet.INO_SNAP, between[i], head, nh.subtract(head), 0, 0, 0);
                     SubNet.send(level, SubNet.INO_HIT, 0, head.lerp(nh, 0.5), Vec3.ZERO, 50, 0, 0);
@@ -732,6 +751,7 @@ public final class Ino {
             }
             if (over) {
                 NrCommon.unlink(link);
+                InoNet.cena(level, caster, InoNet.ELO, 3, me, Vec3.ZERO, 0, 0);
                 MoveSound.loose(level, me, ModSounds.INO_LIG_SOLTA);
                 return true;
             }
@@ -802,7 +822,7 @@ public final class Ino {
             f.wilt++;
             gone |= f.wilt >= 40;
         }
-        SubNet.send(level, SubNet.INO_FIELD, f.id, f.pos, Vec3.ZERO, (float) FIELD_RADIUS, f.wilt < 0 ? 0 : f.wilt / 40f, gone ? 1 : 0);
+        SubNet.send(level, SubNet.INO_FIELD, f.id, f.pos, new Vec3(f.age++, 0, 0), (float) FIELD_RADIUS, f.wilt < 0 ? 0 : f.wilt / 40f, gone ? 1 : 0);
         if (gone) {
             mine.remove(f);
             return true;
@@ -870,6 +890,7 @@ public final class Ino {
         SubCommon.busy(caster, endAt);
         MoveSound.own(level, center, ModSounds.INO_TEA_JUNTA);
         SubNet.send(level, SubNet.INO_SEAL, caster.getId(), center.add(0, 1.0, 0).add(look.scale(0.62)), look.scale(-1), 0.4f, 1, 0);
+        InoNet.cena(level, caster, InoNet.TEATRO, 0, center, look, 0, 0);
         List<LivingEntity> caught = new ArrayList<>();
         float[] lastHealth = {caster.getHealth()};
         boolean[] broken = {false};
@@ -884,6 +905,7 @@ public final class Ino {
             if ((dead || broken[0]) && brokeAt[0] < 0) {
                 brokeAt[0] = age;
                 SubCommon.cutPose(caster, "ino.teatro");
+                InoNet.corta(level, caster, InoNet.TEATRO);
                 for (LivingEntity t : caught) {
                     SubNet.send(level, SubNet.EYES, t.getId(), t.getEyePosition(), Vec3.ZERO, 0, 0, 0);
                 }
@@ -924,7 +946,8 @@ public final class Ino {
                 for (LivingEntity e : Combat.inRadius(level, center.add(0, 1, 0), radius, caster)) {
                     if (!caught.contains(e) && !(e instanceof NarutoClone)) {
                         caught.add(e);
-                                                SubNet.send(level, SubNet.EYES, e.getId(), e.getEyePosition(), Vec3.ZERO, endAt - age, 2, 0);
+                        InoNet.cena(level, caster, InoNet.TEATRO, 2, e.getEyePosition(), Vec3.ZERO, e.getId(), 0);
+                        SubNet.send(level, SubNet.EYES, e.getId(), e.getEyePosition(), Vec3.ZERO, endAt - age, 2, 0);
                         SubNet.send(level, SubNet.INO_HIT, 0, e.getEyePosition(), Vec3.ZERO, 30, 0, 0);
                         PowerLogic.seal(e, boss(e) ? THEATER_FIGHT / 2 + strings : pullAt - age);
                     }
@@ -938,6 +961,9 @@ public final class Ino {
                 for (int i = 0; i < caught.size(); i++) {
                     LivingEntity e = caught.get(i);
                     boolean freed = boss(e) && age >= fightAt + THEATER_FIGHT / 2 && age < boomAt;
+                    if (freed && age == fightAt + THEATER_FIGHT / 2) {
+                        InoNet.cena(level, caster, InoNet.TEATRO, 3, e.position(), Vec3.ZERO, e.getId(), 0);
+                    }
                     float grow = SubCommon.smooth((s - i * 1.6f) / 10f);
                     if (age < boomAt) {
                         SubNet.send(level, SubNet.INO_STRINGS, e.getId(), e.position(), Vec3.ZERO, grow, freed ? 1 : 0, freed ? 1 : 0);
@@ -966,6 +992,7 @@ public final class Ino {
             if (age == boomAt) {
                 MoveSound.loose(level, center, ModSounds.INO_TEA_ESTOURA);
                 SubNet.send(level, SubNet.INO_HIT, 3, center.add(0, 1.5, 0), Vec3.ZERO, 0, 4, 0);
+                InoNet.cena(level, caster, InoNet.TEATRO, 4, center, Vec3.ZERO, 0, 0);
                 for (LivingEntity e : caught) {
                     if (!e.isAlive()) {
                         continue;
@@ -975,7 +1002,7 @@ public final class Ino {
                     SubNet.send(level, SubNet.EYES, e.getId(), e.getEyePosition(), Vec3.ZERO, 0, 0, 0);
                     Combat.hurtMagic(caster, e, 36);
                     Stun.apply(e, THEATER_STUN);
-                    SubNet.send(level, SubNet.INO_SPIRAL, e.getId(), e.position(), Vec3.ZERO, 40, 0, 0);
+                    SubNet.send(level, SubNet.INO_SPIRAL, e.getId(), e.position(), Vec3.ZERO, 40, 2, 0);
                 }
             }
             if (age >= boomAt) {
