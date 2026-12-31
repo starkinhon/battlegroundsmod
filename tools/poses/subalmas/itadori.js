@@ -47,7 +47,17 @@ const BATE = maos({ ...BASE, hip: [0, 9.6, 0], fr: [-4.8, 0, -2.4], fl: [4.8, 0,
 const escama = [{ t: 0, ...PARADO }, { t: 4, nome: 'Abre os braços', ...BASE, hip: [0, 10.8, -.4], fr: [-4.2, 0, -2], fl: [4.2, 0, 2], lean: -8, ra: [84, 6], la: [-84, 6], hp: 4, ease: 'out' }, { t: 5.6, ease: 'linear' }, { t: 7, nome: 'Punho com punho', ...BATE, ease: 'in' }, { t: 8.4, ...maos({ ...BATE, lean: 10 }, { r: [-3.2, 18.6, 8.6], l: [3.2, 18.6, 8.6] }), ease: 'out' }, ...treme(BATE, 8.4, 15, { passo: 1.6, forca: .8 }),
   { t: 19, nome: 'As escamas cobrem', ...BASE, hip: [0, 10.4, 0], fr: [-4.2, 0, -3], fl: [4, 0, 3], lean: 2, ra: [46, -52], la: [-46, -52], hp: -8, ease: 'inout' }, { t: 23, ease: 'linear' }, { t: 31, ...FIM }];
 
+// ---- Shift+V: o ringue: levanta a guarda de boxe quando a luz acende; quem toma o Black Flash cai, a contagem, e levanta ----
+const BOX = { ...BASE, hip: [0, 10.9, 0], fr: [-2.8, 0, -3], fl: [2.6, 0, 2.8], cy: 14, lean: 10, ra: [-36, 6], la: [30, 14], re: .9, le: .5, hp: -2 };
+const GINGA = (t, l) => ({ t, ...BOX, hip: [.7 * l, 10.6, 0], ra: [-36 + 2 * l, 6 + 2 * l], la: [30 + 2 * l, 14 - 2 * l], ease: 'inout' });
+const ringue = [{ t: 0, ...PARADO }, { t: 8, nome: 'Guarda de boxe', ...BOX, ease: 'out' }, ...[14, 20, 26, 32, 38, 44, 50].map((t, i) => GINGA(t, i % 2 ? -1 : 1)), { t: 58, ...FIM }];
+const DEITA = { ...BASE, hip: [0, 2.3, 0], lean: -88, ra: [84, 6], la: [-86, 6], hp: -80, fr: [-3, 2, 11.6], fl: [3, 2, 11.6] };
+const nocaute = [{ t: 0, ...PARADO }, { t: 1.5, ...BASE, hip: [0, 10.4, 0], lean: -20, ra: [30, 30], la: [-30, 30], hp: -46, fr: [-2.6, 1, 4], fl: [2.6, 2, 5], ease: 'out' }, { t: 5, nome: 'Cai', hip: [0, 6.4, 0], lean: -60, ra: [58, 44], la: [-54, 40], hp: -26, fr: [-3, 4, 9.4], fl: [3, 3, 10], ease: 'inout' },
+  { t: 8.4, nome: 'Bate na lona', ...DEITA, ease: 'in' }, { t: 10, hip: [0, 3.2, 0], lean: -82, ra: [80, 14], la: [-84, 14], hp: -66, fr: [-3, 3.2, 11.4], fl: [3, 3, 11.5], ease: 'out' }, { t: 12, ...DEITA, ease: 'in' }, { t: 33, ...DEITA, ease: 'linear' },
+  { t: 40, nome: 'Senta', ...BASE, hip: [0, 3, -2], lean: -14, ra: [40, -62], la: [-40, -62], hp: 8, fr: [-3, 0, 6.5], fl: [3, 0, 7.5], ease: 'inout' }, { t: 47, nome: 'Apoia o joelho', ...BASE, hip: [0, 7.6, 0], lean: 26, ra: [10, -70], la: [-16, -74], hp: 20, fr: [-3, 0, -4], fl: [3, 0, 4], ease: 'inout' }, { t: 56, ...FIM }];
+
 const CLIPES = {
+  'itadori.ringue': { k: ringue, livre: 3, pernas: true }, 'itadori.nocaute': { k: nocaute, mira: false },
   'itadori.punho': { k: punho, livre: 6, pernas: true }, 'itadori.black_flash': { k: flash, livre: 17 }, 'itadori.teia': { k: teia, livre: 29 }, 'itadori.cortes': { k: cortes, livre: 13 },
   'itadori.clivar_carga': { k: clivarCarga, pernas: true }, 'itadori.clivar_corre': { k: clivarCorre }, 'itadori.clivar': { k: clivar, livre: 16 },
   'itadori.sangue_carga': { k: carga, pernas: true }, 'itadori.sangue_jato': { k: jato, soltar: 26, pernas: true }, 'itadori.alma': { k: alma, livre: 8, pernas: true }, 'itadori.escama': { k: escama, livre: 24 },

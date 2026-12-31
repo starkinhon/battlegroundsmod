@@ -615,6 +615,11 @@ public final class GokuFx {
         if (soco != null && (best == null || soco.forca() > best.amt())) {
             best = new Light(soco.pos(), soco.cor(), soco.forca(), soco.alcance(), 0, 0);
         }
+        // the auras, when nothing else lights the place
+        LuaPele.Luz aura = best == null ? com.starkinhon.battlegroundsmod.client.fx.ult.AuraNova.luz() : null;
+        if (aura != null) {
+            best = new Light(aura.pos(), aura.cor(), aura.forca(), aura.alcance(), 0, 0);
+        }
         return best;
     }
 
@@ -625,7 +630,8 @@ public final class GokuFx {
     // stage 0: the ground and the bodies near the ball take its color (before the effects are drawn); stage 1: the whole
     // screen leans to it (after them). Needs the scene's depth (FxPost.captureScene).
     static void lightPass(RenderLevelStageEvent event, Vec3 camera, float partial, int stage) {
-        if (!lightOn() || (CHARGES.isEmpty() && GENKIS.isEmpty() && !CargaFx.active() && !LuaPele.active() && !LuffyPele.active() && !ShigPele.active() && MakimaPele.luz() == null) || stage == 0 && FxPost.sceneDepth() <= 0) {
+        if (!lightOn() || (CHARGES.isEmpty() && GENKIS.isEmpty() && !CargaFx.active() && !LuaPele.active() && !LuffyPele.active() && !ShigPele.active() && MakimaPele.luz() == null
+                && com.starkinhon.battlegroundsmod.client.fx.ult.AuraNova.luz() == null) || stage == 0 && FxPost.sceneDepth() <= 0) {
             return;
         }
         Light l = light(partial);

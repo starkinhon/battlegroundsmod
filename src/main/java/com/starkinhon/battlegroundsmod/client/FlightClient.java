@@ -375,7 +375,7 @@ public final class FlightClient {
         double tx = wx * top, ty = wy * top, tz = wz * top;
         if (tired) {
             // Out of breath: no climbing, sinking down to land.
-            ty = Math.min(ty, -4);
+            ty = Math.min(ty, (st & Flight.DIVE) != 0 ? -16 : -4);
             has = true;
         }
         // Responsive steering (Stark 2026-11-12: "trocar de direção toda hora certinho e para todos os lados"): the

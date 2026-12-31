@@ -60,6 +60,8 @@ public final class UltGl {
     static final int COLA = 9;
     // over, in two passes: its far side first and then the near one (a shell seen through)
     static final int DUAS = 11;
+    // over, only its far side (a volume seen from inside too); over, only its near side
+    static final int VERSO = 12, ANVERSO = 13;
 
     private static final String[] PASSES = {"mistura", "nevoa", "troca", "divide", "desce", "sobe", "sai"};
     private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "soco", "dominio", "lua", "kaminari", "gigante", "surra", "aberta", "flecha", "flecha_divina"};
@@ -67,6 +69,7 @@ public final class UltGl {
             "bn_furo", "bn_domo", "bn_caco", "terra", "soco_tubo", "soco_anel", "genki_bola", "genki_halo", "genki_fio", "genki_cort",
             "kaminari_raio", "kaminari_fita", "kaminari_marca", "kaminari_teia", "kaminari_letra",
             "g5_braco", "g5_mao", "g5_liso", "g5_estrela", "g5_barriga", "g5_disco", "g5_bloco", "g5_nuvem", "g5_onda", "g5_clarao", "g5_fita", "g5_carta", "g5_fogo", "g5_bola", "g5_palha", "g5_tinta", "g5_crista", "g5_luar",
+            "au_guia", "au_chama", "au_voo_guia", "au_voo", "au_lingua", "au_estouro", "au_corpo",
             "surra_estalo", "surra_lasca", "surra_borrao", "surra_vento", "surra_fagulha",
             "gojo_fagulha", "gojo_laco", "gojo_vento", "gojo_caco", "gojo_aura", "gojo_bola", "gojo_pensa", "gojo_puxa",
             "aberta_santuario", "aberta_risco", "aberta_agua", "aberta_coroa", "aberta_gota", "aberta_domo", "aberta_espinho", "aberta_pilar", "aberta_lasca", "aberta_lamina", "aberta_traco", "aberta_bolha", "aberta_borda", "aberta_cinza", "aberta_halo",
@@ -98,6 +101,7 @@ public final class UltGl {
             "nr_rasengan", "nr_fita", "nr_uzumaki", "nr_fumo", "nr_lamina", "nr_esfera", "nr_agulha", "nr_folha", "nr_fuuma",
             "ga_corrida", "ga_lencol", "ga_lencolv", "ga_grao", "ga_redemoinho", "ga_saia", "ga_caixao", "ga_onda", "ga_queda", "ga_nuvem", "ga_fita",
             "it_luz", "it_brilho", "it_raio", "it_nucleo", "it_anel", "it_tesoura", "it_costura", "it_sangue", "it_bola", "it_alma", "it_veia", "it_saia", "it_torrao",
+            "rg_plateia", "rg_ringue", "rg_corda", "rg_feixe", "rg_letra", "rg_luva",
             "mw_agua", "mw_beirada", "mw_talho", "mw_fio", "mw_esteira", "mw_corte", "mw_vaza", "mw_bainha", "mw_gota", "mw_reflexo", "mw_lamina",
             "kk_veia", "kk_nucleo", "kk_fumo", "kk_caco", "kk_fantasma", "kk_selo", "kk_vortice", "kk_brilho",
             "shk_faixa", "shk_garra", "shk_kunai", "shk_fio", "shk_papel", "shk_fumo", "shk_cinza", "shk_selo", "shk_estrela", "shk_clarao", "shk_mar", "shk_homem", "shk_gota", "shk_farpa",
@@ -105,7 +109,7 @@ public final class UltGl {
             "by_rio", "by_veia", "by_solta", "by_esfera", "by_ema", "by_lamina", "by_espada", "by_rastro", "by_onda", "by_flor", "by_talho", "by_risco", "by_raio", "by_parede", "by_asa", "by_coroa",
             "rk_anel", "rk_barras", "rk_branco", "rk_bruma", "rk_caco", "rk_coluna", "rk_cristal", "rk_dupla", "rk_espada", "rk_estaca", "rk_estatua", "rk_fagulha", "rk_feixe", "rk_fita", "rk_flor", "rk_frente", "rk_geada", "rk_halo", "rk_jardim", "rk_laco", "rk_lanca", "rk_manga", "rk_neve", "rk_onda", "rk_orbes", "rk_roda", "rk_saia", "rk_veu"};
     // Whole-screen ones that don't come in a pair of scene and volume.
-    private static final String[] AVULSAS = {"cena_aizen", "vol_caixa", "vol_sokatsui", "vol_raikoho", "vol_pressao", "vol_hogyoku", "vol_fragor", "vol_hado99", "vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "cena_luffy", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao", "vol_grito",
+    private static final String[] AVULSAS = {"au_sai", "cena_aizen", "vol_caixa", "vol_sokatsui", "vol_raikoho", "vol_pressao", "vol_hogyoku", "vol_fragor", "vol_hado99", "vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "cena_luffy", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao", "vol_grito",
             "cena_saitama", "vol_sa_socos", "vol_sa_normal", "vol_sa_gancho", "vol_sa_chute", "vol_sa_pulo", "vol_sa_counter", "vol_sa_modo", "vol_sa_omni", "vol_sa_mesa", "vol_sa_espirro", "cena_hakai", "vol_esfera", "vol_makima", "makima_cinza", "cena_freeza", "vol_fz_fogo", "vol_fz_fila",
             "cena_hashirama", "vol_hs_terra", "cena_goku", "vol_kame", "cena_vegeta", "cena_sasuke", "cena_ino", "vol_kk_nevoa", "vol_kk_chakra", "cena_todo"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
@@ -563,7 +567,8 @@ public final class UltGl {
             RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE,
                     mode == SOMA ? GlStateManager.DestFactor.ONE : GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         }
-        if (mode == CONTORNO || mode == FUNDO || mode == DUAS) {
+        boolean umLado = mode == CONTORNO || mode == FUNDO || mode == DUAS || mode == VERSO || mode == ANVERSO;
+        if (umLado) {
             RenderSystem.enableCull();
         }
         if (mode == DUAS) {
@@ -571,7 +576,7 @@ public final class UltGl {
             desenho.run();
             GL11.glCullFace(GL11.GL_BACK);
         }
-        if (mode == FUNDO) {
+        if (mode == FUNDO || mode == VERSO) {
             GL11.glCullFace(GL11.GL_FRONT);
         } else if (mode == PUXA || mode == COLA) {
             RenderSystem.enablePolygonOffset();
@@ -581,10 +586,10 @@ public final class UltGl {
         if (mode == FUNDURA) {
             RenderSystem.colorMask(true, true, true, true);
         }
-        if (mode == CONTORNO || mode == FUNDO || mode == DUAS) {
+        if (umLado) {
             RenderSystem.disableCull();
         }
-        if (mode == FUNDO) {
+        if (mode == FUNDO || mode == VERSO) {
             GL11.glCullFace(GL11.GL_BACK);
         } else if (mode == PUXA || mode == COLA) {
             RenderSystem.polygonOffset(0, 0);

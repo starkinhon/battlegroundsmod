@@ -4,9 +4,9 @@
       "type": "minecraft:overworld",
       "generator": {
         "type": "minecraft:noise",
-        "settings": "minecraft:overworld",
+        "settings": "soulsbattlegrounds:souls",
         "biome_source": {
-          "type": "soulsbattlegrounds:souls"
+          "type": "soulsbattlegrounds:souls_land"
         }
       }
     },

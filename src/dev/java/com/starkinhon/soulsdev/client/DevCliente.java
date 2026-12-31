@@ -186,6 +186,10 @@ public final class DevCliente {
                 .then(Commands.argument("nome", StringArgumentType.greedyString())
                         .executes(c -> ok(c, "print " + Gravador.print(StringArgumentType.getString(c, "nome"))))));
         for (boolean liga : new boolean[] {true, false}) {
+            root.then(Commands.literal("aura").then(Commands.literal(liga ? "nova" : "antiga").executes(c -> {
+                com.starkinhon.battlegroundsmod.client.fx.ult.AuraNova.antiga = !liga;
+                return ok(c, "aura " + (liga ? "nova" : "antiga"));
+            })));
             root.then(Commands.literal("mistura").then(Commands.literal(liga ? "liga" : "desliga").executes(c -> {
                 com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.mistura = liga;
                 return ok(c, "mistura dos efeitos " + (liga ? "ligada" : "desligada"));

@@ -193,6 +193,7 @@ public final class DevComandos {
                                 .executes(c -> selar(c.getSource(), EntityArgument.getEntities(c, "alvos"),
                                         IntegerArgumentType.getInteger(c, "ticks"))))));
         root.then(fx());
+        root.then(aura());
         root.then(Commands.literal("repetir")
                 .then(Commands.literal("parar").executes(c -> parar(c.getSource())))
                 .then(Commands.argument("ticks", IntegerArgumentType.integer(1))
@@ -677,6 +678,21 @@ public final class DevComandos {
                     return 1;
                 }))
                 .then(ultimo);
+    }
+
+    // A aura de ki de verdade em alguém: cor (Db), força, tamanho, ticks (0 = apaga).
+    private static LiteralArgumentBuilder<CommandSourceStack> aura() {
+        var num = com.mojang.brigadier.arguments.FloatArgumentType.floatArg();
+        return Commands.literal("aura").then(Commands.argument("cor", IntegerArgumentType.integer(0, 13)).then(Commands.argument("forca", num)
+                .then(Commands.argument("tam", num).then(Commands.argument("ticks", IntegerArgumentType.integer(0)).then(Commands.argument("alvos", EntityArgument.entities()).executes(c -> {
+                    int ticks = IntegerArgumentType.getInteger(c, "ticks");
+                    for (Entity e : EntityArgument.getEntities(c, "alvos")) {
+                        com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.send(c.getSource().getLevel(), com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.KI_AURA, e.getId(), e.position(),
+                                new Vec3(ticks == 0 ? 0 : com.mojang.brigadier.arguments.FloatArgumentType.getFloat(c, "forca"), 0, 0), ticks, IntegerArgumentType.getInteger(c, "cor"),
+                                com.mojang.brigadier.arguments.FloatArgumentType.getFloat(c, "tam"));
+                    }
+                    return 1;
+                }))))));
     }
 
     private static int fx(CommandContext<CommandSourceStack> c, int dados, float[] padrao, String[] nomes) throws CommandSyntaxException {

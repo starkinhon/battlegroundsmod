@@ -41,6 +41,7 @@
     "StructureStartsMixin",
     "SurfaceLevelsMixin",
     "TerrainKeepMixin",
+    "SoulsSkinMixin",
     "ArenaChunksMixin",
     "ArenaLeavesMixin",
     "ChunkMapUnloadMixin",

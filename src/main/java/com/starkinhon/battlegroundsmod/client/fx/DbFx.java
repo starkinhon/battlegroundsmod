@@ -365,7 +365,7 @@ public final class DbFx {
                     }
                     return;
                 }
-                AuraFx.lit(id, (int) b, (float) dir.x, now);
+                AuraFx.lit(id, (int) b, (float) dir.x, c, now);
                 TRACKED.put(key(kind, id), new Fx(kind, id, pos, dir, a, b, c, now));
             }
             case SubNet.DIZZY -> {
