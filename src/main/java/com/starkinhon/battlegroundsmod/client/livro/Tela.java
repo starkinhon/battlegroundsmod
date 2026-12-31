@@ -15,9 +15,9 @@ public final class Tela {
 
     final NativeImage px;
     final DynamicTexture tex;
-    final ResourceLocation id;
+    public final ResourceLocation id;
 
-    Tela(String nome, int w, int h) {
+    public Tela(String nome, int w, int h) {
         px = new NativeImage(w, h, true);
         tex = new DynamicTexture(px);
         id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, unico("livro_" + nome));
@@ -29,11 +29,16 @@ public final class Tela {
         return nome + "_" + ++vez;
     }
 
-    void p(int x, int y, int rgb, int a) {
+    public void p(int x, int y, int rgb, int a) {
         px.setPixelRGBA(x, y, a << 24 | (rgb & 0xFF) << 16 | rgb & 0xFF00 | rgb >> 16 & 0xFF);
     }
 
-    void fecha() {
+    // Call outside of a Pincel's page, or after its solta().
+    public void sobe() {
+        tex.upload();
+    }
+
+    public void fecha() {
         Minecraft.getInstance().getTextureManager().release(id);
     }
 }

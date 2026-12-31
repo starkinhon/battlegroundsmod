@@ -1,0 +1,20 @@
+# Quanto a HUD de luta pesa: parado no modo combate, ult cheia (o pior caso, com fogo), com a HUD e sem ela.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=interface-fps
+espera 60
+devc janela 1280 720
+devc vista terceira
+soul escolher strongest
+dev combate
+dev preparar
+devc chat off
+espera 100
+devc fps com_hud
+espera 160
+devc fps parar
+devc hud off
+espera 20
+devc fps sem_hud
+espera 160
+devc fps parar
+devc hud on
+sair

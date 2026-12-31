@@ -373,7 +373,7 @@ public final class UltCena {
         AtoGoku a = null;
         for (UltAto x : ATOS) {
             if (x instanceof AtoGoku g && g.dono == id && g.golpe == golpe && !g.cortado() && (fase != 0 || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.KAIO && g.t < g.fim() - .9f
-                    || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.FUMO)) {
+                    || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.FUMO || g instanceof AtoShika s && s.junta())) {
                 a = g;
             }
         }
@@ -561,6 +561,27 @@ public final class UltCena {
         return acha(AtoSabio.class, id);
     }
 
+    // Shikamaru's: is his shadow out after somebody, and is this one of his papers, drawn by the new look?
+    static boolean sombra(int dono) {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoShika s && s.dono == dono && s.corre()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean papel(int id, Vec3 pos) {
+        if (!ATOS.isEmpty() && !apagado && on()) {
+            for (UltAto a : ATOS) {
+                if (a instanceof AtoPapeis p && p.tem(id, pos)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     static void pedrasNaruto(Vec3 cam) {
         for (UltAto a : ATOS) {
             if (a instanceof AtoNaruto n) {
@@ -580,6 +601,28 @@ public final class UltCena {
             }
         }
         return false;
+    }
+
+    // The effects of Sasuke's that carry an id of their own (SasukeNet.daCena): true = his new look took this one.
+    public static boolean sasuke(int kind, int id, Vec3 pos, float b, float c) {
+        if (ATOS.isEmpty() || apagado || !on()) {
+            return false;
+        }
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoSasuke s && s.recebe(kind, id, pos, b, c)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // The Chidori went through this one: the Senbon that held them lets go.
+    static void solta(int id) {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoSenbon s) {
+                s.solta(id);
+            }
+        }
     }
 
     // How much bigger than itself one of his moves draws this one now (the Psycho Bomb swells it from inside).
