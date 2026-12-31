@@ -22,6 +22,7 @@ import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.client.fx.DespertarFx;
 import com.starkinhon.battlegroundsmod.client.livro.Alma;
+import com.starkinhon.battlegroundsmod.client.livro.Janela;
 import com.starkinhon.battlegroundsmod.client.livro.Boneco;
 import com.starkinhon.battlegroundsmod.client.livro.Cristal;
 import com.starkinhon.battlegroundsmod.client.livro.Descoberta;
@@ -404,14 +405,16 @@ public class PowerSelectScreen extends Screen {
 
     // ---------------------------------------------------------------- setup
 
+    private Janela janela;
+
     @Override
     protected void init() {
         if (almas.isEmpty()) {
             monta();
         }
         nomes.clear();
-        com.mojang.blaze3d.platform.Window w = minecraft.getWindow();
-        int s = Math.max(1, Math.min(w.getWidth() / 620, w.getHeight() / 336));
+        janela = Janela.pagina();
+        int s = janela.S();
         if (s != S || palco == null) {
             S = s;
             soltaAlvos();
@@ -422,8 +425,8 @@ public class PowerSelectScreen extends Screen {
                 palco = new Palco(p);
             }
         }
-        OX = Mth.floor((w.getWidth() - 640 * S) / 2f) / (float) S;
-        OY = Mth.floor((w.getHeight() - 360 * S) / 2f) / (float) S;
+        OX = Mth.floor((janela.w() - 640 * S) / 2f) / (float) S;
+        OY = Mth.floor((janela.h() - 360 * S) / 2f) / (float) S;
         if (cena != null) {
             cena.apaga();
             cena = null;
@@ -2056,9 +2059,8 @@ public class PowerSelectScreen extends Screen {
         long agora = Util.getMillis();
         float d = antes < 0 ? 0 : Math.min(100, agora - antes);
         antes = agora;
-        com.mojang.blaze3d.platform.Window w = minecraft.getWindow();
-        mx = (float) (minecraft.mouseHandler.xpos() * w.getWidth() / w.getScreenWidth() / S) - OX;
-        my = (float) (minecraft.mouseHandler.ypos() * w.getHeight() / w.getScreenHeight() / S) - OY;
+        mx = janela.mouseX() - OX;
+        my = janela.mouseY() - OY;
         if (arrasta) {
             giro = arrG + (mx - arrX) * 2.2f;
         }
@@ -2076,14 +2078,14 @@ public class PowerSelectScreen extends Screen {
             super.onClose();
             return;
         }
-        float k = (float) (S / w.getGuiScale());
+        float k = janela.k();
         areas.clear();
         g.pose().pushPose();
         g.pose().scale(k, k, 1);
         g.pose().translate(OX, OY, 0);
-        p.comeca(g, S);
+        p.comeca(g, janela);
         try {
-            fundo(w.getWidth() / (float) S, w.getHeight() / (float) S);
+            fundo(janela.w() / (float) S, janela.h() / (float) S);
             float tr = Math.max(treme() * (divina(sel) ? 5 : 2.3f), imp < 230 ? (1 - imp / 230) * 2.3f : 0), b = Descoberta.bate(divina(sel));
             if (descobrindo() && des > b) {
                 tr = Math.max(tr, lim(1 - (des - b) / (divina(sel) ? 620 : 320)) * (divina(sel) ? 6 : 2.7f));
@@ -2369,7 +2371,7 @@ public class PowerSelectScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double gx, double gy, int button) {
-        float k = (float) (minecraft.getWindow().getGuiScale() / S), x = (float) gx * k - OX, y = (float) gy * k - OY;
+        float k = 1 / janela.k(), x = (float) gx * k - OX, y = (float) gy * k - OY;
         String a = acha(x, y);
         if (swapHintAt >= 0) {
             if (button == 0 && "swap".equals(a)) {

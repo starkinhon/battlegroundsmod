@@ -648,7 +648,7 @@ final class TorneioScreen extends Screen {
         } finally {
             a.termina(g);
         }
-        float k = (float) (a.p.S / minecraft.getWindow().getGuiScale());
+        float k = a.k();
         hits.clear();
         for (Area q : areas) {
             hits.add(new Hit(q.id, Math.round((q.x + a.OX) * k), Math.round((q.y + a.OY) * k), Math.round(q.w * k), Math.round(q.h * k)));
@@ -1214,9 +1214,13 @@ final class TorneioScreen extends Screen {
         a.esc(t, x + 10 - (1 - e) * w, y + 13, PAPEL, 7, -1, 1, true, -1);
         if (!sub.isEmpty()) {
             float W = a.p.larg(sub, 4, false) + 26;
-            a.placa(x - 10 - (1 - e) * W, y + 40, W, 16, TINTA, .85f, .3f);
             if (a.x0 < 0) {
-                c(TINTA, a.x0, y + 40, x - 10 - a.x0, 16, .85f);
+                // one strip from the edge of a wide window
+                for (int j = 0; j < 16; j++) {
+                    c(TINTA, a.x0, y + 40 + j, Math.max(0, x - 10 - (1 - e) * W + (16 - j) * .3f + W - a.x0), 1, .85f);
+                }
+            } else {
+                a.placa(x - 10 - (1 - e) * W, y + 40, W, 16, TINTA, .85f, .3f);
             }
             a.esc(sub, x + 10 - (1 - e) * W, y + 44, OURO, 4, -1, 1, false, -1);
         }
