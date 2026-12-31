@@ -512,6 +512,10 @@ public final class ClientHooks {
             // and Sasuke's these
             return;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.NobaraNet.daCena(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.nobara(kind, id, pos, dir, a, b, c)) {
+            // and Nobara's nails, her doll and her thread
+            return;
+        }
         if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.MiwaNet.antigo(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza()) {
             // Miwa's old ones: her new look has its own
             return;
