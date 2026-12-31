@@ -135,7 +135,86 @@ public final class ShibuyaCity {
                 return top != h ? Blocks.GRASS_BLOCK.defaultBlockState() : null;
             }
         });
-        return c.put(level, chunk, ox, cityY, oz);
+        if (c.put(level, chunk, ox, cityY, oz)) {
+            return true;
+        }
+        woods(level, land, chunk, cityY, ox, oz, r);
+        return true;
+    }
+
+    // Around the city, up to the biome's end: a wood of round trees, cedars and cherries with clearings, bushes and rocks, and small plants
+    // on its ground. Every tree from its cell alone, so the chunks it crosses agree.
+    private static void woods(WorldGenLevel level, SoulsLand land, ChunkPos chunk, int cityY, int ox, int oz, int r) {
+        Sculpt s = new Sculpt(level, land, chunk.x, chunk.z);
+        for (int i = Math.floorDiv(s.x0 - 18, 10); i <= Math.floorDiv(s.x0 + 26, 10); i++) {
+            for (int k = Math.floorDiv(s.z0 - 18, 10); k <= Math.floorDiv(s.z0 + 26, 10); k++) {
+                double a = LandNoise.h32(i, k, 8810), b = LandNoise.h32(i, k, 8811), kind = LandNoise.h32(i, k, 8812);
+                int x = i * 10 + (int) (a * 7), z = k * 10 + (int) (b * 7);
+                double far = Math.max(Math.abs(x - ox), Math.abs(z - oz)) - r;
+                if (far < 11 || !s.near(x, z, 11) || !ours(land, x, z)) {
+                    continue;
+                }
+                int y = top(land, x, z, cityY, ox, oz, r) - SoulsLand.SEA;
+                if (y < 1) {
+                    continue;
+                }
+                double open = LandNoise.wave(x, z, 70, 2, 8820);
+                if (kind > .93) {
+                    s.rock(x, y, z, 1.3 + 1.8 * b, ROCK);
+                } else if (kind > .80 || open > .24 && kind > .66) {
+                    s.bush(x, y, z, a, b, kind > .87 ? CHERRY : Sculpt.LEAF);
+                } else if (open > .24 && far >= 26) {
+                    continue;
+                } else if (far < 26 || LandNoise.wave(x, z, 90, 2, 8830) > .22) {
+                    s.spread(x, z, 7 + 3 * b, 4.6 + 1.2 * a, y, CHERRY, CHERRY_LOG);
+                } else if (LandNoise.wave(x, z, 60, 2, 8840) > .12) {
+                    s.fir(x, z, 13 + 8 * b, 3.4 + a, y);
+                } else {
+                    s.roundTree(x, z, 7 + 5 * b, 4.4 + 1.6 * a, y, Sculpt.LEAF);
+                }
+            }
+        }
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = s.x0; x < s.x0 + 16; x++) {
+            for (int z = s.z0; z < s.z0 + 16; z++) {
+                double q = LandNoise.h32(x, z, 8850);
+                if (q > .30 || Math.max(Math.abs(x - ox), Math.abs(z - oz)) <= r || !ours(land, x, z)) {
+                    continue;
+                }
+                int y = top(land, x, z, cityY, ox, oz, r);
+                // (the skirt rounds its own way: the ground is looked for a little up and down)
+                for (int d = 3; d >= -3; d--) {
+                    if (level.getBlockState(pos.set(x, y + d, z)).is(Blocks.GRASS_BLOCK)) {
+                        if (level.getBlockState(pos.set(x, y + d + 1, z)).isAir()) {
+                            level.setBlock(pos, (q < .20 ? Blocks.SHORT_GRASS : q < .25 ? Blocks.FERN : q < .27 ? Blocks.AZURE_BLUET : q < .28 ? Blocks.OXEYE_DAISY
+                                    : Blocks.PINK_PETALS).defaultBlockState(), 2);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    // (they never wither: a wide crown is far from its trunk)
+    private static final BlockState PINK = Blocks.CHERRY_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+    private static final Sculpt.Tones CHERRY = new Sculpt.Tones(PINK, PINK, PINK);
+    private static final Sculpt.Paint CHERRY_LOG = Sculpt.of(Blocks.CHERRY_LOG.defaultBlockState()), ROCK = Sculpt.mix("mossy_cobblestone 2 stone 2 moss_block 1");
+
+    private static boolean ours(SoulsLand land, int x, int z) {
+        return land.biome(x, z) == SoulsLand.SHIBUYA;
+    }
+
+    // The ground outside the city with its skirt (CitySkirt.level's sum, for a column far from the biome's end).
+    private static int top(SoulsLand land, int x, int z, int cityY, int ox, int oz, int r) {
+        int h = land.ground(x, z);
+        double d = Math.hypot(Math.max(0, Math.abs(x - ox) - r), Math.max(0, Math.abs(z - oz) - r));
+        int w = Math.max(8, Math.min(CitySkirt.MAX, (int) Math.ceil(Math.abs(h - cityY) * 1.5)));
+        if (d > w) {
+            return h;
+        }
+        double k = 1 - d / (w + 1);
+        return (int) Math.round(h + (cityY - h) * k * k * (3 - 2 * k));
     }
 
     interface CityBiome {

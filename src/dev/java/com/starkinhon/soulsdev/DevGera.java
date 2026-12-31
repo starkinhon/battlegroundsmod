@@ -107,7 +107,15 @@ public final class DevGera {
                 por.computeIfAbsent(mapa[i][j], k -> new ArrayList<>()).add(new Lugar(mapa[i][j], (i - n) * PASSO, (j - n) * PASSO, cheio));
             }
         }
-        List<String> pedidos = quais.equals("tudo") ? new ArrayList<>(por.keySet()) : java.util.Arrays.stream(quais.split(",")).map(DevGera::nome).toList();
+        // "shibuya@2464@1440" mede naquele ponto, e nao onde o bioma e mais cheio
+        for (String q : quais.split(",")) {
+            String[] em = q.split("@");
+            if (em.length == 3) {
+                FILA.add(new Lugar(nome(em[0]), Integer.parseInt(em[1]), Integer.parseInt(em[2]), 0));
+            }
+        }
+        List<String> pedidos = quais.equals("tudo") ? new ArrayList<>(por.keySet())
+                : java.util.Arrays.stream(quais.split(",")).filter(q -> !q.contains("@")).map(DevGera::nome).toList();
         for (String b : pedidos) {
             List<Lugar> l = por.get(b);
             if (l == null) {
