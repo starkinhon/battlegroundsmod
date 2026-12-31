@@ -71,7 +71,7 @@ def dentro(v):
         v.set(x, y + 2, z, 'stripped_cherry_log[axis=%s]' % eixo); door(v, x, y, z, facing, 'cherry_door')
     y = A1 + 1; alto = A2 - 1                                                                                     # ---- ground floor
     door(v, DX, y, Z1, 'south', 'birch_door'); B(3, y, -6, W - 1, alto, -6, 'birch_planks'); vao(6, -6, y, 'x', 'north'); B(3, y, Z0 + 1, 3, alto, -7, 'cherry_planks'); B(3, y, -5, 3, alto, -4, 'birch_planks'); B(3, y, 3, 3, alto, 6, 'birch_planks'); B(3, alto, -3, 3, alto, 2, 'stripped_cherry_log[axis=z]')
-    rug(v, -10, -2, -4, 4, y, 'yellow', 'orange'); tv(v, -6, y, -4, 'south', 2); sofa(v, -5, y, 3, 'north', 4, 'crimson_stairs', 'crimson_trapdoor'); table(v, -8, 0, -6, 1, y, 'mesa_de_cerejeira'); v.set(-7, y + 1, 0, 'potted_pink_tulip'); lamp_floor(v, -10, y, 5); pot(v, 2, y, 5, 'bamboo'); lamp_floor(v, 2, y, -4)
+    rug(v, -10, -2, -4, 4, y, 'yellow', 'orange'); tv(v, -6, y, -4, 'south', 3); sofa(v, -8, y, 3, 'north', 3, 'crimson_stairs', 'crimson_trapdoor'); table(v, -8, 0, -6, 1, y, 'mesa_de_cerejeira'); v.set(-7, y + 1, 0, 'potted_pink_tulip'); lamp_floor(v, -10, y, 5); pot(v, 2, y, 5, 'bamboo'); lamp_floor(v, 2, y, -4)
     for z in range(MZ - 1, MZ + 2): v.set(-W, 2, z, stairs('birch_stairs', 'west'))
     bookshelf_wall(v, 2, 3, 2, 4, y, y + 1, facing='west'); v.set(2, y + 2, 3, 'potted_red_tulip'); v.set(2, y + 2, 4, 'turtle_egg[eggs=3,hatch=0]')
     for x, z in ((-7, 1), (-1, 0), (-7, -10), (0, -12)): hang(v, x, alto - 1, z, 1)
@@ -107,7 +107,7 @@ def dentro(v):
     for x, z in ((6, -10), (6, 1), (-6, 2), (-6, -9)): v.set(x, y, z, 'lantern[hanging=false,waterlogged=false]')
     B(-7, -6, -7, 7, -1, 7, 'stone_bricks'); B(-6, -5, -6, 6, -2, 6, 'air'); B(-6, -6, -6, 6, -6, 6, 'polished_andesite')          # ---- the secret basement
     for q in range(-5, 1): v.set(5, q, -1, 'ladder[facing=west,waterlogged=false]'); v.set(6, q, -1, 'stone_bricks')
-    bookshelf_wall(v, -6, -5, -6, 5, -5, -3, facing='east'); bookshelf_wall(v, -4, -6, 4, -6, -5, -3, facing='south'); rug(v, -3, -3, 2, 2, -5, 'purple', 'magenta'); sofa(v, 1, -5, 2, 'north', 3); tv(v, -1, -5, -4, 'south', 2); [v.set(x, -5, 6, 'chest[facing=north,type=single,waterlogged=false]') for x in (-4, -1, 2)]; v.set(5, -5, -5, 'anvil[facing=north]')
+    bookshelf_wall(v, -6, -5, -6, 5, -5, -3, facing='east'); bookshelf_wall(v, -4, -6, 4, -6, -5, -3, facing='south'); rug(v, -3, -3, 3, 2, -5, 'purple', 'magenta'); sofa(v, -1, -5, 2, 'north', 3); tv(v, 1, -5, -5, 'south', 3); [v.set(x, -5, 6, 'chest[facing=north,type=single,waterlogged=false]') for x in (-4, -1, 2)]; v.set(5, -5, -5, 'anvil[facing=north]')
     for x in (-4, 3):
         for z in (-3, 3): v.set(x, -2, z, 'lantern[hanging=true,waterlogged=false]')
 

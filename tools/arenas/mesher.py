@@ -192,8 +192,14 @@ class Atlas:
         assert len(self.slots) <= 4096
         img = Image.new('RGBA', (cols * 16, H), (0, 0, 0, 0))
         for tex, i in self.slots.items():
+            tex, _, peca = tex.partition('@')                   # "name@x,y,w,h,turn": a piece of a bigger texture (beds, chests)
             tns, tpath = _ns(tex)
             p = os.path.join(_root(tns), 'textures', tpath + '.png')
+            if peca:
+                x, y, w, h = map(int, peca.split(',')[:4]); how = {'v': Image.FLIP_TOP_BOTTOM, 'l': Image.ROTATE_90, 'r': Image.ROTATE_270}.get(peca[-1])
+                t = Image.open(p).convert('RGBA').crop((x, y, x + w, y + h))
+                img.paste(t.transpose(how) if how is not None else t, ((i % cols) * 16, (i // cols) * 16))
+                continue
             try:
                 t = Image.open(p).convert('RGBA')
                 t = t.crop((0, 0, 16, 16)) if t.size[0] == 16 else t.crop((0, 0, t.size[0], t.size[0])).resize((16, 16), Image.NEAREST)

@@ -33,7 +33,7 @@ def copa(L, x, z, H, q):
     for k in range(5): a = k * 1.257 + x; ball(g, (x + math.cos(a) * q * .55, y0 + H + (k % 2) * q * .35, z + math.sin(a) * q * .55), q * .72, FO, 1.15)
     ball(g, (x + .5, y0 + H + q * .55, z + .5), q * .75, FC, 1.2)
 
-R, HD, U0 = 15, 13, 7                          # Stark, 31/12: "a do goku vale dar uma diminuidazinha, mas n mt": dome of 31 blocks, it was 39
+R, HD, U0 = 15, 13, 6                          # Stark, 31/12: "a do goku vale dar uma diminuidazinha, mas n mt": dome of 31 blocks, it was 39
 TX, TZ, GX, GZ = -12, 8, -30, -17              # the tower; Grandpa Gohan's house
 
 def casa(g, y):
@@ -78,11 +78,14 @@ def dentro(v, y):
         for z in range(-R, R + 1):
             if math.hypot(x, z) < raio(U) + 1 and math.hypot(x - TX, z - TZ) >= 3.9: v.set(x, U, z, 'birch_planks')
     for k in range(9): a = k * math.pi / 4.5; [v.set(round(math.cos(a) * r), U - 1, round(math.sin(a) * r), 'stripped_spruce_wood[axis=y]') for r in np.arange(3, 12.2, .5)]
-    for i in range(8):                                                                                            # the tower's stair winds up to the upper floor
-        for r in (1, 1.5, 2.1): a = 1.6 + i * .72; x, z = round(TX + math.cos(a) * r), round(TZ + math.sin(a) * r); v.set(x, y + i, z, slab('birch_slab', 'top')); [v.b.pop((x, y + i + q, z), None) for q in (1, 2, 3)]
-        v.set(TX, y + i, TZ, 'stripped_spruce_log[axis=y]')
-    for x in range(TX + 1, TX + 5):
-        for z in range(TZ - 3, TZ): v.set(x, U, z, 'birch_planks') if math.hypot(x - TX, z - TZ) > 2.2 else None
+    N = 2 * (U0 + 1)                                                                                              # the tower's stair: one turn of half steps round the post, from the hall's doorway to the one above it
+    for x in range(-3, 6):
+        for z in range(-4, 4):
+            r = math.hypot(x, z); a = (math.degrees(math.atan2(z, x)) + 15) % 360; k = int(a / 300 * N) + 1; X, Z = TX + x, TZ + z
+            if r < 3: v.set(X, y - 1, Z, 'birch_planks')
+            if .9 < r < 3 and k <= N: [v.b.pop((X, q, Z), None) for q in range(y, U + 4)]; v.set(X, y + (k - 1) // 2, Z, slab('birch_slab', 'bottom' if k % 2 else 'top'))
+            elif .9 < r < 3 or (r >= 3 and 1 <= x and -3 <= z <= -2): v.set(X, U, Z, 'birch_planks')
+    for q in range(y, U + 1): v.set(TX, q, TZ, 'stripped_spruce_log[axis=y]')
     v.set(TX, U + 1, TZ, LU); door(v, 0, y, 14, 'south', 'spruce_door'); door(v, 1, y, 14, 'south', 'spruce_door', 'right')
     for x in range(-7, 8):                                                                                        # ground floor: the round table on its rug, kitchen north, sofa west, the wing east
         for z in range(-5, 8):
@@ -99,12 +102,12 @@ def dentro(v, y):
     for x, z in ((0, 1), (-7, -5), (7, -5), (-5, 7), (5, 7), (0, -9)): hang(v, x, U - 2, z, 1)
     casco = {k: t for k, t in v.b.items() if k[1] > U and math.hypot(k[0], k[2]) < R + 1 and math.hypot(k[0] - TX, k[2] - TZ) > 4}
     P = U + 1                                                                                                    # upstairs: Goku and Chi-Chi, Gohan's bed and desk, Goten's corner
-    bed(v, -1, P, -8, 'north', 'orange'); bed(v, 0, P, -8, 'north', 'orange'); [v.set(x, P, -8, 'barrel[facing=up,open=false]') for x in (-2, 1)]; v.set(-2, P + 1, -8, LU); rug(v, -3, -5, 2, -3, P, 'orange', 'blue')
-    bed(v, 8, P, -1, 'east', 'blue'); table(v, 3, 7, 5, 7, P); v.set(3, P + 1, 7, LU); v.set(5, P + 1, 7, 'potted_fern'); chair(v, 4, P, 6, 'south'); bookshelf_wall(v, 0, 8, 2, 8, P, P + 1, facing='north'); wardrobe(v, -6, P, -5, 'south', 2, 'spruce'); rug(v, 3, 0, 7, 4, P, 'light_blue', 'white'); v.set(-4, P, -7, 'chest[facing=south,type=single,waterlogged=false]')
+    bed(v, -1, P, -5, 'north', 'orange'); bed(v, 0, P, -5, 'north', 'orange'); v.box(-2, P, -6, 1, P, -6, 'spruce_planks'); [v.set(x, P, -5, 'barrel[facing=up,open=false]') for x in (-2, 1)]; v.set(-2, P + 1, -5, LU); rug(v, -3, -3, 2, -1, P, 'orange', 'blue')
+    bed(v, 5, P, -1, 'east', 'blue'); v.box(6, P, -2, 6, P, 0, 'spruce_planks'); table(v, 3, 7, 5, 7, P); v.set(3, P + 1, 7, LU); v.set(5, P + 1, 7, 'potted_fern'); chair(v, 4, P, 6, 'south'); bookshelf_wall(v, 0, 8, 2, 8, P, P + 1, facing='north'); wardrobe(v, -6, P, -5, 'south', 2, 'spruce'); rug(v, 2, 1, 6, 4, P, 'light_blue', 'white'); v.set(-4, P, -7, 'chest[facing=south,type=single,waterlogged=false]')
     for x, b in ((-8, 'white_wool'), (-7, 'orange_wool')): v.set(x, P, 1, b); v.set(x, P, 2, b)
     rug(v, -8, -3, -4, 0, P, 'yellow', 'red'); v.set(-6, P, -1, 'red_concrete'); v.set(-6, P + 1, -1, 'yellow_carpet'); pot(v, 7, P, -4, 'fern'); pot(v, -8, P, -4, 'bamboo')
     for x in (3, 4, 5): v.set(x, P, -7, 'barrel[facing=south,open=false]'); v.set(x, P + 1, -7, ('candle[candles=3,lit=false,waterlogged=false]', 'potted_red_tulip', 'potted_oxeye_daisy')[x - 3])
-    for x, z in ((0, -3), (4, 3), (-4, 3)): t = [q for q in range(P + 2, P + 10) if v.get(x, q, z)]; hang(v, x, t[0] - 1, z) if t else None
+    for x, z in ((0, 0), (4, 3), (-4, 3)): t = [q for q in range(P + 2, P + 10) if v.get(x, q, z)]; hang(v, x, t[0] - 1, z) if t else None
     v.b.update(casco)                                                                                            # nothing of the rooms pokes through the dome
     rug(v, 19, -3, 25, 2, y, 'brown', 'orange'); table(v, 21, -1, 23, 0, y); [chair(v, x, y, 1, 'north') for x in (21, 23)]; [chair(v, x, y, -2, 'south') for x in (21, 23)]                 # the wing: Chi-Chi's store
     for z in range(-6, -2): v.set(28, y, z, 'barrel[facing=west,open=false]'); v.set(28, y + 1, z, 'hay_block[axis=y]' if z % 2 else 'barrel[facing=west,open=false]')
