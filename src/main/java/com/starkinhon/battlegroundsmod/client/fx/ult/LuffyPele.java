@@ -185,6 +185,7 @@ public final class LuffyPele {
         try {
             UltGl.texture("uLuzes", claro);
             for (LfGolpe g : GOLPES) {
+                UltCena.afunda(g.dono);
                 g.P.comumChao = comuns(g, g.chao(), cam, vista, lente, t);
                 Matrix4d ar = g.ar();
                 V3 c = g.dentro(ar, cam);
