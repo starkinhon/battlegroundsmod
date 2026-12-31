@@ -8,7 +8,6 @@ import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.Progression;
 import com.starkinhon.battlegroundsmod.power.Tiers;
 
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -18,7 +17,7 @@ import net.minecraft.util.Mth;
 // Since 2026-11-23 (preview "Tier no inventário", replacing the dark box with the gold line over the inventory): inside the
 // inventory, in the empty spot under the crafting grid, with no box of its own (Stark: "bota ele aqui, ao invés de
 // adicionar uma caixinha nova"). Tier name, the Poder in numbers under it and the bar to the next tier; only the name with
-// the progression off or at the top tier. Soul shades on the soul inventory, vanilla gray and green on Minecraft's. The
+// the progression off or at the top tier. This is the one on Minecraft's inventory; the soul's has its own (x1/BolsaArte). The
 // recipe book button, that sat in that spot, moves next to the "Crafting" title (InventoryScreenMixin).
 public final class TierInventoryInfo {
     // The spot under the crafting grid, relative to the inventory box.
@@ -32,7 +31,7 @@ public final class TierInventoryInfo {
     private TierInventoryInfo() {
     }
 
-    // Called from InventoryScreenMixin after the inventory background (soul or vanilla).
+    // Called from InventoryScreenMixin after Minecraft's inventory background.
     public static void draw(GuiGraphics g, int left, int top) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
@@ -48,47 +47,12 @@ public final class TierInventoryInfo {
         int x = left + AREA_X;
         int y = top + AREA_Y;
         RenderSystem.enableBlend();
-        if (CrystalInventory.active() && CrystalInventory.currentRamp() != null) {
-            soul(g, font, x, y, bar, name, nums, frac);
-        } else {
-            vanilla(g, font, x, y, bar, name, nums, frac);
-        }
+        vanilla(g, font, x, y, bar, name, nums, frac);
         RenderSystem.disableBlend();
     }
 
     private static void centered(GuiGraphics g, Font font, String s, int x, int y, int color, boolean shadow) {
         g.drawString(font, s, x + (AREA_W - font.width(s)) / 2, y, color, shadow);
-    }
-
-    private static void soul(GuiGraphics g, Font font, int x, int y, boolean bar, String name, String nums, float frac) {
-        int[] R = CrystalInventory.currentRamp();
-        boolean light = CrystalInventory.currentLight();
-        float t = (Util.getMillis() % 3_600_000L) / 1000f;
-        centered(g, font, name, x, bar ? y : y + 8, 0xFF000000 | (light ? R[1] : R[6]), !light);
-        if (!bar) {
-            return;
-        }
-        centered(g, font, nums, x, y + 9, 0xFF000000 | (light ? R[3] : R[4]), !light);
-        // Poder bar: a glass groove, filled in the soul's color with a lit top and a glint running inside.
-        int bx = x, by = y + 19, bw = AREA_W, f = Math.round((bw - 2) * frac);
-        g.fill(bx, by, bx + bw, by + 5, CrystalInventory.argb(light ? R[3] : R[0], 0.95f));
-        g.fill(bx + 1, by + 1, bx + bw - 1, by + 4, 0xFF000000 | (light ? R[5] : CrystalInventory.mix(R[1], R[0], 0.45f)));
-        g.fill(bx + 1, by + 4, bx + bw - 1, by + 5, CrystalInventory.argb(light ? 0xFFFFFF : R[2], 0.6f));
-        if (f > 0) {
-            g.fill(bx + 1, by + 1, bx + 1 + f, by + 4, 0xFF000000 | (light ? R[3] : R[4]));
-            g.fill(bx + 1, by + 1, bx + 1 + f, by + 2, 0xFF000000 | (light ? R[5] : R[6]));
-            int p = (int) Math.floor((t * 40) % (f + 30)) - 15;
-            for (int k = 0; k < 6; k++) {
-                int xx = p + k;
-                if (xx >= 0 && xx < f) {
-                    g.fill(bx + 1 + xx, by + 1, bx + 2 + xx, by + 4, CrystalInventory.argb(0xFFFFFF, 0.35f - Math.abs(k - 2.5f) * 0.1f));
-                }
-            }
-        }
-        for (int i = 1; i < 10; i++) {
-            int tx = bx + 1 + i * (bw - 2) / 10;
-            g.fill(tx, by + 1, tx + 1, by + 4, CrystalInventory.argb(light ? R[4] : R[0], 0.45f));
-        }
     }
 
     private static void vanilla(GuiGraphics g, Font font, int x, int y, boolean bar, String name, String nums, float frac) {

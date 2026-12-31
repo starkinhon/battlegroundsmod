@@ -146,7 +146,7 @@ final class ShikaPecas {
                 }
             }
             m.change(0, p.length);
-            a.desenha("sk_faixa", m, 0, UltGl.ALFA, u.set("uFA", de.x, de.z, ate.x, ate.z).set("uFB", largo, sem, de.y, solto).set("uFC", frente, al, corre, pega).set("uFD", pe, torto, raio, br));
+            a.desenha("shk_faixa", m, 0, UltGl.ALFA, u.set("uFA", de.x, de.z, ate.x, ate.z).set("uFB", largo, sem, de.y, solto).set("uFC", frente, al, corre, pega).set("uFD", pe, torto, raio, br));
         }
 
         void livra() {
@@ -206,7 +206,7 @@ final class ShikaPecas {
                 }
             }
             m.change(0, p.length);
-            a.desenha("sk_homem", m, 0, UltGl.ALFA, u.set("uHo", pe.x, pe.z, comp, al).set("uRu", dx, dz));
+            a.desenha("shk_homem", m, 0, UltGl.ALFA, u.set("uHo", pe.x, pe.z, comp, al).set("uRu", dx, dz));
         }
 
         void livra() {
@@ -258,7 +258,7 @@ final class ShikaPecas {
                 }
                 m.change(0, p.length);
             }
-            a.desenha("sk_mar", m, 0, UltGl.ALFA, u.set("uMar", c.x, c.z, c.y, raio).set("uTab", mexe, tab, gira, 1).set("uCasa", casas));
+            a.desenha("shk_mar", m, 0, UltGl.ALFA, u.set("uMar", c.x, c.z, c.y, raio).set("uTab", mexe, tab, gira, 1).set("uCasa", casas));
         }
 
         void livra() {
@@ -359,8 +359,8 @@ final class ShikaPecas {
             m.change(4, v * 4);
             m.usa = c * s * K * 6;
             // a hair of grey behind it, so that it is told from the dark
-            o.desenha("sk_garra", m, 0, UltGl.FUNDO, fora.set("uCasca", casca).set("uBrG", br));
-            o.desenha("sk_garra", m, 0, UltGl.SOLIDA, dentro.set("uCasca", 0).set("uBrG", br));
+            o.desenha("shk_garra", m, 0, UltGl.FUNDO, fora.set("uCasca", casca).set("uBrG", br));
+            o.desenha("shk_garra", m, 0, UltGl.SOLIDA, dentro.set("uCasca", 0).set("uBrG", br));
         }
 
         void livra() {
@@ -590,7 +590,7 @@ final class ShikaPecas {
 
     // Filled again every frame: each one moves its own way.
     static final class Bombas {
-        private final Lote ferro = new Lote("sk_kunai", UltGl.SOLIDA, 0, ShikaPecas::kunai, 9, 4, 10, 4, 6, 4, 7, 4), papel = new Lote("sk_kunai", UltGl.SOLIDA, 0, ShikaPecas::folha, 9, 4, 10, 4, 6, 4, 7, 4);
+        private final Lote ferro = new Lote("shk_kunai", UltGl.SOLIDA, 0, ShikaPecas::kunai, 9, 4, 10, 4, 6, 4, 7, 4), papel = new Lote("shk_kunai", UltGl.SOLIDA, 0, ShikaPecas::folha, 9, 4, 10, 4, 6, 4, 7, 4);
 
         Bombas() {
             ferro.u.set("uPapel", 0);
@@ -622,7 +622,7 @@ final class ShikaPecas {
     }
 
     static Lote selos() {
-        return new Lote("sk_selo", UltGl.ALFA, 0, () -> new Mesh(new int[] {0, 1, 2, 2, 1, 3}).data(0, 3, -1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0), 3, 4, 5, 4);
+        return new Lote("shk_selo", UltGl.ALFA, 0, () -> new Mesh(new int[] {0, 1, 2, 2, 1, 3}).data(0, 3, -1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0), 3, 4, 5, 4);
     }
 
     // giro: how it lies; al: how lit; abre: how much of it is drawn already
@@ -632,7 +632,7 @@ final class ShikaPecas {
     }
 
     static Lote fios() {
-        return new Lote("sk_fio", UltGl.SOLIDA, 0, () -> Fogo.tubo(24, 4), 9, 4, 10, 4, 6, 4);
+        return new Lote("shk_fio", UltGl.SOLIDA, 0, () -> Fogo.tubo(24, 4), 9, 4, 10, 4, 6, 4);
     }
 
     // brasa: how far along the ember is (0 = none); estica: how much of the wire there is
@@ -641,7 +641,7 @@ final class ShikaPecas {
     }
 
     static Lote gotas(int pal) {
-        return new Lote("sk_gota", UltGl.SOLIDA, pal, () -> Fogo.tubo(7, 6), 3, 4, 5, 4, 4, 3);
+        return new Lote("shk_gota", UltGl.SOLIDA, pal, () -> Fogo.tubo(7, 6), 3, 4, 5, 4, 4, 3);
     }
 
     static void gota(Lote l, Sorte r, float agora, Vector3f p, Vector3f v, float t, float dura, float g, float peso) {
@@ -649,7 +649,7 @@ final class ShikaPecas {
     }
 
     static Lote fumos() {
-        return new Lote("sk_fumo", UltGl.SOLIDA, 0, () -> UltGl.ball(5, false), 3, 4, 5, 4, 4, 4);
+        return new Lote("shk_fumo", UltGl.SOLIDA, 0, () -> UltGl.ball(5, false), 3, 4, 5, 4, 4, 4);
     }
 
     static void fumo(Lote l, Sorte r, float agora, Vector3f p, Vector3f v, float t, float dura, float raio, float piso) {
@@ -659,9 +659,9 @@ final class ShikaPecas {
     // ---------- a paper going off ----------
 
     static final class Estouro {
-        final Lote bolo = new Lote("sk_papel", UltGl.SOLIDA, 0, () -> UltGl.ball(13, false), 3, 4, 5, 4, 4, 4), gomo = new Lote("sk_papel", UltGl.SOLIDA, 0, () -> UltGl.ball(6, false), 3, 4, 5, 4, 4, 4),
-                farpa = new Lote("sk_farpa", UltGl.SOLIDA, FOGO, () -> Fogo.tubo(9, 5), 3, 4, 5, 4, 4, 3), faisca = gotas(FOGO), fumaca = fumos(),
-                cinza = new Lote("sk_cinza", UltGl.SOLIDA, 0, Estouro::tira, 3, 4, 5, 4, 4, 3);
+        final Lote bolo = new Lote("shk_papel", UltGl.SOLIDA, 0, () -> UltGl.ball(13, false), 3, 4, 5, 4, 4, 4), gomo = new Lote("shk_papel", UltGl.SOLIDA, 0, () -> UltGl.ball(6, false), 3, 4, 5, 4, 4, 4),
+                farpa = new Lote("shk_farpa", UltGl.SOLIDA, FOGO, () -> Fogo.tubo(9, 5), 3, 4, 5, 4, 4, 3), faisca = gotas(FOGO), fumaca = fumos(),
+                cinza = new Lote("shk_cinza", UltGl.SOLIDA, 0, Estouro::tira, 3, 4, 5, 4, 4, 3);
 
         private static Mesh tira() {
             float[] p = new float[24];
@@ -733,13 +733,13 @@ final class ShikaPecas {
 
         void fogo(UltAto a, Vector3f p, float raio) {
             if (raio > .004f) {
-                a.desenha("sk_estrela", fogo.da(), 0, UltGl.SOLIDA, u.set("uE", p.x, p.y, p.z, raio));
+                a.desenha("shk_estrela", fogo.da(), 0, UltGl.SOLIDA, u.set("uE", p.x, p.y, p.z, raio));
             }
         }
 
         void clarao(UltAto a, Vector3f p, float raio, float forca) {
             if (raio > .004f) {
-                a.desenha("sk_clarao", luz.da(), 0, UltGl.ALFA, u.set("uE", p.x, p.y, p.z, raio).set("uFe", forca));
+                a.desenha("shk_clarao", luz.da(), 0, UltGl.ALFA, u.set("uE", p.x, p.y, p.z, raio).set("uFe", forca));
             }
         }
 
