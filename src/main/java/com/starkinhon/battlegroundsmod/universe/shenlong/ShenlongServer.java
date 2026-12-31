@@ -512,7 +512,7 @@ public final class ShenlongServer {
                     break;
                 }
             }
-            if (!near || !level.hasChunk(x >> 4, z >> 4)) {
+            if (!near || !com.starkinhon.battlegroundsmod.world.Loaded.at(level, x, z)) {
                 continue;
             }
             BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
