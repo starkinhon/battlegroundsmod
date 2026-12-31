@@ -1,0 +1,92 @@
+# As telas da Dungeon, sem jogar a dungeon: modo, vitória, cartas, roubar, alma escolhida (poucas e muitas), kit.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=interface-dungeon
+espera 30
+devc janela 1920 1080
+soul escolher gojo
+espera 20
+devc dungeon modo
+espera 25
+devc print idun/01-modo
+devc alvo m normal
+espera 15
+devc print idun/02-normal
+devc alvo m caos
+espera 15
+devc print idun/03-caos
+devc dungeon vitoria normal sukuna strongest
+espera 25
+devc print idun/04-vitoria
+devc alvo v sim
+espera 12
+devc print idun/05-absorver
+devc alvo s 0
+espera 12
+devc print idun/06-shift
+devc dungeon cartas normal sukuna strongest
+espera 25
+devc print idun/07-cartas
+devc alvo c 1
+espera 12
+devc print idun/08-carta
+devc alvo c 2
+devc clique
+espera 25
+devc print idun/09-alma
+devc alvo a 4
+espera 14
+devc print idun/10-alma-sukuna
+devc tecla escape
+espera 20
+devc dungeon cartas caos sukuna strongest
+espera 25
+devc print idun/11-caos
+devc alvo c 0
+devc clique
+espera 25
+devc alvo r 1
+espera 12
+devc print idun/12-roubar
+devc tecla escape
+espera 20
+devc alvo c 3
+devc clique
+espera 25
+devc print idun/13-kit
+devc alvo k 1
+devc clique
+espera 8
+devc print idun/14-kit-pego
+devc alvo q 2
+espera 12
+devc print idun/15-kit-tecla
+devc dungeon cartas normal strongest - senzu,acaso,escolhida kuririn,kame,piccolo,kakashi,goku,rukia,sukuna,naruto,sasuke,gaara,choso,todo,nobara,nanami,vegeta,itadori,byakuya,inumaki,ino,miwa,shikamaru
+espera 25
+devc alvo c 2
+devc clique
+espera 30
+devc alvo a 7
+espera 14
+devc print idun/16-muitas
+devc janela 1920 1009
+espera 15
+devc print idun/17-muitas-1009
+devc dungeon cartas caos uchiha_ghost goku
+espera 25
+devc print idun/18-cartas-1009
+devc alvo c 3
+devc clique
+espera 25
+devc print idun/19-kit-1009
+devc dungeon vitoria caos uchiha_ghost goku
+espera 25
+devc print idun/20-vitoria-1009
+devc janela 2560 1080
+espera 20
+devc print idun/21-larga
+devc dungeon modo
+espera 25
+devc print idun/22-modo-larga
+devc janela 1280 720
+espera 20
+devc print idun/23-modo-720
+sair

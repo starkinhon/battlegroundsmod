@@ -880,6 +880,32 @@ public final class UltCena {
         return true;
     }
 
+    // The effects that are Inumaki's alone (InumakiNet.daCena): while the new look is up none of the old ones is drawn.
+    public static boolean inumaki(int kind, int id, float valor) {
+        if (!freeza()) {
+            return false;
+        }
+        for (int i = ATOS.size() - 1; i >= 0; i--) {
+            if (ATOS.get(i) instanceof AtoInumaki n && n.recebe(kind, id, valor)) {
+                break;
+            }
+        }
+        return true;
+    }
+
+    // Is his collar down off his mouth now?
+    public static boolean gola(int id) {
+        if (ATOS.isEmpty() || apagado || !on()) {
+            return false;
+        }
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoInumaki n && n.dono == id && n.gola()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // The Chidori went through this one: the Senbon that held them lets go.
     static void solta(int id) {
         for (UltAto a : ATOS) {

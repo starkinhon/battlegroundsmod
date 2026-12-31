@@ -85,6 +85,14 @@ public final class Pincel {
         return o;
     }
 
+    // The same with depth, for what the game itself draws (copia).
+    public Alvo fundo(int w, int h) {
+        solta();
+        Alvo o = new Alvo(w, h, S, true);
+        atual.bindWrite(true);
+        return o;
+    }
+
     public void apaga(Alvo... os) {
         solta();
         for (Alvo o : os) {
@@ -527,11 +535,29 @@ public final class Pincel {
         ps.popPose();
     }
 
+    // Letters of a ttf font of the mod (made 11 pixels tall) in px units, y = the line they stand on; answers how wide they are.
+    public float mao(ResourceLocation fonte, String s, float x, float y, float px, int rgb, float a) {
+        Component c = Component.literal(s).withStyle(Style.EMPTY.withFont(fonte));
+        float e = px / 11;
+        if (!s.isEmpty() && a >= .03f) {
+            ps.pushPose();
+            ps.translate(x, y - 7 * e, 0);
+            ps.scale(e, e, 1);
+            escreve(c, 0, argb(rgb, a));
+            ps.popPose();
+        }
+        return Minecraft.getInstance().font.width(c) * e;
+    }
+
     private void escreve(String s, float x, boolean n, int c) {
+        escreve(letra(s, n), x, c);
+    }
+
+    private void escreve(Component s, float x, int c) {
         if (caixas != null) {
             solta();
         }
-        font.drawInBatch(letra(s, n), x, 0, c, false, ps.last().pose(), letras, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+        font.drawInBatch(s, x, 0, c, false, ps.last().pose(), letras, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
         escrito = true;
     }
 

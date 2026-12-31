@@ -443,6 +443,10 @@ public final class ClientHooks {
     }
 
     public static void blackFlash(int kind, int entity, Vec3 pos, Vec3 dir, float charge, int ticks) {
+        if (kind / 10 == 2 && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza()) {
+            // Todo's: the new look (AtoTodo) draws it whole
+            return;
+        }
         com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.flash(kind, entity, pos, dir, charge);
         com.starkinhon.battlegroundsmod.client.fx.BlackFlashRenderer.event(kind, entity, pos, dir, charge, ticks);
     }
@@ -518,6 +522,15 @@ public final class ClientHooks {
         }
         if (com.starkinhon.battlegroundsmod.power.powers.sub.nr.SasukeNet.daCena(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.sasuke(kind, id, pos, b, c)) {
             // and Sasuke's these
+            return;
+        }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.InumakiNet.daCena(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.inumaki(kind, id, a)) {
+            // and Inumaki's these
+            return;
+        }
+        if (kind == com.starkinhon.battlegroundsmod.power.powers.sub.jj.Jj2Net.TODO_GRAY && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza()
+                || kind == com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.DASH_TRAIL && a > 0 && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(kind, id)) {
+            // Todo's new look: his Black Flash takes the color out of the ground by itself, his dash has a wind of its own
             return;
         }
         if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.NobaraNet.daCena(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.nobara(kind, id, pos, dir, a, b, c)) {
@@ -601,9 +614,9 @@ public final class ClientHooks {
             return;
         }
         if (kind == 0) {
-            mc.setScreen(new MakimaWheel(count, entries));
+            mc.setScreen(new com.starkinhon.battlegroundsmod.client.x1.MakimaWheel(count, entries));
         } else {
-            mc.setScreen(new MakimaSheet(count, entries));
+            mc.setScreen(new com.starkinhon.battlegroundsmod.client.x1.MakimaSheet(count, entries));
         }
     }
 }

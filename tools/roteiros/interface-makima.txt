@@ -1,0 +1,52 @@
+# O olho da Makima (guardados, fora, ordens), sem precisar de fantoches de verdade.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=interface-makima
+espera 30
+devc janela 1920 1080
+gamemode creative
+time set noon
+soul escolher makima
+espera 20
+devc makima roda 6 2
+espera 3
+devc print imak/01-abrindo
+espera 20
+devc print imak/02-aberto
+devc alvo g 2
+espera 12
+devc clique
+espera 5
+devc print imak/03-escolhido
+devc alvo f 0
+espera 12
+devc print imak/04-fora
+devc direito
+espera 8
+devc print imak/05-ordens
+devc alvo o 3
+espera 8
+devc print imak/06-ordem
+devc clique
+espera 5
+devc alvo meio
+espera 12
+devc print imak/07-meio
+devc makima roda 9 0
+espera 20
+devc print imak/08-nove
+devc makima roda 5 4
+espera 20
+devc print imak/09-cheio
+devc fps imak-roda
+espera 40
+devc fps parar
+devc makima roda 0 0
+espera 20
+devc print imak/10-vazio
+devc janela 1920 1009
+devc makima roda 7 3
+espera 20
+devc print imak/11-1009
+devc janela 2560 1080
+espera 20
+devc print imak/12-larga
+sair

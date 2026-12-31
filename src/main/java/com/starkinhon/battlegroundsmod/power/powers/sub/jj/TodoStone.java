@@ -10,6 +10,7 @@ import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
+import com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet;
 
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -52,6 +53,8 @@ public class TodoStone extends Entity {
     // Client only: the tumble while it flies, snapping to a face when it rests.
     public float rotX, rotZ, rotXO, rotZO;
     private float spinX, spinZ;
+    // Client only: how lit its cracks are (client/fx/TodoPedras): bright while it moves, an ember once it lies still.
+    public float veia = 1.15f, veiaO = 1.15f;
 
     public TodoStone(EntityType<? extends TodoStone> type, Level level) {
         super(type, level);
@@ -151,6 +154,8 @@ public class TodoStone extends Entity {
         }
         rotXO = rotX;
         rotZO = rotZ;
+        veiaO = veia;
+        veia += ((resting() ? .38f : 1.1f) - veia) * (resting() ? .07f : .3f);
         boolean bullet = entityData.get(BULLET);
         if (!resting()) {
             Vec3 v = getDeltaMovement().add(0, bullet ? -BULLET_GRAVITY : -GRAVITY, 0);
@@ -220,7 +225,7 @@ public class TodoStone extends Entity {
             }
             // a big one coming down hard: a small dust shock and a little shake (the pebbles only thud)
             if (hard > 9 && size() > 0.9f) {
-                SubNet.send(level, TodoNet.SHOCK, 0, position(), Vec3.ZERO, (float) Math.min(0.5, hard * 0.03), 0xD9CDB8, 0.25f);
+                GokuNet.velho(() -> SubNet.send(level, TodoNet.SHOCK, 0, position(), Vec3.ZERO, (float) Math.min(0.5, hard * 0.03), 0xD9CDB8, 0.25f));
             }
         }
     }
@@ -236,7 +241,8 @@ public class TodoStone extends Entity {
                 e.hurtMarked = true;
                 if (level() instanceof ServerLevel level) {
                     // the preview: the stone smashed on the body, hs 0.08, shake 0.9, a dust shock 0.45
-                    SubNet.send(level, TodoNet.SHOCK, 0, center(), Vec3.ZERO, 0.45f, 0xD9CDB8, 0.9f);
+                    GokuNet.velho(() -> SubNet.send(level, TodoNet.SHOCK, 0, center(), Vec3.ZERO, 0.45f, 0xD9CDB8, 0.9f));
+                    GokuNet.cena(level, thrower(level) instanceof LivingEntity who ? who : e, TodoNet.STONE, 0, center(), v, size(), Block.getId(blockState()));
                     PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, new ModPayloads.Hitstop(e.getId(), 2));
                 }
                 crumble();

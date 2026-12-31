@@ -29,6 +29,7 @@
     "LocalPlayerMixin",
     "MinecraftAttackMixin",
     "PlayerModelMixin",
+    "TitleScreenMixin",
     "ToroHealthMixin",
     "WorldCreationUiStateMixin"
   ],
