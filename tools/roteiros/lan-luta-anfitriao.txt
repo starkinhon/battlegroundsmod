@@ -1,0 +1,114 @@
+# Luta 2v2 na LAN: Sukuna e Gojo contra Pain e Barba Negra na arena do Kokushibo (Stark 2026-12-30). No outro cliente: lan-luta-convidado.
+# gradlew runClient -Pusuario=Anfitriao -Pmundo=LanTeste -Proteiro=lan-luta-anfitriao
+espera 40
+devc janela 640 360
+clear @s
+give @s diamond 7
+devc lan
+devc marca lan aberta
+espera 100
+devc pausa
+espera 20
+devc alvo botao .x1
+devc clique
+espera alvo m2 1000
+espera 40
+devc alvo m2
+devc clique
+espera alvo quem:2 1000
+espera 60
+devc alvo quem 2
+devc clique
+espera alvo gente:Convidado 4000
+espera 200
+devc alvo gente Convidado
+devc clique
+espera 400
+devc print ent/h1
+devc alvo alma sukuna
+devc clique
+espera 40
+devc alvo pronto
+devc clique
+espera 40
+devc alvo alma pain
+devc clique
+espera 40
+devc alvo pronto
+devc clique
+espera 40
+devc alvo alma barbanegra
+devc clique
+espera 40
+devc alvo pronto
+devc clique
+espera fase 2 3000
+espera 60
+devc print ent/h2
+devc marca ENTRADA escolheu
+devc alvo arena kokushibo
+devc clique
+espera 20
+devc alvo lutar
+devc clique
+espera fase 3 1000
+devc marca ENTRADA montando
+espera fase 4 3000
+devc marca ENTRADA round
+espera fase 5 1200
+devc marca ENTRADA luta
+effect give @a minecraft:resistance 600 4 true
+espera 20
+devc marca golpe z
+devc mirar seguir
+espera 4
+devc tecla z 30
+espera 90
+devc marca golpe x
+devc mirar seguir
+espera 4
+devc tecla x 30
+espera 90
+devc marca golpe c
+devc mirar seguir
+espera 4
+devc tecla c 30
+espera 90
+devc marca golpe v
+devc mirar seguir
+espera 4
+devc tecla v 30
+espera 90
+devc marca golpe b
+devc mirar seguir
+espera 4
+devc tecla b 30
+espera 90
+devc marca golpe z
+devc mirar seguir
+espera 4
+devc tecla z 30
+espera 90
+devc marca golpe x
+devc mirar seguir
+espera 4
+devc tecla x 30
+espera 90
+devc marca golpe c
+devc mirar seguir
+espera 4
+devc tecla c 30
+espera 90
+devc marca golpe v
+devc mirar seguir
+espera 4
+devc tecla v 30
+espera 90
+devc marca golpe b
+devc mirar seguir
+espera 4
+devc tecla b 30
+espera 90
+devc print luta/h
+espera 60
+sair

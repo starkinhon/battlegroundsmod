@@ -144,6 +144,11 @@ public final class X1Client {
         manda(act, a, "", "");
     }
 
+    // The arena is being made, everything behind the VS screen.
+    public static boolean carregando() {
+        return fase == X1.LOAD;
+    }
+
     // In the fight itself: the bars are on the screen.
     static boolean lutando() {
         return fase == X1.ROUND || fase == X1.FIGHT || fase == X1.KO || fase == X1.CHANGE && round > 0;
@@ -267,7 +272,7 @@ public final class X1Client {
                 id[i] = tag.getInt("id" + i);
                 if (ok[i]) {
                     // chosen: what its attacks need is read while the arena is made
-                    com.starkinhon.battlegroundsmod.client.fx.Warm.soul(alma[i]);
+                    com.starkinhon.battlegroundsmod.client.fx.Warm.character(alma[i]);
                 }
             }
             for (int i = 0; i < 2; i++) {
@@ -372,7 +377,22 @@ public final class X1Client {
             return false;
         }
         net.minecraft.core.BlockPos at = mc.player.blockPosition();
-        return espera > 160 || mc.level.isOutsideBuildHeight(at.getY()) || mc.level.getChunkSource().hasChunk(at.getX() >> 4, at.getZ() >> 4) && mc.levelRenderer.isSectionCompiled(at);
+        return espera > 160 || mc.level.isOutsideBuildHeight(at.getY()) || mc.level.getChunkSource().hasChunk(at.getX() >> 4, at.getZ() >> 4) && mc.levelRenderer.isSectionCompiled(at)
+                && (espera > 120 || emVolta(mc, at.getX() >> 4, at.getZ() >> 4));
+    }
+
+    // The fight's ground is here too, not only the player's own chunk: on a slow connection the rest of the map used to come with
+    // the round already going, and everything of the fight waited in line behind it (Stark 2026-12-30, LAN).
+    private static boolean emVolta(Minecraft mc, int cx, int cz) {
+        int r = Math.min(5, mc.options.getEffectiveRenderDistance());
+        for (int x = -r; x <= r; x++) {
+            for (int z = -r; z <= r; z++) {
+                if (!mc.level.getChunkSource().hasChunk(cx + x, cz + z)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private static void tick(ClientTickEvent.Post event) {

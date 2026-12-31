@@ -275,8 +275,11 @@ public final class DevCliente {
                 return erro(c, "lan: só no mundo de quem hospeda");
             }
             server.setUsesAuthentication(false);
-            return server.publishServer(net.minecraft.world.level.GameType.CREATIVE, true, 25565) ? ok(c, "lan aberta na porta 25565")
-                    : erro(c, "lan: a porta 25565 não abriu");
+            // (LANPORTA no ambiente: dois pares na mesma máquina)
+            String qual = System.getenv("LANPORTA");
+            int porta = qual == null ? 25565 : Integer.parseInt(qual);
+            return server.publishServer(net.minecraft.world.level.GameType.CREATIVE, true, porta) ? ok(c, "lan aberta na porta " + porta)
+                    : erro(c, "lan: a porta " + porta + " não abriu");
         }));
         // Aparência da Alma: the same as the button in the Livro das Almas.
         root.then(Commands.literal("aparencia").executes(c -> {

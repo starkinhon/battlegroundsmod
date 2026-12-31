@@ -1,0 +1,102 @@
+# Luta 2v2 na LAN, quem entra (Gojo). No outro cliente: lan-luta-anfitriao. A 1a e a 2a vez de cada golpe ficam medidas em pedacos separados.
+# gradlew runClient -Pusuario=Convidado -PclienteDir=run-convidado -PservidorLocal -Proteiro=lan-luta-convidado
+espera 20
+devc janela 640 360
+clear @s
+espera alvo chamada 4000
+devc pausa
+espera 20
+devc alvo convite 0
+espera 10
+devc clique
+espera fase 1 1000
+espera 60
+devc alvo alma gojo
+devc clique
+espera 40
+devc alvo pronto
+devc clique
+espera fase 3 6000
+devc marca ENTRADA montando
+devc fps montagem
+espera fase 4 3000
+devc marca ENTRADA round
+devc fps parar
+devc fps round
+espera fase 5 1200
+devc marca ENTRADA luta
+devc fps parar
+espera 20
+devc marca golpe z
+devc fps v1_z
+devc mirar seguir
+espera 4
+devc tecla z 30
+espera 90
+devc fps parar
+devc marca golpe x
+devc fps v1_x
+devc mirar seguir
+espera 4
+devc tecla x 30
+espera 90
+devc fps parar
+devc marca golpe c
+devc fps v1_c
+devc mirar seguir
+espera 4
+devc tecla c 30
+espera 90
+devc fps parar
+devc marca golpe v
+devc fps v1_v
+devc mirar seguir
+espera 4
+devc tecla v 30
+espera 90
+devc fps parar
+devc marca golpe b
+devc fps v1_b
+devc mirar seguir
+espera 4
+devc tecla b 30
+espera 90
+devc fps parar
+devc marca golpe z
+devc fps v2_z
+devc mirar seguir
+espera 4
+devc tecla z 30
+espera 90
+devc fps parar
+devc marca golpe x
+devc fps v2_x
+devc mirar seguir
+espera 4
+devc tecla x 30
+espera 90
+devc fps parar
+devc marca golpe c
+devc fps v2_c
+devc mirar seguir
+espera 4
+devc tecla c 30
+espera 90
+devc fps parar
+devc marca golpe v
+devc fps v2_v
+devc mirar seguir
+espera 4
+devc tecla v 30
+espera 90
+devc fps parar
+devc marca golpe b
+devc fps v2_b
+devc mirar seguir
+espera 4
+devc tecla b 30
+espera 90
+devc fps parar
+devc print luta/g
+espera 30
+sair

@@ -93,6 +93,9 @@ public final class X1 {
     public static final int SECONDS = 300, WINS = 2;
     private static final int INVITE_TICKS = 20 * 30;
     // ABRE: the VS screen still opening over the first round.
+    // An arena looked at for this long starts to load, and is asked for again every so often (ChallengeArenas.AHEAD_TICKET).
+    private static final int AHEAD_AFTER = 8;
+    private static final int AHEAD_EVERY = 40;
     // The VS screen, the roulette of a random arena before it, and the longest the fight waits for a slow client to load.
     private static final int VS = 55, ROULETTE = 38, SLOW = 20 * 30;
     private static final int INTRO = 30, ABRE = 17, KO_TICKS = 54, WIPE = 7;
@@ -293,6 +296,10 @@ public final class X1 {
             }
             send(this);
         }
+
+        // the arena being looked at in the ARENA phase, and for how many ticks
+        String eyed = "";
+        int eyedFor;
 
         void phase(int next) {
             phase = next;
@@ -1735,6 +1742,17 @@ public final class X1 {
             }
         }
         switch (m.phase) {
+            case ARENA -> {
+                // the one they are looking at starts to load while they still choose: they wait less after it
+                if (!m.random && m.arena.equals(m.eyed)) {
+                    if (++m.eyedFor % AHEAD_EVERY == AHEAD_AFTER) {
+                        ChallengeArenas.x1Ahead(m.server, m.arena);
+                    }
+                } else {
+                    m.eyed = m.random ? "" : m.arena;
+                    m.eyedFor = 0;
+                }
+            }
             case LOAD -> {
                 boolean seen = m.all(m.ready);
                 if (m.built && m.t >= VS + (m.size > 1 ? 4 : 0) + (m.random ? ROULETTE : 0) && m.t >= m.builtAt + 10 && (seen || m.t > SLOW) && !ChallengeArenas.x1Mending(m)
