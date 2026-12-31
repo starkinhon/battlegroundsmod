@@ -16,6 +16,7 @@ import org.joml.Matrix3f;
 import org.joml.Vector3f;
 
 import com.starkinhon.battlegroundsmod.client.ScreenShake;
+import com.starkinhon.battlegroundsmod.fx.Smoke;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.TodoNet;
 
 import net.minecraft.client.Minecraft;
@@ -128,6 +129,10 @@ public final class TodoFx {
     }
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza() && (kind == TodoNet.AFTER || kind == TodoNet.MARK && a > 0)) {
+            // the new look (fx/ult/AtoTodo) has no copy left behind, and its own hand over the head
+            return;
+        }
         double now = ScreenFx.now();
         float near = near(pos);
         Fx f = new Fx(kind, id, pos, dir, a, b, c, now);
@@ -181,6 +186,10 @@ public final class TodoFx {
                 shake(c, near);
                 return;
             }
+            case TodoNet.DUST -> {
+                dust((int) a, pos, dir, (int) b, c);
+                return;
+            }
             case TodoNet.SQUASH -> {
                 if (a <= 0) {
                     SQUASH.remove(id);
@@ -194,6 +203,19 @@ public final class TodoFx {
             }
         }
         SHOTS.add(f);
+    }
+
+    private static void dust(int which, Vec3 pos, Vec3 dir, int color, float k) {
+        net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        switch (which) {
+            case TodoNet.WAVE -> Smoke.groundWave(level, pos, color, k);
+            case TodoNet.KICK -> Smoke.kick(level, pos, dir, color, k, k * 0.85, k, Math.round(k * 11));
+            case TodoNet.DASH -> Smoke.dashTrail(level, pos, dir, color, (int) k);
+            default -> Smoke.bulletTrail(level, pos, pos.add(dir), color, k);
+        }
     }
 
     // The ground under a point (the preview's groundAt), looking 24 blocks down; nothing there: the point itself.
