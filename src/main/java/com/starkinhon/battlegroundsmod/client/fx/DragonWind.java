@@ -36,8 +36,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 //   curtains of green light with violet tops waving slowly across the sky, rays running along them;
 // - in the Montanhas Paozu: mist lying in the valleys between the stone spires, sheets of it at a few heights drifting
 //   slowly, thick and thin by a moving pattern of its own, thicker at dawn and at night; the spires rise through it;
-// - on Namek (Stark: "uma neblina leve verde, o céu de Namek"; 2026-11-13 "um verde mais água"): a light aqua-green haze, a green grade, and the planet's
-//   three suns, each with its glowing halo.
+// - on Namek: pale green gusts and the green distance; the sky is ArenaSky's.
 public final class DragonWind {
     private static final int MAX_GUSTS = 46;
     private static final int SAMPLES = 22;
@@ -201,6 +200,7 @@ public final class DragonWind {
             com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
             skyPose = new PoseStack().last();
             try {
+                skies(event);
                 renderSunHalo(event);
                 renderAurora(event);
             } finally {
@@ -281,6 +281,19 @@ public final class DragonWind {
         buffers.endBatch(FxRenderTypes.AREA);
     }
 
+    // The skies of the preview (Stark 2026-12-31) over the Mar do Sul and the Montanhas Paozu.
+    private static void skies(RenderLevelStageEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+            return;
+        }
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false), out = Mth.lerp(partial, lastStrength, strength);
+        float day = Mth.clamp((float) sunDir(mc, partial).y * 2.5f - 0.1f, 0, 1) * (1 - mc.level.getRainLevel(partial)) * out;
+        float ticks = event.getRenderTick() + partial;
+        ArenaSky.over("kame", ticks, event.getModelViewMatrix(), event.getProjectionMatrix(), day * Mth.lerp(partial, lastSea, sea));
+        ArenaSky.over("paozu", ticks, event.getModelViewMatrix(), event.getProjectionMatrix(), day * Mth.lerp(partial, lastHills, hills));
+    }
+
     // Where the sun is: straight up at noon, rising in the east (+x), setting in the west (as the sky draws it).
     private static Vec3 sunDir(Minecraft mc, float partial) {
         float a = mc.level.getSunAngle(partial);
@@ -302,18 +315,6 @@ public final class DragonWind {
         }
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vec3 sun = sunDir(mc, partial);
-        float three = Mth.lerp(partial, lastNamek, namek);
-        if (three > 0.001f) {
-            // Namek's suns (Stark: the Mine's own sun is Earth's, an intruder there; LevelRendererMixin hides it): two of ours, each a white-hot disc in a
-            // golden glow, at their fixed places in the sky (it's always day there).
-            PoseStack.Pose pose = skyPose;
-            MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
-            VertexConsumer o = buf.getBuffer(FxRenderTypes.AREA);
-            // small soft glows (Stark: the big ones came out as a huge banded blot in the corner of the screen)
-            halo(o, pose, dir(40, 34), 0.75f * three, 13, 1f, 0.97f, 0.84f, true);
-            halo(o, pose, dir(205, 22), 0.65f * three, 11, 1f, 0.96f, 0.82f, true);
-            buf.endBatch(FxRenderTypes.AREA);
-        }
         float power = sunPower(mc, partial, sun);
         if (power <= 0.001f || mc.level.isRaining()) {
             return;
@@ -490,45 +491,6 @@ public final class DragonWind {
                 (float) (Math.cos(el) * Math.sin(az) * d)).setColor(r, g, b, a);
     }
 
-    private static Vec3 dir(double azimuth, double elevation) {
-        double a = Math.toRadians(azimuth), e = Math.toRadians(elevation);
-        return new Vec3(Math.cos(e) * Math.cos(a), Math.sin(e), Math.cos(e) * Math.sin(a));
-    }
-
-    // A glow around a direction in the sky, with a solid bright disc in the middle for a sun of our own.
-    private static void halo(VertexConsumer out, PoseStack.Pose last, Vec3 dir, float power, double radius, float r, float g,
-            float b, boolean disc) {
-        Vec3 up = Math.abs(dir.z) < 0.9 ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0);
-        Vec3 right = dir.cross(up).normalize();
-        Vec3 down = dir.cross(right).normalize();
-        Vec3 center = dir.scale(100);
-        int rings = 28, segments = 40;
-        for (int i = 0; i < rings; i++) {
-            double r0 = radius * Math.pow((double) i / rings, 1.6), r1 = radius * Math.pow((double) (i + 1) / rings, 1.6);
-            float a0 = power * glow((float) i / rings), a1 = power * glow((float) (i + 1) / rings);
-            for (int j = 0; j < segments; j++) {
-                double t0 = j * Mth.TWO_PI / segments, t1 = (j + 1) * Mth.TWO_PI / segments;
-                vertex(out, last, center, right, down, r0, t0, r, g, b, a0);
-                vertex(out, last, center, right, down, r1, t0, r, g, b, a1);
-                vertex(out, last, center, right, down, r1, t1, r, g, b, a1);
-                vertex(out, last, center, right, down, r0, t1, r, g, b, a0);
-            }
-        }
-        if (disc) {
-            for (int j = 0; j < segments; j++) {
-                double t0 = j * Mth.TWO_PI / segments, t1 = (j + 1) * Mth.TWO_PI / segments;
-                for (int layer = 0; layer < 2; layer++) {
-                    double rr = layer == 0 ? 3.2 : 2.3;
-                    float a = layer == 0 ? 0.6f * power : power;
-                    vertex(out, last, center, right, down, 0, t0, 1, 1, 0.94f, a);
-                    vertex(out, last, center, right, down, rr, t0, 1, 1, 0.9f, a);
-                    vertex(out, last, center, right, down, rr, t1, 1, 1, 0.9f, a);
-                    vertex(out, last, center, right, down, 0, t1, 1, 1, 0.94f, a);
-                }
-            }
-        }
-    }
-
     // The halo's brightness from its middle (0) to its rim (1).
     private static float glow(float k) {
         return 0.55f * (float) Math.pow(1 - k, 2.4) + 0.25f * (float) Math.exp(-k * k * 60);
@@ -624,8 +586,13 @@ public final class DragonWind {
         // a light cold haze over the Norte Gelado all the time, the blizzard on top of it
         float white = Math.max(whiteout((float) event.getPartialTick()),
                 Mth.lerp((float) event.getPartialTick(), lastCold, cold) * st * 0.18f);
-        // Namek's light green haze, a bit closer than the cold's
-        white = Math.max(white, Mth.lerp((float) event.getPartialTick(), lastNamek, namek) * 0.4f);
+        // Namek's green distance starts half way, so the far cliffs melt into the sky as in the preview
+        float planet = Mth.lerp((float) event.getPartialTick(), lastNamek, namek);
+        if (planet > 0.001f && event.getMode() == net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN) {
+            event.setNearPlaneDistance(Mth.lerp(planet, event.getNearPlaneDistance(), Math.min(200, event.getFarPlaneDistance() * 0.55f)));
+            event.setCanceled(true);
+            return;
+        }
         if ((d <= 0.001f && white <= 0.001f) || event.getMode() != net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN) {
             return;
         }
@@ -658,12 +625,11 @@ public final class DragonWind {
             event.setBlue(Mth.lerp(grey, event.getBlue(), 0.82f * lum));
         }
         float haze = Mth.lerp((float) event.getPartialTick(), lastNamek, namek);
-        if (haze > 0.001f) {
-            float lum = Mth.clamp((event.getRed() + event.getGreen() + event.getBlue()) / 3f / 0.7f, 0.08f, 1.2f);
-            float k = 0.55f * haze;
-            event.setRed(Mth.lerp(k, event.getRed(), 0.62f * lum));
-            event.setGreen(Mth.lerp(k, event.getGreen(), 0.92f * lum));
-            event.setBlue(Mth.lerp(k, event.getBlue(), 0.8f * lum));
+        if (haze > 0.001f && FzFx.doomSky() <= 0) {
+            // the green the page has where the land ends
+            event.setRed(Mth.lerp(haze, event.getRed(), 0.373f));
+            event.setGreen(Mth.lerp(haze, event.getGreen(), 0.722f));
+            event.setBlue(Mth.lerp(haze, event.getBlue(), 0.518f));
         }
         if (white > 0.001f && haze < 0.5f) {
             float lum = Mth.clamp((event.getRed() + event.getGreen() + event.getBlue()) / 3f / 0.7f, 0.08f, 1.2f);

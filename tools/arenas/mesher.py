@@ -126,7 +126,7 @@ EMISSIVE = ('glowstone', 'sea_lantern', 'shroomlight', 'froglight', 'lantern', '
             'amethyst_cluster', 'glow_lichen', 'light_block', 'respawn_anchor', 'ochre_froglight', 'torneio_luz', 'gelo_aceso', 'neve_acesa')
 
 def leafy(name):
-    return 'leaves' in name or name.startswith('folhas') or name.startswith('folha_')
+    return ('leaves' in name or name.startswith('folhas') or name.startswith('folha_')) and 'cheia' not in name and name != 'namek_leaves'
 
 @lru_cache(None)
 def is_full(state):
@@ -134,6 +134,8 @@ def is_full(state):
     name, _ = split_state(state)
     if name in ('air', 'barrier', 'water', 'lava') or any(t in name for t in TRANSLUCENT_HINT) or leafy(name):
         return False
+    if name == 'grass_block':                                   # two boxes (the tinted overlay), but a full cube all the same
+        return True
     vs = variants(state)
     if len(vs) != 1:
         return False
@@ -190,8 +192,14 @@ class Atlas:
         assert len(self.slots) <= 4096
         img = Image.new('RGBA', (cols * 16, H), (0, 0, 0, 0))
         for tex, i in self.slots.items():
+            tex, _, peca = tex.partition('@')                   # "name@x,y,w,h,turn": a piece of a bigger texture (beds, chests)
             tns, tpath = _ns(tex)
             p = os.path.join(_root(tns), 'textures', tpath + '.png')
+            if peca:
+                x, y, w, h = map(int, peca.split(',')[:4]); how = {'v': Image.FLIP_TOP_BOTTOM, 'l': Image.ROTATE_90, 'r': Image.ROTATE_270}.get(peca[-1])
+                t = Image.open(p).convert('RGBA').crop((x, y, x + w, y + h))
+                img.paste(t.transpose(how) if how is not None else t, ((i % cols) * 16, (i // cols) * 16))
+                continue
             try:
                 t = Image.open(p).convert('RGBA')
                 t = t.crop((0, 0, 16, 16)) if t.size[0] == 16 else t.crop((0, 0, t.size[0], t.size[0])).resize((16, 16), Image.NEAREST)

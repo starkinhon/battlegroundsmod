@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "soulsbattlegrounds:block/cadeira_de_cerejeira"
+  },
+  "facing=east": {
+   "model": "soulsbattlegrounds:block/cadeira_de_cerejeira",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "soulsbattlegrounds:block/cadeira_de_cerejeira",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "soulsbattlegrounds:block/cadeira_de_cerejeira",
+   "y": 270
+  }
+ }
+}

@@ -40,7 +40,7 @@ final class GokuPecas {
         return new Vector3f((float) x, (float) y, (float) z);
     }
 
-    private static Mesh fita(int n) {
+    static Mesh fita(int n) {
         float[] p = new float[(n + 1) * 6];
         int[] ix = new int[n * 6];
         for (int i = 0, q = 0; i <= n; i++) {

@@ -5,6 +5,7 @@ package com.starkinhon.battlegroundsmod.client.fx;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GL30;
 
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -19,6 +20,7 @@ import com.starkinhon.battlegroundsmod.challenge.ChallengeArenas;
 import com.starkinhon.battlegroundsmod.client.fx.gg.GgFx;
 import com.starkinhon.battlegroundsmod.client.fx.jw.JwDominio;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
+import com.starkinhon.battlegroundsmod.world.NamekWorld;
 import com.starkinhon.battlegroundsmod.power.powers.opm.OpmShape;
 
 import java.lang.ref.WeakReference;
@@ -130,9 +132,11 @@ public final class ArenaSky {
         BufferUploader.drawWithShader(b.buildOrThrow());
     }
 
-    // Draws it when the camera is in one of those arenas; false: the game's own sky.
+    // Draws it when the camera is in one of those arenas or on Namek (its sky is the one of the preview, 2026-12-31); false: the
+    // game's own sky.
     public static boolean render(ClientLevel level, float ticks, Matrix4f view, Camera camera, Matrix4f projection) {
-        ShaderInstance sh = ChallengeArenas.isArena(level.dimension()) ? shader(camera) : null;
+        boolean namek = level.dimension() == NamekWorld.LEVEL;
+        ShaderInstance sh = namek ? FxShaders.arenaSkies.get("namek") : ChallengeArenas.isArena(level.dimension()) ? shader(camera) : null;
         if (sh == null || sh != FxShaders.ioSky || visit.get() != level) {
             hit = -1;
         }
@@ -146,7 +150,29 @@ public final class ArenaSky {
         // (ClientLevelSkyMixin), and nothing of it shows through what the attack paints
         float storm = GgFx.storm(), veil = Math.max(Math.max(GgFx.night(), JwDominio.dark()), Math.max(storm, UltCena.tomaCeu()));
         Vec3 plain = level.getSkyColor(camera.getPosition(), ticks - (int) ticks).lerp(new Vec3(.17, .02, .035), storm);
-        sh.safeGetUniform("Veil").set((float) plain.x, (float) plain.y, (float) plain.z, Math.min(1, veil));
+        // Namek falling apart under Freeza
+        float doom = FzFx.doomSky();
+        if (doom > 0) {
+            plain = plain.lerp(new Vec3(.46, .09, .06), doom);
+            veil = Math.max(veil, doom);
+        }
+        draw(sh, ticks, view, projection, plain, Math.min(1, veil), 1);
+        return true;
+    }
+
+    // The painted skies of the preview over the game's own, in the biomes that have one: by day, going out with the sun, the rain and
+    // the way to the next biome (alpha), so nights and sunsets stay as they are. Called right after the game's sky.
+    static void over(String sky, float ticks, Matrix4f view, Matrix4f projection, float alpha) {
+        ShaderInstance sh = FxShaders.arenaSkies.get(sky);
+        float taken = Math.max(Math.max(GgFx.night(), JwDominio.dark()), Math.max(GgFx.storm(), UltCena.tomaCeu()));
+        alpha *= 1 - Math.min(1, taken);
+        if (sh != null && alpha > .004f) {
+            draw(sh, ticks, view, projection, Vec3.ZERO, 0, alpha);
+        }
+    }
+
+    private static void draw(ShaderInstance sh, float ticks, Matrix4f view, Matrix4f projection, Vec3 plain, float veil, float alpha) {
+        sh.safeGetUniform("Veil").set((float) plain.x, (float) plain.y, (float) plain.z, veil);
         sh.safeGetUniform("Time").set((ticks % 1_728_000) / 20f);
         Matrix4fStack modelView = RenderSystem.getModelViewStack();
         modelView.pushMatrix();
@@ -160,10 +186,19 @@ public final class ArenaSky {
         RenderSystem.disableBlend();
         try {
             if (sh != FxShaders.ioSky) {
-                small(sh, (float) plain.x, (float) plain.y, (float) plain.z, Math.min(1, veil));
+                small(sh, (float) plain.x, (float) plain.y, (float) plain.z, veil);
+            }
+            if (alpha < 1) {
+                RenderSystem.enableBlend();
+                GL14.glBlendColor(0, 0, 0, alpha);
+                RenderSystem.blendFunc(GlStateManager.SourceFactor.CONSTANT_ALPHA, GlStateManager.DestFactor.ONE_MINUS_CONSTANT_ALPHA);
             }
             box(sh);
         } finally {
+            if (alpha < 1) {
+                RenderSystem.defaultBlendFunc();
+                RenderSystem.disableBlend();
+            }
             RenderSystem.enableCull();
             RenderSystem.depthMask(true);
             RenderSystem.enableDepthTest();
@@ -171,6 +206,5 @@ public final class ArenaSky {
             modelView.popMatrix();
             RenderSystem.applyModelViewMatrix();
         }
-        return true;
     }
 }

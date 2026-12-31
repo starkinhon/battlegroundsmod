@@ -1,0 +1,60 @@
+# A casa do Goku e a Kame House no Mundo Souls (depois do mundo-namek, no mesmo mundo: as coordenadas são da semente 1).
+espera 40
+soul intro pular
+devc fechar
+dev preparar
+gamemode spectator @s
+devc hud off
+execute in minecraft:overworld run tp @s 728 120 -690 180 20
+espera 500
+devc camera fixa 749.00 84.00 -676.00 155.30 1.04
+espera 60
+devc print mundo/paozu_0
+devc camera fixa 764.00 82.00 -698.00 131.19 -0.00
+espera 60
+devc print mundo/paozu_1
+devc camera fixa 708.00 82.00 -717.00 157.07 -4.05
+espera 60
+devc print mundo/paozu_2
+devc camera fixa 735.00 80.60 -719.00 139.40 6.19
+espera 60
+devc print mundo/paozu_3
+devc camera fixa 731.50 86.60 -722.50 154.65 11.82
+espera 60
+devc print mundo/paozu_4
+devc camera fixa 700.00 79.60 -738.50 162.47 6.87
+espera 60
+devc print mundo/paozu_5
+devc camera fixa 808.00 174.00 -601.00 147.38 32.62
+espera 60
+devc print mundo/paozu_6
+devc camera fixa 788.00 129.00 -666.00 135.00 6.72
+espera 60
+devc print mundo/paozu_7
+execute in minecraft:overworld run tp @s 672 100 -2030 180 20
+espera 400
+devc camera fixa 704.00 74.00 -2014.00 149.35 0.91
+espera 60
+devc print mundo/kame_0
+devc camera fixa 682.00 66.00 -2043.00 164.48 -9.12
+espera 60
+devc print mundo/kame_1
+devc camera fixa 673.00 67.40 -2063.00 131.99 7.62
+espera 60
+devc print mundo/kame_2
+devc camera fixa 672.60 73.40 -2071.60 -16.26 11.31
+espera 60
+devc print mundo/kame_3
+devc camera fixa 670.00 73.60 -2070.50 27.90 12.88
+espera 60
+devc print mundo/kame_4
+devc camera fixa 676.00 79.50 -2064.00 148.39 7.10
+espera 60
+devc print mundo/kame_5
+devc camera fixa 676.00 60.40 -2063.00 141.34 6.24
+espera 60
+devc print mundo/kame_6
+devc camera fixa 722.00 128.00 -1988.00 147.99 34.57
+espera 60
+devc print mundo/kame_7
+sair
