@@ -378,6 +378,21 @@ final class GokuPecas {
             return m;
         }
 
+        // Him in another shader, wherever m puts him (the points are from his feet).
+        void outro(UltAto a, String shader, int modo, Matrix4f m, Vals own) {
+            UltGl.texture("uSkin", pele);
+            a.desenha(shader, malha(), 0, modo, own.mat("modelMatrix", m));
+        }
+
+        Vec3 onde() {
+            return onde;
+        }
+
+        // which way his body faced, in degrees
+        float vira() {
+            return yaw;
+        }
+
         // The red image: k 0 whole, 1 gone.
         void fantasma(UltAto a, float k) {
             if (k <= 0 || k >= 1) {
@@ -490,10 +505,56 @@ final class GokuPecas {
             return r;
         }
 
+        // The copy the Sharingan leaves (Sasuke), moved by desloca: k 0 whole, 1 gone, torn from corte on.
+        void vulto(UltAto a, float k, float forte, Vector3f corte, Vector3f desloca) {
+            if (k <= 0 || k >= 1) {
+                return;
+            }
+            UltGl.texture("uSkin", pele);
+            a.desenha("sk_vulto", malha(), 0, UltGl.VEU, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde).add(desloca))).set("uVida", k).set("uForte", forte)
+                    .set("uCorte", corte.x, corte.y, corte.z).set("uCorA", .34f, .015f, .03f).set("uCorB", 1.25f, .10f, .12f));
+        }
+
+        // Current running over the skin; so: only round this point (x, y, z, radius), 0 = all of him.
+        void corrente(UltAto a, float t, float k, float gor, float... so) {
+            if (k > .01f) {
+                UltGl.texture("uSkin", pele);
+                a.desenha("sk_corrente", malha(), 0, UltGl.ALFA, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uGor", gor).set("uForte", k).set("uK", t)
+                        .set("uSo", so.length == 4 ? so : new float[4]));
+            }
+        }
+
+        // The thin red line round whoever the Sharingan read.
+        void marca(UltAto a, float t, float k) {
+            if (k > .01f) {
+                UltGl.texture("uSkin", pele);
+                a.desenha("sk_marca", malha(), 0, UltGl.ALFA, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uGor", .028f).set("uForte", k).set("uK", t));
+            }
+        }
+
         // A line of light round him: the same body a little bigger, only what sticks out behind it.
         void borda(UltAto a, float grossa, float... cor) {
             Vector3f p = a.rel(onde);
             a.desenha("km_borda", malha(), 0, UltGl.FUNDO, new Vals().mat("modelMatrix", new Matrix4f().translation(p)).set("uG", grossa).set("uCor", cor));
+        }
+
+        // The same body by any shader that takes its skin and modelMatrix: longe, how far from him (null = on him); cola, over the very
+        // faces the game drew.
+        void veste(UltAto a, String shader, int modo, Vector3f longe, boolean cola, Vals u) {
+            UltGl.texture("uSkin", pele);
+            Vector3f p = a.rel(onde);
+            if (longe != null) {
+                p.add(longe);
+            }
+            if (cola) {
+                RenderSystem.enablePolygonOffset();
+                RenderSystem.polygonOffset(-.2f, -14);
+            }
+            a.desenha(shader, malha(), 0, modo, u.mat("modelMatrix", new Matrix4f().translation(p)));
+            if (cola) {
+                RenderSystem.polygonOffset(0, 0);
+                RenderSystem.disablePolygonOffset();
+            }
         }
 
         float yaw() {

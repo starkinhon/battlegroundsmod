@@ -32,7 +32,8 @@ public final class GokuNet {
     public static final int SUIKEN = 20, PALMA = 21, FORCA = 22, KAME_MAX = 23, CHOQUE = 24, MAFUBA = 25;
     // Piccolo's go the same way (client/fx/ult/AtoPiccolo, forja/piccolo-remake).
     public static final int MASENKO = 40, BRACO = 41, HELLZONE = 42, MAKANKO = 43;
-    // (50 to 55 Vegeta, VegetaNet; 60 to 68 Naruto, nr/NarutoNet; 44 to 49 and 56 Itadori, jj/ItadoriNet.)
+    // (50 to 55 Vegeta, VegetaNet; 60 to 68 Naruto, nr/NarutoNet; 70 to 74 Sasuke, nr/SasukeNet; 44 to 49 and 56 Itadori, jj/ItadoriNet.)
+    // Kakashi's, 80 to 89, are in sub/nr/KakashiNet (client/fx/ult/AtoKakashi, forja/kakashi-remake).
     // The moment that says the move was cut short.
     public static final int CORTOU = 9;
     // What goes in the id of the effects the new look takes the place of (as FzNet.SELO): with it off they are drawn as before.

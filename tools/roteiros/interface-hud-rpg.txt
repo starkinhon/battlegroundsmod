@@ -1,0 +1,50 @@
+# A opção HUD RPG, a coluna compacta, o estilo Claro e o inglês (hudRpg = true, compactSkillColumn = true no config do cliente).
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=interface-hud-rpg
+espera 60
+gamemode survival
+effect clear @s
+devc janela 1920 1080
+devc vista terceira
+soul escolher madara
+dev combate
+espera 30
+damage @s 7
+espera 2
+devc print irpg/01-dano
+espera 40
+effect give @s poison 20 0
+effect give @s absorption 20 1
+espera 10
+devc print irpg/02-veneno
+effect clear @s
+effect give @s wither 5 0
+espera 10
+devc print irpg/03-wither
+effect clear @s
+devc tecla f 40
+devc vista primeira
+espera 20
+devc print irpg/04-primeira
+soul escolher kakashi
+espera 40
+devc print irpg/05-kakashi
+soul limpar
+espera 20
+devc print irpg/06-sem-alma
+devc pausa
+espera 20
+devc alvo botao torneio
+espera 3
+devc clique
+espera 40
+devc print irpg/07-torneio
+devc fechar
+espera 10
+devc pausa
+espera 20
+devc print irpg/08-pausa-sem-alma
+devc fechar
+devc tecla o
+espera 20
+devc print irpg/09-exp-sem-alma
+sair

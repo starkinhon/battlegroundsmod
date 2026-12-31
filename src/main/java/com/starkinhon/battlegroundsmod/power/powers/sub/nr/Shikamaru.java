@@ -216,6 +216,8 @@ public final class Shikamaru {
         Vec3[] targetStart = {null};
         Vec3[] lastSpot = {null};
         int[] chokeAt = {-1};
+        ShikaNet.cena(level, caster, ShikaNet.KAGEMANE, 0, caster.position(), target.position().subtract(caster.position()), target.getId(),
+                SubCommon.hasState(caster, FLARE) ? -stretch : stretch);
         Tasks.add(age -> {
             if (hold.done) {
                 return true;
@@ -243,6 +245,7 @@ public final class Shikamaru {
                 targetStart[0] = target.position();
                 hold.release = Freeze.hold(target, 40, a -> mirror(level, caster, target, casterStart[0], targetStart[0], lastSpot));
                 hold.caught = true;
+                ShikaNet.cena(level, caster, ShikaNet.KAGEMANE, 1, target.position(), Vec3.ZERO, 0, 0);
                 MoveSound.release(level, hold.voice);
                 MoveSound.loose(level, target.position(), ModSounds.SHIKAMARU_SOM_PEGA);
                 hold.voice = MoveSound.held(level, target.position(), ModSounds.SHIKAMARU_SOM_SEGURA, 1);
@@ -286,6 +289,7 @@ public final class Shikamaru {
             }
             if (hold.choke && chokeAt[0] < 0) {
                 chokeAt[0] = age;
+                ShikaNet.cena(level, caster, ShikaNet.KAGEMANE, 2, target.position(), Vec3.ZERO, 0, 0);
                 SubCommon.pose(caster, "shikamaru.enforca");
                 MoveSound.own(level, target.position(), ModSounds.SHIKAMARU_SOM_SOBE);
             }
@@ -301,6 +305,7 @@ public final class Shikamaru {
             }
             if (a >= 26 && a % 10 == 6) {
                 Combat.hurtMagic(caster, target, 1.6f);
+                ShikaNet.cena(level, caster, ShikaNet.KAGEMANE, 3, target.position(), Vec3.ZERO, 0, 0);
                 MoveSound.loose(level, target.position(), ModSounds.SHIKAMARU_SOM_APERTA);
             }
             // Letting go of the key ends the choke and the hold with it.
@@ -353,6 +358,7 @@ public final class Shikamaru {
         if (hold.caught) {
             MoveSound.loose(level, target.position(), ModSounds.SHIKAMARU_SOM_SOLTA);
         }
+        ShikaNet.cena(level, caster, ShikaNet.KAGEMANE, 4, target.position(), Vec3.ZERO, hold.caught ? 1 : 0, 0);
         SubNet.send(level, SubNet.SHADOW, id, caster.position(), Vec3.ZERO, 0, 0, 1);
         SubNet.send(level, SubNet.BODY_SHADOW, target.getId(), target.position(), Vec3.ZERO, 0, 0, 1);
         SubNet.send(level, SubNet.NECK_HAND, target.getId(), target.position(), Vec3.ZERO, 0, 0, 1);
@@ -408,6 +414,10 @@ public final class Shikamaru {
         SubCommon.busy(caster, run + 4);
         DbCommon.cooldown(caster, 1, 20);
         MoveSound.own(level, caster.position(), ModSounds.SHIKAMARU_NUI_CORRE);
+        ShikaNet.cena(level, caster, ShikaNet.NUI, 0, caster.position(), picked.get(0).position().subtract(caster.position()), 0, run);
+        for (LivingEntity t : picked) {
+            ShikaNet.cena(level, caster, ShikaNet.NUI, 1, t.position(), Vec3.ZERO, t.getId(), 0);
+        }
         Tasks.add(age -> {
             Vec3 from = caster.position();
             if (age == run) {
@@ -421,6 +431,7 @@ public final class Shikamaru {
                     releases[i] = Freeze.hold(t, 40);
                     PowerLogic.seal(t, 30);
                     pinned[i] = true;
+                    ShikaNet.cena(level, caster, ShikaNet.NUI, 2, t.position(), Vec3.ZERO, t.getId(), 0);
                     if (MoveSound.paced(level, caster, "nui", 1)) {
                         MoveSound.loose(level, t.position(), ModSounds.SHIKAMARU_NUI_ESPETA);
                     }
@@ -452,6 +463,7 @@ public final class Shikamaru {
                 }
                 if (nui.release || out || d == 0 || guard.broken() || held >= HOLD_MAX) {
                     relAt[0] = age;
+                    ShikaNet.cena(level, caster, ShikaNet.NUI, 3, from, Vec3.ZERO, 0, 0);
                     if (d > 0) {
                         MoveSound.loose(level, picked.get(0).position(), ModSounds.SHIKAMARU_SOM_SOLTA);
                     }
@@ -619,7 +631,8 @@ public final class Shikamaru {
         int fly = 4 + (int) (hand.distanceTo(aim) * 0.22);
         // One hand and then the other.
         SubCommon.pose(caster, tags.size() % 2 == 0 ? "shikamaru.kunai2" : "shikamaru.kunai");
-        SubNet.send(level, SubNet.KUNAI, 0, hand, aim.subtract(hand), fly, 0, 0);
+        ShikaNet.velho(() -> SubNet.send(level, SubNet.KUNAI, 0, hand, aim.subtract(hand), fly, 0, 0));
+        ShikaNet.cena(level, caster, ShikaNet.PAPEIS, 0, aim, hand.subtract(aim), tag.id, fly);
         MoveSound.loose(level, hand, ModSounds.SHIKAMARU_KUNAI);
         Tasks.add(age -> {
             if (tag.gone) {
@@ -636,8 +649,12 @@ public final class Shikamaru {
             // which bumps the interrupts the guard watches).
             if (!caster.isAlive() || caster.isRemoved() || !guard.power().equals(caster.getData(ModAttachments.POWER).power)) {
                 tag.gone = true;
+                ShikaNet.cena(level, caster, ShikaNet.PAPEIS, 4, aim, Vec3.ZERO, tag.id, 0);
                 SubNet.send(level, SubNet.TAG, tag.id, aim, Vec3.ZERO, 1, 0, 1);
                 return true;
+            }
+            if ((age - fly) % 40 == 39) {
+                ShikaNet.cena(level, caster, ShikaNet.PAPEIS, 0, aim, Vec3.ZERO, tag.id, 0);
             }
             if (tag.fuse >= 0) {
                 SubNet.send(level, SubNet.TAG, tag.id, aim, Vec3.ZERO, 1, 1 - tag.fuse / (float) tag.fuse0, 0);
@@ -651,7 +668,7 @@ public final class Shikamaru {
             double r = caster instanceof Mob ? 2.2 : 1.3;
             for (LivingEntity e : Combat.inRadius(level, aim.add(0, 0.5, 0), r + 0.8, caster)) {
                 if (Math.abs(e.getY() - aim.y) < 1.6 && new Vec3(e.getX() - aim.x, 0, e.getZ() - aim.z).length() < r) {
-                    light(level, tag, 4);
+                    light(caster, level, tag, 4);
                     break;
                 }
             }
@@ -659,12 +676,13 @@ public final class Shikamaru {
         });
     }
 
-    private static void light(ServerLevel level, Tag tag, int ticks) {
+    private static void light(LivingEntity caster, ServerLevel level, Tag tag, int ticks) {
         if (!tag.set || tag.gone || tag.fuse >= 0) {
             return;
         }
         tag.fuse = ticks;
         tag.fuse0 = Math.max(1, ticks);
+        ShikaNet.cena(level, caster, ShikaNet.PAPEIS, 3, tag.pos, Vec3.ZERO, tag.id, ticks);
         MoveSound.loose(level, tag.pos, ModSounds.SHIKAMARU_PAVIO, 0.8f, MoveSound.vary());
     }
 
@@ -678,7 +696,7 @@ public final class Shikamaru {
         }
         armed.sort(Comparator.comparingDouble(t -> t.pos.distanceToSqr(caster.position())));
         for (int i = 0; i < armed.size(); i++) {
-            light(level, armed.get(i), 2 + (int) Math.round(i * 1.4));
+            light(caster, level, armed.get(i), 2 + (int) Math.round(i * 1.4));
         }
         SubCommon.pose(caster, "shikamaru.detona");
         MoveSound.own(level, caster.position(), ModSounds.SHIKAMARU_SELO);
@@ -693,13 +711,14 @@ public final class Shikamaru {
         Vec3 at = tag.pos;
         double r = 3.0 + 0.8 * (tag.seed % 100) / 100.0;
         long now = level.getGameTime();
+        ShikaNet.cena(level, caster, ShikaNet.PAPEIS, 4, at, Vec3.ZERO, tag.id, 1);
         SubNet.send(level, SubNet.TAG, tag.id, at, Vec3.ZERO, 1, 0, 1);
-        SubNet.send(level, SubNet.KATON_BOOM, 0, at, new Vec3(at.y, 0, 0), (float) r, 0, tag.seed % 40);
         Long last = SCREEN.get(caster.getId());
-        if (last == null || now - last > 12) {
+        boolean tela = last == null || now - last > 12;
+        if (tela) {
             SCREEN.put(caster.getId(), now);
-            DbCommon.screen(level, at, 58);
         }
+        ShikaNet.estouro(level, caster, at, Vec3.ZERO, r, tag.seed, tela ? 58 : 0);
         // A chain sets off several within a few ticks: only so many at once, or it is one long clipped noise.
         if (MoveSound.paced(level, caster, "bomba", 2)) {
             MoveSound.loose(level, at, ModSounds.SHIKAMARU_BOMBA, 0.85f, MoveSound.vary());
@@ -709,7 +728,7 @@ public final class Shikamaru {
         for (Tag o : tags(caster)) {
             double d = o.pos.distanceTo(at);
             if (o != tag && d < CHAIN) {
-                light(level, o, 2 + (int) Math.round(d * 0.7));
+                light(caster, level, o, 2 + (int) Math.round(d * 0.7));
             }
         }
         for (LivingEntity t : Combat.inRadius(level, at.add(0, 0.8, 0), r, caster)) {
@@ -743,7 +762,8 @@ public final class Shikamaru {
         JjCommon.crater(level, feet, 2.4, 1.7, 24);
         Stun.apply(target, PIT_STUN);
         PowerLogic.seal(target, PIT_STUN);
-        DbCommon.screen(level, feet, 22);
+        ShikaNet.velho(() -> DbCommon.screen(level, feet, 22));
+        ShikaNet.cena(level, caster, ShikaNet.ESTOURO, 3, feet, Vec3.ZERO, 0, 0);
         MoveSound.loose(level, feet, ModSounds.SHIKAMARU_POCO);
     }
 
@@ -772,10 +792,12 @@ public final class Shikamaru {
         Map<LivingEntity, Runnable> releases = new HashMap<>();
         List<Integer> tagIds = new ArrayList<>();
         int[] lastAt = {Integer.MAX_VALUE};
+        ShikaNet.cena(level, caster, ShikaNet.XEQUE, 0, c, SubCommon.flat(caster.getLookAngle()), 0, 0);
         Tasks.add(age -> {
             if (guard.broken() && caught.isEmpty()) {
                 SubCommon.cutPose(caster, "shikamaru.xeque");
                 SubNet.send(level, SubNet.SHADOW_SEA, sea, c, Vec3.ZERO, 0, 0, 1);
+                ShikaNet.corta(level, caster, ShikaNet.XEQUE);
                 return true;
             }
             if (age <= kneel) {
@@ -795,6 +817,9 @@ public final class Shikamaru {
                 }
                 // Nearest first.
                 caught.sort(Comparator.comparingDouble(t -> t.position().distanceToSqr(c)));
+                for (int i = 0; i < caught.size(); i++) {
+                    ShikaNet.cena(level, caster, ShikaNet.XEQUE, 1, caught.get(i).position(), Vec3.ZERO, caught.get(i).getId(), rise + gap * i);
+                }
                 MoveSound.own(level, c, ModSounds.SHIKAMARU_XEQ_ABRE);
                 lastAt[0] = kneel + rise + gap * Math.max(0, caught.size() - 1);
             }
@@ -820,8 +845,8 @@ public final class Shikamaru {
                     double r = 3.4 + 1.3 * ((t.getId() * 37) % 100) / 100.0;
                     SubNet.send(level, SubNet.TAG, tagIds.get(i), at, Vec3.ZERO, 1.8f, 1, 1);
                     SubNet.send(level, SubNet.BODY_SHADOW, t.getId(), at, Vec3.ZERO, 0, 0, 1);
-                    SubNet.send(level, SubNet.KATON_BOOM, 0, at, new Vec3(at.y, 0, 0), (float) r, 0, (t.getId() * 13) % 40);
-                    DbCommon.screen(level, at, i == 0 || i == caught.size() - 1 ? 22 : 58);
+                    ShikaNet.cena(level, caster, ShikaNet.XEQUE, 2, at, Vec3.ZERO, t.getId(), 0);
+                    ShikaNet.estouro(level, caster, at, Vec3.ZERO, r, (t.getId() * 13) % 1000, i == 0 || i == caught.size() - 1 ? 22 : 58);
                     MoveSound.loose(level, at, ModSounds.SHIKAMARU_BOMBA, 1, 0.88f);
                     JjCommon.crater(level, at, 2.4, 1.1, 18);
                     for (LivingEntity e : Combat.inRadius(level, at.add(0, 0.8, 0), r, caster)) {
@@ -846,6 +871,9 @@ public final class Shikamaru {
                 SubNet.send(level, SubNet.SHADOW_SEA, sea, c, Vec3.ZERO, (float) SEA, 0, 0);
             }
             if (age > kneel && age >= lastAt[0]) {
+                if (age == lastAt[0]) {
+                    ShikaNet.cena(level, caster, ShikaNet.XEQUE, 3, c, Vec3.ZERO, 0, 0);
+                }
                 float k = 1 - SubCommon.smooth((age - lastAt[0]) / 12f);
                 SubNet.send(level, SubNet.SHADOW_SEA, sea, c, Vec3.ZERO, (float) (SEA * k), 0, k <= 0 ? 1 : 0);
                 if (k <= 0) {
@@ -868,6 +896,7 @@ public final class Shikamaru {
         Vec3 behind = SubCommon.flat(caster.getLookAngle()).scale(-5);
         Vec3 sky = caster.position().add(behind).add(0, 9.5, 0);
         SubCommon.pose(caster, "shikamaru.clarao");
+        ShikaNet.cena(level, caster, ShikaNet.SINAL, 0, caster.position(), SubCommon.flat(caster.getLookAngle()), 0, FLARE_TICKS);
         MoveSound.own(level, caster.position(), ModSounds.SHIKAMARU_FLA_SOBE);
         Tasks.add(age -> {
             boolean end = age >= FLARE_TICKS || guard.broken();
@@ -882,6 +911,9 @@ public final class Shikamaru {
             Vec3 away = SubCommon.flat(from.subtract(at)).scale(9 * Math.max(0, on));
             SubNet.send(level, SubNet.SHADOW, stretch, from, away, 1, -0.42f, end ? 1 : 0);
             if (end) {
+                if (age < FLARE_TICKS) {
+                    ShikaNet.corta(level, caster, ShikaNet.SINAL);
+                }
                 SubCommon.clearState(caster, FLARE);
             }
             return end;

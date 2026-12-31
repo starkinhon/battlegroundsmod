@@ -60,9 +60,13 @@ public final class Pincel {
         private final TextureTarget t;
 
         public Alvo(int w, int h, int s) {
+            this(w, h, s, false);
+        }
+
+        public Alvo(int w, int h, int s, boolean fundo) {
             this.w = w;
             this.h = h;
-            t = new TextureTarget(w * s, h * s, false, Minecraft.ON_OSX);
+            t = new TextureTarget(w * s, h * s, fundo, Minecraft.ON_OSX);
             t.setFilterMode(org.lwjgl.opengl.GL11.GL_NEAREST);
             t.setClearColor(0, 0, 0, 0);
         }
@@ -380,6 +384,24 @@ public final class Pincel {
             if (fora != null) {
                 RenderSystem.enableScissor(fora[0], fora[1], fora[2], fora[3]);
             }
+        }
+    }
+
+    // What the game itself draws (its figures, with armor and all) on a target as big as the window, everything at the same
+    // place it would have on the screen.
+    public void copia(Alvo o, Runnable r) {
+        solta();
+        var w = Minecraft.getInstance().getWindow();
+        o.t.clear(Minecraft.ON_OSX);
+        o.t.bindWrite(true);
+        RenderSystem.viewport(0, o.t.height - w.getHeight(), w.getWidth(), w.getHeight());
+        RenderSystem.enableDepthTest();
+        RenderSystem.enableCull();
+        RenderSystem.defaultBlendFunc();
+        try {
+            r.run();
+        } finally {
+            atual.bindWrite(true);
         }
     }
 

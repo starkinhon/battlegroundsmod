@@ -334,6 +334,7 @@ public final class NrCommon {
                     later.add(() -> {
                         Vec3 src = (solo ? l.owner.getEyePosition() : target.getEyePosition()).add(0, 0.3, 0);
                         SubNet.send(level, SubNet.INO_PULSE, 0, src, other.getEyePosition().add(0, 0.3, 0).subtract(src), 0, 0, 0);
+                        InoNet.cena(level, l.owner, InoNet.ELO, 4, src, Vec3.ZERO, solo ? l.owner.getId() : target.getId(), other.getId());
                         Tasks.later(8, () -> {
                             if (other.isAlive()) {
                                 if (MoveSound.paced(level, l.owner, "lig_eco", 4)) {
