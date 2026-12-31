@@ -135,7 +135,7 @@ def estadio():
             for k in range(3):
                 b = rng.uniform(0, 3.1); cx, cz = x + rng.uniform(-5, 5), z + (k - 1) * 5; c, s = math.cos(b), math.sin(b); H = rng.uniform(5, 9); g.fill((cx - 7, -1, cz - 7), (cx + 7, H, cz + 7), lambda X, Y, Z: (np.abs((X - cx) * c + (Z - cz) * s - Y * .35) < 1.5) & (np.abs(-(X - cx) * s + (Z - cz) * c) < 4.6 - Y * .28), RK)
     core_solid(g, FOLHA, 'green_concrete')
-    return end(L, universo='naruto', personagem='Naruto', lugar='Estádio do Exame Chunin', nome='Estádio do Exame Chunin',
+    return end(L, tomDaPagina=True, universo='naruto', personagem='Naruto', lugar='Estádio do Exame Chunin', nome='Estádio do Exame Chunin',
                canon='O estádio das finais do Exame Chunin, onde o Naruto vence o Neji: o chão de terra com musgo, o paredão redondo, as arquibancadas de telhado vermelho e o camarote do Hokage.',
                ceu=['#2f7fd0', '#cfe6f2'], neblina=[170, 460], camLado=[92, 74, 128], tints=dict(grass=(142, 178, 84), foliage=(96, 160, 62), water=(63, 140, 210)))
 
@@ -191,7 +191,7 @@ def ruina():
         t += rng.uniform(-.07, .07); q = rng.uniform(136, 150); x, z = round(math.cos(t) * q), round(math.sin(t) * q)
         if not (abs(z) < 18) and not (z < 0 and abs(x) < 34): flame(x, z, L.at(x, z), rng.uniform(6, 9), rng.uniform(40, 62))
     core_solid(g, PINHO, 'green_concrete')
-    return end(L, universo='naruto', personagem='Sasuke', lugar='Esconderijo Uchiha', nome='Esconderijo Uchiha depois do Kirin',
+    return end(L, tomDaPagina=True, universo='naruto', personagem='Sasuke', lugar='Esconderijo Uchiha', nome='Esconderijo Uchiha depois do Kirin',
                canon='O alto do esconderijo Uchiha, onde o Sasuke luta com o Itachi, depois que o Kirin arranca o teto: as placas de parede em pé, o leque do clã, a tempestade em cima e a mata em volta pegando fogo preto.',
                ceu=['#1b2440', '#5f7f9c'], luz=[.76, .84, 1.0], neblina=[140, 420], camLado=[104, 62, 132], tints=dict(grass=(92, 128, 84), foliage=(64, 112, 74), water=(60, 100, 150)))
 
@@ -231,7 +231,7 @@ def campo():
         b = rng.uniform(0, 6.3); q = rng.uniform(116, 130); x, z = round(math.cos(b) * q), round(math.sin(b) * q)
         if d[x + EXT, z + EXT] > 3 and not (abs(x) < 46 and z < 0): bush(g, x, L.at(x, z), z, rng.uniform(2.4, 4))
     core_solid(g, FOLHA, 'green_concrete')
-    return end(L, universo='naruto', personagem='Kakashi', lugar='Terceiro Campo de Treino', nome='Terceiro Campo de Treino',
+    return end(L, tomDaPagina=True, universo='naruto', personagem='Kakashi', lugar='Terceiro Campo de Treino', nome='Terceiro Campo de Treino',
                canon='O campo do teste dos sinos no fim da tarde: os três postes de madeira, a pedra memorial na pracinha de tijolo, a mata fechada em volta e o sol se pondo em cima do rio.',
                ceu=['#e8531c', '#ffb24d'], luz=[1.0, .86, .68], neblina=[170, 460], camLado=[88, 58, 112], tints=dict(grass=(132, 184, 74), foliage=(98, 156, 58), water=(255, 106, 62)))
 
@@ -280,7 +280,7 @@ def mata():
         t = rng.uniform(0, 6.2832); q = math.sqrt(rng.uniform(121 ** 2, 198 ** 2)); x, z = round(math.cos(t) * q), round(math.sin(t) * q); gap = 13 if q < 146 else 19 if q < 170 else 23
         if all((x - u) ** 2 + (z - v) ** 2 > gap * gap for u, v in put): put.append((x, z)); giant(x, z, rng.uniform(2.2, 3.8), int(rng.integers(46, 68)), rng.uniform(6.5, 8.4) if q > 128 else 6, .5, PINHO if q < 142 else PINHO_LONGE)
     core_solid(g, PINHO, 'green_concrete')
-    return end(L, universo='naruto', personagem='Shikamaru', lugar='Floresta do clã Nara', nome='Floresta do clã Nara',
+    return end(L, tomDaPagina=True, universo='naruto', personagem='Shikamaru', lugar='Floresta do clã Nara', nome='Floresta do clã Nara',
                canon='A mata do clã Nara onde o Shikamaru enterra o Hidan: as árvores velhas cobertas de musgo, os papéis-bomba pendurados nos fios e a cova fechada com pedra.',
                ceu=['#16323a', '#3d6a66'], luz=[.70, .86, .88], neblina=[90, 300], camLado=[60, 30, 84], tints=dict(grass=(86, 138, 72), foliage=(62, 124, 68), water=(60, 110, 120)))
 
@@ -347,7 +347,7 @@ def jardim():
         put.append((x, z, e)); far = (q - 126) / 66; konoha(L, x, z, w, d, 8 * int(rng.integers(2, 4 + round(far * 3))) + 2, 1, WALLS[rng.integers(8)], ROOFS[rng.integers(8)], int(rng.integers(3)))
     wood(L, 90, 122, 200, 4, 6.5, 8, 14, lambda x, z: all(math.hypot(x - u, z - v) > o + 5 for u, v, o in put), .9)
     core_solid(g, tuple(dict.fromkeys(FOLHA)), 'green_concrete'); core_solid(g, SAKURA, 'pink_wool')
-    return end(L, universo='naruto', personagem='Ino', lugar='Floricultura Yamanaka', nome='Jardim da Floricultura Yamanaka',
+    return end(L, tomDaPagina=True, universo='naruto', personagem='Ino', lugar='Floricultura Yamanaka', nome='Jardim da Floricultura Yamanaka',
                canon='A floricultura da família da Ino em Konoha, com o jardim bem maior: a loja amarela de telhado laranja e placa rosa, os canteiros, as cerejeiras e as casas da vila em volta.',
                ceu=['#2f8fe0', '#d6ecf6'], neblina=[170, 460], camLado=[90, 62, 112], tints=dict(grass=(124, 200, 88), foliage=(88, 176, 70), water=(63, 150, 220)))
 
@@ -399,7 +399,7 @@ def areia():
         t = rng.uniform(0, 6.2832); d = rng.uniform(121, 176); x, z = round(math.cos(t) * d), round(math.sin(t) * d); w = rng.uniform(6.5, 12.5)
         if d - w * 1.2 < 112 or abs(x) < w + 9 and z > 0 or q[x + EXT, z + EXT] > 180 - w * .6 or any(math.hypot(x - u, z - v) < (w + o) * 1.08 for u, v, o in put): continue
         put.append((x, z, w)); drum(x, z, w, int(rng.uniform(1.5, 3.4) * w + (d - 121) * .28 + 6), 0, int(rng.integers(3)), .28) if z > -60 or abs(x) > 84 else drum(x, z, w, int(rng.integers(16, 27)), 0, int(rng.integers(3)), .3)
-    return end(L, universo='naruto', personagem='Gaara', lugar='Sunagakure', nome='Vila da Areia de noite',
+    return end(L, tomDaPagina=True, universo='naruto', personagem='Gaara', lugar='Sunagakure', nome='Vila da Areia de noite',
                canon='Dentro de Sunagakure, na noite em que o Gaara enfrenta o Deidara: as casas redondas de barro, a residência do Kazekage com o kanji do vento, o paredão de pedra em volta e a lua cheia.',
                ceu=['#0b1f4a', '#4f7fae'], luz=[.30, .47, .95], neblina=[170, 460], camLado=[94, 66, 116], tints=dict(grass=(150, 160, 90), foliage=(110, 130, 70), water=(63, 118, 228)))
 

@@ -1,5 +1,6 @@
 # As seis arenas de Naruto refeitas: cada uma vazia (voce, sul, geral).
 # Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arenas-naruto
+# 300 ticks depois de girar: na nuvem o cenario de longe demora a ser montado e parece que falta pedaco.
 /devc fechar
 /dev preparar
 /devc janela 1280 720
@@ -14,13 +15,13 @@ espera 300
 /devc hud off
 /devc vista primeira
 /tp @s ~ ~ ~ 180 -8
-espera 20
+espera 300
 /devc print nr/naruto_voce
 /tp @s ~ ~ ~ 0 -8
-espera 20
+espera 300
 /devc print nr/naruto_sul
 /devc camera fixa 11348 108 8284 138 20
-espera 80
+espera 300
 /devc print nr/naruto_geral
 /devc camera jogador
 /devc hud on
@@ -33,13 +34,13 @@ espera 300
 /devc hud off
 /devc vista primeira
 /tp @s ~ ~ ~ 180 -8
-espera 20
+espera 300
 /devc print nr/sasuke_voce
 /tp @s ~ ~ ~ 0 -8
-espera 20
+espera 300
 /devc print nr/sasuke_sul
 /devc camera fixa 12372 108 8284 138 20
-espera 80
+espera 300
 /devc print nr/sasuke_geral
 /devc camera jogador
 /devc hud on
@@ -52,13 +53,13 @@ espera 300
 /devc hud off
 /devc vista primeira
 /tp @s ~ ~ ~ 180 -8
-espera 20
+espera 300
 /devc print nr/kakashi_voce
 /tp @s ~ ~ ~ 0 -8
-espera 20
+espera 300
 /devc print nr/kakashi_sul
 /devc camera fixa 9300 108 8284 138 20
-espera 80
+espera 300
 /devc print nr/kakashi_geral
 /devc camera jogador
 /devc hud on
@@ -71,13 +72,13 @@ espera 300
 /devc hud off
 /devc vista primeira
 /tp @s ~ ~ ~ 180 -8
-espera 20
+espera 300
 /devc print nr/shikamaru_voce
 /tp @s ~ ~ ~ 0 -8
-espera 20
+espera 300
 /devc print nr/shikamaru_sul
 /devc camera fixa 7252 108 8284 138 20
-espera 80
+espera 300
 /devc print nr/shikamaru_geral
 /devc camera jogador
 /devc hud on
@@ -90,13 +91,13 @@ espera 300
 /devc hud off
 /devc vista primeira
 /tp @s ~ ~ ~ 180 -8
-espera 20
+espera 300
 /devc print nr/ino_voce
 /tp @s ~ ~ ~ 0 -8
-espera 20
+espera 300
 /devc print nr/ino_sul
 /devc camera fixa 8276 108 8284 138 20
-espera 80
+espera 300
 /devc print nr/ino_geral
 /devc camera jogador
 /devc hud on
@@ -109,13 +110,13 @@ espera 300
 /devc hud off
 /devc vista primeira
 /tp @s ~ ~ ~ 180 -8
-espera 20
+espera 300
 /devc print nr/gaara_voce
 /tp @s ~ ~ ~ 0 -8
-espera 20
+espera 300
 /devc print nr/gaara_sul
 /devc camera fixa 10324 108 8284 138 20
-espera 80
+espera 300
 /devc print nr/gaara_geral
 /devc camera jogador
 /devc hud on

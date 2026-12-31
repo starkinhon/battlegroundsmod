@@ -5,10 +5,10 @@
   "effects": {
     "sky_color": 3117024,
     "fog_color": 14085366,
-    "water_color": 4167388,
-    "water_fog_color": 1389129,
-    "grass_color": 8177752,
-    "foliage_color": 5812294,
+    "water_color": 8898798,
+    "water_fog_color": 2966095,
+    "grass_color": 12117149,
+    "foliage_color": 10344334,
     "mood_sound": {
       "block_search_extent": 8,
       "offset": 2.0,
