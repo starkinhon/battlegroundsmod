@@ -316,6 +316,9 @@ tasks.named('jar', Jar) {
                 'TDM-Reservation'       : '1'
         )
     }
+    doLast {
+        com.starkinhon.battlegroundsmod.pacote.EnxugaJar.enxuga(archiveFile.get().asFile)
+    }
 }
 
 // Jar separado do Souls Dev, pra testar com o jar do mod num launcher (põe os dois na pasta mods). Fica em
@@ -349,6 +352,8 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+    // Linhas e arquivo ficam no .class (o crash report usa); os nomes das variaveis locais so pesavam no jar.
+    options.debugOptions.debugLevel = 'source,lines'
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.

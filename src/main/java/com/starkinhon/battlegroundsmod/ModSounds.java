@@ -20,13 +20,8 @@ public final class ModSounds {
     // Played for everyone in the Mangekyo cutscene when the camera zooms on the face.
     public static final Supplier<SoundEvent> SHARINGAN = register("sharingan");
     // Bills: his voice saying "Hakai." with the subtitle, and the body starting to fall apart under the Hakai.
-    public static final Supplier<SoundEvent> HAKAI_VOZ = register("hakai_voz");
-    public static final Supplier<SoundEvent> HAKAI_PULVERIZAR = register("hakai_pulverizar");
     // The hakai ball charging over his hand until it is thrown.
-    public static final Supplier<SoundEvent> HAKAI_BOLA = register("hakai_bola");
     // The hakaizinho flicked off his finger, and whatever it pulverizes (an attack, or someone it erases).
-    public static final Supplier<SoundEvent> HAKAIZINHO = register("hakaizinho");
-    public static final Supplier<SoundEvent> HAKAIZINHO_PULVERIZAR = register("hakaizinho_pulverizar");
 
     // The sounds of the biomes' own effects (client/fx/*AirFx, ShibuyaMetro), each played at its effect's moment. What
     // plays by itself in a biome (wind, birds, sea...) is in client/fx/BiomeAmbience and has no event here. Recordings cut by
@@ -332,7 +327,6 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SUKUNA_FUGA_CARGA = register("sukuna_fuga_carga", 96);
     public static final Supplier<SoundEvent> SUKUNA_FUGA_SOLTA = register("sukuna_fuga_solta", 224);
     public static final Supplier<SoundEvent> SUKUNA_FUGA_EXPLODE = register("sukuna_fuga_explode", 480);
-    public static final Supplier<SoundEvent> SUKUNA_FUGA_TORNADO = register("sukuna_fuga_tornado", 160);
     // Madara, the moves without a mix of Stark's (tools/sounds/madara_sounds.py; fixed reach, as with Pain's below).
     public static final Supplier<SoundEvent> MADARA_SUSANOO_ERGUE = register("madara_susanoo_ergue", 64);
     public static final Supplier<SoundEvent> MADARA_SUSANOO_BLOQUEIA = register("madara_susanoo_bloqueia", 96);
@@ -924,7 +918,6 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> NARUTO_RAS_BATE = register("naruto_ras_bate", 80);
     public static final Supplier<SoundEvent> NARUTO_RAS_MOI = register("naruto_ras_moi", 72);
     public static final Supplier<SoundEvent> NARUTO_RAS_SOLTA = register("naruto_ras_solta", 144);
-    public static final Supplier<SoundEvent> NARUTO_SELO = register("naruto_selo", 32);
     public static final Supplier<SoundEvent> NARUTO_CLONES = register("naruto_clones", 80);
     public static final Supplier<SoundEvent> NARUTO_TROCA_SOCO = register("naruto_troca_soco", 72);
     public static final Supplier<SoundEvent> NARUTO_UZUMAKI_1 = register("naruto_uzumaki_1", 64);
