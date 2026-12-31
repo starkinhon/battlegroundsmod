@@ -1,0 +1,125 @@
+# As seis arenas de Naruto refeitas: cada uma vazia (voce, sul, geral).
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arenas-naruto
+# 300 ticks depois de girar: na nuvem o cenario de longe demora a ser montado e parece que falta pedaco.
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamerule sendCommandFeedback false
+/gamemode creative
+espera 100
+/soul desafios livre naruto
+espera arena naruto 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 300
+/devc print nr/naruto_voce
+/tp @s ~ ~ ~ 0 -8
+espera 300
+/devc print nr/naruto_sul
+/devc camera fixa 11348 108 8284 138 20
+espera 300
+/devc print nr/naruto_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/soul desafios livre sasuke
+espera arena sasuke 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 300
+/devc print nr/sasuke_voce
+/tp @s ~ ~ ~ 0 -8
+espera 300
+/devc print nr/sasuke_sul
+/devc camera fixa 12372 108 8284 138 20
+espera 300
+/devc print nr/sasuke_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/soul desafios livre kakashi
+espera arena kakashi 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 300
+/devc print nr/kakashi_voce
+/tp @s ~ ~ ~ 0 -8
+espera 300
+/devc print nr/kakashi_sul
+/devc camera fixa 9300 108 8284 138 20
+espera 300
+/devc print nr/kakashi_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/soul desafios livre shikamaru
+espera arena shikamaru 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 300
+/devc print nr/shikamaru_voce
+/tp @s ~ ~ ~ 0 -8
+espera 300
+/devc print nr/shikamaru_sul
+/devc camera fixa 7252 108 8284 138 20
+espera 300
+/devc print nr/shikamaru_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/soul desafios livre ino
+espera arena ino 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 300
+/devc print nr/ino_voce
+/tp @s ~ ~ ~ 0 -8
+espera 300
+/devc print nr/ino_sul
+/devc camera fixa 8276 108 8284 138 20
+espera 300
+/devc print nr/ino_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/soul desafios livre gaara
+espera arena gaara 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 300
+/devc print nr/gaara_voce
+/tp @s ~ ~ ~ 0 -8
+espera 300
+/devc print nr/gaara_sul
+/devc camera fixa 10324 108 8284 138 20
+espera 300
+/devc print nr/gaara_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+sair
