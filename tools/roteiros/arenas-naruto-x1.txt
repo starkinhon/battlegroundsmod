@@ -1,0 +1,23 @@
+# Modo X1 na arena nova do Shikamaru, a mais pesada, e os recortes novos no Livro dos Desafios.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arenas-naruto-x1
+espera 20
+devc janela 1280 720
+/item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
+espera 20
+/devc tecla usar 2
+espera 120
+/devc print nrx1/livro
+/devc fechar
+espera 20
+effect give @s minecraft:resistance 6000 4 true
+soul x1 bot sasuke naruto shikamaru
+espera fase 5 1800
+espera 20
+devc print nrx1/inicio
+espera 200
+devc print nrx1/luta_01
+espera 240
+devc print nrx1/luta_02
+data get entity @s Pos
+espera 20
+sair
