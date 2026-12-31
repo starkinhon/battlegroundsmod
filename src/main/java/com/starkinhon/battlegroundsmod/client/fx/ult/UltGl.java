@@ -89,11 +89,12 @@ public final class UltGl {
             "fz_fio", "fz_brasa", "fz_orbe", "fz_cauda", "fz_foice", "fz_estouro", "fz_disco", "fz_halo", "fz_feixe", "fz_coluna", "fz_aura", "fz_marca", "fz_mira",
             "vg_aneis", "vg_coroa", "vg_sopro", "vg_geiser", "vg_petala", "vg_gota", "vg_bola", "vg_raio", "vg_fumo", "vg_faisca", "vg_clarao", "vg_domo", "vg_cortina", "vg_fio", "vg_haste", "vg_semente", "vg_fantasma",
             "hs_galho", "hs_folha", "hs_lasca", "hs_petala", "hs_polen",
-            "nr_rasengan", "nr_fita", "nr_uzumaki", "nr_fumo", "nr_lamina", "nr_esfera", "nr_agulha", "nr_folha", "nr_fuuma"};
+            "nr_rasengan", "nr_fita", "nr_uzumaki", "nr_fumo", "nr_lamina", "nr_esfera", "nr_agulha", "nr_folha", "nr_fuuma",
+            "in_clarao", "in_losango", "in_espirito", "in_rastro", "in_cabelo", "in_fio", "in_espiral", "in_novelo", "in_petala", "in_ponto", "in_flor", "in_nuvem", "in_cortina", "in_mao", "in_vidro", "in_corpo", "in_olho"};
     // Whole-screen ones that don't come in a pair of scene and volume.
     private static final String[] AVULSAS = {"cena_aizen", "vol_caixa", "vol_sokatsui", "vol_raikoho", "vol_pressao", "vol_hogyoku", "vol_fragor", "vol_hado99", "vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "cena_luffy", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao", "vol_grito",
             "cena_saitama", "vol_sa_socos", "vol_sa_normal", "vol_sa_gancho", "vol_sa_chute", "vol_sa_pulo", "vol_sa_counter", "vol_sa_modo", "vol_sa_omni", "vol_sa_mesa", "vol_sa_espirro", "cena_hakai", "vol_esfera", "vol_makima", "makima_cinza", "cena_freeza", "vol_fz_fogo", "vol_fz_fila",
-            "cena_hashirama", "vol_hs_terra", "cena_goku", "vol_kame", "cena_vegeta"};
+            "cena_hashirama", "vol_hs_terra", "cena_goku", "vol_kame", "cena_vegeta", "cena_ino"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"}, {3, "aA"}, {3, "aU"},
             {4, "aV"}, {4, "aT"}, {4, "aM"}, {4, "aC"}, {4, "aD"}, {4, "aE"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {5, "aB"}, {8, "instanceMatrix"},
