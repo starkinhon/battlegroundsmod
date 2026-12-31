@@ -69,6 +69,8 @@ public final class CityClient {
     private static CityMesh signs, lines;
     private static DynamicTexture posters;
     private static final Set<Long> LOADED = new HashSet<>();
+    // the same by every chunk its wall may be in: a screen is wider than a chunk, and its wall can be in the next one
+    private static final Map<Long, List<Integer>> WALLS_IN = new HashMap<>();
     private static final Set<Integer> LOOK_AGAIN = new HashSet<>();
     private static boolean[] signalOn, parkedOn;
     private static float[][] signalLight, parkedLight;
@@ -166,6 +168,15 @@ public final class CityClient {
         return at != null;
     }
 
+    // In the hall under the scramble or by the tracks below it: no sky, no smog.
+    public static boolean below(Vec3 eye) {
+        if (at == null || eye.y > at.getY() - 2.5) {
+            return false;
+        }
+        double x = Math.abs(eye.x - at.getX()), z = Math.abs(eye.z - at.getZ());
+        return x < 38 && z < 38 && eye.y > at.getY() - 9 || x < 330 && z < 18 && eye.y > at.getY() - 23;
+    }
+
     private static void forget() {
         LOADED.clear();
         LOOK_AGAIN.clear();
@@ -218,8 +229,23 @@ public final class CityClient {
         signs = new CityMesh(GL11.GL_TRIANGLES, v, new String[] {"Position", "iQ", "iA"}, new int[] {3, 2, 4}, new String[] {"iOn"}, new int[] {1}, false);
         signs.data = new float[n * 12];
         PANELS_IN.clear();
+        WALLS_IN.clear();
         for (int i = 0; i < n; i++) {
             PANELS_IN.computeIfAbsent(chunk(panels[i][0], panels[i][2]), k -> new ArrayList<>()).add(i);
+            double[] q = panels[i];
+            int d = (int) q[3];
+            double ux = d == 0 ? -1 : d == 2 ? 1 : 0, uz = d == 1 ? -1 : d == 3 ? 1 : 0;
+            Set<Long> in = new HashSet<>();
+            for (double a = 0; a < q[4] + 8; a += 8) {
+                double x = q[0] + ux * Math.min(a, q[4]), z = q[2] + uz * Math.min(a, q[4]);
+                in.add(chunk(x - 1, z - 1));
+                in.add(chunk(x - 1, z + 1));
+                in.add(chunk(x + 1, z - 1));
+                in.add(chunk(x + 1, z + 1));
+            }
+            for (long k : in) {
+                WALLS_IN.computeIfAbsent(k, c -> new ArrayList<>()).add(i);
+            }
         }
         // the wires, sagging between their posts: lines of the boxes' shader, one copy
         wires = numbers(w);
@@ -341,7 +367,7 @@ public final class CityClient {
                     if (is && !was && budget > 0) {
                         budget--;
                         LOADED.add(k);
-                        LOOK_AGAIN.addAll(PANELS_IN.getOrDefault(k, List.of()));
+                        LOOK_AGAIN.addAll(WALLS_IN.getOrDefault(k, List.of()));
                     } else if (!is && was) {
                         LOADED.remove(k);
                         for (int i : PANELS_IN.getOrDefault(k, List.of())) {

@@ -185,7 +185,7 @@ public final class ShibuyaAirFx {
         } else {
             ShibuyaScan.tick(level, p.x, p.z);
         }
-        underground = ShibuyaScan.station && mc.player.getEyeY() < ShibuyaScan.stCity - 2.5
+        underground = com.starkinhon.battlegroundsmod.client.fx.cidade.CityClient.below(mc.player.getEyePosition()) || ShibuyaScan.station && mc.player.getEyeY() < ShibuyaScan.stCity - 2.5
                 && Math.abs(p.z - ShibuyaScan.stC) < 16 && Math.abs(p.x - ShibuyaScan.stOx) < 120;
         under = Mth.clamp(under + (underground ? 0.06f : -0.06f), 0, 1);
         ShibuyaMetro.tick(level, mc.player);
