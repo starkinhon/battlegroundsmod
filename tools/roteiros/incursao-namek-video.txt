@@ -8,7 +8,7 @@ execute in soulsbattlegrounds:namek run tp @s -20 118 60 135 0
 espera 300
 soul escolher goku
 soul tier 8
-soul aparencia
+devc aparencia
 espera 240
 devc fechar
 gamemode survival
