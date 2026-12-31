@@ -116,7 +116,7 @@ final class InumakiPecas {
     }
 
     static final class Ondas {
-        final Lote l = new Lote("inu_onda", UltGl.ALFA, 0, () -> disco(26, 72, .10f), 9, 4, 10, 4, 6, 4, 7, 4, 8, 4);
+        final Lote l = new Lote("inu_onda", UltGl.ALFA, 0, () -> disco(22, 60, .10f), 9, 4, 10, 4, 6, 4, 7, 4, 8, 4);
         private int k;
 
         Ondas() {
