@@ -46,6 +46,14 @@ public final class Poses {
             return new P(n);
         }
 
+        // With the trunk and the head turned like this (degrees).
+        public P com(float[] tronco, float[] cabeca) {
+            float[][] n = v.clone();
+            n[T] = tronco;
+            n[C] = cabeca;
+            return new P(n);
+        }
+
         // A breath: the trunk and the hands move a little.
         public P respira(float w) {
             float[][] n = v.clone();
