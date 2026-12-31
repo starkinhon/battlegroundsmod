@@ -528,15 +528,15 @@ public final class SubNet {
     // The Bankai's ice flower on id (pos = its feet): frozen, the flower opens, all shatters 2.15 s later.
     public static final int BL_FLOWER = 287;
     // Byakuya's Senbonzakura: id = Byakuya; c = 0 the river starts from his hand (it follows his aim), 1 let go (it comes back).
-    // c = 2: the river chases target a (entity id; -1 = no target, straight along the aim again).
+    // b = 1 in the Bankai (c = 0). c = 2: the river chases target a (entity id; -1 = no target, straight along the aim again).
     public static final int BL_SENBON = 290;
-    // A petal's cut: a short pink spark at pos.
+    // A petal's cut: a short pink spark at pos (id = Byakuya).
     public static final int BL_CUT = 291;
-    // Gokei: id = its own, pos = the sphere's center; c = 0 closing (held), 1 let go (it crushes).
+    // Gokei: id = its own, pos = the sphere's center; a = Byakuya's id; c = 0 closing (held), 1 let go (it crushes; b = 1: he was hit, it comes apart).
     public static final int BL_GOKEI = 292;
     // Senka: id = Byakuya, pos = where he was (the afterimage), a = the target's id.
     public static final int BL_SENKA = 293;
-    // Byakurai: id = Byakuya, pos = where the bolt lands.
+    // Byakurai: id = Byakuya, pos = where the bolt lands, a = whom it goes through (0 = nobody).
     public static final int BL_BYAKURAI = 294;
     // Danku: id = Byakuya; c = 0 the wall rises (pos = his feet, dir = his facing), 1 something hit it at pos, 2 gone.
     public static final int BL_DANKU = 295;
@@ -544,7 +544,7 @@ public final class SubNet {
     public static final int BL_KAGEYOSHI = 296;
     // Senkei: id = Byakuya, pos = the target's feet, a = its id.
     public static final int BL_SENKEI = 297;
-    // Shukei Hakuteiken: id = Byakuya, a = the target's id.
+    // Shukei Hakuteiken: id = Byakuya, a = the target's id; c = 1 he was hit on the way.
     public static final int BL_HAKUTEI = 298;
     public static final int BL_LAST = 319;
     public static final int ICE_TSUKI = 0, ICE_HAKUREN = 1, ICE_SHIRA = 2, ICE_TRAP = 3, ICE_FLOWER = 4;

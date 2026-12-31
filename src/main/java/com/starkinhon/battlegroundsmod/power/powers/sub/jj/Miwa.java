@@ -24,6 +24,7 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
+import com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -199,11 +200,13 @@ public final class Miwa {
         if (at == PERFECT_AT_DOMAIN) {
             SubCommon.warn(caster, "miwa.fast_ring");
         }
+        GokuNet.cena(level, caster, MiwaNet.BATTO, 0, caster.position(), caster.getLookAngle(), at, 0);
         Tasks.add(age -> {
             boolean win = Math.abs(age - at) <= PERFECT_WIN;
             if (guard.broken()) {
                 MoveSound.release(level, voice);
                 SubCommon.cutPose(caster, "miwa.postura");
+                GokuNet.cena(level, caster, MiwaNet.BATTO, GokuNet.CORTOU, caster.position(), Vec3.ZERO, 0, 0);
                 rings(level, caster, ring, inner, 0, win, true);
                 return true;
             }
@@ -270,6 +273,7 @@ public final class Miwa {
             arc(level, c.add(0, 0.05, 0), dir, r * 0.8f, 2.4f, -0.1f, 0);
         }
         Vec3 path = end.subtract(start);
+        GokuNet.cena(level, caster, MiwaNet.BATTO, 1, start, path.length() > 0.05 ? path : dir.scale(0.05), perfect ? 1 : 0, dash);
         if (path.length() > 0.5) {
             SubNet.send(level, SubNet.MW_STREAK, 0, start.add(0, 1.1, 0), path, perfect ? 0.32f : 0.24f, 0.45f, 0);
         }
@@ -317,6 +321,7 @@ public final class Miwa {
                     if (!t.isAlive()) {
                         continue;
                     }
+                    GokuNet.cena(level, caster, MiwaNet.BATTO, 2, Combat.center(t), dir, t.getId(), 0);
                     cutLine(level, t, 0.9, 1.12, 1, perfect ? 1.5f : 1f, perfect ? 1.9f : 1.4f, 0.04f);
                     if (perfect) {
                         if (MoveSound.paced(level, caster, "miwa_corta", 1)) {
@@ -329,14 +334,14 @@ public final class Miwa {
                         Combat.push(t, dir, 0.6, 0.15);
                     }
                     if (first) {
-                        DbCommon.screen(level, Combat.center(t), perfect ? 44 : 43);
+                        GokuNet.velho(() -> DbCommon.screen(level, Combat.center(t), perfect ? 44 : 43));
                         first = false;
                     }
                 }
                 if (perfect) {
                     // Batto Perfeito cuts the stone beside her: a thin cut through the arc at chest height.
                     if (hit.isEmpty()) {
-                        DbCommon.screen(level, chest(caster), 44);
+                        GokuNet.velho(() -> DbCommon.screen(level, chest(caster), 44));
                     }
                     Vec3 o = chest(caster);
                     float base = (float) Math.atan2(dir.z, dir.x);
@@ -385,6 +390,7 @@ public final class Miwa {
         // At once and without locking her: no stance, no busy.
         DbCommon.cooldown(caster, 1, 10);
         MoveSound.loose(level, center0, ModSounds.MIWA_DOM_ABRE);
+        GokuNet.cena(level, caster, MiwaNet.DOMINIO, 0, center0, caster.getLookAngle(), 0, 0);
         boolean mob = !(caster instanceof Player);
         int mobTicks = 120;
         if (mob) {
@@ -413,6 +419,7 @@ public final class Miwa {
                 }
                 SubCommon.clearState(caster, JjCommon.SIMPLE_DOMAIN);
                 SubNet.send(level, SubNet.SIMPLE_DOMAIN, id, center, fl, 1, (float) RADIUS, 1);
+                GokuNet.cena(level, caster, MiwaNet.DOMINIO, 3, center, Vec3.ZERO, 0, 0);
                 MoveSound.loose(level, center, ModSounds.MIWA_DOM_FECHA);
                 // Stark 2026-11-29: 20 s of cooldown
                 DbCommon.cooldown(caster, 1, 400);
@@ -441,10 +448,11 @@ public final class Miwa {
                     SubCommon.pose(caster, flashes[0] % 2 == 0 ? "miwa.volta" : "miwa.corte");
                     arc(level, chest(caster), to, 2.4f, 2.0f, flashes[0] % 2 == 0 ? 0.14f : -0.14f, 0);
                     MoveSound.loose(level, caster.position(), ModSounds.MIWA_SAQUE, 0.8f, MoveSound.vary());
+                    GokuNet.cena(level, caster, MiwaNet.DOMINIO, 1, e.position(), to, e.getId(), flashes[0]);
                     cutLine(level, e, -0.61, 1.175, 1, 1, 1.4f, 0.08f);
                     hurt(caster, level, e, 7, JjCommon.control(caster, e, 15), false);
                     Combat.push(e, flash[0], 1.2, 0.3);
-                    DbCommon.screen(level, Combat.center(e), 43);
+                    GokuNet.velho(() -> DbCommon.screen(level, Combat.center(e), 43));
                     addMark(caster);
                     Tasks.later(3, () -> click(level, caster));
                 }
@@ -457,7 +465,7 @@ public final class Miwa {
                     if (p.getOwner() != caster && p.position().subtract(center).horizontalDistance() < RADIUS + 0.2) {
                         flash[0] = SubCommon.flat(p.position().subtract(center));
                         flashes[0]++;
-                        cutShot(level, caster, p.position());
+                        cutShot(level, caster, p.position(), false);
                         p.discard();
                         addMark(caster);
                     }
@@ -469,8 +477,9 @@ public final class Miwa {
     }
 
     // A shot cut down in the air: her draw towards it, a glint where it splits.
-    private static void cutShot(ServerLevel level, LivingEntity caster, Vec3 at) {
+    private static void cutShot(ServerLevel level, LivingEntity caster, Vec3 at, boolean beam) {
         Vec3 to = SubCommon.flat(at.subtract(caster.position()));
+        GokuNet.cena(level, caster, MiwaNet.DOMINIO, 2, at, to, beam ? 1 : 0, 0);
         arc(level, chest(caster), to, 2.2f, 1.6f, 0.1f, 0);
         SubNet.send(level, SubNet.MW_GLINT, 0, at, Vec3.ZERO, 0.9f, 0, 0);
         MoveSound.loose(level, at, ModSounds.MIWA_TIRO_CORTA);
@@ -497,7 +506,7 @@ public final class Miwa {
             }
         }
         Vec3 from = chest(miwa).add(SubCommon.flat(enemy.position().subtract(miwa.position())).scale(0.9));
-        cutShot(level, miwa, from);
+        cutShot(level, miwa, from, amount > SMALL_SHOT);
         addMark(miwa);
         if (amount <= SMALL_SHOT) {
             return 0;
@@ -536,6 +545,10 @@ public final class Miwa {
         MoveSound.own(level, start, ModSounds.MIWA_LINHA);
         List<LivingEntity> hit = Combat.alongLine(level, start.add(0, 1, 0), end.add(0, 1, 0), 0.9, caster);
         Vec3 path = end.subtract(start);
+        GokuNet.cena(level, caster, MiwaNet.LINHA, 0, start, path.length() > 0.05 ? path : dir.scale(0.05), 0, 0);
+        for (LivingEntity e : hit) {
+            GokuNet.cena(level, caster, MiwaNet.LINHA, 1, Combat.center(e), dir, e.getId(), 0);
+        }
         SubNet.send(level, SubNet.MW_STREAK, 0, start.add(0, 1.1, 0).subtract(dir.scale(0.3)), path.add(dir.scale(0.6)), 0.32f, 0.6f, 0);
         if (path.length() > 0.5) {
             SubNet.send(level, SubNet.MW_GASH, 0, start.add(0, 0.03, 0).add(dir.scale(0.2)), path, 2.6f, 0, 0);
@@ -544,6 +557,7 @@ public final class Miwa {
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "miwa.linha");
+                GokuNet.cena(level, caster, MiwaNet.LINHA, GokuNet.CORTOU, caster.position(), Vec3.ZERO, 0, 0);
                 Freeze.free(caster);
                 return true;
             }
@@ -556,21 +570,28 @@ public final class Miwa {
             if (hit.isEmpty()) {
                 SubCommon.warn(caster, "miwa.miss");
                 JjCommon.shorten(caster, 2, 50);
-                Tasks.later(4, () -> click(level, caster));
+                Tasks.later(4, () -> {
+                    click(level, caster);
+                    GokuNet.cena(level, caster, MiwaNet.LINHA, 3, caster.position(), dir, 0, 0);
+                });
                 return true;
             }
             for (LivingEntity e : hit) {
                 Stun.apply(e, 8);
             }
-            Tasks.later(4, () -> click(level, caster));
+            Tasks.later(4, () -> {
+                click(level, caster);
+                GokuNet.cena(level, caster, MiwaNet.LINHA, 3, caster.position(), dir, 0, 0);
+            });
             Tasks.later(7, () -> {
                 boolean first = true;
                 for (LivingEntity e : hit) {
                     if (e.isAlive()) {
+                        GokuNet.cena(level, caster, MiwaNet.LINHA, 2, Combat.center(e), dir, e.getId(), 0);
                         cutLine(level, e, -0.29, 1.15, 1, 1, 1.4f, 0.03f);
                         hurt(caster, level, e, 10 * mult, JjCommon.tierStun(caster, e, 25), true);
                         if (first) {
-                            DbCommon.screen(level, Combat.center(e), 43);
+                            GokuNet.velho(() -> DbCommon.screen(level, Combat.center(e), 43));
                             first = false;
                         }
                     }
@@ -588,12 +609,16 @@ public final class Miwa {
         SubCommon.busy(caster, COUNTER_TICKS);
         SubCommon.setState(caster, COUNTER, COUNTER_TICKS);
         MoveSound.own(level, caster.position(), ModSounds.MIWA_CONTRA_POSE);
+        GokuNet.cena(level, caster, MiwaNet.CONTRA, 0, caster.position(), caster.getLookAngle(), COUNTER_TICKS, 0);
         int id = SubNet.newId();
         Vec3 center = caster.position();
         Tasks.add(age -> {
             boolean on = SubCommon.hasState(caster, COUNTER);
             if (!on || !caster.isAlive() || age >= COUNTER_TICKS) {
                 SubNet.send(level, SubNet.SIMPLE_DOMAIN, id, caster.position(), Vec3.ZERO, 1, 0.75f, 1);
+                if (on || !caster.isAlive()) {
+                    GokuNet.cena(level, caster, MiwaNet.CONTRA, 3, caster.position(), Vec3.ZERO, 0, 0);
+                }
                 if (on) {
                     // Nobody hit: she is open for a moment.
                     SubCommon.clearState(caster, COUNTER);
@@ -615,6 +640,7 @@ public final class Miwa {
         SubCommon.clearState(miwa, COUNTER);
         Vec3 hitAt = chest(miwa).add(SubCommon.flat(enemy.position().subtract(miwa.position())).scale(0.35));
         SubNet.send(level, SubNet.MW_GLINT, 0, hitAt, Vec3.ZERO, 1.1f, 0, 0);
+        GokuNet.cena(level, miwa, MiwaNet.CONTRA, 1, hitAt, SubCommon.flat(enemy.position().subtract(miwa.position())), enemy.getId(), 0);
         MoveSound.loose(level, hitAt, ModSounds.MIWA_CONTRA_APARA);
         Vec3 away = SubCommon.flat(enemy.position().subtract(miwa.position()));
         if (away.lengthSqr() < 1.0E-4) {
@@ -635,6 +661,7 @@ public final class Miwa {
             miwa.setYRot(yaw);
             miwa.setYHeadRot(yaw);
             miwa.yBodyRot = yaw;
+            GokuNet.cena(level, miwa, MiwaNet.CONTRA, 2, to, face, 0, 0);
             SubCommon.pose(miwa, "miwa.contra_saque");
             arc(level, chest(miwa), face, 2.6f, 2.4f, 0.15f, 0);
             MoveSound.own(level, to, ModSounds.MIWA_SAQUE);
@@ -644,9 +671,10 @@ public final class Miwa {
                 if (!enemy.isAlive()) {
                     return;
                 }
+                GokuNet.cena(level, miwa, MiwaNet.CONTRA, 4, Combat.center(enemy), face, enemy.getId(), 0);
                 cutLine(level, enemy, 0.74, 1.15, -1, 1.3f, 2.2f, 0.03f);
                 hurt(miwa, level, enemy, 12 * mult, JjCommon.tierStun(miwa, enemy, 40), true);
-                DbCommon.screen(level, Combat.center(enemy), 44);
+                GokuNet.velho(() -> DbCommon.screen(level, Combat.center(enemy), 44));
             });
         });
     }
@@ -682,6 +710,7 @@ public final class Miwa {
             Freeze.holdLookFree(caster, ticks + 6);
         }
         int voice = MoveSound.held(level, at[0], ModSounds.MIWA_LUA_ABRE, 1);
+        GokuNet.cena(level, caster, MiwaNet.LUA, 0, at[0], caster.getLookAngle(), (float) R, ticks);
         Set<LivingEntity> marked = new LinkedHashSet<>();
         Vec3[] flash = {new Vec3(0, 0, -1)};
         int[] flashes = {0};
@@ -695,6 +724,7 @@ public final class Miwa {
             if (guard.broken() || !caster.isAlive() || Stun.is(caster)) {
                 MoveSound.release(level, voice);
                 SubCommon.cutPose(caster, "miwa.lua");
+                GokuNet.cena(level, caster, MiwaNet.LUA, GokuNet.CORTOU, center, Vec3.ZERO, 0, 0);
                 LUA.remove(caster.getUUID());
                 Freeze.free(caster);
                 SubCommon.clearState(caster, JjCommon.SIMPLE_DOMAIN);
@@ -708,6 +738,7 @@ public final class Miwa {
                 SubNet.send(level, SubNet.SIMPLE_DOMAIN, id, center, fl, Math.min(1, age / 14f), (float) R, 0);
                 for (LivingEntity e : Combat.inRadius(level, center.add(0, 1, 0), R, caster)) {
                     if (Math.abs(e.getY() - center.y) < 3 && marked.add(e)) {
+                        GokuNet.cena(level, caster, MiwaNet.LUA, 1, e.position(), Vec3.ZERO, e.getId(), 0);
                         flash[0] = SubCommon.flat(e.position().subtract(center));
                         flashes[0]++;
                         if (MoveSound.paced(level, caster, "miwa_marca", 2)) {
@@ -729,9 +760,10 @@ public final class Miwa {
             SubCommon.pose(caster, "miwa.lua_saque");
             Vec3 fwd = SubCommon.flat(caster.getLookAngle());
             Vec3 ring = center.add(0, 1.0, 0);
+            GokuNet.cena(level, caster, MiwaNet.LUA, 2, center, fwd, 0, 0);
             arc(level, ring, fwd, (float) R, Mth.TWO_PI, -0.05f, 1);
             arc(level, ring.add(0, 0.02, 0), fwd, (float) R * 0.55f, Mth.TWO_PI, -0.09f, 2);
-            DbCommon.screen(level, ring, 59);
+            GokuNet.velho(() -> DbCommon.screen(level, ring, 59));
             MoveSound.release(level, voice);
             MoveSound.loose(level, center, ModSounds.MIWA_LUA_SAQUE);
             float mult = spend(caster);
@@ -745,6 +777,7 @@ public final class Miwa {
                     if (!e.isAlive()) {
                         continue;
                     }
+                    GokuNet.cena(level, caster, MiwaNet.LUA, 3, Combat.center(e), fwd, e.getId(), i);
                     cutLine(level, e, 0, 1.0, 1, 1.6f, 3.4f, 0.02f + 0.02f * i++);
                     hurt(caster, level, e, 22 * mult, JjCommon.tierStun(caster, e, 60), true);
                 }
