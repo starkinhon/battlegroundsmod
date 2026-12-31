@@ -17,8 +17,6 @@ import net.minecraft.world.phys.Vec3;
 // itself opens flat on the ground, grows a crust with its cracks lit and tears from the top down until only embers are left.
 // How wide, how high and how long are the server's (Freeza.nova).
 final class AtoFsNova extends AtoFreezaSub {
-    private static final float RB = 3.48f;
-
     private final int id;
     private final Astro sol = new Astro(false, 10, .012f), domo = new Astro(true, 13, .055f);
     private final Arcos arcos = new Arcos(), coroa = new Arcos();

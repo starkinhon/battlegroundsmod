@@ -265,11 +265,6 @@ abstract class AtoFreeza extends UltAto {
         return Math.abs(h - y) > folga ? y : h;
     }
 
-    // The page's turn, as an angle round +Y.
-    float yaw() {
-        return (float) Math.atan2(rx, rz);
-    }
-
     // A direction of the page in this place.
     Vector3f para(float x, float y, float z) {
         return new Vector3f(x * rz + z * rx, y, -x * rx + z * rz);

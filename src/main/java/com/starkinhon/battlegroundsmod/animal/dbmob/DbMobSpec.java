@@ -30,10 +30,6 @@ public final class DbMobSpec {
         return ALL.values();
     }
 
-    public static boolean has(String id) {
-        return ALL.containsKey(id);
-    }
-
     static {
         // ---------- Terras e Deserto ----------
         add("saibaman").hp(28).speed(0.3).size(0.55f, 1.45f).xp(6).variants(8).shadow(0.45f).tp("agarrao", 19).attacks(

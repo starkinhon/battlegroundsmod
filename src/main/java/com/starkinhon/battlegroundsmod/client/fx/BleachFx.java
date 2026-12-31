@@ -286,12 +286,6 @@ public final class BleachFx {
             return pc;
         }
 
-        void hideAll() {
-            for (Pc pc : pcs) {
-                pc.on = false;
-            }
-        }
-
         // A point of the page's world, in the game's world.
         Vec3 world(float x, float y, float z) {
             Vector3f v = rot.transform(new Vector3f(x, y, z));

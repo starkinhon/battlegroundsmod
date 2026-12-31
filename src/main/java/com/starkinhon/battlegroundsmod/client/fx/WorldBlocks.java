@@ -105,9 +105,4 @@ public final class WorldBlocks {
             RenderSystem.applyModelViewMatrix();
         }
     }
-
-    public static void clear() {
-        noted.clear();
-        drawing.clear();
-    }
 }

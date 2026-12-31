@@ -12,30 +12,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // What the SubAlmas' skills tell the clients to draw (client/fx/SubFx), through ModPayloads.SubFx. Kinds marked "every
 // tick" fade on the client a few ticks after the server stops sending them; the others play on their own.
 public final class SubNet {
-    // Byakuya. id = caster, pos = the stream's head, a = how wide, b = how many petals (0..1). Every tick.
-    public static final int PETALS = 0;
-    // id = its own, pos = center, a = radius, b = how closed (0..1), c = 0 held, 1 crushed (once), 2 gone. Every tick.
-    public static final int GOKEI = 1;
-    // id = caster, dir = where he faced, a = ticks since it started, b = total ticks, c = 1 when it ends.
-    public static final int BANKAI_BYAKUYA = 2;
     // A cut at pos along dir: a = half length, b = width, c = style (STYLE_*).
     public static final int SLASH = 3;
-    // Ichigo. id = the crescent's own, pos, dir, a = size, b = 0 Shikai, 1 Kuroi; c = 1 on its last message. Every tick.
-    public static final int GETSUGA = 4;
-    // id = caster, a = charge 0..1, b = style (0 Getsuga, 1 Kuroi, 2 fire, 3 ice). Every tick while held.
-    public static final int CHARGE = 5;
-    // Rifts torn in the ground around pos: a = radius, b = how many, dir = the swing.
-    public static final int RIFT = 6;
-    // id = entity, a = ticks it lasts, b = style (0 Hollow mask, 1 Tensa Zangetsu, 2 Rukia's Bankai, 3 Sukuna), c = 1 stops it.
-    public static final int AURA = 7;
     // A flash at pos: a = size, b = color (COLOR_*).
     public static final int IMPACT = 8;
-    // Rukia. The white circle at pos (a = radius); the column rises after b ticks.
-    public static final int TSUKISHIRO = 9;
-    // The avalanche from pos along dir: a = length, b = width.
-    public static final int HAKUREN = 10;
-    // The ice blade from pos along dir: a = length.
-    public static final int SHIRAFUNE = 11;
     // id = entity frozen (IceShell): pos = where the ice starts (the feet, or the point it spreads from), dir.x = ticks
     // to cover the body, dir.y = how far it reaches in blocks for a 1.8-tall body (0 = its height), a = ticks it lasts,
     // b = 0 from the feet up, 1 out from pos; c = 0 starts it, 1 shatters it now, 2 thaws it now.
@@ -47,31 +27,10 @@ public final class SubNet {
     public static final int SHIELD = 14;
     // Something hit a shield at pos.
     public static final int SHIELD_HIT = 15;
-    // 16 and 17 were Orihime's (removed from the game); left unused.
-    // Urahara's net. id = its own, pos = center, dir = travel, a = radius, b = 0 flying, 1 wrapped; c = 1 gone. Every tick.
-    public static final int NET = 18;
-    // A blast at pos: a = radius, b = 0 crimson (Urahara), 1 orange (Fuga).
-    public static final int EXPLOSION = 19;
-    // id = sealed entity for a ticks (Rikujokoro).
-    public static final int SEAL = 20;
-    // Sukuna. id = the entity Cleave measures, for a ticks.
-    public static final int CLEAVE_SCAN = 21;
-    // The Spider Web on the ground at pos: a = radius.
-    public static final int WEB = 22;
-    // id = caster, pos = the arrow's tip, dir = its way; a = 0 forming in his hands, 1 flying; c = 1 gone. Every tick.
-    public static final int FUGA = 23;
-    // The Malevolent Shrine: id = caster, pos = center, dir = facing, a = radius, b = ticks it lasts.
-    public static final int SHRINE = 24;
-    // The World Cut: a giant slit at pos, along dir (the swing), a = its size.
-    public static final int WORLD_CUT = 25;
     // A beam of light from pos to pos + dir: a = width, b = color (COLOR_*).
     public static final int BEAM = 26;
-    // Rukia's Bankai armor on id (the program over time is Rukia.BANKAI_*); c = 1 stops it early (thaws).
-    public static final int ICE_ARMOR = 27;
     // A crystal of ice standing at pos toward dir: a = height, b = ticks it stays.
     public static final int ICE_SPIKE = 28;
-    // A Getsuga's hit: a rip along the cut at pos, dir = where it flew, a = how wide, b = 1 Kuroi, c = 1 on the ground.
-    public static final int RIP = 29;
 
     // ---- Dragon Ball (client/fx/DbFx; colors are Db.*). "Stream" = sent every tick, c = 1 on the last message. ----
     // A ki beam (stream): id = its own, pos = from, dir = to - from, a = width, b = color.
@@ -125,9 +84,6 @@ public final class SubNet {
     public static final int STREAK = 52;
     // Piccolo's arm stretched from id's shoulder to pos (stream).
     public static final int ARM = 53;
-    // The Kakusandan: the ball splits at pos and rains on dir (the middle of the area, on the ground), a = area,
-    // b = ticks the rain spreads over, c = seed (Db.rainSpot / rainTime).
-    public static final int RAIN = 54;
     // One of Vegeta's ki shots: from pos to pos + dir in a ticks, b = color; it bursts there.
     public static final int SHOT = 55;
     // Smoke piling up round id (stream): a = how much.
@@ -181,18 +137,6 @@ public final class SubNet {
     public static final int AFTERIMAGE = 77;
     // Gaara's sand wall rising round pos (his feet) toward dir.
     public static final int SAND_WALL = 78;
-    // The Sand Hand (stream): id = its own, pos = its foot on the ground, dir = the way it faces, a = how far out of the
-    // ground (0..1), b = how far it tips forward (0..1); c = 2 closed into a fist.
-    public static final int SAND_HAND = 79;
-    // The Sand Coffin's shell (stream): id = its own, pos = the feet of the one inside, a = how grown (0..1), b = how
-    // crushed (0..1), dir.x = how big (their height / 1.8).
-    public static final int SAND_SHELL = 80;
-    // Sand bursting out of pos: a = size.
-    public static final int SAND_BURST = 81;
-    // The sand platform under id (stream): pos = under the feet, a = how formed, b = how melted, dir.x = the ground.
-    public static final int SAND_PLAT = 82;
-    // Sand running along the ground from pos to pos + dir in a ticks (b = 1: gathering in round pos from a dir.length radius).
-    public static final int SAND_FLOW = 83;
     // A shadow stretched along the ground (stream): id = its own, pos = from, dir = to - from, a = how far it ran (0..1), then
     // 1..2 = the blot that catches at the end growing; b = width (negative: his own shadow stretched by the flare). c = 1
     // with dir zero ends it where it was.
@@ -209,18 +153,6 @@ public final class SubNet {
     public static final int KUNAI = 89;
     // An explosion of fire in the Katon's style at pos: a = radius, c = seed, dir.x = the ground's height.
     public static final int FIRE_BOOM = 90;
-    // Ino's spirit form (stream): id = its own, pos = its feet, dir = where it faces, a = how visible.
-    public static final int SPIRIT = 91;
-    // The Shinranshin's purple wave from pos along dir.
-    public static final int MIND_WAVE = 92;
-    // Purple threads spinning over id's head (confused) for a ticks.
-    public static final int CONFUSED = 93;
-    // A purple thread (stream): id = its own, from pos to pos + dir, a = how far it reached (0..1), b = how visible.
-    public static final int THREAD = 94;
-    // A pulse running along a thread from pos to pos + dir.
-    public static final int PULSE = 95;
-    // The lightning hound (stream): id = its own, pos = its head, dir = the way it runs.
-    public static final int RAIJU = 96;
     // Kamui's spiral (stream): id = its own, pos = center, dir = its axis (toward Kakashi), a = how open (0..1).
     public static final int KAMUI = 97;
     // Screen effects for id only (the local player): a = preset (DbFx.screen).
@@ -232,15 +164,8 @@ public final class SubNet {
     // The cursed energy on the fists (stream): id = the entity, a = how strong (0..1), b = 0 the right fist, 1 both, 2 the
     // whole body (the Divergent delay). Drawn as the approved shell aura, in blue.
     public static final int DIV_AURA = 100;
-    // The Divergent Fist: id = Itadori, pos = where it landed, dir = the punch; the second impact comes a ticks later
-    // (b = 1: only the second impact, the stored delay going off; c = height above the ground).
-    public static final int DIVERGENT = 101;
-    // The Black Flash's ring closing on the fist (stream): id = Itadori, pos = the fist, a = how closed (0..1), b = the window (ring units).
-    public static final int BF_RING = 102;
     // The Manji Kick's guard (stream): id = Itadori, a = how up (0..1).
     public static final int GUARD = 103;
-    // A burst of cursed energy (ink tongues opening out) at pos along dir: a = size, b = color (0 cyan, 1 gold).
-    public static final int INK_BURST = 104;
     // A swing's arc at pos (the middle of it), facing dir: a = radius, b = color (Db.*), c = 1 a vertical swing.
     public static final int ARC = 105;
     // Cracks on the ground at pos: a = radius, b = how many, c = flags (1 = with dust, 2 = no drawn crack because the
@@ -248,20 +173,12 @@ public final class SubNet {
     public static final int CRACKS = 106;
     // Speed lines behind a dashing entity (stream): id = the entity, a = color (0 cyan, 1 red, 2 air).
     public static final int DASH_TRAIL = 107;
-    // Itadori. The Divergent Fist's delay stored on someone (stream): id = the target, a = how strong (0..1).
-    public static final int DIV_MARK = 108;
     // A "cut here" loop of the Corte de Tesoura (stream): id = the mark, pos = its middle, dir.x = radius, dir.y = 1 on an
     // entity (dir.z = its id, the loops follow the body), a = how far the scissors have closed (0..1).
     public static final int CUT_LOOP = 109;
-    // The scissors snapped shut at pos: a = radius, b = 1 on an entity (blood), 0 on a block.
-    public static final int CUT_SNAP = 118;
-    // Golpe na Alma: the soul knocked out of someone and sealed (timed): id = the target, a = ticks.
-    public static final int SOUL = 119;
     // Choso. The ball of blood between his palms (stream): id = Choso, pos = between the hands, a = radius, b = how
     // compressed (0..1).
     public static final int BLOOD_BALL = 110;
-    // The Piercing Blood: the line from pos to pos + dir.
-    public static final int BLOOD_BEAM = 111;
     // Supernova's orbs (stream): id = Choso, pos = his middle, a = which orbs are up (bits), b = the angle of the first.
     public static final int BLOOD_ORBS = 112;
     // An orb took a hit and burst at pos.
@@ -275,16 +192,8 @@ public final class SubNet {
     public static final int SCALE = 116;
     // Blood splashing out of pos along dir: a = size.
     public static final int BLOOD_SPLASH = 117;
-    // Nanami. The 7:3 lines over the target: id = the target, a = ticks (0 takes them off).
-    public static final int RATIO = 120;
-    // The critical hit on the 7:3 point: pos, dir = the blow.
-    public static final int RATIO_CRIT = 121;
     // The 7:3 point on the ground glowing where the fist will land (stream): id = Nanami, pos = the point, a = how lit.
     public static final int GROUND_MARK = 122;
-    // The fist in the ground: pos = the point, a = how far the shockwave runs.
-    public static final int SLAM = 123;
-    // Overtime's gold energy: id = the entity, a = ticks (0 stops it).
-    public static final int GOLD_AURA = 124;
     // Choso (kit of 2026-11-11). A pool of his blood on the ground (timed): id = the pool, pos = on the ground, a = ticks,
     // b = radius.
     public static final int BLOOD_POOL = 125;
@@ -299,16 +208,8 @@ public final class SubNet {
     public static final int METEOR = 129;
     // Nobara. A nail (stream): id = its own, pos = its tip, dir = where it points, a = 0 flying, 1 stuck.
     public static final int NAIL = 130;
-    // Resonance's spike of energy at pos along dir: a = size.
-    public static final int RESONANCE = 131;
     // The straw doll in her left hand (stream): id = Nobara, a = 1 once the nail is hammered in.
     public static final int DOLL = 132;
-    // The thread of Resonance from pos to pos + dir.
-    public static final int RESO_LINE = 133;
-    // Todo. A clap: id = who claps, pos = the hands, a = 1 a real one (the swap), 0 the fake.
-    public static final int CLAP = 140;
-    // A swap: the flash where someone was (pos = feet).
-    public static final int SWAP = 141;
     // Inumaki. The voice: ONE cone of ink rings from pos to pos + dir (forja/inumaki-kit VOICE_F, souls_ki kind 17): id = the
     // speaker, a = the cone's radius at the end, b = style (Inumaki.V_*), c = the word written in the air (Inumaki.W_*, 0 none).
     public static final int VOICE = 150;
@@ -322,8 +223,6 @@ public final class SubNet {
     public static final int COUGH = 154;
     // Asleep: id = the target, a = ticks (0 wakes).
     public static final int SLEEP = 155;
-    // Miwa. The light blue line of a cut at pos along dir: a = half length, b = width.
-    public static final int MIWA_LINE = 160;
     // Simple Domain's circle (stream, kinds 25 and 26): id = its own, pos = center, a = how open (0..1), b = radius,
     // dir = (x, flashes so far, z): the last cut's direction and a count, so each new cut lights the circle where it was.
     public static final int SIMPLE_DOMAIN = 161;
@@ -331,12 +230,6 @@ public final class SubNet {
     // Miwa's Batto rings on the ground (stream, same drawing as the Simple Domain's circle, never its wall): id = its own,
     // pos = her feet, a = how lit (0..1), b = radius.
     public static final int MW_RING = 620;
-    // The draw's sweep round her: pos = her middle, dir = forward, a = radius.
-    public static final int MIWA_ARC = 162;
-    // The streak of the Line Cut from pos to pos + dir.
-    public static final int DASH_LINE = 163;
-    // Simple Domain undone: specks rising from the circle at pos, a = radius.
-    public static final int DOMAIN_POP = 164;
     // Sasuke's Katon ball (stream): id = its own, pos = its center, dir = where its tail runs (unit), a = radius,
     // b = the tail's length (in radii), c = 1 ends it. Drawn by NrFx with the Naruto effects.
     public static final int KATON = 165;
@@ -404,8 +297,6 @@ public final class SubNet {
     // Saitama (Cara de um Soco), drawn by client/fx/OpmFx. Each serious move is one message at its start: the client plays
     // the whole approved page from it (pos = his feet, dir = forward, a = seed), in step with the server's ticks.
     public static final int OPM_SOCO = 200;
-    // The Saltos: pos = the target's feet, b = the target's id (the hops go round it).
-    public static final int OPM_SALTOS = 201;
     // The Mesa: pos = his feet, dir = forward (one of the four sides), a = seed, c = 1: the ground really turns over.
     public static final int OPM_MESA = 202;
     public static final int OPM_ESPIRRO = 203;
@@ -421,8 +312,6 @@ public final class SubNet {
     public static final int OPM_SERIO = 208;
     // His words over his head: id = Saitama, a = which (0 "ok.", 1 "Ha...", 2 "Ha... ha...!", 3 "ATCHIM!", 4 "... foi mal.").
     public static final int OPM_SAY = 209;
-    // Small craters of the Saltos (the dent's wave on the ground): pos, a = strength.
-    public static final int OPM_DENT = 210;
     // A tree taken out whole by a serious move (sent just before its blocks go, so the client still reads them): pos = the
     // trunk's lowest log, dir = the fall's direction (a = 0, b = strength) or its flight velocity (a = 1), c = spin seed.
     public static final int OPM_TREE = 211;
@@ -469,7 +358,6 @@ public final class SubNet {
     // stretch back; the orange fire behind him only on the wind-up). BF_SPARKS: no longer sent (the Black Flash's sparks and
     // waves are client/fx/BlackFlashRenderer's now, Stark 2026-11-25); the id stays taken.
     public static final int TODO_FLAME = 169;
-    public static final int BF_SPARKS = 170;
     // Inumaki's megaphone in his hand (stream): id = Inumaki, a = 1 while held, c = 1 put away.
     public static final int MEGAPHONE = 171;
     // Inumaki's commands with impact (1st update port, lote 3: 620-639, see faixas-ids-efeitos). Sound rings flying from
@@ -598,15 +486,9 @@ public final class SubNet {
     public static final int STYLE_PINK = 1;
     public static final int STYLE_CRIMSON = 2;
     public static final int STYLE_BLUE = 3;
-    public static final int STYLE_GOLD = 4;
 
-    public static final int COLOR_BLUE = 0;
     public static final int COLOR_RED = 1;
-    public static final int COLOR_PINK = 2;
     public static final int COLOR_GOLD = 3;
-    public static final int COLOR_ICE = 4;
-    public static final int COLOR_FIRE = 5;
-    public static final int COLOR_WHITE = 6;
 
     public static final double VIEW_DISTANCE = 160;
     private static int nextId = 1;

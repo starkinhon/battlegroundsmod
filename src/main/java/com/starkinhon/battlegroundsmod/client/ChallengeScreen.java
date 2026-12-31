@@ -172,7 +172,6 @@ public class ChallengeScreen extends Screen {
     // while the arena loads and opens straight onto it, instead of closing into the world with "Arena carregando".
     private int vsReady;
     private long vsStart, vsReadyFirst = -1;
-    private boolean vsWhite;
 
     public ChallengeScreen(String universe) {
         super(Component.translatable("screen.soulsbattlegrounds.challenges"));
@@ -803,7 +802,7 @@ public class ChallengeScreen extends Screen {
     }
 
     public static void status(boolean ok) {
-        ChallengeScreen screen = Minecraft.getInstance().screen instanceof ChallengeScreen open ? open : holding;
+        ChallengeScreen screen = Minecraft.getInstance().screen instanceof ChallengeScreen open ? open : null;
         if (screen != null && screen.vs != null) {
             if (ok) {
                 screen.vsReady = 1;
@@ -812,10 +811,6 @@ public class ChallengeScreen extends Screen {
             }
         }
     }
-
-    // Changing dimension opens the game's "loading terrain" screen over this one: the VS is drawn over it while it is up,
-    // and comes back after it if the arena is not ready yet.
-    private static ChallengeScreen holding;
 
     public static void register() {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Opening e) -> {
@@ -826,26 +821,6 @@ public class ChallengeScreen extends Screen {
                 e.setCanceled(true);
             }
         });
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Render.Post e) -> {
-            if (holding != null && e.getScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) {
-                holding.render(e.getGuiGraphics(), e.getMouseX(), e.getMouseY(), e.getPartialTick());
-            }
-        });
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Closing e) -> {
-            if (holding != null && e.getScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) {
-                ChallengeScreen h = holding;
-                holding = null;
-                h.vsWhite = false;
-                if (h.vs != null) {
-                    Minecraft mc = Minecraft.getInstance();
-                    mc.tell(() -> {
-                        if (mc.screen == null && h.vs != null) {
-                            mc.setScreen(h);
-                        }
-                    });
-                }
-            }
-        });
     }
 
     private void finishVS() {
@@ -853,9 +828,6 @@ public class ChallengeScreen extends Screen {
         luta = -1;
         if (Minecraft.getInstance().screen == this) {
             some();
-        } else if (holding == this) {
-            // the terrain screen is still up: stay white over it until it goes (no flash of the dirt screen)
-            vsWhite = true;
         }
     }
 
@@ -888,10 +860,6 @@ public class ChallengeScreen extends Screen {
         if (minecraft == null) {
             minecraft = Minecraft.getInstance();
         }
-        if (vsWhite) {
-            g.fill(0, 0, width, height, 0xFFFFFFFF);
-            return;
-        }
         if (todos.isEmpty() || corpo == null || minecraft.player == null) {
             return;
         }
@@ -908,7 +876,7 @@ public class ChallengeScreen extends Screen {
             seg = 0;
         }
         passo(d);
-        if (minecraft.screen != this && holding != this) {
+        if (minecraft.screen != this) {
             return;
         }
         sons(d);

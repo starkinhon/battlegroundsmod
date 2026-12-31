@@ -204,8 +204,4 @@ public final class BookData {
         Map<String, int[]> recs = ChallengeArenas.clientRecords;
         return recs == null ? null : recs.get(id);
     }
-
-    public static Component lang(String key, Object... args) {
-        return Component.translatable(key, args);
-    }
 }

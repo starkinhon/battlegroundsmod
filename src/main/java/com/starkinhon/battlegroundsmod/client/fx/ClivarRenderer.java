@@ -63,7 +63,7 @@ import net.neoforged.neoforge.client.event.RenderLivingEvent;
 //     to the ground and vanish over a pool of blood.
 //   - The sprint kicks dust off the ground under his feet and leaves wind lines along his body.
 public final class ClivarRenderer {
-    private static final int SIL = 5, FADE = 30, PLANES = 12, RIBBON = 24;
+    private static final int SIL = 5, FADE = 30, PLANES = 12;
     private static final double THICK = 0.012;
 
     private static final class Cut {
@@ -83,7 +83,7 @@ public final class ClivarRenderer {
         // the snap (for the strokes that shoot out)
         List<Plane> planes;
         double height = 1.8, yaw;
-        boolean burst, pinDust;
+        boolean burst;
         // His remake in ink (client/fx/ult/Tinta): decided as it starts, so it never changes look half way.
         final boolean tinta = Tinta.on();
         // which planes are already drawn on the wall; the throw's own burst; the wind behind the body as it flies

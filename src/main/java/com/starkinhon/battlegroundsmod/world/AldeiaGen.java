@@ -47,12 +47,6 @@ public final class AldeiaGen {
 
     // ---------------------------------------------------------------- terrain
 
-    // The swamp: nearly all of it level with the water (sea), with islets and channels.
-    public static int heightAt(int x, int z, int seed, int sea) {
-        double big = valueNoise(x, z, seed, 60), mid = valueNoise(x, z, seed + 1, 22), sm = valueNoise(x, z, seed + 2, 7);
-        return floor(sea - 0.5 + (big - 0.5) * 9 + (mid - 0.5) * 6 + (sm - 0.5) * 2);
-    }
-
     // The swamp's ground: mud at the water's edge, wet grass just above, dry grass higher up; water up to the sea with
     // reeds and water lilies.
     public static void ground0(Vox w, int x, int z, int h, int seed, int sea) {

@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 // correndo entre os golpes, ao decorrer do movimento irem aparecendo mais, até se juntarem na redoma"). The pressure leaves as
 // a ball, sinks the ring in the ground and opens the sky. The rocks and his bodies are OpmFx's.
 final class AtoOmni extends AtoSerio {
-    private static final float OS = INICIO + 1, OH = INICIO + 2.2f, HD = .038f, OR = INICIO + 5.75f, OF = INICIO + 6.25f, OA = OR + .35f, B0 = OF + .45f, ZS = 3.3f;
+    private static final float OS = INICIO + 1, OH = INICIO + 2.2f, OR = INICIO + 5.75f, OF = INICIO + 6.25f, OA = OR + .35f, B0 = OF + .45f, ZS = 3.3f;
     private static final int HN = 72;
 
     private final Sorte r = new Sorte(71);

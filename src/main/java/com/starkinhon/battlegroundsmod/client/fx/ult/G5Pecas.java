@@ -36,7 +36,7 @@ class G5Pecas {
     static final float[] VERM = {1, .10f, .10f}, OURO = {1, .62f, .10f}, BRANCO = {1, 1, 1};
     static final ResourceLocation PALAVRAS = tex("luffy_g5_palavras"), RABISCOS = tex("luffy_ono_doodles");
     static final int KAPOW = 0, BOING = 1, KABOOM = 2, POOF = 3, WHAP = 4, BOING2 = 5, THWACK = 6, WHAM = 7;
-    static final int RAIOS = 0, BRILHO = 1, SUSTO = 2, FUMACA = 3, RISCOS = 4, ESTRELA = 5, ANEL = 6;
+    static final int BRILHO = 1, SUSTO = 2, ESTRELA = 5, ANEL = 6;
 
     private static ResourceLocation tex(String name) {
         return ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/fx/" + name + ".png");
@@ -665,11 +665,6 @@ class G5Pecas {
                 scale.set(sx, sy, sz);
                 u.set("uId", (float) id);
             }
-        }
-
-        void poe(V3 p, double sx, double sy, double sz, double id, Quaterniond r) {
-            poe(p, sx, sy, sz, id);
-            q.set(r);
         }
     }
 

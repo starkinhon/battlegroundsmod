@@ -50,11 +50,7 @@ final class AtoPonto extends AtoNanami {
 
     @Override
     void fase(int fase, Vec3 pos, Vec3 dir, float b, float c) {
-        if (fase == NanamiNet.DE_NOVO) {
-            mede = t;
-            dura = b / 20f;
-            quem = (int) c;
-        } else if (fase == NanamiNet.AVANCA && bate < 0) {
+        if (fase == NanamiNet.AVANCA && bate < 0) {
             // he steps in: a ruler down the street, as long as his way
             avanca = t;
             pe.set(rel(pos));

@@ -44,11 +44,11 @@ public final class KiMesh {
             // 17-18 the Dragon Ball flight; 19-24 the combat flight page; 25-29 and 36-38 the Mini Genki Dama (client/fx/KaiohFx); 30-32 the Naruto kit (forja/naruto-kit); 33-34 Kakashi, 35 Gaara
             RASEN = 30, RASEN_WIND = 31, RASENSHURIKEN = 32, KAMUI_VORTEX = 33, NINKEN_SEAL = 34, SAND_QUICK = 35,
             // 40-59 the Jujutsu kits (Inumaki, Nobara, Miwa)
-            VOICE = 40, BIND = 41, NAIL_TRAIL = 42, THORN = 43, NB_BURST = 44, NB_LINK = 45,
+            VOICE = 40, BIND = 41, NAIL_TRAIL = 42, THORN = 43, NB_LINK = 45,
             MW_SLASH = 46, MW_CUT = 47, MW_DOMAIN = 48, MW_WALL = 49, MW_STREAK = 50;
     // 60-69 Ino (forja/ino-kit): her spirit's boxes, a mind thread, the diamond seal, the spiral, the Shinranshin's cone, the
     // spirit's trail, the Teatro Mental's dome and sky, a lit solid (flowers).
-    public static final int INO_GHOST = 60, INO_THREAD = 61, INO_SEAL = 62, INO_SPIRAL = 63, INO_WAVE = 64, INO_TAIL = 65, INO_DOME = 66, INO_SKY = 67,
+    public static final int INO_GHOST = 60, INO_THREAD = 61, INO_SEAL = 62, INO_SPIRAL = 63, INO_WAVE = 64, INO_TAIL = 65, INO_DOME = 66,
             INO_SOLID = 68;
     // 70-71 the aura remake (forja/auras-db-v2, Stark 2026-11-14): its light leaking over the ground, its birth shockwave.
     public static final int AURA_GROUND = 70, AURA_SHOCK = 71;
@@ -184,10 +184,6 @@ public final class KiMesh {
     }
 
     // ---------- drawing (FxWorld) ----------
-
-    public static boolean pending() {
-        return !QUEUE.isEmpty() || InoFlowers.pending();
-    }
 
     // glow false: into the frame; true: into the glow layer (between FxPost.beginGlow and endGlow).
     public static void flush(boolean glow) {

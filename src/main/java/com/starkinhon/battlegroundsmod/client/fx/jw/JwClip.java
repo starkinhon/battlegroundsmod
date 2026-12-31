@@ -138,7 +138,6 @@ final class JwClip {
         float order;
         Group[] groups;
         boolean still; // its model matrix never says where it is
-        float bx = Float.NaN, bz; // where it is born, in the scene
     }
 
     static final class Ribbon {
@@ -195,7 +194,7 @@ final class JwClip {
         boolean blood;
     }
 
-    static final int SHAKE = 0, STOP = 1, IMPACT = 2, GHOST = 3, HIT = 4;
+    static final int SHAKE = 0, IMPACT = 2, GHOST = 3, HIT = 4;
 
     String name, shadow;
     boolean loose; // recorded round the shadow itself: standing or running, a loop

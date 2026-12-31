@@ -158,10 +158,6 @@ public final class Intro {
         return RUNS.values();
     }
 
-    static IntroScript run(ServerPlayer player) {
-        return RUNS.get(player.getUUID());
-    }
-
     // Marks the introduction as done and tells everyone listening (IntroDoneEvent). Calling it again for a player who is
     // already marked does nothing.
     public static void finish(ServerPlayer player, boolean skipped) {

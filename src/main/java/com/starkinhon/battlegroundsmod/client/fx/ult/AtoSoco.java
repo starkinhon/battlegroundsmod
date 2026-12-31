@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 // Saitama's Soco Sério (forja/ults-camera/site/golpes/saitama.js): the sky closes in silence while he winds up, and the punch
 // splits the clouds in two to the horizon. The tube of air, its rings of steam and the two walls of dust of the trench too.
 final class AtoSoco extends UltAto {
-    private static final float ARMA = INI + 1, SOCO = INI + 2.1f, VAI = SOCO + .24f, TF = 1.4f;
+    private static final float SOCO = INI + 2.1f, VAI = SOCO + .24f, TF = 1.4f;
     // each ring of steam: how far it is, how long it lasts, how wide it opens
     private static final float[][] ANEIS = {{7, .55f, .9f}, {19, .5f, 1.35f}, {36, .62f, 1}, {61, .8f, 1.5f}, {96, 1, 1.15f}, {142, 1.15f, 1.45f}};
     // each tube of air: how wide, its own noise

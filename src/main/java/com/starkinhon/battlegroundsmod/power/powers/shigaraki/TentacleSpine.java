@@ -105,11 +105,6 @@ public final class TentacleSpine {
 
     // ---------- the spine at a time ----------
 
-    // The KK points of the spine at t (preview frame), the ground flattening included, into out[KK][3].
-    public static void spine(Def d, float t, float[][] out) {
-        spine(d, t, null, out);
-    }
-
     // The same, homing on aim (the target in the preview frame, or null): Stark 2026-11-13, "os tentáculos teleguiados
     // no alvo que ele tá lutando". From the strike on, every tentacle's target, middle and apex move with the target
     // (each keeps its own spread around it), so the hands bend after them instead of hitting the preview's fixed spot.

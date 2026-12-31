@@ -209,7 +209,7 @@ final class MakimaKit {
 
     // ---------- the bodies: where each bone is this frame ----------
 
-    static final int CABECA = 0, TRONCO = 1, BRACO_E = 2, BRACO_D = 3, PERNA_E = 4, PERNA_D = 5;
+    static final int CABECA = 0, TRONCO = 1, BRACO_E = 2, BRACO_D = 3, PERNA_E = 4;
 
     // The page's bones: pixels of the figure, x to its left, y up, z the way it faces.
     static final class Corpo {
@@ -995,7 +995,7 @@ final class MakimaKit {
     }
 
     private static final List<Casca> CASCAS = new ArrayList<>();
-    private static Lote ar, arLonge;
+    private static Lote ar;
     private static int cascas;
     static final Vec3 CIMA = new Vec3(0, 1, 0);
 

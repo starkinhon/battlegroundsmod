@@ -127,10 +127,6 @@ public final class ModParticles {
         return fx(SmokeOptions.BILLOW, color, 0.85f, size * 1.25f, 0.6f, lifetime, 0.94f, -0.02f, 1, 0);
     }
 
-    public static SoulParticleOptions lava() {
-        return new SoulParticleOptions(LAVA.get(), 0xFFFFFF, baseQuad() * (RANDOM.nextFloat() * 2 + 0.2f), (int) (16 / (RANDOM.nextFloat() * 0.8f + 0.2f)), 0.999f, 0.75f);
-    }
-
     // Soft cloud puff (dust, wind, smoke) tinted by the color: billows out and tears apart as it fades.
     public static SmokeOptions puff(int color, float size, int lifetime, float friction) {
         return fx(SmokeOptions.BILLOW, color, 0.85f, size * 1.25f, 0.6f, lifetime, friction, 0, 1, 0);
@@ -138,10 +134,6 @@ public final class ModParticles {
 
     public static SoulParticleOptions streak(int color, float halfLength, int lifetime) {
         return new SoulParticleOptions(STREAK.get(), color, halfLength, lifetime, 1, 0);
-    }
-
-    public static SoulParticleOptions fist(int color, float size, int lifetime) {
-        return new SoulParticleOptions(FIST.get(), color, size, lifetime, 0.8f, 0);
     }
 
     public static SoulParticleOptions ring(int color, float size, int lifetime) {

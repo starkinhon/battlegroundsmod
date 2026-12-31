@@ -100,10 +100,6 @@ public final class Destructible {
             return this;
         }
 
-        public boolean erasable() {
-            return erasable;
-        }
-
         public Attack whileAlive(java.util.function.BooleanSupplier alive) {
             this.alive = alive;
             return this;
@@ -142,10 +138,6 @@ public final class Destructible {
         public Attack clashFalls() {
             this.clashFalls = true;
             return this;
-        }
-
-        public boolean clashable() {
-            return clashable;
         }
 
         public float clashWeight() {

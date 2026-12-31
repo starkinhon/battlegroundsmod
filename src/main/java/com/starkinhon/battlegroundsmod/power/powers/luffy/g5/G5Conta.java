@@ -45,19 +45,4 @@ public final class G5Conta {
     public static double elas(double k, double f) {
         return k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.exp(-5.5 * k) * Math.cos(k * f * 6.283);
     }
-
-    public static double elas(double k) {
-        return elas(k, 3);
-    }
-
-    // Thrown from "de": along f blocks, up, and down again until "chao" (the page's joga).
-    public static V3 joga(V3 de, V3 dir, double q, double f, double up, double chao) {
-        V3 p = de.clone();
-        if (q <= 0) {
-            return p;
-        }
-        p.mais(new V3(dir.x, 0, dir.z).norm(), f * (1 - Math.exp(-q * 1.35)));
-        p.y = Math.max(chao, de.y + up * q - 8.6 * q * q);
-        return p;
-    }
 }

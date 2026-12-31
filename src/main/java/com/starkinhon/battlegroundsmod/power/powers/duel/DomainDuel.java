@@ -105,7 +105,6 @@ public final class DomainDuel {
         @SuppressWarnings("unchecked")
         final Set<Integer>[] used = new Set[] {new HashSet<Integer>(), new HashSet<Integer>()};
         final int[] beats = new int[2];
-        final int[] beatTick = {-1, -1};
         final int[] beatsThisTick = new int[2];
         final Runnable[] holds = new Runnable[2];
         int result = -1;

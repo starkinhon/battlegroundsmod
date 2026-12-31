@@ -154,15 +154,4 @@ public record BossSpec(String boss, String poder, Integer tier, boolean dropAlma
     public Fase fase(int index) {
         return fases.get(Math.max(0, Math.min(index, fases.size() - 1)));
     }
-
-    // The phase for a life fraction: the last one whose comecaEm is at or above it.
-    public int faseFor(double life) {
-        int index = 0;
-        for (int i = 0; i < fases.size(); i++) {
-            if (life <= fases.get(i).comecaEm()) {
-                index = i;
-            }
-        }
-        return index;
-    }
 }

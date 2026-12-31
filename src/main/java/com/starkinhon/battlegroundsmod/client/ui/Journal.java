@@ -159,10 +159,6 @@ public final class Journal {
         return e != null ? e : new Entry("oculta", new int[0], false, 0, 0, "");
     }
 
-    public static boolean has() {
-        return !ENTRIES.isEmpty();
-    }
-
     public static void apply(List<String> entries, String track) {
         for (String line : entries) {
             String[] p = line.split("\\|", -1);

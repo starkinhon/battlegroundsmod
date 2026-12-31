@@ -279,25 +279,6 @@ public final class Smoke {
         decal(level, SmokeOptions.RING, 0xD8E6FF, 0.9, 0.3, 6, 9, 0, feet.add(0, -0.04, 0));
     }
 
-    // Boss entrance / phase change, every tick while it stands: shadow smoke and energy climbing round it in a spiral.
-    public static void aura(ServerLevel level, Vec3 at, int soul, int age) {
-        for (int i = 0; i < 2; i++) {
-            double a = r() * TAU;
-            double rr = 0.7 + r() * 0.6;
-            put(level, SmokeOptions.INK, soul, 1, 0.3 + r() * 0.15, 0.5, 16 + ri(6), 0.95, 0, 1, 0, at.add(Math.cos(a) * rr, r() * 0.3, Math.sin(a) * rr),
-                    new Vec3(-Math.sin(a) * 0.07, 0.09 + r() * 0.06, Math.cos(a) * 0.07));
-        }
-        for (int i = 0; i < 2; i++) {
-            double a = r() * TAU;
-            double rr = 0.5 + r() * 0.6;
-            put(level, SmokeOptions.ENERGY, soul, 0.8, 0.07, 0, 9, 0.96, 0, 1, 7, at.add(Math.cos(a) * rr, 0.1, Math.sin(a) * rr),
-                    new Vec3(-Math.sin(a) * 0.04, 0.18 + r() * 0.1, Math.cos(a) * 0.04));
-        }
-        if (age % 6 == 0) {
-            decal(level, SmokeOptions.RING, soul, 0.7, 1.2, 2, 12, 0, at);
-        }
-    }
-
     // The burst that ends an entrance or a phase change: a ring of smoke rolling out along the ground, a dark
     // column going up and a wave of light in the soul color.
     public static void shockwave(Level level, Vec3 at, int soul, double radius) {

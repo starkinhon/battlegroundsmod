@@ -333,10 +333,6 @@ public final class GgGl {
         return m.lo[axis] + ((m.data[axis * 2 * n + i] & 255) | (m.data[(axis * 2 + 1) * n + i] & 255) << 8) / 65535f * m.size;
     }
 
-    static Mesh mesh(String name) {
-        return MESHES.get(name);
-    }
-
     static float length(String name) {
         Mesh m = MESHES.get(name);
         return m == null ? 1 : m.length;
