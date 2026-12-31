@@ -9,8 +9,10 @@ import com.starkinhon.battlegroundsmod.client.x1.GauntletClient;
 import com.starkinhon.battlegroundsmod.client.x1.GauntletClient.Heroi;
 import com.starkinhon.battlegroundsmod.client.x1.GauntletClient.Luta;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 // What each Gauntlet's fight puts in the world, on top of the villain's own blows: Bills' sun growing in the sky (it is the
@@ -111,11 +113,11 @@ public final class GauntletFx {
         for (int k = 0; k < l.herois().size(); k++) {
             Heroi h = l.herois().get(k);
             if (h.onde() != null && !h.fora()) {
-                soul(h.onde().subtract(camera), Math.max(0, h.volta()), t + k * 37);
+                soul(h.onde(), camera, Math.max(0, h.volta()), t + k * 37);
             }
             Entity e = h.sonho() >= 0 ? GauntletClient.corpo(k) : null;
             if (e != null) {
-                dream(e.getPosition(partial).subtract(camera), h.sonho(), e.getBbHeight(), e.getId(), t);
+                dream(e.getPosition(partial), camera, h.sonho(), e.getBbHeight(), e.getId(), t);
             }
         }
     }
@@ -150,8 +152,49 @@ public final class GauntletFx {
 
     // ---- Sukuna
 
-    private static void ring(Vector3f at, float r, float[] c, float o) {
-        FxDraw.disk(at, new Vector3f(0, 1, 0), r * 2, FxDraw.RING, .05f, c, o, true);
+    // The ground at a place, as it is now: these fights leave it full of holes. (Of the heightmaps, the client only keeps MOTION_BLOCKING and WORLD_SURFACE.)
+    private static float ground(double x, double z, double y) {
+        var level = Minecraft.getInstance().level;
+        int h = level == null ? 0 : level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
+        return level == null || Math.abs(h - y) > 14 ? (float) y : h;
+    }
+
+    // A circle lying on whatever ground there is.
+    private static void ring(Vec3 o, Vec3 camera, float r, float up, float[] c, float power) {
+        if (r < .1f) {
+            return;
+        }
+        int n = Mth.clamp((int) (r * 7), 20, 110);
+        float w = Mth.clamp(r * .05f, .07f, .32f);
+        for (int i = 0; i < n; i++) {
+            float a = i * Mth.TWO_PI / n, b = (i + 1) * Mth.TWO_PI / n, m = (a + b) / 2;
+            float y = (float) (ground(o.x + Mth.cos(m) * r, o.z + Mth.sin(m) * r, o.y) - camera.y) + up;
+            for (int g = 0; g < 2; g++) {
+                // the line, and its light round it
+                float in = r - w * (g == 0 ? 1 : 3.4f), out = r + w * (g == 0 ? 1 : 3.4f);
+                FxDraw.quad(at(o, camera, a, in, y), at(o, camera, b, in, y), at(o, camera, b, out, y), at(o, camera, a, out, y), g == 0 ? FxDraw.SOLID : FxDraw.STREAK, 0, c,
+                        power * (g == 0 ? .9f : .35f), true);
+            }
+        }
+    }
+
+    private static Vector3f at(Vec3 o, Vec3 camera, float turn, float r, float y) {
+        return new Vector3f((float) (o.x - camera.x) + Mth.cos(turn) * r, y, (float) (o.z - camera.z) + Mth.sin(turn) * r);
+    }
+
+    // All the ground inside it, block by block.
+    private static void floor(Vec3 o, Vec3 camera, float r, float up, float[] c, float power, boolean glow) {
+        for (int x = Mth.floor(o.x - r); x <= o.x + r; x++) {
+            for (int z = Mth.floor(o.z - r); z <= o.z + r; z++) {
+                double d = Math.hypot(x + .5 - o.x, z + .5 - o.z);
+                if (d > r) {
+                    continue;
+                }
+                float y = (float) (ground(x + .5, z + .5, o.y) - camera.y) + up, X = (float) (x - camera.x), Z = (float) (z - camera.z);
+                FxDraw.quad(new Vector3f(X, y, Z), new Vector3f(X + 1, y, Z), new Vector3f(X + 1, y, Z + 1), new Vector3f(X, y, Z + 1), FxDraw.SOLID, 0, c,
+                        power * (float) (.55 + .45 * d / r), glow);
+            }
+        }
     }
 
     private static void santuario(Luta l, Vec3 camera, float t, float more) {
@@ -160,12 +203,12 @@ public final class GauntletFx {
         float r = (float) GauntletLuta.SHRINE, k = Mth.clamp((l.golpeT() + more) / Math.max(1, l.golpeD()), 0, 1);
         if (!l.abriu()) {
             // how far it will reach, filling up from him
-            ring(at, r, RED, .55f + .35f * Mth.sin(t * (.4f + k)));
-            FxDraw.disk(at, new Vector3f(0, 1, 0), r * 2 * k, FxDraw.DISC, .3f, BLOOD, .42f, false);
-            ring(new Vector3f(at).add(0, .02f, 0), r * k, RED, .8f);
+            floor(o, camera, r * k, .04f, BLOOD, .5f, false);
+            ring(o, camera, r, .07f, RED, .6f + .35f * Mth.sin(t * (.4f + k)));
+            ring(o, camera, r * k, .08f, RED, .8f);
             return;
         }
-        FxDraw.disk(at, new Vector3f(0, 1, 0), r * 2, FxDraw.DISC, .3f, BLOOD, .5f, false);
+        floor(o, camera, r, .04f, BLOOD, .55f, false);
         // thin cuts everywhere inside, new ones each tick and a half
         int tick = (int) (t / 1.5f);
         for (int i = 0; i < 26; i++) {
@@ -174,7 +217,7 @@ public final class GauntletFx {
             Vector3f mid = new Vector3f(Mth.cos(a) * d, h, Mth.sin(a) * d).add(at), way = new Vector3f(Mth.cos(turn) * Mth.cos(lean), Mth.sin(lean), Mth.sin(turn) * Mth.cos(lean)).mul(len);
             FxDraw.ribbon(new Vector3f(mid).sub(way), new Vector3f(mid).add(way), .16f, FxDraw.STREAK, .9f, i % 3 == 0 ? RED : WHITE, .95f, true);
         }
-        ring(at, r, RED, .8f);
+        ring(o, camera, r, .07f, RED, .9f);
     }
 
     // ---- Madara
@@ -183,11 +226,10 @@ public final class GauntletFx {
     private static void under(Luta l, Vec3 camera, float t) {
         float r = (float) GauntletLuta.METEOR;
         boolean on = l.embaixo() > 1;
-        Vector3f at = v(l.meteoro().subtract(camera).add(0, .1, 0));
         float[] c = on ? GOLD : RED;
-        ring(at, r, c, .6f + .3f * Mth.sin(t * .35f));
+        ring(l.meteoro(), camera, r, .07f, c, .65f + .3f * Mth.sin(t * .35f));
         if (l.segurou() > 0) {
-            FxDraw.disk(at, new Vector3f(0, 1, 0), r * 2 * l.segurou(), FxDraw.DISC, .3f, GOLD, .35f, true);
+            floor(l.meteoro(), camera, r * l.segurou(), .05f, GOLD, .3f, true);
         }
         Vec3 rock = on ? MeteorRenderer.where(l.meteoro()) : null;
         for (int k = 0; rock != null && k < l.herois().size(); k++) {
@@ -219,7 +261,8 @@ public final class GauntletFx {
     }
 
     // One of them is dreaming: the moon's light comes down on them and the roots go round.
-    private static void dream(Vec3 at, float woke, float tall, int seed, float t) {
+    private static void dream(Vec3 on, Vec3 camera, float woke, float tall, int seed, float t) {
+        Vec3 at = on.subtract(camera);
         Vector3f feet = v(at.add(0, .05, 0)), high = v(at.add(0, 70, 0));
         FxDraw.ribbon(feet, high, 3.4f, FxDraw.BEAM, .2f, MOON, .34f, true);
         FxDraw.ribbon(feet, high, 1.1f, FxDraw.BEAM, .6f, WHITE, .16f, true);
@@ -235,21 +278,22 @@ public final class GauntletFx {
             }
             FxDraw.strip(p, w, u, FxDraw.SOLID, 0, BARK, .96f, false);
         }
-        ring(feet, 1.5f, MOON, .7f);
+        ring(on, camera, 1.5f, .06f, MOON, .7f);
         if (woke > 0) {
-            ring(new Vector3f(feet).add(0, .03f, 0), 1.5f * woke, WHITE, .9f);
+            ring(on, camera, 1.5f * woke, .08f, WHITE, .9f);
         }
     }
 
     // ---- whoever fell
 
-    private static void soul(Vec3 at, float back, float t) {
+    private static void soul(Vec3 on, Vec3 camera, float back, float t) {
+        Vec3 at = on.subtract(camera);
         Vector3f feet = v(at.add(0, .06, 0)), mid = v(at.add(0, 1 + .12 * Math.sin(t * .08), 0));
         FxDraw.ribbon(feet, v(at.add(0, 9, 0)), 1.1f, FxDraw.BEAM, .3f, SOUL, .22f, true);
         FxDraw.billboard(mid, 1.9f, 0, FxDraw.SOFT, .2f, SOUL, .5f, true);
         FxDraw.billboard(new Vector3f(mid).add(0, .22f, 0), 1.25f, t * .02f, FxDraw.FIRE, .35f, SOUL, .9f, true);
         FxDraw.billboard(mid, .42f, 0, FxDraw.ORB, .5f, WHITE, 1, true);
-        ring(feet, 1.4f, SOUL, .4f);
-        ring(new Vector3f(feet).add(0, .02f, 0), 1.4f * Mth.clamp(back, 0, 1), WHITE, .9f);
+        ring(on, camera, 1.4f, .06f, SOUL, .5f);
+        ring(on, camera, 1.4f * Mth.clamp(back, 0, 1), .08f, WHITE, .9f);
     }
 }

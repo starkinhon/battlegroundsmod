@@ -603,7 +603,7 @@ final class X1Time {
             String t = tr("modo_" + q.id), desc = tr("modo_" + q.id + "_d");
             float cabe = (float) (Math.min(GW, b1.applyAsDouble(290)) - Math.max(0, b0.applyAsDouble(290))) - 12;
             if (q.letras.isEmpty()) {
-                a.titulo(t, mx + 4, my + 14, a.cabe(t, Math.min(150, cabe), hv ? 11 : 10, 6), OURO, 0xFFF0AA, PAPEL, 1);
+                a.titulo(t, mx + 4, my + 14, a.cabe(t, Math.min(150, cabe - 6), hv ? 11 : 10, 4), OURO, 0xFFF0AA, PAPEL, 1);
             } else {
                 float k = hv ? .84f : .68f;
                 // side by side by how wide each one is: the 1 is narrower than the others

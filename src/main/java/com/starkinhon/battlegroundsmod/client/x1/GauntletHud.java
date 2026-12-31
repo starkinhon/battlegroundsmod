@@ -217,7 +217,7 @@ final class GauntletHud {
                 a.p.solto(hp < .3f ? VERM : s.r()[4], X, Math.round(y + 11), W * hp, 6, 1);
                 a.p.solto(hp < .3f ? 0xFF826E : s.r()[5], X, Math.round(y + 11), W * hp, 2, 1);
             }
-            a.esc(a.p.cabeLinha(quem(k), W - 26, 3, false), X, y, X1Client.robo[k] ? PAPEL : cor(k), 3, -1, 1, false, TINTA);
+            a.esc(a.p.cabeLinha(quem(k), h != null && h.sonho() >= 0 ? W - 48 : W - 26, 3, false), X, y, X1Client.robo[k] ? PAPEL : cor(k), 3, -1, 1, false, TINTA);
             if (h == null || X1Client.fase != X1.FIGHT) {
                 continue;
             }
