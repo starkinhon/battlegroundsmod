@@ -303,6 +303,7 @@ final class GokuPecas {
         private final float yaw, luz;
         private final int pele;
         private Mesh m;
+        private boolean cantos;
 
         private Corpo(LivingEntity e, float partial) {
             onde = e.getPosition(partial);
@@ -376,6 +377,36 @@ final class GokuPecas {
                 m = new Mesh(ix).data(0, 3, p).data(1, 3, q).data(2, 2, t);
             }
             return m;
+        }
+
+        // Ice over it (Rukia): each corner of the body also says which way is out of it, so the ice has a thickness.
+        void gelo(UltAto a, Vals u) {
+            Mesh q = malha();
+            if (!cantos) {
+                cantos = true;
+                int n = l.size() / 4 * 4;
+                float[] c = new float[n * 3];
+                // a box is 24 corners in a row, three of them at each of its points: the way out is the three faces' ways together
+                for (int i = 0; i < n; i++) {
+                    float[] p = l.get(i);
+                    for (int j = i / 24 * 24; j < Math.min(n, i / 24 * 24 + 24); j++) {
+                        float[] o = l.get(j);
+                        if (Math.abs(o[0] - p[0]) + Math.abs(o[1] - p[1]) + Math.abs(o[2] - p[2]) < 1.0e-3f) {
+                            c[i * 3] += o[3];
+                            c[i * 3 + 1] += o[4];
+                            c[i * 3 + 2] += o[5];
+                        }
+                    }
+                }
+                q.data(3, 3, c);
+            }
+            a.desenha("rk_estatua", q, 0, UltGl.VEU, u.mat("modelMatrix", new Matrix4f().translation(a.rel(onde))));
+        }
+
+        // The body gone white with the cold, from the feet up: k how far.
+        void branco(UltAto a, float k) {
+            UltGl.texture("uSkin", pele);
+            a.desenha("rk_branco", malha(), 0, UltGl.COLA, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uBranco", k));
         }
 
         // Him in another shader, wherever m puts him (the points are from his feet).

@@ -116,7 +116,7 @@ public final class Rukia {
         float radius = 3f;
         SubCommon.pose(caster, "rukia.tsukishiro");
         SubCommon.busy(caster, 12);
-        SubNet.send(level, SubNet.BL_TSUKI, 0, center, Vec3.ZERO, radius, 0, 0);
+        SubNet.send(level, SubNet.BL_TSUKI, 0, center, Vec3.ZERO, radius, caster.getId(), 0);
         MoveSound.own(level, center, ModSounds.RUKIA_TSUKI_RISCA);
         Tasks.later(8, () -> {
             if (guard.broken()) {
@@ -291,7 +291,7 @@ public final class Rukia {
         }
         SubCommon.pose(caster, "rukia.rikujokoro");
         SubCommon.busy(caster, 8);
-        SubNet.send(level, SubNet.BL_RIKU, target.getId(), target.position(), Vec3.ZERO, 0, 0, 0);
+        SubNet.send(level, SubNet.BL_RIKU, target.getId(), target.position(), Vec3.ZERO, caster.getId(), 0, 0);
         MoveSound.own(level, target.position(), ModSounds.RUKIA_RIKU_LANCA);
         // the bars slam shut at 0.5 s: held 2.5 s, no walking, no skills (3.5 s before the rebalance of 2026-11-20)
         Tasks.later(10, () -> {

@@ -91,13 +91,15 @@ public final class UltGl {
             "sk_relampago", "sk_miolo", "sk_clarao", "sk_fagulha", "sk_labareda", "sk_bola", "sk_vulto", "sk_corrente", "sk_marca", "sk_olho", "sk_nuvem", "sk_rastro", "sk_coluna", "sk_agulha", "sk_dragao",
             "hs_galho", "hs_folha", "hs_lasca", "hs_petala", "hs_polen",
             "nb_espinho", "nb_mancha", "nb_cometa", "nb_veia", "nb_lasca", "nb_risco", "nb_fio", "nb_prego", "nb_palha",
+            "ch_gota", "ch_poeira", "ch_espinho", "ch_lencol", "ch_jato", "ch_bola", "ch_fios", "ch_poca", "ch_orbes", "ch_agulha", "ch_corda", "ch_garra", "ch_cortina", "ch_meteoro", "ch_rabo", "ch_marca",
             "nr_rasengan", "nr_fita", "nr_uzumaki", "nr_fumo", "nr_lamina", "nr_esfera", "nr_agulha", "nr_folha", "nr_fuuma",
             "it_luz", "it_brilho", "it_raio", "it_nucleo", "it_anel", "it_tesoura", "it_costura", "it_sangue", "it_bola", "it_alma", "it_veia", "it_saia", "it_torrao",
             "mw_agua", "mw_beirada", "mw_talho", "mw_fio", "mw_esteira", "mw_corte", "mw_vaza", "mw_bainha", "mw_gota", "mw_reflexo", "mw_lamina",
             "kk_veia", "kk_nucleo", "kk_fumo", "kk_caco", "kk_fantasma", "kk_selo", "kk_vortice", "kk_brilho",
             "shk_faixa", "shk_garra", "shk_kunai", "shk_fio", "shk_papel", "shk_fumo", "shk_cinza", "shk_selo", "shk_estrela", "shk_clarao", "shk_mar", "shk_homem", "shk_gota", "shk_farpa",
             "in_clarao", "in_losango", "in_espirito", "in_rastro", "in_cabelo", "in_fio", "in_espiral", "in_novelo", "in_petala", "in_ponto", "in_flor", "in_nuvem", "in_cortina", "in_mao", "in_vidro", "in_corpo", "in_olho",
-            "by_rio", "by_veia", "by_solta", "by_esfera", "by_ema", "by_lamina", "by_espada", "by_rastro", "by_onda", "by_flor", "by_talho", "by_risco", "by_raio", "by_parede", "by_asa", "by_coroa"};
+            "by_rio", "by_veia", "by_solta", "by_esfera", "by_ema", "by_lamina", "by_espada", "by_rastro", "by_onda", "by_flor", "by_talho", "by_risco", "by_raio", "by_parede", "by_asa", "by_coroa",
+            "rk_anel", "rk_barras", "rk_branco", "rk_bruma", "rk_caco", "rk_coluna", "rk_cristal", "rk_dupla", "rk_espada", "rk_estaca", "rk_estatua", "rk_fagulha", "rk_feixe", "rk_fita", "rk_flor", "rk_frente", "rk_geada", "rk_halo", "rk_jardim", "rk_laco", "rk_lanca", "rk_manga", "rk_neve", "rk_onda", "rk_orbes", "rk_roda", "rk_saia", "rk_veu"};
     // Whole-screen ones that don't come in a pair of scene and volume.
     private static final String[] AVULSAS = {"cena_aizen", "vol_caixa", "vol_sokatsui", "vol_raikoho", "vol_pressao", "vol_hogyoku", "vol_fragor", "vol_hado99", "vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "cena_luffy", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao", "vol_grito",
             "cena_saitama", "vol_sa_socos", "vol_sa_normal", "vol_sa_gancho", "vol_sa_chute", "vol_sa_pulo", "vol_sa_counter", "vol_sa_modo", "vol_sa_omni", "vol_sa_mesa", "vol_sa_espirro", "cena_hakai", "vol_esfera", "vol_makima", "makima_cinza", "cena_freeza", "vol_fz_fogo", "vol_fz_fila",
