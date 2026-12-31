@@ -15,7 +15,8 @@
   "client": [
     "CameraDevMixin",
     "LuzTempoMixin",
-    "PedacoTempoMixin"
+    "PedacoTempoMixin",
+    "RelogioParMixin"
   ],
   "injectors": {
     "defaultRequire": 1
