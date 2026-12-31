@@ -1,0 +1,51 @@
+# O menu de pausa novo: tamanhos de tela, teclado, sem alma, alma divina, subalma, e o que cada botão abre.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=interface-pausa
+espera 60
+devc janela 1920 1080
+soul escolher strongest
+espera 20
+devc pausa
+espera 24
+devc print ipau/01-gojo
+devc alvo botao exp.button
+espera 12
+devc print ipau/02-exp
+devc alvo botao x1
+espera 12
+devc print ipau/03-x1
+devc clique
+espera 30
+devc print ipau/04-x1-aberto
+devc tecla escape
+espera 40
+devc print ipau/05-voltou
+devc alvo botao torneio
+espera 3
+devc clique
+espera 40
+devc print ipau/06-torneio-aberto
+devc tecla escape
+espera 60
+devc print ipau/07-depois
+devc janela 1280 720
+soul escolher goku
+espera 10
+devc pausa
+espera 24
+devc print ipau/08-goku-720
+devc janela 1920 1009
+espera 24
+devc alvo botao returnToMenu
+espera 10
+devc print ipau/09-1009
+devc alvo botao exp.button
+devc clique
+espera 20
+devc print ipau/10-exp-aberta
+devc tecla o
+espera 20
+devc print ipau/11-voltou
+devc janela 2560 1080
+espera 20
+devc print ipau/12-larga
+sair

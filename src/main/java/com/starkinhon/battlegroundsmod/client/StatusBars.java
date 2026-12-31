@@ -4,6 +4,8 @@ package com.starkinhon.battlegroundsmod.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.client.fx.FxConfig;
+import com.starkinhon.battlegroundsmod.client.x1.LutaArte;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 
 import net.minecraft.client.Minecraft;
@@ -16,16 +18,15 @@ import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 // Vanilla status bars changed by the mod:
-// - In combat mode the XP bar becomes the ult bar: the same bar tinted red (its title is drawn by BaseAttacks).
+// - In combat mode the XP bar becomes the ult bar: in the soul's color, on fire when full (x1/LutaArte).
 // - Vanilla's action bar message ("Combat mode on!", warnings) is lifted above the base attack selector, so it never
-//   lands on the ult title or the selector.
+//   lands on it.
 // - Above Tier 10 health goes past 20, so the hearts row stays one row of 10 hearts, each one a tenth of the max,
 //   with the real numbers next to it (vanilla would stack dozens of rows).
 public final class StatusBars {
     private static final ResourceLocation HEART_CONTAINER = ResourceLocation.withDefaultNamespace("hud/heart/container");
     private static final ResourceLocation HEART_FULL = ResourceLocation.withDefaultNamespace("hud/heart/full");
     private static final ResourceLocation HEART_HALF = ResourceLocation.withDefaultNamespace("hud/heart/half");
-    private static final int BAR_WIDTH = 182;
     // Vanilla draws the action bar message's text from guiHeight - 72 down 9 pixels.
     private static final int OVERLAY_MESSAGE_TOP = 72;
     private static boolean overlayLifted;
@@ -60,15 +61,34 @@ public final class StatusBars {
             return;
         }
         if (name.equals(VanillaGuiLayers.SELECTED_ITEM_NAME) && BaseAttacks.movesItemName()) {
-            // Drawn above the attack selector by BaseAttacks, so the ult title can sit right over the hearts.
+            // Drawn above the attack selector by BaseAttacks, which sits right over the hearts.
             event.setCanceled(true);
             return;
         }
+        if (name.equals(VanillaGuiLayers.EXPERIENCE_BAR)) {
+            // the ult bar stands higher than vanilla's: what is over it makes room
+            long now = net.minecraft.Util.getMillis();
+            lift = Mth.clamp(lift + (combat ? 1 : -1) * Math.min(200, now - liftAt) / 160f, 0, 1);
+            liftAt = now;
+            minecraft.gui.leftHeight += Math.round(lift * 5);
+            minecraft.gui.rightHeight += Math.round(lift * 5);
+        }
+        boolean rpg = FxConfig.hudRpg() && minecraft.gameMode != null && minecraft.gameMode.canHurtPlayer();
         if (combat && name.equals(VanillaGuiLayers.EXPERIENCE_BAR)) {
             event.setCanceled(true);
-            ultBar(event.getGuiGraphics(), data);
+            LutaArte.ult(event.getGuiGraphics(), Mth.clamp(data.ult / PowerData.MAX_ULT, 0, 1), soulRamp(data.power), ultKey(data));
         } else if (combat && name.equals(VanillaGuiLayers.EXPERIENCE_LEVEL)) {
-            // The ult's name goes above the hearts instead (BaseAttacks), the XP level is hidden.
+            event.setCanceled(true);
+        } else if (rpg && name.equals(VanillaGuiLayers.PLAYER_HEALTH)) {
+            // "HUD RPG" (Experiência do jogador): life, armor, food and air in two bars
+            event.setCanceled(true);
+            int y = event.getGuiGraphics().guiHeight() - minecraft.gui.leftHeight - Math.round(lift * 2);
+            LutaArte.corpo(event.getGuiGraphics(), player, y);
+            minecraft.gui.leftHeight = event.getGuiGraphics().guiHeight() - y + 17;
+            if (!(player.getVehicle() instanceof net.minecraft.world.entity.LivingEntity)) {
+                minecraft.gui.rightHeight = minecraft.gui.leftHeight;
+            }
+        } else if (rpg && (name.equals(VanillaGuiLayers.ARMOR_LEVEL) || name.equals(VanillaGuiLayers.FOOD_LEVEL) || name.equals(VanillaGuiLayers.AIR_LEVEL))) {
             event.setCanceled(true);
         } else if (name.equals(VanillaGuiLayers.PLAYER_HEALTH) && player.getMaxHealth() > 20.5f && minecraft.gameMode != null
                 && minecraft.gameMode.canHurtPlayer()) {
@@ -84,32 +104,18 @@ public final class StatusBars {
         }
     }
 
-    private static void ultBar(GuiGraphics graphics, PowerData data) {
-        int x = graphics.guiWidth() / 2 - BAR_WIDTH / 2;
-        int y = graphics.guiHeight() - 32 + 3;
-        int filled = (int) (Mth.clamp(data.ult / PowerData.MAX_ULT, 0, 1) * (BAR_WIDTH + 1));
-        // In the soul's color (Stark 2026-11-19), same shades as the crystal inventory and hotbar.
-        int[] R = soulRamp(data.power);
-        RenderSystem.enableBlend();
-        graphics.fill(x, y, x + BAR_WIDTH, y + 5, CrystalInventory.argb(R[0], 0.9f));
-        graphics.fill(x + 1, y + 1, x + BAR_WIDTH - 1, y + 4, R[1]);
-        int end = Math.min(x + filled, x + BAR_WIDTH - 1);
-        if (end > x + 1) {
-            graphics.fill(x + 1, y + 1, end, y + 4, R[4]);
-            graphics.fill(x + 1, y + 1, end, y + 2, R[6]);
-            graphics.fill(x + 1, y + 3, end, y + 4, R[3]);
-        }
-        // Little notches, like vanilla's bar.
-        for (int i = 1; i < 10; i++) {
-            int nx = x + i * BAR_WIDTH / 10;
-            graphics.fill(nx, y + 1, nx + 1, y + 4, CrystalInventory.argb(R[0], 0.55f));
-        }
+    private static float lift;
+    private static long liftAt;
+
+    private static String ultKey(PowerData data) {
+        var power = com.starkinhon.battlegroundsmod.power.Powers.get(data.power);
+        return power == null ? "" : PowerHud.shortKey(Keybinds.forSlot(power, PowerData.SLOT_ULT).getTranslatedKeyMessage().getString());
     }
 
     private static String ultSoul;
     private static int[] ultRamp;
 
-    // The soul's seven shades (dark to light), cached for the current soul. Used by the ult bar and its title.
+    // The soul's seven shades (dark to light), cached for the current soul. Used by the ult bar.
     static int[] soulRamp(String power) {
         power = SoulColors.hud(power);
         if (!power.equals(ultSoul)) {

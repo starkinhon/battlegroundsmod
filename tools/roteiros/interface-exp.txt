@@ -1,0 +1,71 @@
+# A tela "Experiência do jogador" (O): as quatro abas, os prontos, o palco de várias opções e tamanhos de tela.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=interface-exp
+espera 60
+devc janela 1920 1080
+soul escolher strongest
+espera 20
+devc tecla o
+espera 24
+devc print iexp/01-qualidade
+devc alvo op 2
+espera 2
+devc alvo op 2
+espera 21
+devc print iexp/02-impacto
+espera 6
+devc print iexp/03-impacto2
+devc alvo op 4
+espera 30
+devc print iexp/04-fumaca
+devc alvo op 6
+espera 22
+devc print iexp/05-aura
+devc alvo pre 0
+devc clique
+espera 30
+devc print iexp/06-fraco
+devc alvo pre 2
+devc clique
+devc alvo aba 1
+devc clique
+espera 20
+devc alvo op 2
+espera 14
+devc print iexp/07-coluna
+devc alvo op 5
+espera 25
+devc print iexp/08-rpg-off
+devc clique
+espera 30
+devc print iexp/09-rpg-on
+devc clique
+devc alvo op 8
+espera 12
+devc print iexp/10-kanji
+devc alvo op 0
+espera 12
+devc print iexp/11-camera
+devc alvo aba 2
+devc clique
+espera 30
+devc print iexp/12-tecnicas
+devc alvo aba 3
+devc clique
+espera 30
+devc print iexp/13-mundo
+devc alvo op 2
+espera 26
+devc print iexp/14-clash
+devc alvo op 5
+devc janela 1280 720
+espera 20
+devc print iexp/15-720
+devc alvo aba 0
+devc clique
+devc janela 1920 1009
+espera 30
+devc print iexp/16-1009
+devc janela 2560 1080
+espera 30
+devc print iexp/17-larga
+sair
