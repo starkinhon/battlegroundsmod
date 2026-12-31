@@ -1,6 +1,8 @@
 # Gauntlet: lutas só de bots, assistidas, pra medir o equilíbrio ([gauntlet] resultado no log).
 # gradlew runClient -Pmundo=SoulsDev -Proteiro=gauntlet-ver-madara
 espera 60
+gamerule doMobSpawning false
+kill @e[type=slime]
 gamemode survival @s
 tick rate 60
 soul gauntlet ver madara 4 5
@@ -8,5 +10,5 @@ espera 1200
 devc print gauntlet/ver-madara-1
 espera 1200
 devc print gauntlet/ver-madara-2
-espera 16000
+espera 9000
 sair

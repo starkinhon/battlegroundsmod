@@ -54,4 +54,9 @@ devc print gl/pain-13
 devc camera gauntlet 25 13
 espera 9
 devc print gl/pain-14
+devc camera gauntlet 25 16
+espera 20
+devc print gl/pain-20
+espera 200
+devc print gl/pain-21
 sair

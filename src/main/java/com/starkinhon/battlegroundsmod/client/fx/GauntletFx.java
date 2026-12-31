@@ -104,6 +104,9 @@ public final class GauntletFx {
         if (l.golpe() == GauntletLuta.SANTUARIO) {
             santuario(l, camera, t, more);
         }
+        if (l.golpe() == GauntletLuta.SHINRA && !l.abriu()) {
+            reach(l, camera, (float) GauntletLuta.PUSH, t, more);
+        }
         if (l.meteoro() != null && l.meteoroFim() == 0) {
             under(l, camera, t);
         }
@@ -173,7 +176,7 @@ public final class GauntletFx {
                 // the line, and its light round it
                 float in = r - w * (g == 0 ? 1 : 3.4f), out = r + w * (g == 0 ? 1 : 3.4f);
                 FxDraw.quad(at(o, camera, a, in, y), at(o, camera, b, in, y), at(o, camera, b, out, y), at(o, camera, a, out, y), g == 0 ? FxDraw.SOLID : FxDraw.STREAK, 0, c,
-                        power * (g == 0 ? .9f : .35f), true);
+                        power * (g == 0 ? .9f : .35f), g > 0); // added light alone washes out on pale ground
             }
         }
     }
@@ -197,15 +200,21 @@ public final class GauntletFx {
         }
     }
 
+    // How far the blow being prepared will reach, filling up from the villain.
+    private static void reach(Luta l, Vec3 camera, float r, float t, float more) {
+        Vec3 o = l.golpeOnde();
+        float k = Mth.clamp((l.golpeT() + more) / Math.max(1, l.golpeD()), 0, 1);
+        floor(o, camera, r * k, .04f, BLOOD, .5f, false);
+        ring(o, camera, r, .07f, RED, .6f + .35f * Mth.sin(t * (.4f + k)));
+        ring(o, camera, r * k, .08f, RED, .8f);
+    }
+
     private static void santuario(Luta l, Vec3 camera, float t, float more) {
         Vec3 o = l.golpeOnde();
         Vector3f at = v(o.subtract(camera).add(0, .08, 0));
-        float r = (float) GauntletLuta.SHRINE, k = Mth.clamp((l.golpeT() + more) / Math.max(1, l.golpeD()), 0, 1);
+        float r = (float) GauntletLuta.SHRINE;
         if (!l.abriu()) {
-            // how far it will reach, filling up from him
-            floor(o, camera, r * k, .04f, BLOOD, .5f, false);
-            ring(o, camera, r, .07f, RED, .6f + .35f * Mth.sin(t * (.4f + k)));
-            ring(o, camera, r * k, .08f, RED, .8f);
+            reach(l, camera, r, t, more);
             return;
         }
         floor(o, camera, r, .04f, BLOOD, .55f, false);

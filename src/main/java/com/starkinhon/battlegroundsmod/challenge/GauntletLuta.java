@@ -56,10 +56,10 @@ public final class GauntletLuta {
 
     public static final Map<String, Ev> EV = new java.util.LinkedHashMap<>();
     static {
-        ev(new Ev("sukuna", "gojo", 0, 1, 1, List.of("itadori", "choso", "todo", "nanami", "inumaki", "nobara", "miwa")));
-        ev(new Ev("bills", "kuririn", 170, 1, 1, List.of("goku", "vegeta", "piccolo", "kuririn", "kame", "freeza")));
+        ev(new Ev("sukuna", "gojo", 0, 1, 0.8f, List.of("itadori", "choso", "todo", "nanami", "inumaki", "nobara", "miwa")));
+        ev(new Ev("bills", "kuririn", 170, 0.46f, 1.6f, List.of("goku", "vegeta", "piccolo", "kuririn", "kame", "freeza")));
         ev(new Ev("madara", "madara", 170, 0.72f, 1.35f, List.of("naruto", "sasuke", "kakashi", "gaara", "shikamaru", "ino")));
-        ev(new Ev("pain", ChallengeSpec.VILA, 170, 1, 1, List.of("naruto", "kakashi", "shikamaru", "ino", "gaara", "sasuke")));
+        ev(new Ev("pain", ChallengeSpec.VILA, 170, 0.75f, 1.25f, List.of("naruto", "kakashi", "shikamaru", "ino", "gaara", "sasuke")));
     }
 
     private static void ev(Ev e) {
@@ -129,9 +129,12 @@ public final class GauntletLuta {
     private int saidTo = -1, saidN;
     private boolean bad;
     // seconds without a blow before the bots are put back, and how it stands
-    private static final int APART = 20;
+    private static final int APART = 20, STILL = 7;
     private float lives;
     private int calm;
+    // each bot: where it was, and for how many seconds it has not left there
+    private final Vec3[] stood = new Vec3[8];
+    private final int[] still = new int[8];
     private boolean changed;
 
     GauntletLuta(Ev ev, boolean watched) {
@@ -268,7 +271,7 @@ public final class GauntletLuta {
             if (by < 0 || by == k) {
                 return;
             }
-            event.setAmount(event.getAmount() * ev.vida() * (weak > 0 ? 1.6f : 1));
+            event.setAmount(event.getAmount() * ev.vida() * late() * (weak > 0 ? 1.6f : 1));
             if (golpe == DEDO && age - lastHit >= 4) {
                 lastHit = age;
                 hits++;
@@ -277,8 +280,13 @@ public final class GauntletLuta {
         } else if (dream[k] >= 0) {
             event.setCanceled(true);
         } else if (by == villain()) {
-            event.setAmount(event.getAmount() * ev.dano());
+            event.setAmount(event.getAmount() * ev.dano() * late());
         }
+    }
+
+    // With no clock, a fight past four minutes hurts more and more on both sides, so that healing never makes it endless.
+    private float late() {
+        return ev.segundos() > 0 ? 1 : 1 + Math.max(0, age - 240 * 20) / (30f * 20) * 0.25f;
     }
 
     // ---- each tick of the fight
@@ -311,6 +319,14 @@ public final class GauntletLuta {
         }
         if (age % 20 == 0) {
             apart(v);
+            stuck(v);
+        }
+        if (age % 600 == 0) {
+            StringBuilder b = new StringBuilder();
+            for (int k = 0; k < m.spots; k++) {
+                b.append(' ').append(m.fighter(k) == null ? "-" : Math.round(m.fighter(k).getHealth()) + "@" + m.fighter(k).blockPosition().toShortString());
+            }
+            BattlegroundsMod.LOGGER.debug("[gauntlet] {} s: vidas{}", age / 20, b);
         }
         if (ev.segundos() > 0 && --left <= 0) {
             left = 0;
@@ -328,8 +344,10 @@ public final class GauntletLuta {
         for (int k = 0; k < m.size; k++) {
             all += free(k) ? m.fighter(k).getHealth() : 1000;
         }
-        if (Math.abs(all - lives) > 0.01f || golpe != NONE) {
-            lives = all;
+        // healing is not fighting
+        boolean hit = all < lives - 0.01f || golpe != NONE;
+        lives = all;
+        if (hit) {
             calm = 0;
         } else if (++calm >= APART) {
             calm = 0;
@@ -339,6 +357,22 @@ public final class GauntletLuta {
                 }
             }
             BattlegroundsMod.LOGGER.info("[gauntlet] {} s: parados, de volta aos lugares", age / 20);
+        }
+    }
+
+    // One bot standing still, far from him, while the others fight: thrown into a building, or stuck behind something. Back to its spot.
+    private void stuck(LivingEntity v) {
+        for (int k = 0; k < m.size; k++) {
+            if (!m.bots[k] || !free(k) || !(m.fighter(k) instanceof Mob bot) || stood[k] == null || meteor != null
+                    || bot.position().distanceTo(stood[k]) > 1.5 || bot.distanceTo(v) < 14 || dream[k] >= 0) {
+                still[k] = 0;
+                stood[k] = m.fighter(k) == null ? null : m.fighter(k).position();
+            } else if (!Freeze.isFrozen(bot) && (still[k] += bot.isInWall() ? 2 : 1) >= STILL) {
+                BattlegroundsMod.LOGGER.info("[gauntlet] {} s: {} preso em {} (na parede {}), de volta ao lugar", age / 20, m.pick[k], bot.blockPosition().toShortString(), bot.isInWall());
+                still[k] = 0;
+                ChallengeArenas.x1Place(m, k, bot);
+                bot.setTarget(v);
+            }
         }
     }
 
@@ -386,7 +420,7 @@ public final class GauntletLuta {
         golpePos = v.position();
         landed = false;
         hits = 0;
-        need = 2 * heroes() + 1;
+        need = 3 * heroes() + 1;
         for (int k = 0; k < m.size; k++) {
             clever[k] = dice.nextFloat() < 0.74f;
         }
@@ -483,7 +517,7 @@ public final class GauntletLuta {
         if (hits >= need) {
             golpe = NONE;
             let();
-            left = Math.min(ev.segundos() * 20, left + 6 * 20);
+            left = Math.min(ev.segundos() * 20, left + 3 * 20);
             SubCommon.cutPose(v, "bills.destruction_sphere");
             sting(v, 0.04f);
             Stun.apply(v, 30, true);
