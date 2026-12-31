@@ -11,6 +11,7 @@ import org.joml.Vector3f;
 
 import com.starkinhon.battlegroundsmod.client.AirFightClient;
 import com.starkinhon.battlegroundsmod.client.FlightPose;
+import com.starkinhon.battlegroundsmod.client.fx.ult.AuraNova;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -46,6 +47,11 @@ public final class AuraFx {
         float show;
         boolean flyOn, boostOn, dashOn;
         double flySeen = -1e9;
+        // the new look (fx/ult/AuraNova): the size it was lit with, the last frame's time, how much in the air, how much lying as a
+        // comet and how strong, which way it goes and which way it went a moment ago, its speed a moment ago
+        float tam = 1, ar, deita, forca = 0.55f;
+        double antes = -1;
+        Vector3f rumo, rastro, vel = new Vector3f();
     }
 
     private static final Map<Integer, St> STATES = new HashMap<>();
@@ -67,9 +73,12 @@ public final class AuraFx {
     // ---------- from the server's KI_AURA ----------
 
     // An aura lit (or kept on). A new one, another color or one that was off for half a second bursts again.
-    static void lit(int id, int color, float strength, double now) {
+    // tam: its size; a bigger one (the Kaioken's next level) bursts again in the new look, as the page does.
+    static void lit(int id, int color, float strength, float tam, double now) {
         St s = st(id);
-        if (now - s.seen > 10 || s.color != color || now - s.releaseAt < 14) {
+        boolean maior = tam > s.tam + 0.1f && AuraNova.on();
+        s.tam = tam;
+        if (now - s.seen > 10 || s.color != color || now - s.releaseAt < 14 || maior) {
             s.lit = now;
             s.ringAt = now;
             s.pulseN = -1;
@@ -116,6 +125,10 @@ public final class AuraFx {
     static void ki(Entity e, int id, float[] col, float a, float sc, double now, float partial, boolean self, float out, Params base) {
         St s = st(id);
         s.seen = Math.max(s.seen, now - 1);
+        if (!s.charge && AuraNova.on()) {
+            nova(e, s, a, sc, now, partial, self, out);
+            return;
+        }
         Params p = base;
         float sec = (float) (now - s.lit) / 20f;
         p.pulse = 0;
@@ -192,6 +205,16 @@ public final class AuraFx {
         if (s.show < 0.01f) {
             return;
         }
+        if (AuraNova.on()) {
+            anda(e, s, now, partial);
+            boolean rush = rush(e, combat, sp);
+            if (rush && !s.dashOn) {
+                ignite(s, now);
+            }
+            s.dashOn = rush;
+            AuraNova.cometa(e, AuraNova.Cor.de(e), e.getPosition(partial).add(0, FlightPose.pivot(), 0), new Vector3f(s.rumo).negate(), (now - s.lit) / 20, smoothstep(0, 0.9f, s.show), s.forca, curva(s, sp), self);
+            return;
+        }
         Params p = new Params();
         p.thresh = 0.59f;
         p.tongue = combat ? 0.38f : 0.3f;
@@ -202,6 +225,102 @@ public final class AuraFx {
         p.up = combat ? 0.55f : 0.2f;
         p.speed = 1.5f + 0.06f * Math.min(sp, 40);
         draw(e, s, col, s.show, 1, now, partial, self, 1, p, false);
+    }
+
+    // ---------- the new look (fx/ult/AuraNova) ----------
+
+    // A skill's aura: standing it is a flame from the feet, lying in the cruise or on the ki dash it is a comet of its colour.
+    private static void nova(Entity e, St s, float a, float sc, double now, float partial, boolean self, float out) {
+        LivingEntity living = e instanceof LivingEntity l ? l : null;
+        float sp = anda(e, s, now, partial);
+        AuraNova.Cor cor = AuraNova.Cor.de(s.color);
+        AuraNova.Tipo tipo = AuraNova.Tipo.KI;
+        if (cor == AuraNova.Cor.KAIO) {
+            tipo = AuraNova.Tipo.KAIO;
+        } else if (cor == AuraNova.Cor.OURO) {
+            tipo = AuraNova.Tipo.OURO;
+        } else if (cor == AuraNova.Cor.ROXO && sc >= 1.2f) {
+            // Freeza's full power (the souls' ki in the air is 1.15)
+            tipo = AuraNova.Tipo.FREEZA;
+            cor = AuraNova.Cor.FREEZA;
+            out *= Math.min(1, 0.4f + 0.6f * a / Math.max(out, 0.01f));
+        }
+        double sec = (now - s.lit) / 20;
+        Vec3 pes = e.getPosition(partial);
+        if (s.deita < 0.99f) {
+            // it lies the other way from where he goes
+            Vector3f leva = new Vector3f(s.vel.x, 0, s.vel.z).mul(-0.13f);
+            float n = leva.length(), max = s.ar > 0.5f ? 1.2f : 0.45f;
+            if (n > max) {
+                leva.mul(max / n);
+            }
+            AuraNova.chama(e, tipo, cor, pes, sec, sc, out * (1 - s.deita), tipo == AuraNova.Tipo.KAIO ? 0.8f * heart((float) sec, 1.4f) : 0, s.ar, leva, self);
+        }
+        if (s.deita > 0.01f && living != null) {
+            AuraNova.cometa(e, cor, pes.add(0, FlightPose.pivot(), 0), new Vector3f(s.rumo).negate(), sec, out * s.deita, s.forca, curva(s, sp), self);
+        }
+    }
+
+    private static boolean rush(LivingEntity e, boolean combat, float sp) {
+        return e == Minecraft.getInstance().player ? AirFightClient.dashing() != null : combat && sp > 30;
+    }
+
+    // Walks what depends on how he moves, once a frame. Returns his speed.
+    private static float anda(Entity e, St s, double now, float partial) {
+        LivingEntity living = e instanceof LivingEntity l ? l : null;
+        float weight = living == null ? 0 : FlightPose.weight(living, partial);
+        Vec3 v = weight > 0.01f ? FlightPose.velocity(living, partial) : new Vec3(e.getX() - e.xo, 0, e.getZ() - e.zo).scale(20);
+        float sp = (float) v.length();
+        // off for a while: it starts from where he is now
+        boolean novo = s.antes < 0 || now - s.antes > 10 || now < s.antes;
+        float dt = novo ? 1 : (float) (now - s.antes) / 20;
+        s.antes = now;
+        boolean combat = weight > 0.01f && AirFightClient.combat(living), rush = weight > 0.01f && rush(living, combat, sp);
+        float quer = weight * (rush ? 1 : combat ? 0 : smoothstep(5, 12, sp));
+        s.deita += (quer - s.deita) * vai(dt, rush ? 0.04f : 0.12f);
+        s.ar += ((weight < 0.01f && pisa(e) ? 0 : 1) - s.ar) * vai(dt, 0.08f);
+        s.forca += ((rush ? 1.25f : 0.55f + 0.5f * (living == null ? 0 : FlightPose.shell(living, partial))) - s.forca) * vai(dt, rush ? 0.03f : 0.12f);
+        s.vel.lerp(v.toVector3f(), vai(dt, 0.11f));
+        if (s.rumo == null || novo) {
+            s.rumo = new Vector3f(0, -1, 0);
+            s.rastro = null;
+        }
+        if (sp > 2) {
+            Vector3f d = v.toVector3f().div(sp);
+            mistura(s.rumo, d, s.rastro == null ? 1 : vai(dt, 0.03f));
+            if (s.rastro == null) {
+                s.rastro = new Vector3f(s.rumo);
+            }
+            mistura(s.rastro, s.rumo, vai(dt, 0.25f));
+        }
+        return sp;
+    }
+
+    // Standing on something, or so near over it (a step, a short hop) that the flame stays on the ground.
+    private static boolean pisa(Entity e) {
+        return e.onGround() || !e.level().noCollision(e, e.getBoundingBox().move(0, -0.6, 0));
+    }
+
+    private static void mistura(Vector3f a, Vector3f b, float k) {
+        a.lerp(b, k);
+        if (a.lengthSquared() < 1.0E-4f) {
+            a.set(b);
+        }
+        a.normalize();
+    }
+
+    // The share of the way done in dt seconds by something that takes about t.
+    private static float vai(float dt, float t) {
+        return 1 - (float) Math.exp(-dt / t);
+    }
+
+    // The tail still points where he came from.
+    private static Vector3f curva(St s, float sp) {
+        if (s.rastro == null) {
+            return new Vector3f();
+        }
+        Vector3f c = new Vector3f(s.rastro).sub(s.rumo).mul(-0.10f * smoothstep(0, 1, sp / 25));
+        return c.fma(-c.dot(s.rumo), s.rumo);
     }
 
     private static void ignite(St s, double now) {
@@ -407,6 +526,7 @@ public final class AuraFx {
     }
 
     public static void clear() {
+        AuraNova.clear();
         STATES.clear();
     }
 }
