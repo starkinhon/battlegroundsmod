@@ -31,7 +31,7 @@ public final class JogoGen {
             IRON = 16, BLACKSTONE = 17;
 
     // How far a ground object reaches from its column: basalt columns (6 and the noise), a hot spring (3 + 1 + 1).
-    public static final int OBJECT_REACH = 8;
+    public static final int OBJECT_REACH = 8, FULL_REACH = 14;
     public static final int VOLCANO_R = 76;
     // How far the volcano and its meteor crater reach from the volcano's center: the meteor 98 out, its rim 24 more.
     public static final int VOLCANO_REACH = 124;
@@ -83,6 +83,10 @@ public final class JogoGen {
         Rng rng = new Rng(seed);
         int r = rng.nextInt(3, 6), H = rng.nextInt(5, 12);
         double a = rng.range(0, Math.PI * 2);
+        if (w.full) {
+            organ(w, x, y, z, seed, r + 3, H + rng.nextInt(2, 9), a);
+            return;
+        }
         for (int dx = -r; dx <= r; dx++) {
             for (int dz = -r; dz <= r; dz++) {
                 double d = hypot(dx, dz);
@@ -100,23 +104,46 @@ public final class JogoGen {
         }
     }
 
+    // The organ of the new land: each pipe is a cross of five blocks, set like bricks so they close, each with its own
+    // height; the tops go down in steps to one side.
+    private static void organ(Vox w, int x, int y, int z, int seed, int r, int H, double a) {
+        for (int i = -r; i <= r; i++) {
+            for (int k = -r; k <= r; k++) {
+                int px = 2 * i + k, pz = 2 * k - i; // the crosses' lattice covers the plane with no gap
+                double d = hypot(px, pz) / r;
+                if (d > 1 + (hash3(x + px, 0, z + pz, seed) - 0.5) * 0.3) {
+                    continue;
+                }
+                double side = (px * cos(a) + pz * sin(a)) / r;
+                int h = Math.max(1, round(H * (0.6 + 0.4 * side) * (1.05 - d * d * 0.55) + (hash3(x + px, 1, z + pz, seed) - 0.5) * 5));
+                for (int s = 0; s < 5; s++) {
+                    int qx = x + px + (s == 1 ? 1 : s == 2 ? -1 : 0), qz = z + pz + (s == 3 ? 1 : s == 4 ? -1 : 0);
+                    for (int e = -4; e < h; e++) {
+                        w.force(qx, y + e, qz, COLUMN);
+                    }
+                    w.force(qx, y + h, qz, COLUMN_TOP);
+                }
+            }
+        }
+    }
+
     // Fumarole: a mound of cinders with the yellow sulfur mouth and a hole in the middle (where the smoke comes out).
     public static void fumarole(Vox w, int x, int y, int z, int seed) {
         Rng rng = new Rng(seed);
-        int r = rng.nextInt(2, 3);
+        int r = w.full ? rng.nextInt(3, 5) : rng.nextInt(2, 3);
         for (int dx = -r; dx <= r; dx++) {
             for (int dz = -r; dz <= r; dz++) {
                 double d = hypot(dx, dz);
                 if (d > r + 0.4) {
                     continue;
                 }
-                int h = round((r - d) * 0.9) + 1;
+                int h = round((r - d) * (w.full ? 1.25 : 0.9)) + 1;
                 for (int k = 0; k < h; k++) {
                     w.force(x + dx, y + k, z + dz, d < 1.5 ? SULFUR : CINDER);
                 }
             }
         }
-        for (int k = 0; k <= r + 1; k++) {
+        for (int k = 0; k <= (w.full ? 2 * r : r + 1); k++) {
             w.force(x, y + k, z, AIR);
         }
         w.force(x, y - 1, z, MAGMA_CRACK);
@@ -126,6 +153,10 @@ public final class JogoGen {
     public static void charTree(Vox w, int x, int y, int z, int seed) {
         Rng rng = new Rng(seed);
         int H = rng.nextInt(4, 8);
+        if (w.full) {
+            burnt(w, x, y, z, rng, H * 2);
+            return;
+        }
         int px = x, pz = z;
         for (int k = 0; k < H; k++) {
             if (k > 1 && rng.next() < 0.3) {
@@ -139,6 +170,22 @@ public final class JogoGen {
             for (int k = 1; k <= rng.nextInt(1, 3); k++) {
                 w.force(px + dx * k, by + (k > 1 ? 1 : 0), pz + dz * k, CHAR);
             }
+        }
+    }
+
+    // The burnt tree of the new land: a trunk that bows twice, claws of boughs all to one side as the fire's wind left them.
+    private static void burnt(Vox w, int x, int y, int z, Rng rng, int H) {
+        double a = rng.range(0, Math.PI * 2), k = H * 0.1;
+        double[] p0 = {x + 0.5, y - 1.5, z + 0.5}, p1 = {p0[0] - cos(a) * k, y + H * 0.5, p0[2] - sin(a) * k}, p2 = {p0[0] + cos(a) * k, y + H, p0[2] + sin(a) * k};
+        JjkGen.tube(w, p0, p1, 0.6 + H * 0.05, 0.75, CHAR);
+        JjkGen.tube(w, p1, p2, 0.75, 0.3, CHAR);
+        for (int i = 0; i < 5; i++) {
+            double f = 0.35 + i * 0.14, u = f < 0.5 ? f * 2 : f * 2 - 1, b = a + rng.range(-1.3, 1.3), l = H * (0.42 - i * 0.05);
+            double[] q = f < 0.5 ? p0 : p1, e = f < 0.5 ? p1 : p2;
+            double[] from = {q[0] + (e[0] - q[0]) * u, q[1] + (e[1] - q[1]) * u, q[2] + (e[2] - q[2]) * u};
+            double[] m = {from[0] + cos(b) * l * 0.6, from[1] + l * 0.2, from[2] + sin(b) * l * 0.6};
+            JjkGen.tube(w, from, m, 0.5, 0.3, CHAR);
+            JjkGen.tube(w, m, new double[] {m[0] + cos(b) * l * 0.35, m[1] + l * 0.5, m[2] + sin(b) * l * 0.35}, 0.3, 0.2, CHAR);
         }
     }
 

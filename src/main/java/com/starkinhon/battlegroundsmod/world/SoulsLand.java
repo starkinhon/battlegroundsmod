@@ -80,7 +80,7 @@ public final class SoulsLand {
     final int world;
     private final double cos, sin, ox, oz;
     private final double startX, startZ;
-    private final double landX, landZ;
+    final double landX, landZ;
     // The points of a country: x, z, size for each of its biomes.
     private final Map<Long, double[]> points = new ConcurrentHashMap<>();
 
@@ -174,6 +174,30 @@ public final class SoulsLand {
         return best;
     }
 
+    // Which way the column lies from the nearest point of a biome (the tongues of fire of the Terras do Jogo run down from there).
+    double angle(int x, int z, int biome) {
+        double[] p = new double[2];
+        bend(x, z, p);
+        double a = p[0] + startX, b = p[1] + startZ, least = 1e18, out = 0;
+        int j0 = (int) Math.floor(b / (COUNTRY * .866) + .5);
+        for (int j = j0 - 1; j <= j0 + 1; j++) {
+            int i0 = (int) Math.floor(a / COUNTRY - .5 * (j & 1) + .5);
+            for (int i = i0 - 1; i <= i0 + 1; i++) {
+                int k = (biome - FIRST[country(i, j)]) * 3;
+                if (k < 0 || k >= COUNTRIES[country(i, j)].length * 3) {
+                    continue;
+                }
+                double[] c = points(i, j);
+                double dx = a - c[k], dz = b - c[k + 1], d = dx * dx + dz * dz;
+                if (d < least) {
+                    least = d;
+                    out = Math.atan2(dz, dx);
+                }
+            }
+        }
+        return out;
+    }
+
     // The biome of a column alone (a map, a search): no height worked out.
     int biome(int x, int z) {
         Tile t = tiles.get(slot(x >> 4, z >> 4));
@@ -182,11 +206,7 @@ public final class SoulsLand {
 
     // ---- the relief of each biome: blocks over the sea's surface. d: distance from the biome's middle; f: 0 at the border, 1 inside.
 
-    private static double ridge(double x, double z, double size, int octaves, int s) {
-        return Math.min(1, Math.max(0, 1 - Math.abs(wave(x, z, size, octaves, s)) * 2));
-    }
-
-    private static double relief(int b, double x, double z, double d, double f) {
+    private static double relief(int b, double x, double z, double d, double angle, double f) {
         switch (b) {
             case LANDS: {
                 double n2 = wave(x, z, 46, 3, 502), h = 7 + wave(x, z, 190, 2, 501) * 8 + n2 * 1.3, w = Math.abs(wave(x + n2 * 12, z, 210, 2, 504));
@@ -198,15 +218,10 @@ public final class SoulsLand {
                 }
                 return h + 3 + 5 * wave(x, z, 520, 2, 21) + q * f;
             }
-            case NORTH: {
-                double c = ridge(x, z, 560, 5, 27);
-                return 12 + 30 * f * smooth(-.3, .4, wave(x, z, 700, 2, 28)) + 118 * f * c * c * c * smooth(1000, 250, d) + 4 * wave(x, z, 60, 2, 29);
-            }
-            case PEAKS: {
-                double c = ridge(x, z, 380, 5, 31), h = 16 + 120 * f * Math.pow(c, 2.4) * (.35 + .65 * smooth(-.4, .3, wave(x, z, 520, 2, 32)));
-                double e = h / 11, k = Math.floor(e);
-                return h > 26 ? (k + smooth(.25, .75, e - k)) * 11 : h;
-            }
+            case NORTH:
+                return Reliefs.north(x, z, f);
+            case PEAKS:
+                return Reliefs.peaks(x, z, f, null);
             case DESERT: {
                 double n2 = wave(x, z, 42, 3, 702), m = wave(x, z, 150, 3, 705) + .05 * n2;
                 double q = 14 * smooth(.16, .18, m) + 18 * smooth(.24, .26, m) + 16 * smooth(.34, .36, m) + 14 * smooth(.45, .47, m);
@@ -221,61 +236,40 @@ public final class SoulsLand {
                 return Math.max(h, h * .6 + v[1] * f * (1 + .35 * smooth(-.2, .5, wave(x, z, 380, 2, 23))));
             }
             case LEAF:
-                return 12 + 13 * wave(x, z, 300, 3, 33) + 4 * wave(x, z, 70, 2, 34) + 22 * f * smooth(.34, .40, wave(x, z, 420, 3, 35));
+                return Reliefs.leaf(x, z, f);
             case RAIN:
-                return 2.5 + 10 * wave(x, z, 210, 3, 44) - 5 * f * smooth(.0, .4, wave(x, z, 260, 2, 45)) + 20 * f * smooth(.36, .5, wave(x, z, 380, 3, 46));
-            case MYOBOKU: {
-                double e = (wave(x, z, 330, 3, 47) * 34 + 24) / 9, k = Math.floor(e);
-                return Math.max((k + smooth(.45, .8, e - k)) * 9, 3) * f + 14 * (1 - f) + 1.5 * wave(x, z, 40, 2, 48);
-            }
-            case WIND: {
-                double n = wave(x, z, 90, 2, 38), m = wave(x, z, 260, 3, 39) + .03 * n;
-                double dune = Math.min(1, Math.max(0, 1 - Math.abs(wave(x + n * 30, z * .5, 150, 2, 40)) * 1.6));
-                return 8 + 15 * f * Math.pow(dune, 1.6) + 40 * f * smooth(.30, .33, m) + 16 * f * smooth(.42, .45, m);
-            }
+                return Reliefs.rain(x, z, f);
+            case MYOBOKU:
+                return Reliefs.toads(x, z, f);
+            case WIND:
+                return Reliefs.wind(x, z, f);
             case DEATH:
-                return 3.5 + 5 * wave(x, z, 120, 3, 36) + 8 * f * smooth(.1, .6, wave(x, z, 420, 2, 37));
-            case VALLEY: {
-                double g = river(x + 900, z, 1000) / 1100;
-                double high = 24 + 26 * f * smooth(-.3, .5, wave(x, z, 480, 3, 42)) + 4 * wave(x, z, 60, 2, 43);
-                return high * (1 - f) + f * (2 + (high - 2) * smooth(.035, .075, g) - 6 * (1 - smooth(.012, .034, g)));
-            }
+                return Reliefs.death(x, z, f);
+            case VALLEY:
+                return Reliefs.valley(x, z, f);
             case SHIBUYA:
                 return 5 + .8 * wave(x, z, 200, 2, 61);
-            case TEMPLES: {
-                double c = ridge(x, z, 420, 4, 51);
-                return 14 + 72 * f * Math.pow(c, 1.7) * (.45 + .55 * smooth(-.4, .4, wave(x, z, 600, 2, 52))) + 4 * wave(x, z, 50, 2, 53);
-            }
+            case TEMPLES:
+                return Reliefs.temples(x, z, f);
             case KYOTO:
-                return 7 + 48 * f * smooth(.0, .62, wave(x, z, 460, 4, 49)) + 3 * wave(x, z, 70, 2, 50);
+                return Reliefs.kyoto(x, z, f);
             case VILLAGE:
-                return 1.2 + 2.6 * wave(x, z, 90, 3, 57) + 4 * f * smooth(.3, .6, wave(x, z, 300, 2, 58));
-            case JOGO: {
-                double a = d + 46 * wave(x, z, 110, 4, 62), vein = Math.abs(wave(x, z, 240, 3, 63)), top;
-                if (a < 74) {
-                    top = 112 * Math.pow(1 - 74 / 430., 1.55) - 44 * smooth(0, .7, Math.min(1, Math.max(0, 1 - a / 74)));
-                } else {
-                    top = 112 * Math.pow(Math.min(1, Math.max(0, 1 - a / 430)), 1.55);
-                }
-                return 8 + 9 * wave(x, z, 200, 3, 64) * f + top - 5 * f * (1 - smooth(.02, .05, vein)) * smooth(120, 260, a);
-            }
+                return Reliefs.village(x, z, f);
+            case JOGO:
+                return Reliefs.fire(x, z, d, angle, f);
             case HANAMI:
-                return 7 + 26 * f * smooth(.1, .55, wave(x, z, 340, 3, 65)) + 5 * wave(x, z, 90, 3, 66);
+                return Reliefs.hanami(x, z, f);
             case COLONY:
                 return 7 + 3 * wave(x, z, 260, 2, 59) + 1.2 * wave(x, z, 40, 2, 60);
             case BLACK:
-                return 9 + 9 * wave(x, z, 180, 3, 54) + 24 * f * smooth(.25, .6, wave(x, z, 420, 3, 55)) + 1.5 * wave(x, z, 26, 2, 56);
+                return Reliefs.black(x, z, f);
             case SOUTH_SEA:
-                return islands(x, z, f, 300, .40, 7, 67);
+                return Reliefs.south(x, z, f);
             case MIST_SEA:
-                return islands(x, z, f, 260, .36, 22, 69);
+                return Reliefs.mist(x, z, f);
             default:
-                return islands(x, z, f, 280, .42, 6, 71);
+                return Reliefs.dagon(x, z, f);
         }
-    }
-
-    private static double islands(double x, double z, double f, double size, double a, double tall, int s) {
-        return -(9 + 24 * f) + 4 * wave(x, z, 90, 2, s + 1) + (33 + tall) * smooth(a - .16, a + .2, wave(x, z, size, 4, s)) * f;
     }
 
     // The Montanhas Paozu (tools/mundo/paozu.py, chao): the valley with its river and, one to a cell of 58, the rock needles.
@@ -308,7 +302,7 @@ public final class SoulsLand {
     }
 
     // The rivers run between the cells of a wide net, so they join and never close in small rings: how far (in blocks) the nearest is.
-    private static double river(double x, double z, double size) {
+    static double river(double x, double z, double size) {
         double a = (x + 230 * wave(x, z, 640, 3, 82) + 34 * wave(x, z, 120, 2, 84)) / size;
         double b = (z + 230 * wave(x, z, 640, 3, 83) + 34 * wave(x, z, 120, 2, 85)) / size, d1 = 9, d2 = 9;
         long i = (long) Math.floor(a), k = (long) Math.floor(b);
@@ -349,7 +343,7 @@ public final class SoulsLand {
         for (int b = 0; b < COUNT; b++) {
             if (c.w[b] > 0) {
                 // between two seas there is no shore
-                h += c.w[b] * relief(b, cx, cz, c.d[b], smooth(.5, 1, sea(b) ? seas : c.w[b]));
+                h += c.w[b] * relief(b, cx, cz, c.d[b], b == JOGO ? angle(x, z, b) : 0, smooth(.5, 1, sea(b) ? seas : c.w[b]));
             }
         }
         double f = smooth(.6, .15, dry);
@@ -468,6 +462,8 @@ public final class SoulsLand {
         // 1 where the ground is shut over the caves, 0 where their mouths open to the sky (none by the world's start)
         final float[] shut = new float[256];
         int low = Integer.MAX_VALUE;
+        // Terras do Jogo: how far each column is from the volcano's middle, and which way it lies from there (null out of that biome)
+        float[] far, turn;
 
         Tile(int cx, int cz) {
             this.cx = cx;
@@ -507,6 +503,14 @@ public final class SoulsLand {
             t.biome[i] = (byte) c.biome;
             t.shut[i] = (float) Math.max(smooth(.54, .46, wave(x, z, 130, 2, 911)), smooth(420, 340, Math.hypot(x, z)));
             t.whole[i] = (float) c.w[c.biome];
+            if (c.biome == JOGO) {
+                if (t.far == null) {
+                    t.far = new float[256];
+                    t.turn = new float[256];
+                }
+                t.far[i] = (float) c.d[JOGO];
+                t.turn[i] = (float) angle(x, z, JOGO);
+            }
             t.skin[i] = (byte) (c.w[c.biome] > .999 ? c.biome : skin(x, z, c));
         }
         return t;

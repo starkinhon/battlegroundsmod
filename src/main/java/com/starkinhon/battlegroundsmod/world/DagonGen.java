@@ -89,6 +89,10 @@ public final class DagonGen {
     // and fall in an arc; coconuts under the crown.
     public static void palm(Vox w, int x, int y, int z, int seed) {
         Rng rng = new Rng(seed);
+        if (w.full) {
+            tallPalm(w, x, y, z, rng);
+            return;
+        }
         int H = rng.nextInt(7, 12);
         double a = rng.range(0, Math.PI * 2), bend = rng.range(0.15, 0.4);
         double px = x + 0.5, pz = z + 0.5;
@@ -119,6 +123,47 @@ public final class DagonGen {
         }
     }
 
+    // The palm of the new land: taller, the trunk swelling at its foot and bowing to the sea, eight long fronds with a
+    // keel that rise and fall in an arc, their tips hanging.
+    private static void tallPalm(Vox w, int x, int y, int z, Rng rng) {
+        int H = rng.nextInt(10, 18);
+        double a = rng.range(0, Math.PI * 2), bend = rng.range(1.5, 6);
+        int tx = x, tz = z;
+        for (int k = -1; k < H; k++) {
+            double u = Math.max(0, (double) k / H), px = x + 0.5 + cos(a) * bend * u * u, pz = z + 0.5 + sin(a) * bend * u * u;
+            tx = floor(px);
+            tz = floor(pz);
+            w.force(tx, y + k, tz, PALM);
+            if (k < 2) {
+                for (int[] s : SIDES) {
+                    if (k < 1 || rng.next() < 0.5) {
+                        w.force(tx + s[0], y + k, tz + s[1], PALM);
+                    }
+                }
+            }
+        }
+        int ty = y + H, n = rng.nextInt(7, 9);
+        w.force(tx, ty, tz, FROND);
+        for (int i = 0; i < n; i++) {
+            double fa = (double) i / n * Math.PI * 2 + rng.range(-0.2, 0.2), L = rng.range(5.5, 8), up = rng.range(1.4, 2.6);
+            for (int s = 1; s <= L * 2; s++) {
+                double u = s / (L * 2), fx = tx + 0.5 + cos(fa) * u * L, fz = tz + 0.5 + sin(fa) * u * L;
+                int fy = floor(ty + 0.6 + sin(u * Math.PI * 0.75) * up - u * u * u * 5);
+                w.set(floor(fx), fy, floor(fz), FROND2);
+                if (u > 0.15 && u < 0.85) {
+                    for (int side = -1; side <= 1; side += 2) {
+                        w.set(floor(fx - sin(fa) * 0.9 * side), fy - (u > 0.5 ? 1 : 0), floor(fz + cos(fa) * 0.9 * side), FROND);
+                    }
+                }
+            }
+        }
+        for (int[] s : SIDES) {
+            if (rng.next() < 0.6) {
+                w.set(tx + s[0], ty - 1, tz + s[1], COCONUT);
+            }
+        }
+    }
+
     // Coral and seagrass grow in the water: they take an empty place or the water's, never another block.
     private static void wet(Vox w, int x, int y, int z, byte t) {
         int c = w.get(x, y, z);
@@ -132,6 +177,10 @@ public final class DagonGen {
         Rng rng = new Rng(seed);
         int kind = rng.nextInt(0, 3);
         int top = sea - 1; // never out of the water
+        if (w.full) {
+            reef(w, x, h, z, rng, kind, top);
+            return;
+        }
         if (kind == 0 || kind == 2) {
             byte t = kind == 0 ? CORAL_PINK : CORAL_PURPLE;
             for (int i = 0; i < rng.nextInt(2, 4); i++) {
@@ -170,21 +219,76 @@ public final class DagonGen {
         }
     }
 
+    // The corals of the new land, the same three shapes bigger: antlers that fork, tables in storeys, brains.
+    private static void reef(Vox w, int x, int h, int z, Rng rng, int kind, int top) {
+        byte t = kind == 0 ? CORAL_PINK : kind == 1 ? CORAL_ORANGE : kind == 2 ? CORAL_PURPLE : CORAL_YELLOW;
+        if (kind == 0 || kind == 2) {
+            int n = rng.nextInt(4, 7), len = rng.nextInt(3, 7);
+            for (int i = 0; i < n; i++) {
+                double a = i * 6.283 / n + rng.range(-0.4, 0.4), out = rng.range(0.25, 0.7);
+                for (int k = 0; k <= len - i % 2 && h + k <= top; k++) {
+                    wet(w, x + round(cos(a) * k * out), h + k, z + round(sin(a) * k * out), t);
+                }
+            }
+        } else if (kind == 1) {
+            int storeys = rng.nextInt(1, 3), y = h;
+            for (int i = 0; i < storeys; i++) {
+                int r = rng.nextInt(2, 3) - (i == 2 ? 1 : 0), next = Math.min(top, y + rng.nextInt(1, 3));
+                for (int k = y; k < next; k++) {
+                    wet(w, x, k, z, t);
+                }
+                for (int a = -r; a <= r; a++) {
+                    for (int b = -r; b <= r; b++) {
+                        if (a * a + b * b <= r * r + 1) {
+                            wet(w, x + a, next, z + b, t);
+                        }
+                    }
+                }
+                y = next;
+            }
+        } else {
+            double r = rng.range(1.6, 2.9);
+            for (int a = -3; a <= 3; a++) {
+                for (int b = -3; b <= 3; b++) {
+                    for (int k = 0; k <= 3; k++) {
+                        if (hypot(a, k * 1.15, b) <= r && h + k <= top) {
+                            wet(w, x + a, h + k, z + b, t);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // One of Dagon's arms alone in the deep, far from the nest: its spot on the grid of 90, or null.
+    public static final int ARM_REACH = 34;
+
+    public static int[] armSpot(int gx, int gz, int seed) {
+        return hash3(gx, 6, gz, seed + 26) > 0.7 ? null
+                : new int[] {gx + 10 + floor(hash3(gx, 4, gz, seed + 26) * 70), gz + 10 + floor(hash3(gx, 5, gz, seed + 26) * 70)};
+    }
+
+    public static void armAt(Vox w, int x, int z, int h, int seed, int sea) {
+        tentacle(w, x, z, h - 1, hash3(x, 1, z, seed + 27) * 6.283, sea - h + 16 + hash3(x, 2, z, seed + 27) * 16, 2.2 + hash3(x, 3, z, seed + 27) * 1.4,
+                hashInt(x, 4, z, seed + 27), sea);
+    }
+
     // A giant fish skeleton stranded on the sand: a long spine half buried, ribs arching on both sides, a big skull at
     // the end.
     public static void fishBones(Vox w, int x, int y, int z, int seed) {
         Rng rng = new Rng(seed);
         double a = rng.range(0, Math.PI * 2);
-        int L = rng.nextInt(12, 20);
+        int L = w.full ? rng.nextInt(19, 25) : rng.nextInt(12, 20);
+        double big = w.full ? 1.6 : 1;
         double ca = cos(a), sa = sin(a);
         for (int i = 0; i <= L; i++) {
             int px = round(x + ca * i), pz = round(z + sa * i);
             w.force(px, y, pz, BONE);
             if (i % 2 == 0 && i > 3 && i < L - 2) {
-                int rh = round(4 * sin(((double) i / L) * Math.PI)) + 1;
+                int rh = round(4 * big * sin(((double) i / L) * Math.PI)) + 1;
                 for (int s = -1; s <= 1; s += 2) {
                     for (int k = 1; k <= rh + 1; k++) {
-                        int out = round(sin((double) k / (rh + 1) * Math.PI * 0.6) * 3);
+                        int out = round(sin((double) k / (rh + 1) * Math.PI * 0.6) * 3 * big);
                         w.force(round(px - sa * s * out), y + k - (k > rh ? 1 : 0), round(pz + ca * s * out), BONE);
                     }
                 }

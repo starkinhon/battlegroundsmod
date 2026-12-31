@@ -4,11 +4,11 @@
   "downfall": 0.0,
   "effects": {
     "sky_color": 10336207,
-    "fog_color": 14269584,
-    "water_color": 5217712,
+    "fog_color": 15783582,
+    "water_color": 4636360,
     "water_fog_color": 1986138,
-    "grass_color": 12559450,
-    "foliage_color": 11444314,
+    "grass_color": 9878096,
+    "foliage_color": 7249980,
     "mood_sound": {
       "block_search_extent": 8,
       "offset": 2.0,
@@ -85,7 +85,8 @@
       "minecraft:spring_lava"
     ],
     [
-      "soulsbattlegrounds:wind_desert"
+      "soulsbattlegrounds:wind_desert",
+      "soulsbattlegrounds:souls_looks"
     ],
     []
   ]

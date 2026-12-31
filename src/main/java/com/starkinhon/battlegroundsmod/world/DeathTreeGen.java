@@ -40,6 +40,16 @@ public final class DeathTreeGen {
 
     public static final class Vox {
         final Map<Long, Byte> m = new HashMap<>();
+        // the trees of a world with the new land: closed heads of leaves (CrownGen)
+        final boolean full;
+
+        Vox() {
+            this(false);
+        }
+
+        Vox(boolean full) {
+            this.full = full;
+        }
 
         static long key(int x, int y, int z) {
             return LeafTreeGen.Keys.key(x, y, z);
@@ -168,6 +178,11 @@ public final class DeathTreeGen {
 
     // A cluster of dark leaves that sags at the edge (a wilted umbrella), and vines hanging from its underside in tufts.
     private static void clump(Vox w, V c, double rx, double ry, int seed, double vines) {
+        if (w.full) {
+            CrownGen.head(w::set, c.x, c.y, c.z, rx, ry, 0.7, seed, LEAF_TIP, LEAF, LEAF_DARK);
+            curtain(w, c, rx, ry, seed, vines);
+            return;
+        }
         int nx = (int) Math.ceil(rx), ny = (int) Math.ceil(ry);
         int cx = (int) Math.round(c.x), cy = (int) Math.round(c.y), cz = (int) Math.round(c.z);
         for (int dx = -nx; dx <= nx; dx++) {
@@ -193,6 +208,32 @@ public final class DeathTreeGen {
                             w.set(x, y - k, z, VINE);
                         }
                     }
+                }
+            }
+        }
+    }
+
+    // The vines under a closed head: strands from its lowest leaves, thicker toward the rim.
+    private static void curtain(Vox w, V c, double rx, double ry, int seed, double vines) {
+        int n = (int) Math.ceil(rx), cx = (int) Math.round(c.x), cy = (int) Math.round(c.y), cz = (int) Math.round(c.z);
+        for (int x = cx - n; vines != 0 && x <= cx + n; x++) {
+            for (int z = cz - n; z <= cz + n; z++) {
+                if (hash3(x, 5, z, seed + 1) > vines * 0.38 || hash3(x >> 2, 8, z >> 2, seed + 2) > 0.5) {
+                    continue;
+                }
+                int y = cy;
+                while (y > cy - 3 * ry - 4 && w.get(x, y, z) == 0) {
+                    y--;
+                }
+                while (w.get(x, y, z) == LEAF || w.get(x, y, z) == LEAF_TIP || w.get(x, y, z) == LEAF_DARK) {
+                    y--;
+                }
+                if (w.get(x, y, z) != 0 || w.get(x, y + 1, z) == 0) {
+                    continue;
+                }
+                int len = 3 + (int) Math.floor(Math.pow(hash3(x, 6, z, seed + 1), 3) * 17);
+                for (int k = 0; k < len; k++) {
+                    w.set(x, y - k, z, VINE);
                 }
             }
         }
@@ -598,7 +639,11 @@ public final class DeathTreeGen {
 
     // One object's voxels, its foot at height y (the first air above the ground).
     public static Vox build(Obj o, int y, IntBinaryOperator floorY) {
-        Vox w = new Vox();
+        return build(o, y, floorY, false);
+    }
+
+    public static Vox build(Obj o, int y, IntBinaryOperator floorY, boolean full) {
+        Vox w = new Vox(full);
         switch (o.kind) {
             case GIANT -> giantTree(w, o.x, y, o.z, o.seed, floorY);
             case MEDIUM -> mediumTree(w, o.x, y, o.z, o.seed, floorY);

@@ -4,11 +4,11 @@
   "downfall": 0.6,
   "effects": {
     "sky_color": 6986448,
-    "fog_color": 15257780,
-    "water_color": 3828330,
+    "fog_color": 15586228,
+    "water_color": 4624012,
     "water_fog_color": 1718842,
-    "grass_color": 6982202,
-    "foliage_color": 13119518,
+    "grass_color": 9084482,
+    "foliage_color": 9861170,
     "mood_sound": {
       "block_search_extent": 8,
       "offset": 2.0,
@@ -106,7 +106,8 @@
     ],
     [
       "minecraft:glow_lichen",
-      "soulsbattlegrounds:outono_de_kyoto"
+      "soulsbattlegrounds:outono_de_kyoto",
+      "soulsbattlegrounds:souls_looks"
     ],
     []
   ]

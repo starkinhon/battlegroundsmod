@@ -4,11 +4,11 @@
   "downfall": 0.9,
   "effects": {
     "sky_color": 3420223,
-    "fog_color": 2761780,
-    "water_color": 657936,
+    "fog_color": 4996960,
+    "water_color": 1315872,
     "water_fog_color": 328968,
-    "grass_color": 4867638,
-    "foliage_color": 1581083,
+    "grass_color": 4868666,
+    "foliage_color": 3291694,
     "mood_sound": {
       "block_search_extent": 8,
       "offset": 2.0,
@@ -93,7 +93,8 @@
     ],
     [
       "minecraft:glow_lichen",
-      "soulsbattlegrounds:floresta_negra"
+      "soulsbattlegrounds:floresta_negra",
+      "soulsbattlegrounds:souls_looks"
     ],
     []
   ]

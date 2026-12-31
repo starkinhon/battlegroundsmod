@@ -1,0 +1,9 @@
+{
+  "feature": "soulsbattlegrounds:souls_looks",
+  "placement": [
+    {
+      "type": "soulsbattlegrounds:souls_land",
+      "is": true
+    }
+  ]
+}

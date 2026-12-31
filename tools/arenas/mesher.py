@@ -309,8 +309,9 @@ class Light:
         src = np.zeros(size, dtype=np.int8)
         for (x, y, z), st in blocks.items():
             i = (x - self.o[0], y - self.o[1], z - self.o[2])
-            if (x, y, z) in full:
+            if (x, y, z) in full and not ('_cheia' in st or 'namek_leaves' in st):     # whole leaves dim the light like any leaves (LeavesBlock)
                 op[i] = True
+            elif (x, y, z) in full: att[i] = 1
             elif leafy(split_state(st)[0]) or 'water' in st:
                 att[i] = 1
             l = light_of(st)
