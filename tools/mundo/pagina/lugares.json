@@ -1,0 +1,402 @@
+{
+ "namek": {
+  "botao": "Namek",
+  "nome": "Namek",
+  "texto": "Planícies azuis, paredões rosados e o céu da prévia do Freeza. A vila, a casa do Guru, a nave do Freeza e a do Goku ficam nos mesmos lugares de hoje.",
+  "ceu": "namek",
+  "neblina": [
+   "#5fb884",
+   200,
+   520
+  ],
+  "gente": [
+   [
+    85,
+    10,
+    -41
+   ],
+   [
+    -80,
+    45,
+    -4
+   ],
+   [
+    65,
+    7,
+    108
+   ]
+  ],
+  "cams": [
+   [
+    "Vista",
+    [
+     60,
+     78,
+     165
+    ],
+    [
+     -30,
+     22,
+     -10
+    ]
+   ],
+   [
+    "Vila",
+    [
+     40,
+     26,
+     2
+    ],
+    [
+     90,
+     12,
+     -54
+    ],
+    1
+   ],
+   [
+    "Guru",
+    [
+     -52,
+     50,
+     150
+    ],
+    [
+     -105,
+     42,
+     90
+    ]
+   ],
+   [
+    "Nave do Freeza",
+    [
+     -18,
+     68,
+     18
+    ],
+    [
+     -80,
+     54,
+     -60
+    ],
+    1
+   ],
+   [
+    "Dentro da nave",
+    [
+     -80,
+     57,
+     -32
+    ],
+    [
+     -80,
+     56,
+     -60
+    ],
+    1
+   ],
+   [
+    "Nave do Goku",
+    [
+     98,
+     16,
+     112
+    ],
+    [
+     65,
+     16,
+     85
+    ],
+    1
+   ],
+   [
+    "No chão",
+    [
+     10,
+     47,
+     18
+    ],
+    [
+     -50,
+     56,
+     -60
+    ],
+    1
+   ],
+   [
+    "Casa por dentro",
+    [
+     66,
+     13,
+     -62
+    ],
+    [
+     57,
+     12,
+     -72
+    ],
+    1
+   ],
+   [
+    "De cima",
+    [
+     120,
+     150,
+     170
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ]
+ },
+ "kame": {
+  "botao": "Kame House",
+  "nome": "Kame House",
+  "texto": "A ilha do Mestre Kame no Mar do Sul, com a casa no tamanho da arena e dá pra entrar.",
+  "ceu": "kame",
+  "neblina": [
+   "#99e0e8",
+   190,
+   420
+  ],
+  "gente": [
+   [
+    12,
+    1,
+    26
+   ]
+  ],
+  "cams": [
+   [
+    "Chegando",
+    [
+     50,
+     16,
+     84
+    ],
+    [
+     0,
+     16,
+     0
+    ]
+   ],
+   [
+    "Porta",
+    [
+     14,
+     3.6,
+     34
+    ],
+    [
+     10,
+     9,
+     8
+    ],
+    1
+   ],
+   [
+    "Sala",
+    [
+     2,
+     4.6,
+     8.5
+    ],
+    [
+     -12,
+     3,
+     -5
+    ],
+    1
+   ],
+   [
+    "Andar de cima",
+    [
+     -5,
+     16,
+     -5
+    ],
+    [
+     -10,
+     12,
+     8
+    ],
+    1
+   ],
+   [
+    "Sótão",
+    [
+     6,
+     24.5,
+     7
+    ],
+    [
+     -4,
+     22,
+     -12
+    ],
+    1
+   ],
+   [
+    "Porão",
+    [
+     7,
+     -3.4,
+     7
+    ],
+    [
+     -6,
+     -5,
+     -6
+    ],
+    1
+   ],
+   [
+    "De cima",
+    [
+     70,
+     90,
+     110
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ]
+ },
+ "paozu": {
+  "botao": "Casa do Goku",
+  "nome": "Casa do Goku",
+  "texto": "O vale das Montanhas Paozu com a casa do Goku e da Chi-Chi e a casinha do vovô Gohan ao lado, com a esfera de quatro estrelas.",
+  "ceu": "paozu",
+  "neblina": [
+   "#cfeaea",
+   150,
+   420
+  ],
+  "gente": [
+   [
+    4,
+    8,
+    30
+   ]
+  ],
+  "cams": [
+   [
+    "Chegando",
+    [
+     24,
+     17,
+     58
+    ],
+    [
+     -2,
+     16,
+     0
+    ],
+    1
+   ],
+   [
+    "Quintal",
+    [
+     42,
+     14,
+     33
+    ],
+    [
+     4,
+     15,
+     0
+    ],
+    1
+   ],
+   [
+    "Casa do vovô",
+    [
+     -24,
+     14,
+     12
+    ],
+    [
+     -37,
+     17,
+     -20
+    ],
+    1
+   ],
+   [
+    "Sala",
+    [
+     9,
+     12,
+     9
+    ],
+    [
+     -6,
+     10,
+     -8
+    ],
+    1
+   ],
+   [
+    "Andar de cima",
+    [
+     6,
+     20.5,
+     6
+    ],
+    [
+     -3,
+     16.5,
+     -7
+    ],
+    1
+   ],
+   [
+    "Quarto do vovô",
+    [
+     -33,
+     11,
+     -15
+    ],
+    [
+     -37,
+     9.5,
+     -26
+    ],
+    1
+   ],
+   [
+    "De cima",
+    [
+     90,
+     120,
+     140
+    ],
+    [
+     0,
+     10,
+     0
+    ]
+   ],
+   [
+    "No alto",
+    [
+     60,
+     60,
+     60
+    ],
+    [
+     -60,
+     40,
+     -60
+    ],
+    1
+   ]
+  ]
+ }
+}

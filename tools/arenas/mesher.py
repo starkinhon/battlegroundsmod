@@ -126,7 +126,7 @@ EMISSIVE = ('glowstone', 'sea_lantern', 'shroomlight', 'froglight', 'lantern', '
             'amethyst_cluster', 'glow_lichen', 'light_block', 'respawn_anchor', 'ochre_froglight', 'torneio_luz')
 
 def leafy(name):
-    return 'leaves' in name or name.startswith('folhas') or name.startswith('folha_')
+    return ('leaves' in name or name.startswith('folhas') or name.startswith('folha_')) and 'cheia' not in name and name != 'namek_leaves'
 
 @lru_cache(None)
 def is_full(state):
@@ -134,6 +134,8 @@ def is_full(state):
     name, _ = split_state(state)
     if name in ('air', 'barrier', 'water', 'lava') or any(t in name for t in TRANSLUCENT_HINT) or leafy(name):
         return False
+    if name == 'grass_block':                                   # two boxes (the tinted overlay), but a full cube all the same
+        return True
     vs = variants(state)
     if len(vs) != 1:
         return False
