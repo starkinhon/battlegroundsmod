@@ -483,6 +483,10 @@ public final class BleachFx {
         if (kind >= SubNet.BL_TSUKI && kind <= SubNet.BL_FLOWER && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.rukia(kind, id, pos, dir, a, b, c)) {
             return;
         }
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.byakuya(kind, id, pos, dir, a, b, c)) {
+            // Byakuya's new look has it
+            return;
+        }
         switch (kind) {
             case SubNet.BL_TSUKI -> RUNS.add(new Rk.Tsukishiro(pos, a));
             case SubNet.BL_HAKUREN -> RUNS.add(new Rk.Hakuren(pos, dir));
@@ -584,7 +588,7 @@ public final class BleachFx {
                 } else if (k != null) {
                     if (kind == SubNet.BL_SENKEI) {
                         k.senkei((int) a, pos);
-                    } else {
+                    } else if (c == 0) {
                         k.hakuteiken((int) a);
                     }
                 }

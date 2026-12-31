@@ -393,15 +393,65 @@ public final class UltCena {
         }
     }
 
+    // Byakuya's (SubNet.BL_*). False = the old look takes it.
+    public static boolean byakuya(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        return AtoByakuya.recebe(kind, id, pos, dir, a, b, c, agora());
+    }
+
+    static List<AtoByakuya> byakuya(int id) {
+        List<AtoByakuya> l = new ArrayList<>();
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoByakuya b && b.dono == id) {
+                l.add(b);
+            }
+        }
+        return l;
+    }
+
+    static void novo(UltAto a) {
+        poe(a);
+    }
+
+    static boolean temByakuya(int id) {
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoByakuya b && b.dono == id) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // His sword while one of his moves has it (ByakuyaEspada): the least of the blade, the most of the light.
+    static float[] espada(int id) {
+        if (ATOS.isEmpty() || apagado || !on()) {
+            return null;
+        }
+        float[] l = null;
+        for (UltAto x : ATOS) {
+            float[] e = x instanceof AtoByakuya b && b.dono == id && !b.cortado() ? b.espada() : null;
+            if (e != null) {
+                l = l == null ? e : new float[] {Math.min(l[0], e[0]), Math.max(l[1], e[1]), Math.max(l[2], e[2])};
+            }
+        }
+        return l;
+    }
+
     private static final java.util.Set<Integer> MOLDADOS = new java.util.HashSet<>();
 
-    // Mestre Kame's moves squeeze and turn bodies: his own as he swells, and whoever the Mafuba takes.
+    // Mestre Kame's moves squeeze and turn bodies: his own as he swells, and whoever the Mafuba takes. Kakashi's Kamui swallows them.
     public static void moldaPre(net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
         if (ATOS.isEmpty() || apagado || event.isCanceled()) {
             return;
         }
         for (UltAto x : ATOS) {
-            if (x instanceof AtoMestre a && a.molda(event.getEntity(), event.getPoseStack(), event.getPartialTick())) {
+            if (x instanceof AtoGoku a && a.molda(event.getEntity(), event.getPoseStack(), event.getPartialTick())) {
+                MOLDADOS.add(event.getEntity().getId());
+                return;
+            }
+            if (x instanceof AtoMiwa m && m.sumiu(event.getEntity().getId())) {
+                // Miwa is between one place and the other
+                event.getPoseStack().pushPose();
+                event.getPoseStack().scale(.001f, .001f, .001f);
                 MOLDADOS.add(event.getEntity().getId());
                 return;
             }
@@ -1258,8 +1308,12 @@ public final class UltCena {
         }
     }
 
+    static boolean temAto(UltAto a) {
+        return ATOS.contains(a);
+    }
+
     // The newest one of a kind this person is still in the middle of.
-    private static <T extends UltAto> T acha(Class<T> tipo, int id) {
+    static <T extends UltAto> T acha(Class<T> tipo, int id) {
         for (int i = ATOS.size() - 1; i >= 0; i--) {
             if (ATOS.get(i).dono == id && tipo.isInstance(ATOS.get(i)) && !ATOS.get(i).cortado()) {
                 return tipo.cast(ATOS.get(i));
@@ -1765,7 +1819,7 @@ public final class UltCena {
             // the small ones go before a big attack does
             int qual = ATOS.get(0).manda() ? 1 : 0;
             for (int i = ATOS.size() - 2; i >= 0; i--) {
-                qual = ATOS.get(i).camada() ? i : qual;
+                qual = ATOS.get(i).camada() && !ATOS.get(i).dura() ? i : qual;
             }
             UltAto velho = ATOS.remove(qual);
             velho.livra();

@@ -347,8 +347,8 @@ public final class FxShaders {
                     "naruto", "sasuke", "kakashi", "shikamaru", "ino", "gaara",
                     "itadori", "todo", "nobara", "miwa", "inumaki",
                     "byakuya", "rukia",
-                    // not arenas: Namek, and the Montanhas Paozu by day (the Mar do Sul takes the Kame arena's)
-                    "namek", "paozu"}) {
+                    // not arenas: Namek, and by day the lands of the Earth (the Mar do Sul takes the Kame arena's)
+                    "namek", "paozu", "terras", "karin", "deserto"}) {
                 register(event, "souls_ceu_" + arena, DefaultVertexFormat.POSITION, s -> arenaSkies.put(arena, s));
             }
         } catch (Exception e) {

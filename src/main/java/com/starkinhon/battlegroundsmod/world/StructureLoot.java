@@ -55,6 +55,8 @@ public final class StructureLoot {
             "dragonball/capsule_ship_wreck", new Spot(-6, 1, -2, Direction.EAST),
             // at the foot of the north-west pillar, facing the ring
             "dragonball/cell_arena", new Spot(-25, 1, -26, Direction.EAST),
+            // on the step between the ring and its north-west needle
+            "dragonball/cell_ring", new Spot(-20, 1, -23, Direction.SOUTH),
             // Korin's room under the balcony, against the east wall
             "dragonball/korin_tower", new Spot(12, 154, 0, Direction.WEST),
             // Kami's palace, the west room

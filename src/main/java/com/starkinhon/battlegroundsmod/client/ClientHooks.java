@@ -479,7 +479,11 @@ public final class ClientHooks {
         JwTela.receive(data, open);
     }
 
-    public static void subFx(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+    public static void subFx(int tipo, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        int kind = tipo >= com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.ANTIGO ? tipo - com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.ANTIGO : tipo;
+        if (kind != tipo && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza()) {
+            return;
+        }
         if (id == com.starkinhon.battlegroundsmod.power.powers.freezaboss.FzNet.SELO || id == com.starkinhon.battlegroundsmod.power.powers.hashirama.HsNet.SELO
                 || id == com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.SELO) {
             // an old effect of Freeza Poder Total's, of Hashirama's or of a Dragon Ball soul's: the new look has its own, only the shake of the ground stays
@@ -500,8 +504,16 @@ public final class ClientHooks {
             // Vegeta's new look draws these itself
             return;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.nr.KakashiNet.daCena(kind, a) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(kind, id)) {
+            // and Kakashi's these
+            return;
+        }
         if (com.starkinhon.battlegroundsmod.power.powers.sub.nr.SasukeNet.daCena(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.sasuke(kind, id, pos, b, c)) {
             // and Sasuke's these
+            return;
+        }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.MiwaNet.antigo(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza()) {
+            // Miwa's old ones: her new look has its own
             return;
         }
         com.starkinhon.battlegroundsmod.client.fx.SubFx.receive(kind, id, pos, dir, a, b, c);
