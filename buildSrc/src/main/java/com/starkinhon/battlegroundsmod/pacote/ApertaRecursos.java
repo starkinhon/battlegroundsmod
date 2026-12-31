@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeMap;
+import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.atomic.AtomicLong;
 
 import org.gradle.api.DefaultTask;
@@ -61,16 +62,22 @@ public abstract class ApertaRecursos extends DefaultTask {
             }
         }
         AtomicLong before = new AtomicLong(), after = new AtomicLong();
-        list.parallelStream().forEach(c -> {
-            try {
-                byte[] file = Files.readAllBytes(c.getFile().toPath()), packed = Aperta.pack(path(c), file);
-                before.addAndGet(file.length);
-                after.addAndGet(packed.length);
-                write(out.resolve(path(c)), packed);
-            } catch (IOException e) {
-                throw new UncheckedIOException(c.getNormalizedPath(), e);
-            }
-        });
+        // No maximo 4 de cada vez: cada arena aberta ocupa muita memoria, e num PC de muitos nucleos todas juntas nao cabem.
+        ForkJoinPool pool = new ForkJoinPool(Math.min(4, Runtime.getRuntime().availableProcessors()));
+        try {
+            pool.submit(() -> list.parallelStream().forEach(c -> {
+                try {
+                    byte[] file = Files.readAllBytes(c.getFile().toPath()), packed = Aperta.pack(path(c), file);
+                    before.addAndGet(file.length);
+                    after.addAndGet(packed.length);
+                    write(out.resolve(path(c)), packed);
+                } catch (IOException e) {
+                    throw new UncheckedIOException(c.getNormalizedPath(), e);
+                }
+            })).join();
+        } finally {
+            pool.shutdown();
+        }
         if (together) {
             TreeMap<String, byte[]> files = new TreeMap<>();
             String home = null;
