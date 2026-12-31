@@ -90,7 +90,38 @@ public final class TodoPedras {
     // A stone always has the same shape: semente is its entity's id.
     public static Forma forma(float tam, int semente) {
         int n = tam > 1.1f ? 4 : tam > .6f ? 3 : 2, s = Math.floorMod(semente, SEMENTES);
-        return FORMAS.computeIfAbsent(n * 100 + s, k -> cria(n, s));
+        return FORMAS.computeIfAbsent(n * 100 + s, k -> pronta(cria(n, s)));
+    }
+
+    // Every shape there is, worked out on another thread before the first stone: the first three on screen stopped the game (52 ms).
+    static void aquece() {
+        for (int n = 2; n <= 4; n++) {
+            for (int s = 0; s < SEMENTES; s++) {
+                int lado = n, qual = s;
+                Warm.read(() -> {
+                    Crua c = cria(lado, qual);
+                    Warm.later(() -> {
+                        if (FORMAS.containsKey(lado * 100 + qual)) {
+                            // it was needed before
+                            c.im.close();
+                        } else {
+                            FORMAS.put(lado * 100 + qual, pronta(c));
+                        }
+                        return true;
+                    });
+                });
+            }
+        }
+    }
+
+    // A shape whose picture is not on the graphics card yet.
+    private record Crua(int n, int s, List<Face> fora, List<Face> todas, NativeImage im) {
+    }
+
+    private static Forma pronta(Crua c) {
+        ResourceLocation nome = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "todo_rachas_" + c.n + "_" + c.s);
+        Minecraft.getInstance().getTextureManager().register(nome, new DynamicTexture(c.im));
+        return new Forma(c.n, c.fora, c.todas, nome);
     }
 
     private static boolean cheio(int n, double sem, int x, int y, int z) {
@@ -108,7 +139,7 @@ public final class TodoPedras {
         return k < 1.05 + (ha(sem * 3.3 + x * 1.7 + y * 4.1 + z * 9.7) - .5) * .95;
     }
 
-    private static Forma cria(int n, int s) {
+    private static Crua cria(int n, int s) {
         double sem = 3.17 * s + 40;
         List<Face> fora = new ArrayList<>(), todas = new ArrayList<>();
         for (int x = 0; x < n; x++) {
@@ -127,11 +158,11 @@ public final class TodoPedras {
                 }
             }
         }
-        return new Forma(n, fora, todas, rachas(n, s, fora));
+        return new Crua(n, s, fora, todas, rachas(n, s, fora));
     }
 
     // The cracks: thin lines where a noise in the stone's own space crosses zero, with a glow that dies off round them.
-    private static ResourceLocation rachas(int n, int s, List<Face> fora) {
+    private static NativeImage rachas(int n, int s, List<Face> fora) {
         int lado = POR_LINHA * PIXELS;
         NativeImage im = new NativeImage(lado, lado, true);
         ImprovedNoise ruido = new ImprovedNoise(new LegacyRandomSource(9001 + s * 31L));
@@ -158,9 +189,7 @@ public final class TodoPedras {
                 }
             }
         }
-        ResourceLocation nome = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "todo_rachas_" + n + "_" + s);
-        Minecraft.getInstance().getTextureManager().register(nome, new DynamicTexture(im));
-        return nome;
+        return im;
     }
 
     // The picture of each side of a block.

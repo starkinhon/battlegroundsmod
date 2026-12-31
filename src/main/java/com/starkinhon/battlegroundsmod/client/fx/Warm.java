@@ -17,6 +17,7 @@ import java.util.stream.Stream;
 
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModItems;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.challenge.ArenaTemplate;
 import com.starkinhon.battlegroundsmod.client.KeyframeAnimation;
@@ -89,6 +90,7 @@ public final class Warm {
             read(com.starkinhon.battlegroundsmod.client.livro.Poses::aquece);
             animations(List.of("soco", "voo", "pose"));
             read(Warm::classes);
+            read(Warm::everyAnimation);
         }
         if (level == null) {
             if (common) {
@@ -144,6 +146,9 @@ public final class Warm {
         if (power.equals("gilgamesh")) {
             read(ArmaduraLayer::warm);
         }
+        if (power.equals("todo")) {
+            TodoPedras.aquece();
+        }
         if (FxShaders.flat()) {
             return;
         }
@@ -166,7 +171,8 @@ public final class Warm {
             }
         }
         UltCena.aquecer(power);
-        if (ULTS.contains(power)) {
+        // (the SubAlmas' attacks are put together on the same pictures: Inumaki's V and Sasuke's Kirin stopped on their first use)
+        if (ULTS.contains(power) || ModItems.SOULS.containsKey(power)) {
             UltCena.warm();
             if (FxConfig.attackLight() && FxConfig.effectQuality() > 0 && !com.starkinhon.battlegroundsmod.client.compat.IrisCompat.packOn()) {
                 UltCena.aquecerTelas();
@@ -203,6 +209,24 @@ public final class Warm {
             }
         }
         BattlegroundsMod.LOGGER.info("{} of {} classes read ahead in {} ms", n, names.size(), (System.nanoTime() - from) / 1_000_000);
+    }
+
+    // Every pose there is, a few at a time: the ones of a soul that shows up meanwhile go in between. A pose read by the move that
+    // plays it stopped the game each time (36 to 59 ms, five times in the first fight of Nobara's arena).
+    private static void everyAnimation() {
+        everyAnimation(KeyframeAnimation.names(), 0, System.nanoTime());
+    }
+
+    private static void everyAnimation(List<String> names, int from, long since) {
+        int to = Math.min(names.size(), from + 16);
+        for (String name : names.subList(from, to)) {
+            KeyframeAnimation.of(name);
+        }
+        if (to < names.size()) {
+            read(() -> everyAnimation(names, to, since));
+        } else {
+            BattlegroundsMod.LOGGER.info("{} poses read ahead in {} ms", names.size(), (System.nanoTime() - since) / 1_000_000);
+        }
     }
 
     // The poses whose names begin with these, and the effects that go with them.
