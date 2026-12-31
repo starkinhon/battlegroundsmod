@@ -188,12 +188,6 @@ public final class Meteoro {
         }, () -> MoveSound.release(level, sound));
     }
 
-    // The Gauntlet's meteor reaches the ground: the crater, the shockwave and the rock's pieces of the ult, whose blows are the
-    // Gauntlet's own (GauntletLuta).
-    public static void strike(ServerLevel level, LivingEntity caster, Vec3 pos) {
-        impact(SKILL, caster, level, SkillSpecs.get(SKILL, MeteoroSpec.class, false), pos, 0);
-    }
-
     private static void impact(String skill, LivingEntity player, ServerLevel level, MeteoroSpec spec, Vec3 pos, float damageMult) {
         MeteoroSpec.Impacto impacto = spec.impacto();
         double radius = Math.max(1, impacto.raio());

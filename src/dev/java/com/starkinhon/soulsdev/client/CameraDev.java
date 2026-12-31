@@ -92,24 +92,6 @@ public final class CameraDev {
         }
     }
 
-    // Parada olhando o que a luta do Gauntlet tem agora: o meteoro, o golpe com hora, quem sonha, quem caiu.
-    public static String gauntlet(double dist, double alt) {
-        var l = com.starkinhon.battlegroundsmod.client.x1.GauntletClient.luta();
-        if (l == null) {
-            return "nada";
-        }
-        Vec3 onde = l.meteoro() != null && l.meteoroFim() == 0 ? l.meteoro() : l.golpe() != 0 ? l.golpeOnde() : null;
-        for (int k = 0; k < l.herois().size() && onde == null; k++) {
-            var e = com.starkinhon.battlegroundsmod.client.x1.GauntletClient.corpo(k);
-            onde = l.herois().get(k).sonho() >= 0 && e != null ? e.position() : l.herois().get(k).onde();
-        }
-        onde = onde == null ? l.meio() : onde;
-        Vec3 lado = l.meio().subtract(onde).multiply(1, 0, 1), de = onde.add((lado.length() < 1 ? new Vec3(1, 0, 0) : lado.normalize()).yRot(.5f).scale(dist)).add(0, alt, 0);
-        Vec3 rumo = onde.add(0, alt < 4 ? 14 : 2, 0).subtract(de);
-        fixa(de, (float) Math.toDegrees(Math.atan2(-rumo.x, rumo.z)), (float) -Math.toDegrees(Math.atan2(rumo.y, rumo.horizontalDistance())));
-        return onde.toString();
-    }
-
     public static void desligar() {
         modo = null;
         ultima = null;
