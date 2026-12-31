@@ -81,8 +81,7 @@ public final class ArenaSky {
     private static ShaderInstance shader(Camera camera) {
         Vec3 at = camera.getPosition();
         String arena = ChallengeArenas.arenaAt(at.x, at.z);
-        return "saitama".equals(arena) ? FxShaders.ioSky : "bills".equals(arena) ? FxShaders.billsSky
-                : FxShaders.arenaSkies.get("vila".equals(arena) ? "naruto" : arena);
+        return "saitama".equals(arena) ? FxShaders.ioSky : "bills".equals(arena) ? FxShaders.billsSky : FxShaders.arenaSkies.get(arena);
     }
 
     // The dear ones are drawn first in a picture SMALLER times smaller, and the shader takes from it every pixel it can (between()

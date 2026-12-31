@@ -965,27 +965,5 @@
   "maxY": 61,
   "nome": "Deserto Gizard",
   "queda": -48
- },
- "vila": {
-  "R": 110,
-  "altura": 90,
-  "jogador": [
-   0,
-   0,
-   24
-  ],
-  "desafiante": [
-   0,
-   0,
-   -20
-  ],
-  "neblina": [
-   170,
-   460
-  ],
-  "noite": false,
-  "minY": -26,
-  "maxY": 128,
-  "nome": "Vila da Folha"
  }
 }

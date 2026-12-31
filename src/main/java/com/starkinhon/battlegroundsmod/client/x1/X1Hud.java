@@ -33,7 +33,7 @@ public final class X1Hud {
     private static X1Arte arte;
     private static int somFase, somRound, som;
     private static float bateu;
-    private static final float[] ANTES = {1, 1, 1, 1, 1, 1, 1};
+    private static final float[] ANTES = {1, 1, 1, 1, 1, 1};
 
     private X1Hud() {
     }
@@ -96,7 +96,7 @@ public final class X1Hud {
 
     public static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        boolean toast = X1Menu.chamando() && mc.screen == null, luta = X1Client.lutando() && !(mc.screen instanceof X1Screen x && x.cobre()) && !(mc.screen instanceof GauntletScreen);
+        boolean toast = X1Menu.chamando() && mc.screen == null, luta = X1Client.lutando() && !(mc.screen instanceof X1Screen x && x.cobre());
         if (mc.player == null || !toast && !luta || mc.options.hideGui && !luta) {
             return;
         }
@@ -108,9 +108,7 @@ public final class X1Hud {
         float d = a.anda();
         a.comeca(g);
         try {
-            if (luta && X1Client.gauntlet) {
-                GauntletHud.pinta(a, d, mc.options.hideGui || com.starkinhon.battlegroundsmod.client.CutsceneHud.hidden());
-            } else if (luta) {
+            if (luta) {
                 placar(a, d, mc.options.hideGui || com.starkinhon.battlegroundsmod.client.CutsceneHud.hidden());
             }
             if (toast) {
@@ -293,6 +291,5 @@ public final class X1Hud {
 
     public static void clear() {
         somFase = 0;
-        GauntletHud.clear();
     }
 }
