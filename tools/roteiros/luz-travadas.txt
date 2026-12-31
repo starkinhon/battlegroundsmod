@@ -1,0 +1,64 @@
+# As travadas do calculo de luz (PC do Stark, 31/12): a chegada nas arenas de Dragon Ball e a Floresta do Hashirama, medidas em soulsdev_fps,
+# e a luz da tela conferida com a do servidor (/devc luz).
+# gradlew runClient -Pmundo=SoulsLuz -PmundoTipo=plano -Proteiro=luz-travadas
+soul intro pular
+espera 40
+devc janela 640 360
+dev preparar
+effect give @s minecraft:resistance infinite 10 true
+gamemode survival
+devc fps chega_1_freeza
+soul desafios ir freeza
+espera arena freeza 3600
+espera 60
+devc fps parar
+devc luz 40
+/soul desafios sair
+espera 100
+devc fps chega_2_vegeta
+soul desafios ir vegeta
+espera arena vegeta 3600
+espera 60
+devc fps parar
+devc luz 40
+/soul desafios sair
+espera 100
+devc fps chega_3_kuririn
+soul desafios ir kuririn
+espera arena kuririn 3600
+espera 60
+devc fps parar
+devc luz 40
+/soul desafios sair
+espera 100
+devc fps chega_4_freeza
+soul desafios ir freeza
+espera arena freeza 3600
+espera 60
+devc fps parar
+devc luz 40
+/soul desafios sair
+espera 100
+gamemode creative
+tp @s 4000.5 -60 0.5 180 0
+espera 60
+dev invocar soulsbattlegrounds:hashirama 26 solto
+dev travar @e[type=soulsbattlegrounds:hashirama]
+dev imortal @e[type=soulsbattlegrounds:hashirama]
+espera 20
+devc camera fixa 4040 -20 30 135 20
+devc fps floresta_1
+dev skill z @e[type=soulsbattlegrounds:hashirama]
+espera 160
+devc fps parar
+espera 100
+devc luz 60
+devc fps floresta_2
+dev skill z @e[type=soulsbattlegrounds:hashirama]
+espera 160
+devc fps parar
+espera 100
+devc luz 60
+devc print luz/floresta
+espera 10
+sair

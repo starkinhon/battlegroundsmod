@@ -207,6 +207,11 @@ public final class DevCliente {
                     }
                     return ok(c, "gravando em " + Gravador.gravar(nome, Math.max(1, Math.min(60, cada))));
                 })));
+        root.then(Commands.literal("luz").then(Commands.argument("raio", IntegerArgumentType.integer(1, 80)).executes(c -> {
+            String linha = LuzCliente.confere(IntegerArgumentType.getInteger(c, "raio"));
+            com.starkinhon.soulsdev.SoulsDev.LOGGER.info("[soulsdev] {}", linha);
+            return ok(c, linha);
+        })));
         root.then(Commands.literal("fps")
                 .then(Commands.literal("parar").executes(c -> ok(c, Medidor.fechar())))
                 .then(Commands.literal("livre").executes(c -> ok(c, Medidor.livre())))
