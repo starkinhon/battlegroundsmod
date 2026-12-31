@@ -22,9 +22,10 @@ espera 160
 /devc fps folha parado
 espera 80
 /devc fps folha voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/folha-fim
 /devc marca chuva
@@ -35,9 +36,10 @@ espera 160
 /devc fps chuva parado
 espera 80
 /devc fps chuva voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/chuva-fim
 /devc marca myoboku
@@ -48,9 +50,10 @@ espera 160
 /devc fps myoboku parado
 espera 80
 /devc fps myoboku voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/myoboku-fim
 /devc marca nevoa
@@ -61,9 +64,10 @@ espera 160
 /devc fps nevoa parado
 espera 80
 /devc fps nevoa voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/nevoa-fim
 /devc marca vento
@@ -74,9 +78,10 @@ espera 160
 /devc fps vento parado
 espera 80
 /devc fps vento voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/vento-fim
 /devc marca morte
@@ -87,9 +92,10 @@ espera 160
 /devc fps morte parado
 espera 80
 /devc fps morte voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/morte-fim
 /devc marca vale
@@ -100,9 +106,10 @@ espera 160
 /devc fps vale parado
 espera 80
 /devc fps vale voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/vale-fim
 /devc marca shibuya
@@ -113,9 +120,10 @@ espera 160
 /devc fps shibuya parado
 espera 80
 /devc fps shibuya voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/shibuya-fim
 /devc marca templos
@@ -126,9 +134,10 @@ espera 160
 /devc fps templos parado
 espera 80
 /devc fps templos voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/templos-fim
 /devc marca kyoto
@@ -139,9 +148,10 @@ espera 160
 /devc fps kyoto parado
 espera 80
 /devc fps kyoto voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/kyoto-fim
 /devc marca aldeia
@@ -152,9 +162,10 @@ espera 160
 /devc fps aldeia parado
 espera 80
 /devc fps aldeia voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/aldeia-fim
 /devc marca dagon
@@ -165,9 +176,10 @@ espera 160
 /devc fps dagon parado
 espera 80
 /devc fps dagon voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/dagon-fim
 /devc marca jogo
@@ -178,9 +190,10 @@ espera 160
 /devc fps jogo parado
 espera 80
 /devc fps jogo voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/jogo-fim
 /devc marca hanami
@@ -191,9 +204,10 @@ espera 160
 /devc fps hanami parado
 espera 80
 /devc fps hanami voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/hanami-fim
 /devc marca colonia
@@ -204,9 +218,10 @@ espera 160
 /devc fps colonia parado
 espera 80
 /devc fps colonia voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/colonia-fim
 /devc marca floresta_negra
@@ -217,9 +232,10 @@ espera 160
 /devc fps floresta_negra parado
 espera 80
 /devc fps floresta_negra voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/floresta_negra-fim
 sair

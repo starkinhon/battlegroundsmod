@@ -22,9 +22,10 @@ espera 160
 /devc fps capsula parado
 espera 80
 /devc fps capsula voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/capsula-fim
 /devc marca cell
@@ -35,9 +36,10 @@ espera 160
 /devc fps cell parado
 espera 80
 /devc fps cell voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/cell-fim
 /devc marca goku
@@ -48,9 +50,10 @@ espera 160
 /devc fps goku parado
 espera 80
 /devc fps goku voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/goku-fim
 /devc marca buu
@@ -61,9 +64,10 @@ espera 160
 /devc fps buu parado
 espera 80
 /devc fps buu voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/buu-fim
 /devc marca karin
@@ -74,9 +78,10 @@ espera 160
 /devc fps karin parado
 espera 80
 /devc fps karin voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/karin-fim
 /devc marca babidi
@@ -87,9 +92,10 @@ espera 160
 /devc fps babidi parado
 espera 80
 /devc fps babidi voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/babidi-fim
 /devc marca kame
@@ -100,9 +106,10 @@ espera 160
 /devc fps kame parado
 espera 80
 /devc fps kame voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/kame-fim
 /devc marca terras
@@ -113,9 +120,10 @@ espera 160
 /devc fps terras parado
 espera 80
 /devc fps terras voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/terras-fim
 /devc marca norte
@@ -126,9 +134,10 @@ espera 160
 /devc fps norte parado
 espera 80
 /devc fps norte voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/norte-fim
 /devc marca picos
@@ -139,9 +148,10 @@ espera 160
 /devc fps picos parado
 espera 80
 /devc fps picos voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/picos-fim
 /devc marca deserto
@@ -152,9 +162,10 @@ espera 160
 /devc fps deserto parado
 espera 80
 /devc fps deserto voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/deserto-fim
 /devc marca mar_do_sul
@@ -165,9 +176,10 @@ espera 160
 /devc fps mar_do_sul parado
 espera 80
 /devc fps mar_do_sul voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/mar_do_sul-fim
 /devc marca terra_sagrada
@@ -178,9 +190,10 @@ espera 160
 /devc fps terra_sagrada parado
 espera 80
 /devc fps terra_sagrada voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/terra_sagrada-fim
 /devc marca paozu
@@ -191,9 +204,10 @@ espera 160
 /devc fps paozu parado
 espera 80
 /devc fps paozu voo
-/dev repetir 1 execute as @a at @s run tp @s ~1.1 ~ ~ -90 25
+/devc tecla ctrl 200
+/devc tecla frente 200
 espera 200
-/dev repetir parar
+/dev voo
 /devc fps parar
 /devc print mundo-fps/paozu-fim
 sair

@@ -13,7 +13,7 @@ DB = dict(terras=(-200, 300), norte=(-850, -900), picos=(450, -450), deserto=(95
 RESTO = dict(folha=(-250, -2900), chuva=(-100, -1900), myoboku=(-1150, -2250), nevoa=(1250, 2050), vento=(2250, 1250), morte=(-1800, 2250), vale=(-2550, 1150),
              shibuya=(2800, -1400), templos=(1750, -2250), kyoto=(1350, -1700), aldeia=(1700, -750), dagon=(2200, -50), jogo=(-850, 2400), hanami=(-100, 2400),
              colonia=(-2050, -1700), floresta_negra=(-2200, -800))
-PASSO, VOO = 1.1, 200  # blocos por tick, ticks
+PASSO, VOO = 1.1, 200  # blocos por tick (voo do criativo correndo), ticks. Teclas de verdade: o /tp espera o chunk e trava o servidor
 
 
 def lugar(nome, x, z, sobe):
@@ -22,7 +22,7 @@ def lugar(nome, x, z, sobe):
     h = geracao.mundo_(np.repeat(xs[None], 5, 0), np.repeat(z + np.arange(-16, 17, 8.)[:, None], len(xs), 1), MUNDO)[1]
     y = 63 + max(0, math.ceil(h.max())) + sobe
     return [f'/devc marca {nome}', f'/devc fps {nome} chegada', f'/execute in minecraft:overworld run tp @s {x0} {y} {z} -90 25', 'espera 160', f'/devc print mundo-fps/{nome}',
-            f'/devc fps {nome} parado', 'espera 80', f'/devc fps {nome} voo', f'/dev repetir 1 execute as @a at @s run tp @s ~{PASSO} ~ ~ -90 25', f'espera {VOO}', '/dev repetir parar',
+            f'/devc fps {nome} parado', 'espera 80', f'/devc fps {nome} voo', f'/devc tecla ctrl {VOO}', f'/devc tecla frente {VOO}', f'espera {VOO}', '/dev voo',
             '/devc fps parar', f'/devc print mundo-fps/{nome}-fim']
 
 
