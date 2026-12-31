@@ -51,7 +51,7 @@
     [],
     [
       "minecraft:lake_lava_underground",
-      "minecraft:lake_lava_surface"
+      "soulsbattlegrounds:before/lake_lava_surface"
     ],
     [
       "minecraft:amethyst_geode"
@@ -102,9 +102,10 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_grass_badlands",
-      "minecraft:trees_savanna",
-      "minecraft:patch_dead_bush_badlands"
+      "soulsbattlegrounds:before/patch_grass_badlands",
+      "soulsbattlegrounds:before/trees_savanna",
+      "soulsbattlegrounds:before/patch_dead_bush_badlands",
+      "soulsbattlegrounds:souls_woods"
     ],
     [
       "minecraft:freeze_top_layer"

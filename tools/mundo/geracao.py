@@ -21,7 +21,7 @@ PAISES = [
     [('shibuya', 0, 0, 1.06), ('templos_antigos', 90, .36, 1.0), ('outono_de_kyoto', 138, .36, 1.0), ('aldeia_amaldicoada', 182, .35, .92), ('mar_de_dagon', 226, .38, 1.08), ('terras_do_jogo', 270, .36, 1.0), ('floresta_de_hanami', 314, .36, 1.0), ('colonia_do_jogo_do_abate', 0, .35, .94), ('floresta_negra', 44, .35, .94)]]
 BIOMAS = [b[0] for p in PAISES for b in p]; ID = {b: i for i, b in enumerate(BIOMAS)}; UNI = np.array([u for u, p in enumerate(PAISES) for _ in p])
 MARES = {ID[b] for b in ('mar_do_sul', 'mar_da_nevoa', 'mar_de_dagon')}
-SPAWN = (-1, 0)                                                        # (kept for the port: the country whose corner is the start)
+ANCORA = True                                                          # False: the maps of the page Stark approved, whose worlds started anywhere (fronteira.py, miniatura.py)
 
 def pais(i, j): return int((i - (j - (j & 1)) // 2 - j) % 3)
 
@@ -36,11 +36,18 @@ def pontos(i, j, mundo):
 def dobra(X, Z, m):
     """Where a column looks for its biome: the whole map turned by the world's own angle, then bent, wide and then fine."""
     a = float(h32(m, 5, 6)) * 2 * math.pi; ox, oz = (float(h32(m, k, 7)) * 60000 // 1 for k in (1, 2)); A, B = X * math.cos(a) - Z * math.sin(a) + ox, X * math.sin(a) + Z * math.cos(a) + oz
-    return A + DOBRA * onda(X, Z, 1250, 3, m + 11) + 190 * onda(X, Z, 470, 4, m + 15) + 44 * onda(X, Z, 130, 4, m + 13), B + DOBRA * onda(X, Z, 1250, 3, m + 12) + 190 * onda(X, Z, 470, 4, m + 16) + 44 * onda(X, Z, 130, 4, m + 14)
+    A, B = A + DOBRA * onda(X, Z, 1250, 3, m + 11) + 190 * onda(X, Z, 470, 4, m + 15) + 44 * onda(X, Z, 130, 4, m + 13), B + DOBRA * onda(X, Z, 1250, 3, m + 12) + 190 * onda(X, Z, 470, 4, m + 16) + 44 * onda(X, Z, 130, 4, m + 14)
+    return A, B
+
+def comeco(mundo):
+    """Where the world's middle falls: in the Terras do Dragao of some country, off its middle towards a corner where the three universes meet."""
+    i, j = (int(float(h32(mundo, k, 7)) * 64) - 32 for k in (1, 2))
+    while pais(i, j) != DB: i += 1
+    x, z = pontos(i, j, mundo)[0][:2]; a = math.radians(30 + 60 * int(float(h32(mundo, 3, 7)) * 6)); o = np.zeros((1, 1)); A, B = dobra(o, o, mundo * 1000); return x + math.cos(a) * 380 - float(A[0, 0]), z + math.sin(a) * 380 - float(B[0, 0])
 
 def lugares(X, Z, mundo):
     """For every column: how much of each biome is in it (n biomes first), and how far it is from its own biome's middle."""
-    m = mundo * 1000; A, B = dobra(X, Z, m); i0, i1 = math.floor(A.min() / PAIS) - 1, math.ceil(A.max() / PAIS) + 1; j0, j1 = math.floor(B.min() / (PAIS * .866)) - 1, math.ceil(B.max() / (PAIS * .866)) + 1; D = np.full((len(BIOMAS),) + X.shape, 1e9)
+    m = mundo * 1000; A, B = dobra(X, Z, m); s = comeco(mundo) if ANCORA else (0, 0); A, B = A + s[0], B + s[1]; i0, i1 = math.floor(A.min() / PAIS) - 1, math.ceil(A.max() / PAIS) + 1; j0, j1 = math.floor(B.min() / (PAIS * .866)) - 1, math.ceil(B.max() / (PAIS * .866)) + 1; D = np.full((len(BIOMAS),) + X.shape, 1e9)
     for i in range(i0, i1 + 1):
         for j in range(j0, j1 + 1):
             for x, z, b, t in pontos(i, j, mundo): D[b] = np.minimum(D[b], np.hypot(A - x, B - z) - (t - 1) * 1100)
