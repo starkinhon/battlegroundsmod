@@ -58,7 +58,7 @@ public final class GauntletLuta {
     static {
         ev(new Ev("sukuna", "gojo", 0, 1, 1, List.of("itadori", "choso", "todo", "nanami", "inumaki", "nobara", "miwa")));
         ev(new Ev("bills", "kuririn", 170, 1, 1, List.of("goku", "vegeta", "piccolo", "kuririn", "kame", "freeza")));
-        ev(new Ev("madara", "madara", 170, 1, 1, List.of("naruto", "sasuke", "kakashi", "gaara", "shikamaru", "ino")));
+        ev(new Ev("madara", "madara", 170, 0.72f, 1.35f, List.of("naruto", "sasuke", "kakashi", "gaara", "shikamaru", "ino")));
         ev(new Ev("pain", ChallengeSpec.VILA, 170, 1, 1, List.of("naruto", "kakashi", "shikamaru", "ino", "gaara", "sasuke")));
     }
 
@@ -128,6 +128,10 @@ public final class GauntletLuta {
     private String said = "";
     private int saidTo = -1, saidN;
     private boolean bad;
+    // seconds without a blow before the bots are put back, and how it stands
+    private static final int APART = 20;
+    private float lives;
+    private int calm;
     private boolean changed;
 
     GauntletLuta(Ev ev, boolean watched) {
@@ -149,7 +153,12 @@ public final class GauntletLuta {
 
     // How long the opening and the ending take (0 = this villain has none).
     int scene(boolean ending) {
-        return 0;
+        return Math.round(20 * switch (ev.vilao()) {
+            case "sukuna" -> ending ? 32.6f : 23.6f;
+            case "bills" -> ending ? 33.2f : 22.4f;
+            case "madara" -> ending ? 28.4f : 25.4f;
+            default -> ending ? 31 : 23.8f;
+        });
     }
 
     // ---- the villain's body
@@ -300,6 +309,9 @@ public final class GauntletLuta {
         if (age % 5 == 0) {
             heads(v);
         }
+        if (age % 20 == 0) {
+            apart(v);
+        }
         if (ev.segundos() > 0 && --left <= 0) {
             left = 0;
             X1.over(m, 0, "tempo", -1);
@@ -307,6 +319,26 @@ public final class GauntletLuta {
         }
         if (changed || age % 10 == 0) {
             send();
+        }
+    }
+
+    // Nobody has hit anybody for a while: a bot is somewhere the other one can't get to. The bots go back to their spots.
+    private void apart(LivingEntity v) {
+        float all = v.getHealth();
+        for (int k = 0; k < m.size; k++) {
+            all += free(k) ? m.fighter(k).getHealth() : 1000;
+        }
+        if (Math.abs(all - lives) > 0.01f || golpe != NONE) {
+            lives = all;
+            calm = 0;
+        } else if (++calm >= APART) {
+            calm = 0;
+            for (int k = 0; k < m.spots; k++) {
+                if (m.bots[k] && (k == villain() || free(k)) && !Freeze.isFrozen(m.fighter(k))) {
+                    ChallengeArenas.x1Place(m, k, m.fighter(k));
+                }
+            }
+            BattlegroundsMod.LOGGER.info("[gauntlet] {} s: parados, de volta aos lugares", age / 20);
         }
     }
 

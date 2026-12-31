@@ -61,6 +61,7 @@ public final class GauntletClient {
         X1Time.gauntlet = GauntletClient::abre;
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> clear());
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick());
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) -> CenaTela.quadro());
     }
 
     static void clear() {
@@ -150,7 +151,14 @@ public final class GauntletClient {
         if (X1Client.fase == X1.LOAD && antes != X1.LOAD) {
             luta = null;
         }
+        if (X1Client.fase == X1.SCENE) {
+            Minecraft.getInstance().setScreen(cena());
+            return;
+        }
         mostra(false);
+        if (Minecraft.getInstance().screen instanceof CenaTela) {
+            Minecraft.getInstance().setScreen(null);
+        }
         if (tela != null && Minecraft.getInstance().screen == tela) {
             tela.x1(antes);
         }
@@ -242,6 +250,10 @@ public final class GauntletClient {
         }
     }
 
+    private static Screen cena() {
+        return Minecraft.getInstance().screen instanceof CenaTela c ? c : new CenaTela();
+    }
+
     // Whether the Gauntlet has the screen now: everything but the fight itself.
     static boolean cobre() {
         if (X1Client.gauntlet && X1Client.fase >= X1.LOAD) {
@@ -256,7 +268,7 @@ public final class GauntletClient {
         if (!cobre() || mc.player == null || s instanceof GauntletScreen) {
             return;
         }
-        if (s == null || entrou || s instanceof PauseScreen || s instanceof ReceivingLevelScreen || X1Client.fase == X1.LOAD) {
+        if (s == null || entrou || s instanceof PauseScreen || s instanceof CenaTela || s instanceof ReceivingLevelScreen || X1Client.fase == X1.LOAD) {
             mc.setScreen(new GauntletScreen(false));
         }
     }
@@ -264,6 +276,11 @@ public final class GauntletClient {
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
         mostra(false);
+        if (X1Client.gauntlet && X1Client.fase == X1.SCENE && mc.screen == null) {
+            mc.setScreen(new CenaTela());
+        } else if (mc.screen instanceof CenaTela && (!X1Client.gauntlet || X1Client.fase != X1.SCENE)) {
+            mc.setScreen(null);
+        }
         if (tela != null && mc.screen != tela) {
             tela.fecha();
             tela = null;

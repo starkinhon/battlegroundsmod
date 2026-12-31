@@ -184,6 +184,12 @@ public final class DevCliente {
                             GLFW.glfwSetWindowPos(Minecraft.getInstance().getWindow().getWindow(), 0, 0);
                             return ok(c, "janela " + w + "x" + h);
                         }))));
+        root.then(Commands.literal("cena")
+                .then(Commands.argument("pedido", StringArgumentType.greedyString()).executes(c -> {
+                    String[] a = StringArgumentType.getString(c, "pedido").trim().split("\\s+");
+                    Minecraft.getInstance().setScreen(new CenaDev(a[0], java.util.Arrays.copyOfRange(a, 1, a.length)));
+                    return ok(c, "cena " + a[0]);
+                })));
         root.then(Commands.literal("print")
                 .then(Commands.argument("nome", StringArgumentType.greedyString())
                         .executes(c -> ok(c, "print " + Gravador.print(StringArgumentType.getString(c, "nome"))))));

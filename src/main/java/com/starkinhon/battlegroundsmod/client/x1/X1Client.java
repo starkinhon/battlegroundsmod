@@ -77,7 +77,9 @@ public final class X1Client {
     static int tam = 1;
     // a fight of the Gauntlet: tam heroes and, on the last spot, the villain. Its screens and its bars are GauntletScreen's and
     // GauntletHud's, not the X1's. gente: spots in use.
-    static boolean gauntlet, cenaFinal;
+    static boolean gauntlet, cenaFinal, cenaComecou;
+    private static int cenaTicks;
+    private static long cenaAt;
     static int gente = 2;
     static final int VAGAS = 7;
     static String[] nome = {"", "", "", "", "", "", ""}, alma = {"gojo", "sukuna", "gojo", "gojo", "gojo", "gojo", "gojo"}, chamado = {"", "", "", "", "", "", ""};
@@ -117,6 +119,11 @@ public final class X1Client {
     static final String MUNDO = X1.WORLD;
 
     private X1Client() {
+    }
+
+    // Seconds left of the scene, by the server.
+    static float cenaResta() {
+        return cenaTicks / 20f - (cenaComecou ? (Util.getMillis() - cenaAt) / 1000f : 0);
     }
 
     public static void register() {
@@ -263,6 +270,9 @@ public final class X1Client {
             bot = tag.getBoolean("bot");
             gauntlet = tag.getBoolean("gauntlet");
             cenaFinal = tag.getBoolean("final");
+            cenaTicks = tag.getInt("cena");
+            cenaComecou = tag.getBoolean("rodando");
+            cenaAt = Util.getMillis();
             tam = Math.clamp(tag.getInt("tam"), 1, gauntlet ? VAGAS - 1 : 3);
             gente = gauntlet ? Math.min(VAGAS, tag.getInt("vagas")) : tam * 2;
             for (int i = 0; i < gente; i++) {
@@ -459,7 +469,7 @@ public final class X1Client {
                 s.sync(fase);
             }
         }
-        if (fase == X1.LOAD && pronta && !mandou && chegou(esperou++)) {
+        if ((fase == X1.LOAD && pronta && chegou(esperou++) && (!gauntlet || CenaTela.pronto()) || fase == X1.SCENE && CenaTela.pronto()) && !mandou) {
             mandou = true;
             manda(X1.READY);
         }

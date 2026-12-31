@@ -91,6 +91,7 @@ public final class X1 {
     public static final int SOULS = 1, ARENA = 2, LOAD = 3, ROUND = 4, FIGHT = 5, KO = 6, CHANGE = 7, END = 8, LEAVING = 9,
             // only in the Gauntlet: its opening (before the round) and its ending (the villain won)
             SCENE = 10;
+    private static final int SCENE_WAIT = 200;
 
     public static final int SECONDS = 300, WINS = 2;
     private static final int INVITE_TICKS = 20 * 30;
@@ -186,6 +187,8 @@ public final class X1 {
         List<String> pets = List.of();
         // the Gauntlet's (one villain, on the last spot, against size heroes): its own clock, falls and moves; null in any other fight
         final GauntletLuta luta;
+        // ticks a scene has waited for the slowest computer (-1: it is on)
+        int held;
         // the ending of the Gauntlet is what plays in SCENE, not its opening
         boolean ending;
 
@@ -541,7 +544,7 @@ public final class X1 {
                 }
             }
             case READY -> {
-                if (m != null && m.phase == LOAD && m.built) {
+                if (m != null && (m.phase == LOAD && m.built || m.phase == SCENE)) {
                     m.ready[side] = true;
                 }
             }
@@ -1547,6 +1550,10 @@ public final class X1 {
 
     private static void scene(Match m, boolean ending) {
         m.ending = ending;
+        m.held = 0;
+        if (ending) {
+            java.util.Arrays.fill(m.ready, false);
+        }
         java.util.Arrays.fill(m.vote, false);
         m.phase(SCENE);
         send(m);
@@ -1925,6 +1932,16 @@ public final class X1 {
                 }
             }
             case SCENE -> {
+                if (m.held >= 0 && m.t < 100_000) {
+                    // it begins for everybody at once, when the slowest has it
+                    if (m.all(m.ready) || ++m.held > SCENE_WAIT) {
+                        m.held = -1;
+                        m.t = 0;
+                        send(m);
+                    } else {
+                        m.t = 0;
+                    }
+                }
                 if (m.t >= m.luta.scene(m.ending)) {
                     if (m.ending) {
                         finish(m);
@@ -2175,6 +2192,7 @@ public final class X1 {
                 tag.putBoolean("gauntlet", true);
                 tag.putInt("vagas", m.spots);
                 tag.putBoolean("final", m.ending);
+                tag.putBoolean("rodando", m.held < 0);
                 tag.putInt("cena", m.phase == SCENE ? Math.max(0, m.luta.scene(m.ending) - m.t) : 0);
             }
             tag.putInt("meta", m.need);
