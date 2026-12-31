@@ -90,6 +90,7 @@ public final class Medidor {
         }
         tela = Thread.currentThread();
         ultimo = 0;
+        LuzTempo.zera();
         atual = new Trecho(nome);
         SoulsDev.log("fps inicio " + nome);
         return "medindo " + nome;
@@ -102,6 +103,7 @@ public final class Medidor {
             return "não estava medindo";
         }
         double s = (System.nanoTime() - t.inicio) / 1e9;
+        SoulsDev.log(LuzTempo.linha(t.nome));
         String linha = String.format(Locale.ROOT, "%s;%.1f;%.0f;%.2f;%.2f;%.1f;%.2f;%.2f;%.2f;%.1f;%d;%d", t.nome, s, t.quadros.size() / s, media(t.quadros), pior(t.quadros, .99), pior(t.quadros, 1),
                 media(t.placa), pior(t.placa, .99), media(t.servidor), pior(t.servidor, 1), lixo() - t.lixo, t.quadros.stream().filter(q -> q > ENGASGO).count());
         StringBuilder b = new StringBuilder("== ").append(linha).append('\n');
@@ -231,6 +233,7 @@ public final class Medidor {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void antes(RenderFrameEvent.Pre event) {
+        LuzTempo.quadro();
         Trecho t = atual;
         long agora = System.nanoTime();
         if (t != null && ultimo != 0) {

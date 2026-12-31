@@ -9,6 +9,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.world.NamekWorld;
 
@@ -29,6 +31,13 @@ public abstract class LevelRendererMixin {
     private ResourceLocation soulsbattlegrounds$noSunOnNamek(ResourceLocation texture) {
         Minecraft mc = Minecraft.getInstance();
         return mc.level != null && mc.level.dimension() == NamekWorld.LEVEL ? BATTLEGROUNDSMOD$NO_SUN : texture;
+    }
+
+    // The light of the blocks that changed is shared out among the frames (LightPace).
+    @WrapOperation(method = "renderLevel", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/lighting/LevelLightEngine;runLightUpdates()I"))
+    private int soulsbattlegrounds$lightPace(net.minecraft.world.level.lighting.LevelLightEngine engine, Operation<Integer> all) {
+        return com.starkinhon.battlegroundsmod.client.LightPace.run(engine);
     }
 
     // Shibuya's street light is read from the blocks once: a block changed reads its chunk again (no light left floating

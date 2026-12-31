@@ -11,6 +11,7 @@
     "RenderChunkRegionMixin",
     "SodiumLevelSliceMixin",
     "ClientLevelCutMixin",
+    "ClientLightMixin",
     "ClientLevelSkyMixin",
     "FogRendererMixin",
     "EntityMotionMixin",
@@ -52,6 +53,8 @@
     "ServerAdvancementManagerMixin",
     "ServerMoveCheckMixin",
     "ServerPlayerDeathMixin",
-    "ServerPlayerPvpMixin"
+    "ServerPlayerPvpMixin",
+    "ShapesMixin",
+    "SkySourcesMixin"
   ]
 }

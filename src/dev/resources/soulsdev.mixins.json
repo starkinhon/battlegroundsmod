@@ -8,7 +8,9 @@
     "PacketEncoderMixin"
   ],
   "client": [
-    "CameraDevMixin"
+    "CameraDevMixin",
+    "LuzTempoMixin",
+    "PedacoTempoMixin"
   ],
   "injectors": {
     "defaultRequire": 1
