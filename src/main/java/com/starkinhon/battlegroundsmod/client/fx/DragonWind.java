@@ -297,14 +297,23 @@ public final class DragonWind {
         if (mc.level == null || mc.level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
             return;
         }
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false), out = Mth.lerp(partial, lastStrength, strength);
-        float day = Mth.clamp((float) sunDir(mc, partial).y * 2.5f - 0.1f, 0, 1) * (1 - mc.level.getRainLevel(partial)) * out;
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false), day = day(mc, partial);
         float ticks = event.getRenderTick() + partial;
         ArenaSky.over("kame", ticks, event.getModelViewMatrix(), event.getProjectionMatrix(), day * Mth.lerp(partial, lastSea, sea));
         ArenaSky.over("paozu", ticks, event.getModelViewMatrix(), event.getProjectionMatrix(), day * Mth.lerp(partial, lastHills, hills));
         ArenaSky.over("terras", ticks, event.getModelViewMatrix(), event.getProjectionMatrix(), day * Mth.lerp(partial, lastLands, lands));
         ArenaSky.over("karin", ticks, event.getModelViewMatrix(), event.getProjectionMatrix(), day * Mth.lerp(partial, lastForest, forest));
         ArenaSky.over("deserto", ticks, event.getModelViewMatrix(), event.getProjectionMatrix(), day * Mth.lerp(partial, lastDesert, desert));
+    }
+
+    private static float day(Minecraft mc, float partial) {
+        return Mth.clamp((float) sunDir(mc, partial).y * 2.5f - 0.1f, 0, 1) * (1 - mc.level.getRainLevel(partial)) * Mth.lerp(partial, lastStrength, strength);
+    }
+
+    // How much of the sky is one of those.
+    static float painted(Minecraft mc, float partial) {
+        return day(mc, partial) * (Mth.lerp(partial, lastSea, sea) + Mth.lerp(partial, lastHills, hills) + Mth.lerp(partial, lastLands, lands)
+                + Mth.lerp(partial, lastForest, forest) + Mth.lerp(partial, lastDesert, desert));
     }
 
     // Where the sun is: straight up at noon, rising in the east (+x), setting in the west (as the sky draws it).

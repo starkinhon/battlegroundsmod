@@ -230,11 +230,11 @@ public final class KyotoFeature extends Feature<NoneFeatureConfiguration> {
             IntBinaryOperator ground, int maxY) {
         try {
             return SITES.get(key(ci, cj, worldKey), () -> {
-                if (JjkGen.hash3(ci, 111, cj, seed) > 0.4) {
+                SoulsLand land = SoulsWorld.land(generator, random);
+                if (JjkGen.hash3(ci, 111, cj, seed) > (land != null ? .8 : .4)) { // level ground is rarer in the new land
                     return NONE;
                 }
-                SoulsLand land = SoulsWorld.land(generator, random);
-                for (int t = 0; land != null && t < 14; t++) {
+                for (int t = 0; land != null && t < 28; t++) {
                     // the new land has hills: the garden goes where it is level all round
                     int x = ci * CELL + 60 + JjkGen.floor(JjkGen.hash3(ci, 212 + t, cj, seed) * (CELL - 120));
                     int z = cj * CELL + 60 + JjkGen.floor(JjkGen.hash3(ci, 312 + t, cj, seed) * (CELL - 120));

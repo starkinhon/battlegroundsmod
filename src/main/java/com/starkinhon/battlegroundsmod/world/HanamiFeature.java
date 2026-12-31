@@ -97,7 +97,9 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         // 1. The ground's top, in the box the ground objects can stand in (they look for the top after the trees).
-        int box = HanamiGen.OBJECT_REACH;
+        // (in the new look they stand on the land itself, clear of the trees' feet: only the chunk is drawn)
+        int box = full ? 0 : HanamiGen.OBJECT_REACH, ring = HanamiGen.OBJECT_REACH;
+        List<int[]> feet = new ArrayList<>();
         TemploGen.Vox w = new TemploGen.Vox(x0 - box, z0 - box, x1 + box, z1 + box);
         w.full = full;
         for (int x = x0 - box; x <= x1 + box && !full; x++) {
@@ -111,8 +113,8 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
 
         // 2. The ancient trees.
         int tr = HanamiGen.TREE_REACH;
-        for (int gx = Math.floorDiv(x0 - box - tr - 10, 10) * 10; gx <= x1 + box + tr; gx += 10) {
-            for (int gz = Math.floorDiv(z0 - box - tr - 10, 10) * 10; gz <= z1 + box + tr; gz += 10) {
+        for (int gx = Math.floorDiv(x0 - ring - tr - 10, 10) * 10; gx <= x1 + ring + tr; gx += 10) {
+            for (int gz = Math.floorDiv(z0 - ring - tr - 10, 10) * 10; gz <= z1 + ring + tr; gz += 10) {
                 int[] s = HanamiGen.treeSpot(gx, gz, seed);
                 if (s == null || near(s[0], s[1], hearts, HanamiGen.HEART_KEEP)) {
                     continue;
@@ -122,19 +124,25 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
                         || full && (Looks.slope(land, s[0], s[1]) > 5 || meadow(s[0], s[1]) && LandNoise.h32(s[0], s[1], 2650) >= .22)) {
                     continue;
                 }
+                if (full) {
+                    feet.add(s);
+                    if (s[0] < x0 - tr || s[0] > x1 + tr || s[1] < z0 - tr || s[1] > z1 + tr) {
+                        continue;
+                    }
+                }
                 HanamiGen.treeAt(w, s[0], s[1], h, seed);
             }
         }
 
         // 3. The ground objects, each on the top it finds.
-        for (int gx = Math.floorDiv(x0 - box - 24, 24) * 24; gx <= x1 + box; gx += 24) {
-            for (int gz = Math.floorDiv(z0 - box - 24, 24) * 24; gz <= z1 + box; gz += 24) {
+        for (int gx = Math.floorDiv(x0 - ring - 24, 24) * 24; gx <= x1 + ring; gx += 24) {
+            for (int gz = Math.floorDiv(z0 - ring - 24, 24) * 24; gz <= z1 + ring; gz += 24) {
                 int[] o = HanamiGen.objectSpot(gx, gz, seed);
-                if (o[2] < 0 || !w.in(o[0], o[1]) || near(o[0], o[1], hearts, HanamiGen.HEART_KEEP)) {
+                if (o[2] < 0 || o[0] < x0 - ring || o[0] > x1 + ring || o[1] < z0 - ring || o[1] > z1 + ring || near(o[0], o[1], hearts, HanamiGen.HEART_KEEP)) {
                     continue;
                 }
                 int h = full ? ground.applyAsInt(o[0], o[1]) : HanamiGen.topOf(w, o[0], o[1], ground);
-                if (full && Looks.slope(land, o[0], o[1]) > 3 || h < sea + 1 || w.get(o[0], h + 1, o[1]) != 0 || !biomeAt(generator, random, o[0], h, o[1])) {
+                if (full && (Looks.slope(land, o[0], o[1]) > 3 || near(o[0], o[1], feet, 6)) || h < sea + 1 || !full && w.get(o[0], h + 1, o[1]) != 0 || !biomeAt(generator, random, o[0], h, o[1])) {
                     continue;
                 }
                 HanamiGen.objectAt(w, o, h, seed);

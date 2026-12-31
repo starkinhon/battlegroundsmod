@@ -100,6 +100,19 @@ public final class LandSkies {
         }
     }
 
+    // How much of the sky is a painted one, here or over the Dragon Ball lands (0 to 1).
+    public static float painted() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.level.dimension() != Level.OVERWORLD) {
+            return 0;
+        }
+        float partial = mc.getTimer().getGameTimeDeltaPartialTick(false), k = DragonWind.painted(mc, partial);
+        for (Land l : LANDS) {
+            k += shown(mc.level, l, partial);
+        }
+        return Math.min(1, k);
+    }
+
     private static boolean dry() {
         return Minecraft.getInstance().gameRenderer.getMainCamera().getFluidInCamera() == FogType.NONE;
     }
