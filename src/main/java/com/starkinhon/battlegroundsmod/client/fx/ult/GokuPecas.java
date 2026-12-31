@@ -470,6 +470,25 @@ final class GokuPecas {
             a.desenha("km_borda", malha(), 0, UltGl.FUNDO, new Vals().mat("modelMatrix", new Matrix4f().translation(p)).set("uG", grossa).set("uCor", cor));
         }
 
+        // The same body by any shader that takes its skin and modelMatrix: longe, how far from him (null = on him); cola, over the very
+        // faces the game drew.
+        void veste(UltAto a, String shader, int modo, Vector3f longe, boolean cola, Vals u) {
+            UltGl.texture("uSkin", pele);
+            Vector3f p = a.rel(onde);
+            if (longe != null) {
+                p.add(longe);
+            }
+            if (cola) {
+                RenderSystem.enablePolygonOffset();
+                RenderSystem.polygonOffset(-.2f, -14);
+            }
+            a.desenha(shader, malha(), 0, modo, u.mat("modelMatrix", new Matrix4f().translation(p)));
+            if (cola) {
+                RenderSystem.polygonOffset(0, 0);
+                RenderSystem.disablePolygonOffset();
+            }
+        }
+
         float yaw() {
             return yaw;
         }
