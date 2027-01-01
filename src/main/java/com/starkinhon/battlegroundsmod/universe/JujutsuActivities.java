@@ -189,6 +189,27 @@ public final class JujutsuActivities {
         return new DbActivities.Hud("est_" + r.site.lugar().name + "_" + r.step(), r.count(), r.goal(), to == null ? 0 : to.getX(), to == null ? 0 : to.getZ(), to != null);
     }
 
+    // What whoever plays it looks at (the test that plays them from the start to the end, soulsdev): where the next thing to do is and
+    // what is there to hit. Null when he is in none.
+    public record View(String place, String step, int count, BlockPos aim, List<Entity> foes) {
+    }
+
+    public static View view(ServerPlayer player) {
+        Run r = run(player);
+        if (r == null) {
+            return null;
+        }
+        List<Entity> foes = new ArrayList<>();
+        for (List<UUID> l : List.of(r.targets, r.mobs)) {
+            for (UUID u : l) {
+                if (player.serverLevel().getEntity(u) instanceof Entity e && e.isAlive()) {
+                    foes.add(e);
+                }
+            }
+        }
+        return new View(r.site.lugar().name, r.step(), r.count(), r.aim(), foes);
+    }
+
     // ================================================================ every tick
 
     private static void onServerTick(ServerTickEvent.Post event) {
@@ -293,6 +314,11 @@ public final class JujutsuActivities {
 
         BlockPos way() {
             return null;
+        }
+
+        // where the next thing to do is, also when the corner does not point there
+        BlockPos aim() {
+            return way();
         }
 
         abstract int[] steps();

@@ -490,7 +490,7 @@ final class Mapa {
     // When it comes back: dawn for the dailies (minutes to the next day), never for the others.
     private static String volta(Mission m, int st) {
         var mc = Minecraft.getInstance();
-        long dia = mc.level == null ? 0 : (m.uni().equals("naruto") ? mc.level.getDayTime() : mc.level.getGameTime()) % 24000L;
+        long dia = mc.level == null ? 0 : (!m.uni().equals("dragonball") ? mc.level.getDayTime() : mc.level.getGameTime()) % 24000L;
         return st == 2 ? tr("volta_min", (int) Math.ceil((24000 - dia) / 20.0 / 60.0)) : st == 3 ? tr("pra_sempre") : tr(Journal.daily(m) ? "todo_dia" : "uma_vez");
     }
 

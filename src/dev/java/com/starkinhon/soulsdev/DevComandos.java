@@ -358,6 +358,8 @@ public final class DevComandos {
             SoulsDev.log("lugar " + v[0] + ": meio em " + o[0] + " " + o[1] + " " + o[2]);
             return 1;
         })));
+        root.then(Commands.literal("jjprova").then(Commands.argument("nomes", StringArgumentType.greedyString())
+                .executes(c -> ProvaJj.comeca(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "nomes")))));
         root.then(Commands.literal("irbioma")
                 .then(Commands.argument("bioma", net.minecraft.commands.arguments.ResourceLocationArgument.id())
                         .executes(c -> irBioma(c.getSource(), net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "bioma"), 0))
@@ -819,6 +821,7 @@ public final class DevComandos {
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
+        ProvaJj.tick(event);
         if (AGENDA.isEmpty()) {
             return;
         }

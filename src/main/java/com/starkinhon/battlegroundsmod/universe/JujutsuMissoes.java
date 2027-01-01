@@ -129,6 +129,11 @@ final class JujutsuMissoes {
         }
 
         @Override
+        BlockPos aim() {
+            return stage == 0 ? site.at(0, BOTTOM, 24) : way();
+        }
+
+        @Override
         int[] steps() {
             return new int[] {stage > 0 ? 1 : 0, stage > 1 ? 1 : 0, 0};
         }
@@ -334,6 +339,11 @@ final class JujutsuMissoes {
         }
 
         @Override
+        BlockPos aim() {
+            return stage < 2 ? target() : way();
+        }
+
+        @Override
         int[] steps() {
             return new int[] {found, stage > 2 ? 1 : 0, 0};
         }
@@ -482,6 +492,11 @@ final class JujutsuMissoes {
         @Override
         BlockPos way() {
             return stage == 2 ? site.at(0, PG + 1, -58) : null;
+        }
+
+        @Override
+        BlockPos aim() {
+            return stage == 0 ? site.at(0, PG + 1, PZ + 14) : way();
         }
 
         @Override
@@ -642,6 +657,11 @@ final class JujutsuMissoes {
         }
 
         @Override
+        BlockPos aim() {
+            return stage == 1 ? site.at(TX, FU + 1, TZ) : way();
+        }
+
+        @Override
         int[] steps() {
             return new int[] {stage > 0 ? 1 : 0, Math.min(GOAL, hits), 0};
         }
@@ -657,6 +677,7 @@ final class JujutsuMissoes {
     static final class Detencao extends Run {
         private static final int X0 = -36, Z0 = -34, A = 6, FU = -24, LIMIT = 24;
         private final UUID[] eye = new UUID[4];
+        private final BlockPos[] spots = new BlockPos[4];
         private final Map<UUID, Double> last = new HashMap<>();
         private int found, wave;
 
@@ -712,6 +733,7 @@ final class JujutsuMissoes {
             boolean north = cell[1] == 0;
             JjAlvo a = target(level, new Vec3(site.x() + cell[0] + 0.5, site.y() + f * A + 1.9, site.z() + (north ? Z0 + 1.36 : Z0 + 19.64)), north ? 0 : 180, JjAlvo.EYE, -1);
             eye[f] = a == null ? null : a.getUUID();
+            spots[f] = site.at(cell[0], f * A + 1, north ? Z0 + 3 : Z0 + 17);
         }
 
         private boolean watched(ServerLevel level, int f) {
@@ -777,6 +799,15 @@ final class JujutsuMissoes {
             }
         }
 
+        private BlockPos cell() {
+            for (int f = 1; f < 4; f++) {
+                if (spots[f] != null && eye[f] != null) {
+                    return spots[f];
+                }
+            }
+            return null;
+        }
+
         private boolean near(ServerLevel level, int f) {
             return players(level).stream().anyMatch(p -> Math.abs(site.in(p).y - f * A) < 8);
         }
@@ -825,6 +856,11 @@ final class JujutsuMissoes {
         @Override
         BlockPos way() {
             return stage == 1 ? site.at(30, 1, -18) : null;
+        }
+
+        @Override
+        BlockPos aim() {
+            return stage == 0 ? cell() : stage == 1 ? site.at(0, FU + 1, 14) : null;
         }
 
         @Override
