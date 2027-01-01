@@ -432,6 +432,7 @@ public final class ModBlocks {
 
     public static void register(IEventBus bus) {
         JujutsuBlocks.init();
+        CenaBlocks.init();
         BLOCKS.register(bus);
         BLOCK_ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);

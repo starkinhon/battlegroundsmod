@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/mesa_de_escritorio"}, "facing=east": {"model": "soulsbattlegrounds:block/mesa_de_escritorio", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/mesa_de_escritorio", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/mesa_de_escritorio", "y": 270}}}

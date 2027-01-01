@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/caixa_de_correio"}, "facing=east": {"model": "soulsbattlegrounds:block/caixa_de_correio", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/caixa_de_correio", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/caixa_de_correio", "y": 270}}}

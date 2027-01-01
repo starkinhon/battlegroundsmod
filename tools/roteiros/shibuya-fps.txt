@@ -1,0 +1,61 @@
+# FPS da Shibuya nova: rodar 3 vezes, com SOULS_GENTE=0, 0.3 e 1 no ambiente. Mundo: -PmundoTipo=soulsbattlegrounds:souls
+espera 40
+/soul intro pular
+/devc fechar
+/dev preparar
+/devc janela 1920 1080
+/devc fps livre
+/gamemode creative
+/gamerule sendCommandFeedback false
+/devc vista primeira
+/dev irbioma soulsbattlegrounds:shibuya
+espera 200
+/devc marca cruzamento
+/dev shibuya 8 1 27 135 -5
+espera 300
+/devc print shibuya-fps/cruzamento
+/devc fps cruzamento parado
+espera 160
+/devc fps cruzamento andando
+/devc tecla ctrl 160
+/devc tecla frente 160
+espera 160
+/devc fps parar
+/devc marca calcadao
+/dev shibuya -42.6 1 -26 180 -5
+espera 300
+/devc print shibuya-fps/calcadao
+/devc fps calcadao parado
+espera 160
+/devc fps calcadao andando
+/devc tecla ctrl 160
+/devc tecla frente 160
+espera 160
+/devc fps parar
+/devc marca alto
+/dev shibuya -128 112 128 -135 35
+espera 300
+/devc print shibuya-fps/alto
+/devc fps alto parado
+espera 160
+/devc fps parar
+/devc marca metro
+/dev shibuya -36 -15 4.6 -90 0
+espera 300
+/devc print shibuya-fps/metro
+/devc fps metro parado
+espera 160
+/devc fps metro andando
+/devc tecla ctrl 160
+/devc tecla frente 160
+espera 160
+/devc fps parar
+/time set 18000
+/devc marca noite
+/dev shibuya 8 1 27 135 -5
+espera 300
+/devc print shibuya-fps/noite
+/devc fps noite parado
+espera 160
+/devc fps parar
+sair

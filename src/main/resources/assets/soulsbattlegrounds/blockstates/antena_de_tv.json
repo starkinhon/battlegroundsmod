@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/antena_de_tv"}, "facing=east": {"model": "soulsbattlegrounds:block/antena_de_tv", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/antena_de_tv", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/antena_de_tv", "y": 270}}}

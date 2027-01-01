@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/banco_de_praca"}, "facing=east": {"model": "soulsbattlegrounds:block/banco_de_praca", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/banco_de_praca", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/banco_de_praca", "y": 270}}}
