@@ -1,0 +1,13 @@
+const L={titulo:'Fonte dos Sábios',busca:'x',
+horas:{dia:{n:'Dia',luz:[1.04,1.03,.94],fog:[.72,.86,.80],a:[.18,.50,.78],b:[.72,.90,.86],c:[1,1,1],s:[.70,.82,.84],est:0,noite:0,fr:[90,420],m1:[.50,.68,.58],m2:[.36,.56,.44],chao:[.36,.52,.32]},tarde:{n:'Fim de tarde',luz:[1.02,.80,.56],fog:[.90,.68,.42],a:[.36,.38,.52],b:[1.0,.74,.40],c:[1,.86,.62],s:[.70,.50,.40],est:0,noite:.35,fr:[80,400],m1:[.56,.46,.32],m2:[.40,.34,.22],chao:[.36,.32,.18]},noite:{n:'Noite',luz:[.24,.30,.42],fog:[.06,.12,.16],a:[.01,.03,.09],b:[.07,.14,.22],c:[.16,.22,.34],s:[.06,.10,.16],est:1,noite:1,fr:[70,340],m1:[.05,.10,.12],m2:[.03,.07,.08],chao:[.03,.06,.05]}},
+nuvens:.5,grama:[.56,.94,.38],folha:[.46,.86,.32],agua:[2.7,.98,.34],clima:[{n:120,cor:[1,.86,.46],vel:[.3,.35,.2],tam:.06,danca:1.6,alfa:.9}],
+horizonte:'a1=.04+.14*smoothstep(.86,.95,sin(an*11.))+.10*smoothstep(.88,.96,sin(an*17.+2.));a2=.02+.10*smoothstep(.84,.94,sin(an*23.+1.))+.01*abs(sin(an*40.));',
+cams:[['Do alto',[42,46,58],[-4,6,-8],'O sapo de pedra derrama o óleo na bacia. A casa fica do lado.'],
+['Fonte',[2,4,26],[0,14,-26],'O óleo cai direto da boca do sapo.',1],
+['Pedras da meditação',[-13,5,9],[2,2,1],'As três pedras em cima do óleo. Meditar nelas funciona igual a hoje.',1],
+['Gramado',[3,3,50],[0,8,0],'O chão aberto pra luta.',1],
+['Casa dos sapos',[-16,5,34],[-36,4,26],'A casa onde fica a despensa.',1],
+['Dentro da casa',[-32.6,4.2,25],[-42,2.2,21],'O baú com a comida, o fogão e as prateleiras.',1],
+['Camas',[-32.6,4.2,25],[-42,2,31],'Duas camas de verdade, com 3 blocos livres em cima.',1],
+['Flores gigantes',[30,7,44],[6,10,6],'As plantas são as do próprio Monte Myoboku.']],
+monta(){},move(T){}};

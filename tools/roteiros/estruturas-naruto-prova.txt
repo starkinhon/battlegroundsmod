@@ -1,0 +1,51 @@
+# Dá pra completar as nove missões de Naruto? Anda até cada marca, mede os relógios e confere onde os inimigos nascem. Resultado no log: "prova <tipo>".
+espera 40
+soul intro pular
+devc fechar
+gamerule doDaylightCycle false
+time set 6000
+gamemode creative @s
+dev imortal @s
+soul estrutura folha
+espera 600
+dev missao folha prova
+espera 60
+dev missao folha
+soul estrutura morte
+espera 600
+dev missao morte prova
+espera 60
+soul estrutura covil
+espera 600
+dev missao covil prova
+espera 60
+soul estrutura covil nest
+espera 40
+execute at @s run data get block ~ ~1 ~ Items
+execute at @s run data get block ~ ~ ~ Items
+execute at @s run data get block ~ ~-1 ~ Items
+soul estrutura deserto
+espera 600
+dev missao deserto prova
+espera 60
+soul estrutura nevoa
+espera 600
+dev missao nevoa prova
+espera 60
+soul estrutura chuva
+espera 600
+dev missao chuva prova
+espera 60
+soul estrutura vale
+espera 600
+dev missao vale prova
+espera 60
+soul estrutura myoboku
+espera 600
+dev missao myoboku prova
+espera 60
+soul estrutura pico
+espera 600
+dev missao pico prova
+espera 60
+sair

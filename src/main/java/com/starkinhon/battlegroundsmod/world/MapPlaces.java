@@ -306,9 +306,9 @@ public final class MapPlaces {
     }
 
     // Places whose build depends on the world as it is when built (the Valley of the End sits its statues on the
-    // ground found there): made again later they would not match, so they are never regenerated.
-    static boolean noRegen(String id) {
-        return id.startsWith("naruto/" + NarutoSites.VALE + "@");
+    // ground found there): made again later they would not match, so they are never regenerated. The valley made with the land is known whole.
+    static boolean noRegen(ServerLevel level, String id) {
+        return id.startsWith("naruto/" + NarutoSites.VALE + "@") && !NarutoSites.ofLand(level, id);
     }
 
     public static void addWorldPlace(Place place) {
