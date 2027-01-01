@@ -23,6 +23,9 @@ public final class Ponto {
     public static final int FIM_TICKS = (int) (FIM * 20), SHINRA_TICKS = (int) (SHINRA * 20);
     // where the player crouches, where Pain lands, Freeza before and after the Shinra
     public static final double HX = -58.5, HZ = 9, PX = -75.4, PZ = -3.6, FX = -71.4, FZ = -.6, JX = HX + 1.15, JZ = HZ - 2.4;
+    // where Freeza stands when he turns, and how long the way out of Pain takes (seconds)
+    public static final double VX = -66.4, VZ = 2.9, SAIDA = 11;
+    public static final int SAIDA_TICKS = (int) (SAIDA * 20);
     // the tear in the sky
     public static final double FUX = -124, FUY = 176 + NamekGenerator.ZERO, FUZ = -64;
     // the tower of the Rain that stays: clear of the ship, which is put back after the fight

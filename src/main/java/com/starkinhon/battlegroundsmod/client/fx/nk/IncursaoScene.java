@@ -121,8 +121,12 @@ public final class IncursaoScene {
         } else if (!minha() && camera) {
             fecha();
         }
-        if (antes == Incursao.Fase.CENA && fase() != Incursao.Fase.CENA) {
+        if (antes != fase() && (antes == Incursao.Fase.CENA || antes == Incursao.Fase.TRAI)) {
             cala();
+        }
+        if (antes != fase() && saida()) {
+            tocou = -1;
+            pediu = false;
         }
         if (fase() == Incursao.Fase.NADA && antes != Incursao.Fase.NADA) {
             solta();
@@ -156,7 +160,12 @@ public final class IncursaoScene {
 
     private static boolean minha() {
         Minecraft mc = Minecraft.getInstance();
-        return fase() == Incursao.Fase.CENA && mc.player != null && st.gente().contains(mc.player.getUUID()) && aqui();
+        return (fase() == Incursao.Fase.CENA || saida()) && mc.player != null && st.gente().contains(mc.player.getUUID()) && aqui();
+    }
+
+    // The second scene: Pain goes back (Saida).
+    private static boolean saida() {
+        return fase() == Incursao.Fase.TRAI;
     }
 
     // Seconds of the scene; past its end while the fight goes on (or when it was skipped).
@@ -179,7 +188,7 @@ public final class IncursaoScene {
         return switch (fase()) {
             case CENA -> lento((t - RA - .7) / 2.6);
             case SEGURA -> 1 - .62 * st.racha();
-            case TRAI -> .38 * (1 - lento((naFase(partial) - 3.7) / .8));
+            case TRAI -> Saida.aberto(naFase(partial));
             default -> 0;
         };
     }
@@ -189,7 +198,7 @@ public final class IncursaoScene {
         return switch (fase()) {
             case CENA -> su((t - RA - .6) / 3);
             case SEGURA -> 1;
-            case TRAI -> 1 - .75 * su((naFase(partial) - 3.7) / 2);
+            case TRAI -> Saida.escuro(naFase(partial));
             case FREEZA -> .25;
             case FIM -> .25 * (1 - su(naFase(partial) / 4));
             default -> 0;
@@ -346,15 +355,16 @@ public final class IncursaoScene {
         if (!minha()) {
             return IncursoesCena.shot(partial);
         }
-        double t = tempo(partial), a = tremor(t);
-        Plano c = plano(t);
+        double t = saida() ? naFase(partial) : tempo(partial), a = saida() ? Saida.tremor(t) : tremor(t);
+        Plano c = saida() ? Saida.plano(t) : plano(t);
         Vec3 p = c.p().add(Math.sin(t * .9) * .01 + treme(t, 1, 47) * a, Math.sin(t * 1.27 + 1) * .008 + treme(t, 4, 53) * a, treme(t, 7, 41) * a), d = c.q().subtract(p).normalize();
         return new FaceCutscene.Shot(p, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.asin(Mth.clamp(d.y, -1, 1))));
     }
 
     public static void onComputeFov(ViewportEvent.ComputeFov event) {
         if (minha()) {
-            event.setFOV(plano(tempo((float) event.getPartialTick())).fov());
+            float pt = (float) event.getPartialTick();
+            event.setFOV((saida() ? Saida.plano(naFase(pt)) : plano(tempo(pt))).fov());
         }
     }
 
@@ -407,7 +417,7 @@ public final class IncursaoScene {
 
         @Override
         public void tick() {
-            if (cala || corta > 0 && tempo(0) >= corta) {
+            if (cala || corta > 0 && (saida() ? naFase(0) : tempo(0)) >= corta) {
                 volume -= cheio / 6;
                 if (volume <= 0) {
                     stop();
@@ -423,7 +433,7 @@ public final class IncursaoScene {
 
     private static void sons(double a, double b) {
         Minecraft mc = Minecraft.getInstance();
-        for (Object[] s : SONS) {
+        for (Object[] s : saida() ? Saida.SONS : SONS) {
             double at = (Double) s[1];
             if (a < at && b >= at) {
                 Som som = new Som((String) s[0], (Double) s[2], (Double) s[3]);
@@ -453,21 +463,16 @@ public final class IncursaoScene {
         double t = tempo(0);
         if (minha()) {
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-            sons(tocou, t);
-            tocou = t;
-            if (!pediu && t > .6 && mc.screen == null && mc.options.keyJump.isDown()) {
+            double s = saida() ? naFase(0) : t;
+            sons(tocou, s);
+            tocou = s;
+            if (!pediu && s > .6 && mc.screen == null && mc.options.keyJump.isDown()) {
                 pediu = true;
                 PacketDistributor.sendToServer(new ModPayloads.IncursaoPula());
             }
         } else if ((fase() == Incursao.Fase.SEGURA || fase() == Incursao.Fase.TRAI) && mc.level.getGameTime() % 34 == 0 && aberto(t, 0) > .05) {
             Vec3 p = mc.player.position();
             mc.level.playLocalSound(p.x, p.y + 12, p.z, SoundEvents.WEATHER_RAIN_ABOVE, SoundSource.WEATHER, .35f, .8f, false);
-        }
-        if (fase() == Incursao.Fase.TRAI) {
-            double f = naFase(0);
-            if (f >= 4.4 && f < 4.45) {
-                mc.getSoundManager().play(new Som("j_racha", .8, 0));
-            }
         }
     }
 
@@ -711,6 +716,22 @@ public final class IncursaoScene {
             return;
         }
         monta(mc.level, t);
+        if (saida() && minha()) {
+            bonecos(mc.level);
+            double s = naFase(partial);
+            MultiBufferSource.BufferSource b = mc.renderBuffers().bufferSource();
+            desenha(bPain, Saida.corpoPain(s), cam, partial, b);
+            desenha(bFreeza, Saida.corpoFreeza(s), cam, partial, b);
+            int n = 1;
+            for (UUID id : st.gente()) {
+                Player p = mc.level.getPlayerByUUID(id);
+                if (p != null && !p.isInvisible() && !p.isSpectator()) {
+                    desenha(p, Saida.corpoJogador(s, id.equals(mc.player.getUUID()) ? 0 : n++), cam, partial, b);
+                }
+            }
+            b.endBatch();
+            return;
+        }
         if (fase() != Incursao.Fase.CENA) {
             return;
         }
@@ -820,19 +841,21 @@ public final class IncursaoScene {
         } else if (fase() == Incursao.Fase.SEGURA) {
             double q = naFase(partial) % 11.3;
             raio = Math.max(Math.exp(-q * 9), q > .22 ? .7 * Math.exp(-(q - .22) * 9) : 0);
+        } else if (saida()) {
+            raio = Saida.raio(naFase(partial));
         }
         if (tem > .001) {
             tinge(mx(1, .70, tem) + raio * .25, mx(1, .74, tem) + raio * .27, mx(1, .86, tem) + raio * .3);
         }
         if (fase() != Incursao.Fase.NADA && (tem > .001 || cena && t > RA + .3)) {
-            double corre = cena ? .62 * su((t - RA - .35) / .9) + .38 * ab : fase() == Incursao.Fase.SEGURA || fase() == Incursao.Fase.TRAI ? Math.max(ab, ab > 0 ? .25 : 0) : 0;
+            double corre = cena ? .62 * su((t - RA - .35) / .9) + .38 * ab : saida() ? Saida.corre(naFase(partial)) : fase() == Incursao.Fase.SEGURA ? Math.max(ab, ab > 0 ? .25 : 0) : 0;
             ceu(cam, rasgo(), 1, SEM_TOM, t, ab, corre, raio, tem * .82, su((t - 12.4) / 1.8));
         }
         float luz = (float) (1 - .62 * tem);
         float[] amb = {(float) (mx(.56, .44, tem) + raio * .2), (float) (mx(.60, .50, tem) + raio * .22), (float) (mx(.58, .62, tem) + raio * .28)};
         if (vila != null && ab > .004) {
             double vk = cena ? lento((t - RA - 1.5) / 6.2) : 1;
-            blocos(vila, em(FUX, FUY + 26 + 100 * (1 - vk), FUZ, cam), cam, rasgo(), ab, luz, amb);
+            blocos(vila, em(FUX, FUY + 26 + 100 * (1 - vk) + (saida() ? Saida.vila(naFase(partial)) : 0), FUZ, cam), cam, rasgo(), ab, luz, amb);
         }
         if (cena) {
             double b = t - RA;
@@ -860,9 +883,12 @@ public final class IncursaoScene {
             }
             poeira(po(), cam, t, b > 0 && b < 2 ? 1.4 * Math.exp(-b * 4) : w > 0 ? 1.6 * Math.exp(-w * 3) : 0, PO_ESCURO, PO_CLARO);
         }
-        double ck = cena ? su((t - 11.2) / .4) : fase() == Incursao.Fase.SEGURA ? 1 : fase() == Incursao.Fase.TRAI ? 1 - su((naFase(partial) - 4.2) / 1.2) : 0;
+        if (saida()) {
+            Saida.desenha(cam, naFase(partial), luz, amb);
+        }
+        double ck = cena ? su((t - 11.2) / .4) : fase() == Incursao.Fase.SEGURA ? 1 : saida() ? 1 - su((naFase(partial) - Saida.FECHA + .1) / .5) : 0;
         if (ck > 0) {
-            chuva(cam, cena ? t : t % 600, ck, FUX, FUZ, 66, FUY, Y + 44, 2600, cena ? FUY - (t - 11.2) * 48 : -999);
+            chuva(cam, cena ? t : saida() ? Saida.chuva(naFase(partial)) : t % 600, ck, FUX, FUZ, 66, FUY, Y + 44, 2600, cena ? FUY - (t - 11.2) * 48 : -999);
         } else if (st.torre()) {
             double tt = (Minecraft.getInstance().level.getGameTime() % 12000 + partial) / 20;
             BlockPos b = Torre.base();
@@ -912,9 +938,17 @@ public final class IncursaoScene {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        double t = tempo(delta.getGameTimeDeltaPartialTick(false));
+        float pt = delta.getGameTimeDeltaPartialTick(false);
+        boolean sai = saida();
+        double t = sai ? naFase(pt) : tempo(pt);
+        double[][] falas = sai ? Saida.FALAS : FALAS;
         int w = g.guiWidth(), h = g.guiHeight(), barra = Math.round(h * .095f);
         double u = t - SH, b = t - RA, branco = u > 0 ? .7 * Math.exp(-u * 9) : b > 0 ? .75 * Math.exp(-b * 9) : 0, preto = Math.max(1 - su(t / .8), su((t - FIM + .6) / .6));
+        if (sai) {
+            double j = t - Saida.FECHA;
+            branco = j > 0 ? .75 * Math.exp(-j * 9) : 0;
+            preto = Math.max(1 - su(t / .35), su((t - SAIDA + .2) / .2));
+        }
         if (branco > .01) {
             g.fill(0, 0, w, h, (int) (branco * 255) << 24 | 0xF5F2FF);
         }
@@ -923,14 +957,14 @@ public final class IncursaoScene {
         }
         g.fill(0, 0, w, barra, 0xFF000000);
         g.fill(0, h - barra, w, h, 0xFF000000);
-        for (int i = 0; i < FALAS.length; i++) {
-            if (t < FALAS[i][0] || t >= FALAS[i][1]) {
+        for (int i = 0; i < falas.length; i++) {
+            if (t < falas[i][0] || t >= falas[i][1]) {
                 continue;
             }
-            double k = Math.min(cl((t - FALAS[i][0]) / .2), cl((FALAS[i][1] - t) / .25));
+            double k = Math.min(cl((t - falas[i][0]) / .2), cl((falas[i][1] - t) / .25));
             int a = Math.max(8, (int) (k * 255));
-            Component texto = Component.translatable("incursao.soulsbattlegrounds.fala" + (i + 1));
-            boolean titulo = i == FALAS.length - 1;
+            Component texto = Component.translatable(sai ? Saida.TEXTOS[i] : "incursao.soulsbattlegrounds.fala" + (i + 1));
+            boolean titulo = !sai && i == falas.length - 1;
             float s = titulo ? 2f : 1.5f;
             var linhas = mc.font.split(texto, (int) (w * .8 / s));
             g.pose().pushPose();
@@ -942,7 +976,7 @@ public final class IncursaoScene {
                 for (int[] o : new int[][] {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) {
                     g.drawString(mc.font, l, x + o[0], y + o[1], a << 24 | 0x0B0E14, false);
                 }
-                g.drawString(mc.font, l, x, y, a << 24 | (i == 2 ? 0xD9CCF5 : 0xFFFFFF), false);
+                g.drawString(mc.font, l, x, y, a << 24 | (i == (sai ? 0 : 2) ? 0xD9CCF5 : 0xFFFFFF), false);
                 y += 11;
             }
             g.pose().popPose();

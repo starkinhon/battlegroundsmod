@@ -16,14 +16,15 @@ devc chat off
 soul incursao
 espera 40
 soul incursao segura
-espera 60
-damage @s 120 minecraft:generic
-espera 4
+espera 300
+effect clear @s
+damage @s 90 minecraft:generic
+espera 6
 data get entity @s Health
-effect give @s resistance 99999 4 true
 devc print nkv/a0
+tick rate 6
 soul incursao trai
-espera 4
+espera 2
 data get entity @s Health
 espera 8
 devc print nkv/b10
@@ -65,4 +66,26 @@ espera 8
 devc print nkv/b28
 espera 8
 devc print nkv/b29
+espera 8
+devc print nkv/b30
+espera 8
+devc print nkv/b31
+espera 8
+devc print nkv/b32
+espera 8
+devc print nkv/b33
+espera 8
+devc print nkv/b34
+espera 8
+devc print nkv/b35
+espera 8
+devc print nkv/b36
+espera 8
+devc print nkv/b37
+espera 8
+devc print nkv/b38
+tick rate 20
+espera 30
+data get entity @s Health
+devc print nkv/c
 sair

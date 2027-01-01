@@ -80,7 +80,7 @@ public final class Incursao {
     private static final double CERCA = 130;
     // the crack closes by itself in this long; all of Pain's life in damage takes SHARE of it off
     private static final double FECHA_TICKS = 20 * 88, SHARE = .55;
-    private static final int TRAI_FALA = 96, TRAI_TICKS = 136, FIM_TICKS = 150;
+    private static final int TRAI_TICKS = Ponto.SAIDA_TICKS, PAIN_PASSA = 100, TRAI_FALA = 166, FIM_TICKS = 150;
     private static final String MODO = "souls_incursao_modo", LONGE_TAG = "souls_incursao_longe";
 
     private static final class Membro {
@@ -471,12 +471,16 @@ public final class Incursao {
     public static void pula(ServerPlayer player) {
         Luta l = luta;
         Membro m = l == null ? null : l.gente.get(player.getUUID());
-        if (m == null || l.fase != Fase.CENA || m.pulou) {
+        if (m == null || l.fase != Fase.CENA && l.fase != Fase.TRAI || m.pulou) {
             return;
         }
         m.pulou = true;
         if (todos(l).stream().allMatch(p -> l.gente.get(p.getUUID()).pulou)) {
-            comecaLuta(l);
+            if (l.fase == Fase.TRAI) {
+                fimTraicao(l);
+            } else {
+                comecaLuta(l);
+            }
         } else {
             espalha();
         }
@@ -598,15 +602,33 @@ public final class Incursao {
             Intangible.shield(b, TRAI_TICKS + 20);
         }
         l.barraRacha.removeAllPlayers();
-        // up again, the way he came
-        Vec3 de = l.pain.position(), ate = Ponto.rasgo().add(0, 10, 0);
+        // the scene (client/fx/nk/Saida) draws them all; the real ones wait where it leaves them
+        Vec3 de = topo(l.level, Ponto.PX, Ponto.PZ), ate = Ponto.rasgo().add(0, 6, 0), la = topo(l.level, Ponto.VX, Ponto.VZ);
         l.pain.setNoGravity(true);
+        l.pain.teleportTo(de.x, de.y, de.z);
         Freeze.holdDriven(l.pain, TRAI_TICKS, age -> {
-            double u = Math.max(0, Math.min(1, (age - 14) / 66.0)), k = u * u;
-            return new Vec3(de.x + (ate.x - de.x) * k, de.y + Math.min(age, 14) * .12 + (ate.y - de.y) * k, de.z + (ate.z - de.z) * k);
+            double u = Math.max(0, Math.min(1, (age - 60) / 40.0)), k = u * u * u;
+            return new Vec3(de.x + (ate.x - de.x) * k, de.y + (ate.y - de.y) * k, de.z + (ate.z - de.z) * k);
         }, 0);
-        l.freeza.introFace = l.pain;
-        BossFalas.line(l.pain, "fala.soulsbattlegrounds.pain.incursao_volta", BossFalas.colors("pain"));
+        l.freeza.teleportTo(la.x, la.y, la.z);
+        l.freeza.setDeltaMovement(Vec3.ZERO);
+        int i = 0;
+        for (ServerPlayer p : dePe(l)) {
+            Vec3 at = topo(l.level, Ponto.lugar(i).x, Ponto.lugar(i).z);
+            i++;
+            PowerLogic.interrupt(p);
+            p.stopRiding();
+            p.closeContainer();
+            p.setDeltaMovement(Vec3.ZERO);
+            p.connection.teleport(at.x, at.y, at.z, (float) (Math.toDegrees(Math.atan2(la.z - at.z, la.x - at.x)) - 90), 0);
+            Runnable a = Freeze.hold(p, TRAI_TICKS + 20, age -> at), b = Intangible.shield(p, TRAI_TICKS + 20);
+            l.gente.get(p.getUUID()).solta = () -> {
+                a.run();
+                b.run();
+            };
+        }
+        olha(l.freeza, Ponto.lugar(0));
+        l.gente.values().forEach(m -> m.pulou = false);
         cura(l);
         vai(l, Fase.TRAI);
     }
@@ -627,38 +649,48 @@ public final class Incursao {
         if (!vigia(l)) {
             return;
         }
-        if (t == 82 && l.pain != null) {
+        if (t == PAIN_PASSA) {
             l.pain.discard();
-            l.freeza.introFace = null;
         }
         if (t == TRAI_FALA) {
-            ServerPlayer perto = maisPerto(l);
-            l.freeza.introFace = perto;
-            BossFalas.line(l.freeza, "fala.soulsbattlegrounds.freeza.incursao_trai", BossFalas.colors("freeza"));
+            l.freeza.introFace = maisPerto(l);
             l.barraFreeza.setColor(BossEvent.BossBarColor.RED);
-            l.barraFreeza.setName(Component.translatable("entity.soulsbattlegrounds.freeza"));
-            Fx.sound(l.level, l.freeza.position(), SoundEvents.WITHER_SPAWN, .6f, 1.3f);
         }
         if (t > TRAI_FALA) {
             l.barraFreeza.setProgress(Math.min(1, l.barraFreeza.getProgress() + 1f / (TRAI_TICKS - TRAI_FALA)));
         }
         if (t >= TRAI_TICKS) {
-            SoulBoss f = l.freeza;
-            f.introFace = null;
-            f.introHold = false;
-            f.introFloor = -1;
-            f.missionFight("freeza_incursao", l.tier, Tiers.playerHealth(l.tier) * 2.2 * porGente(l, .75));
-            f.setHealth(f.getMaxHealth());
-            if (l.gente.values().stream().anyMatch(m -> m.conta)) {
-                f.wishFight();                      // his soul is the prize of the path's end
-            }
-            Fx.burst(l.level, ParticleTypes.END_ROD, f.position().add(0, 1, 0), 60, .6, .25);
-            f.missionTarget(maisPerto(l));
-            l.troca = l.level.getGameTime() + 160;
-            cura(l);
-            vai(l, Fase.FREEZA);
-            titulo(l, "freeza", 0xE24AA0);
+            fimTraicao(l);
         }
+    }
+
+    private static void fimTraicao(Luta l) {
+        SoulBoss f = l.freeza;
+        if (!some(l.pain)) {
+            l.pain.discard();
+        }
+        for (Membro m : l.gente.values()) {
+            if (m.solta != null) {
+                m.solta.run();
+                m.solta = null;
+            }
+        }
+        l.barraFreeza.setColor(BossEvent.BossBarColor.RED);
+        l.barraFreeza.setName(Component.translatable("entity.soulsbattlegrounds.freeza"));
+        f.introFace = null;
+        f.introHold = false;
+        f.introFloor = -1;
+        f.missionFight("freeza_incursao", l.tier, Tiers.playerHealth(l.tier) * 2.2 * porGente(l, .75));
+        f.setHealth(f.getMaxHealth());
+        if (l.gente.values().stream().anyMatch(m -> m.conta)) {
+            f.wishFight();                      // his soul is the prize of the path's end
+        }
+        Fx.burst(l.level, ParticleTypes.END_ROD, f.position().add(0, 1, 0), 60, .6, .25);
+        f.missionTarget(maisPerto(l));
+        l.troca = l.level.getGameTime() + 160;
+        cura(l);
+        vai(l, Fase.FREEZA);
+        titulo(l, "freeza", 0xE24AA0);
     }
 
     private static ServerPlayer maisPerto(Luta l) {
