@@ -190,7 +190,7 @@ final class JujutsuMissoes {
         }
 
         private BlockPos target() {
-            return found < GOAL ? room(order.get(found), W + 4) : site.at(0, NB + 1, -W - 4);
+            return found < GOAL ? room(order.get(found), W + 4) : site.at(0, NB + 1, -W - 11);
         }
 
         @Override
@@ -335,7 +335,7 @@ final class JujutsuMissoes {
 
         @Override
         BlockPos way() {
-            return stage == 1 ? site.at(0, NB + 1, -W - 4) : stage == 3 ? site.at(0, NB + 1, -61) : null;
+            return stage == 1 ? site.at(0, NB + 1, -W - 11) : stage == 3 ? site.at(0, NB + 1, -61) : null;
         }
 
         @Override

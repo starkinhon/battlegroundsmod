@@ -140,6 +140,25 @@ final class ProvaJj {
         }
         int[] c = COMECO.get(nome);
         BlockPos aim = v == null ? new BlockPos(meio[0] + c[0], meio[1] + c[1], meio[2] + c[2]) : v.aim();
+        // um alvo que apareceu: corre até embaixo dele
+        if (v != null) {
+            double perto = 30;
+            for (Entity e : v.foes()) {
+                if (e instanceof JjAlvo && e.distanceTo(p) < perto) {
+                    BlockPos b = null;
+                    for (int dy = 0; dy < 7 && b == null; dy++) {
+                        for (int r = 0; r < 5 && b == null; r++) {
+                            BlockPos q = e.blockPosition().offset((int) Math.signum(aim == null ? 0 : aim.getX() - e.getX()) * r, -dy, (int) Math.signum(aim == null ? 0 : aim.getZ() - e.getZ()) * r);
+                            b = JjTrilha.stands(level, q) ? q : null;
+                        }
+                    }
+                    if (b != null) {
+                        perto = e.distanceTo(p);
+                        aim = b;
+                    }
+                }
+            }
+        }
         if (aim == null || luta && v.aim() == null) {
             return;
         }
@@ -147,12 +166,16 @@ final class ProvaJj {
         if (antes != null && antes.distanceTo(p.position()) > 6) {
             trilha = null;
         }
-        if (trilha == null || !aim.equals(alvo) || tempo % 400 == 0) {
+        if (trilha == null || !aim.equals(alvo) || tempo % (semCaminho ? 60 : 400) == 0) {
             alvo = aim;
             long t = System.nanoTime();
             trilha = JjTrilha.from(level, aim, 210, 600000);
             semCaminho = trilha.left(p.blockPosition()) < 0;
             log("caminho " + trilha.left(p.blockPosition()) + " passos, " + trilha.spots().size() + " lugares, " + (System.nanoTime() - t) / 1000000 + " ms" + (semCaminho ? " SEM CAMINHO" : ""));
+        }
+        if (!p.onGround() && trilha.left(p.blockPosition()) < 0 && p.fallDistance > 0) {
+            antes = p.position();
+            return;
         }
         List<BlockPos> way = trilha.way(p.blockPosition(), 3);
         antes = p.position();
@@ -166,7 +189,7 @@ final class ProvaJj {
             }
         } else if (nome.equals("zenin") && v != null && v.step().equals("descer") && caiu++ < 3) {
             log("pula no poço");
-            p.connection.teleport(meio[0] + .5, meio[1] - 13, meio[2] - 31.5, 180, 30);
+            p.connection.teleport(meio[0] + .5, meio[1] - 12, meio[2] - 39.5, 180, 30);
         } else if (nome.equals("escola") && v != null && v.step().equals("caixa")) {
             BlockPos b = new BlockPos(meio[0] + 23, meio[1] + 3, meio[2] + 6);
             olha(p, Vec3.atCenterOf(b));
