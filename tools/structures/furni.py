@@ -34,17 +34,25 @@ def along(facing, n):
     return [(r[0] * i, r[1] * i) for i in range(n)]
 
 
-def sofa(v, x, y, z, facing, n=3, block='spruce_stairs', arm='spruce_trapdoor', cushion=None):
-    """n seats in a row starting at (x, z) and going to the sitter's right. Stairs facing AWAY from the view (the back
-    rest is the high part, which faces 'facing' reversed), trapdoor armrests at both ends."""
-    back = OPP[facing]
+M = 'soulsbattlegrounds:'
+SOFAS = {'crimson': 'vermelho', 'cherry': 'vermelho', 'red_nether_brick': 'vermelho', 'dark_oak': 'verde', 'warped': 'azul', 'spruce': 'verde'}
+ARMARIOS = {'oak': 'carvalho', 'spruce': 'abeto', 'birch': 'betula', 'dark_oak': 'carvalho_escuro', 'cherry': 'cerejeira'}
+
+
+def on_rug(v, x, y, z):
+    """A piece with legs on a rug: the floor under it turns into wool of the rug's colour."""
+    s = (v.get(x, y, z) or '').split(':')[-1]
+    if s.endswith('_carpet'):
+        v.set(x, y - 1, z, s.replace('_carpet', '_wool'))
+
+
+def sofa(v, x, y, z, facing, n=3, block='spruce_stairs', arm=None, cushion=None):
+    """n seats of the mod's own sofa in a row, starting at (x, z) and going to the sitter's right. `block` is a colour
+    (vermelho, verde, azul, cinza) or the stairs the older calls used; `arm` is not used any more."""
+    cor = block if block in SOFAS.values() or block == 'cinza' else SOFAS.get(block.replace('_stairs', ''), 'cinza')
     for dx, dz in along(facing, n):
-        v.set(x + dx, y, z + dz, stairs(block, back))
-    l = DV[LEFT[facing]]; r = DV[RIGHT[facing]]
-    ex, ez = along(facing, n)[-1]
-    if arm:
-        v.set(x + l[0], y, z + l[1], trapdoor(arm, LEFT[facing], open_=True))
-        v.set(x + ex + r[0], y, z + ez + r[1], trapdoor(arm, RIGHT[facing], open_=True))
+        on_rug(v, x + dx, y, z + dz)
+        v.set(x + dx, y, z + dz, f'{M}sofa_{cor}[facing={facing}]')
 
 
 def chair(v, x, y, z, facing, block='oak_stairs'):
@@ -141,12 +149,21 @@ def tv(v, x, y, z, facing, w=2, table='soulsbattlegrounds:mesa_de_carvalho'):
     v.set(tx, y + 1, tz, f'soulsbattlegrounds:televisao[facing={facing}]')
 
 
+def tall(v, x, y, z, facing, w, name):
+    """A piece two blocks tall (PecaBlock.Alto), w of them side by side to its own right, in pairs with the handles together."""
+    for i, (dx, dz) in enumerate(along(facing, w)):
+        on_rug(v, x + dx, y, z + dz)
+        for k, half in enumerate(('lower', 'upper')):
+            v.set(x + dx, y + k, z + dz, f'{M}{name}[facing={facing},half={half},hinge={"right" if i % 2 else "left"}]')
+
+
 def wardrobe(v, x, y, z, facing, w=2, wood='spruce'):
-    for dx, dz in along(facing, w):
-        v.set(x + dx, y, z + dz, f'{wood}_planks'); v.set(x + dx, y + 1, z + dz, f'{wood}_planks')
-        f = DV[facing]
-        v.set(x + dx + f[0], y, z + dz + f[1], trapdoor(f'{wood}_trapdoor', facing, open_=True))
-        v.set(x + dx + f[0], y + 1, z + dz + f[1], trapdoor(f'{wood}_trapdoor', facing, open_=True))
+    tall(v, x, y, z, facing, w, 'armario_de_' + ARMARIOS[wood])
+
+
+def fridge(v, x, y, z, facing, w=1):
+    """w=2 is one big fridge with two doors."""
+    tall(v, x, y, z, facing, w, 'geladeira')
 
 
 def window_box(v, x, y, z, facing, flower='poppy'):

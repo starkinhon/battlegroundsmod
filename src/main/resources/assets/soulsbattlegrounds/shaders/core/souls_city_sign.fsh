@@ -27,7 +27,7 @@ float hh(float n) {
 
 vec3 foto(int k, vec2 u) {
     vec4 c = CZ[k];
-    return textureLod(Placas, (c.zw + vec2(u.x, 1.0 - u.y) * c.xy * 16.0) / PLACAS, 0.0).rgb;
+    return textureLod(Placas, (c.zw + vec2(u.x, 1.0 - u.y) * c.xy * 16.0) / vec2(textureSize(Placas, 0)), 0.0).rgb;
 }
 
 vec3 quadro(float s, float k, vec2 u, vec2 R, float t) {
@@ -77,7 +77,7 @@ void main() {
             discard;
         }
         vec2 u = clamp(q / A.xy, 0.06, 0.94);
-        vec3 c = A.z < 0.0 ? telao(A.w, u, A.xy) : textureLod(Placas, (A.zw + vec2(u.x * A.x, A.y - u.y * A.y) * 16.0) / PLACAS, 4.0).rgb;
+        vec3 c = A.z < 0.0 ? telao(A.w, u, A.xy) : textureLod(Placas, (A.zw + vec2(u.x * A.x, A.y - u.y * A.y) * 16.0) / vec2(textureSize(Placas, 0)), 4.0).rgb;
         fragColor = vec4(c * g * 0.42 * Noite * (1.0 - smoothstep(FogStart, FogEnd, D) * FogColor.a), 1.0);
         return;
     }
@@ -85,7 +85,7 @@ void main() {
     if (A.z < 0.0) {
         c = telao(A.w, q / A.xy, A.xy) * (1.05 + 0.25 * Noite);
     } else {
-        c = texture(Placas, (A.zw + vec2(q.x, A.y - q.y) * 16.0) / PLACAS).rgb;
+        c = texture(Placas, (A.zw + vec2(q.x, A.y - q.y) * 16.0) / vec2(textureSize(Placas, 0))).rgb;
         // some tubes are going
         float f = hh(A.z + A.w * 3.0 + floor(P.x * 0.2) * 7.0 + floor(P.z * 0.2));
         float pisca = f > 0.95 ? step(0.08, fract(Tempo * 0.9 + f * 9.0)) * (0.75 + 0.25 * step(0.3, fract(Tempo * 3.7))) : 1.0;

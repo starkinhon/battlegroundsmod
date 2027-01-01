@@ -56,11 +56,12 @@ import net.neoforged.neoforge.common.NeoForge;
 // - On a slow computer the crowd thins out by itself, and comes back when there is room for it.
 public final class CityClient {
     private static final int CHUNKS = 21, WIRE = 8;
-    private static ShaderInstance signShader, boxShader, personShader;
+    private static ShaderInstance signShader, boxShader, personShader, thingShader;
     private static boolean broken;
 
     // ---- the city here
     private static BlockPos at;
+    private static String name = CityLife.SHIBUYA;
     private static CityLife life;
     private static ClientLevel lastLevel;
     private static double[][] panels, wires, signals;
@@ -105,15 +106,17 @@ public final class CityClient {
 
     public static void shaders(RegisterShadersEvent event) {
         try {
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 4; i++) {
                 int k = i;
-                String name = List.of("souls_city_sign", "souls_city_box", "souls_city_person").get(i);
+                String name = List.of("souls_city_sign", "souls_city_box", "souls_city_person", "souls_city_thing").get(i);
                 event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, name),
                         DefaultVertexFormat.POSITION), s -> {
                             if (k == 0) {
                                 signShader = s;
                             } else if (k == 1) {
                                 boxShader = s;
+                            } else if (k == 3) {
+                                thingShader = s;
                             } else {
                                 personShader = s;
                             }
@@ -125,19 +128,22 @@ public final class CityClient {
     }
 
     // ---------------------------------------------------------------- from the server
-    public static void at(BlockPos pos) {
-        if (pos != null && pos.equals(at)) {
+    public static void at(BlockPos pos, String place) {
+        if (pos != null && pos.equals(at) && place.equals(name)) {
             return;
         }
         at = pos;
         if (pos != null) {
-            BattlegroundsMod.LOGGER.info("[shibuya] cidade em {} {} {}", pos.getX(), pos.getY(), pos.getZ());
+            name = place;
+        }
+        if (pos != null) {
+            BattlegroundsMod.LOGGER.info("[lugar] {} em {} {} {}", place, pos.getX(), pos.getY(), pos.getZ());
         }
         forget();
     }
 
     public static void fright(BlockPos pos) {
-        if (at == null || life == null || block == null) {
+        if (at == null || life == null || !life.name.equals(name)) {
             return;
         }
         double t = Minecraft.getInstance().level.getGameTime() / 20.0, x = pos.getX() + 0.5 - at.getX(), y = pos.getY() - at.getY(), z = pos.getZ() + 0.5 - at.getZ();
@@ -165,12 +171,16 @@ public final class CityClient {
 
     // The new city is here: the older Shibuya's own air (ShibuyaAirFx) leaves the signs, the metro and the cars to this.
     public static boolean here() {
-        return at != null;
+        return shibuya();
+    }
+
+    private static boolean shibuya() {
+        return at != null && name.equals(CityLife.SHIBUYA);
     }
 
     // In the hall under the scramble or by the tracks below it: no sky, no smog.
     public static boolean below(Vec3 eye) {
-        if (at == null || eye.y > at.getY() - 2.5) {
+        if (!shibuya() || eye.y > at.getY() - 2.5) {
             return false;
         }
         double x = Math.abs(eye.x - at.getX()), z = Math.abs(eye.z - at.getZ());
@@ -199,8 +209,15 @@ public final class CityClient {
 
     // ---------------------------------------------------------------- the city's things, once
     private static void build() {
-        life = CityLife.get();
-        JsonArray p = life.json.getAsJsonArray("paineis"), sheet = life.json.getAsJsonArray("placas"), w = life.json.getAsJsonArray("fios");
+        if (signs != null) {
+            signs.close();
+            lines.close();
+            CityClient.posters.close();
+        }
+        life = CityLife.of(name);
+        CityFolk.use(life);
+        CityThings.build(life);
+        JsonArray p = list("paineis"), sheet = list("placas"), w = list("fios");
         int n = p.size();
         panels = numbers(p);
         double[][] posters = numbers(sheet);
@@ -268,7 +285,7 @@ public final class CityClient {
         }
         lines = new CityMesh(GL11.GL_LINES, l, CityVehicles.NAMES, CityVehicles.SIZES, new String[] {"iO", "iL"}, new int[] {4, 2}, false);
         lines.data = new float[wires.length * WIRE * 2 * 6];
-        signals = numbers(life.json.getAsJsonArray("sinais"));
+        signals = numbers(list("sinais"));
         signalOn = new boolean[signals.length];
         signalLight = new float[signals.length][2];
         parked = CityTraffic.parked(life);
@@ -281,7 +298,8 @@ public final class CityClient {
         seen = new long[life.count];
         missing = new long[life.count];
         try (InputStream in = Minecraft.getInstance().getResourceManager()
-                .open(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/cidade/placas.png"))) {
+                .open(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, life.place == null ? "textures/cidade/placas.png"
+                        : n == 0 ? "textures/lugares/nada.png" : "textures/lugares/" + name + "_placas.png"))) {
             CityClient.posters = new DynamicTexture(NativeImage.read(in));
             RenderSystem.bindTexture(CityClient.posters.getId());
             GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, 5);
@@ -292,6 +310,10 @@ public final class CityClient {
         } catch (IOException e) {
             throw new java.io.UncheckedIOException(e);
         }
+    }
+
+    private static JsonArray list(String key) {
+        return life.json.has(key) ? life.json.getAsJsonArray(key) : new JsonArray();
     }
 
     private static double[][] numbers(JsonArray a) {
@@ -337,7 +359,7 @@ public final class CityClient {
             return;
         }
         try {
-            if (signs == null) {
+            if (life == null || !life.name.equals(name)) {
                 build();
             }
             clock++;
@@ -555,7 +577,7 @@ public final class CityClient {
     // ---------------------------------------------------------------- drawing
     private static void onRender(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (at == null || broken || signs == null || mc.level == null || signShader == null || boxShader == null || personShader == null || !CityMesh.can()) {
+        if (at == null || broken || life == null || !life.name.equals(name) || mc.level == null || signShader == null || boxShader == null || personShader == null || thingShader == null || !CityMesh.can()) {
             return;
         }
         // with a shader pack all of it goes over the finished picture (compat/IrisCompat)
@@ -616,18 +638,30 @@ public final class CityClient {
             signs.draw(signShader.getId(), 0, panels.length * 6);
             signShader.clear();
 
-            vehicles(level, frustum, cam, partial, t, reach);
+            if (life.place == null) {
+                vehicles(level, frustum, cam, partial, t, reach);
+            }
             start(boxShader, view, proj, cam, t, night);
             boxShader.setSampler("Sampler2", light);
             boxShader.apply();
             int prog = boxShader.getId();
             lines.draw(prog, 0, wires.length * WIRE * 2);
-            for (CityMesh[] all : new CityMesh[][] {CityVehicles.CARS, CityVehicles.ABOVE, CityVehicles.BELOW, CityVehicles.ROAD, CityVehicles.FEET}) {
+            for (CityMesh[] all : life.place != null ? new CityMesh[0][] : new CityMesh[][] {CityVehicles.CARS, CityVehicles.ABOVE, CityVehicles.BELOW, CityVehicles.ROAD, CityVehicles.FEET}) {
                 for (CityMesh k : all) {
                     k.draw(prog, 0, 0);
                 }
             }
             boxShader.clear();
+
+            if (life.place != null) {
+                seeing = frustum;
+                CityThings.now(t, cam.x - at.getX(), cam.y - at.getY(), cam.z - at.getZ());
+                start(thingShader, view, proj, cam, t, night);
+                thingShader.setSampler("Sampler2", light);
+                thingShader.apply();
+                CityThings.boxes.draw(thingShader.getId(), 0, 0);
+                thingShader.clear();
+            }
 
             if (CityFolk.skins != null) {
                 crowd(level, frustum, cam, partial, t, Math.min(reach, 192));
@@ -657,6 +691,18 @@ public final class CityClient {
     private static boolean sees(Frustum f, double x, double y, double z, double r, double h) {
         double a = at.getX() + x, b = at.getY() + y, c = at.getZ() + z;
         return f.isVisible(new AABB(a - r, b - 1, c - r, a + r, b + h, c + r));
+    }
+
+    // ---- for CityThings
+    private static Frustum seeing;
+    static final float[] lit = new float[2];
+
+    static boolean seen(double x, double y, double z, double r) {
+        return LOADED.contains(chunk(x, z)) && sees(seeing, x, y - r + 1, z, r, r * 2);
+    }
+
+    static void lightAt(double x, double y, double z) {
+        light(Minecraft.getInstance().level, x, y, z, lit, M);
     }
 
     private static void put(CityMesh k, double x, double y, double z, double yaw, float block, float sky) {
@@ -769,11 +815,11 @@ public final class CityClient {
         drawn = 0;
         double cx = cam.x - at.getX(), cy = cam.y - at.getY(), cz = cam.z - at.getZ();
         // from the street nobody sees those below it, nor the other way round
-        boolean under = cy < -1;
+        boolean under = cy < -1, one = life.place != null;
         CityLife.Spot s = new CityLife.Spot();
         for (CityLife.Loop l : life.loops) {
-            if (l.y < -1 != under && Math.abs(l.y - cy) > 9 || cx < l.x0 - reach || cx > l.x1 + reach || cz < l.z0 - reach || cz > l.z1 + reach
-                    || !f.isVisible(new AABB(at.getX() + l.x0 - 1, at.getY() + l.y - 1, at.getZ() + l.z0 - 1, at.getX() + l.x1 + 1, at.getY() + l.y + 3, at.getZ() + l.z1 + 1))) {
+            if (!one && l.y < -1 != under && Math.abs(l.y - cy) > 9 || cx < l.x0 - reach || cx > l.x1 + reach || cz < l.z0 - reach || cz > l.z1 + reach
+                    || !f.isVisible(new AABB(at.getX() + l.x0 - 1, at.getY() + l.y - 1, at.getZ() + l.z0 - 1, at.getX() + l.x1 + 1, at.getY() + l.y1 + 3, at.getZ() + l.z1 + 1))) {
                 continue;
             }
             for (int i = l.first; i < l.first + l.n; i++) {
@@ -786,7 +832,7 @@ public final class CityClient {
         for (int i = life.walkers; i < life.count; i++) {
             if (!hidden(i)) {
                 life.at(i, t, s);
-                if (s.y < -1 == under || Math.abs(s.y - cy) < 9) {
+                if (one || s.y < -1 == under || Math.abs(s.y - cy) < 9) {
                     person(level, f, i, s, cx, cz, reach);
                 }
             }
@@ -821,6 +867,11 @@ public final class CityClient {
             }
             M.set(at.getX() + s.x, at.getY() + s.y - 0.5, at.getZ() + s.z);
             ground[i] = (byte) (level.getBlockState(M).getCollisionShape(level, M).isEmpty() ? 0 : 1);
+            if (ground[i] == 0 && life.place != null) {
+                // going down a step
+                M.move(0, -1, 0);
+                ground[i] = (byte) (level.getBlockState(M).getCollisionShape(level, M).isEmpty() ? 0 : 1);
+            }
             light(level, s.x, s.y + 0.9, s.z, LIGHT, M);
             block[i] = first ? LIGHT[0] : (block[i] + LIGHT[0]) / 2;
             sky[i] = first ? LIGHT[1] : (sky[i] + LIGHT[1]) / 2;
@@ -829,7 +880,7 @@ public final class CityClient {
             return;
         }
         drawn++;
-        CityMesh k = CityFolk.MESH[CityLife.lookIndex(i)];
+        CityMesh k = CityFolk.MESH[life.lookIndex(i)];
         int o = k.next();
         float[] d = k.data;
         d[o] = (float) s.x;

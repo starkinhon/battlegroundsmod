@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "soulsbattlegrounds:armario_de_cerejeira",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "soulsbattlegrounds:armario_de_cerejeira",
+              "properties": {
+                "half": "lower"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "soulsbattlegrounds:blocks/armario_de_cerejeira"
+}

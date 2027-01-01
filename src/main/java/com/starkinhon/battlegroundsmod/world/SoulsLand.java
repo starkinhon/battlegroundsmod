@@ -248,7 +248,11 @@ public final class SoulsLand {
     // The biome of a column alone (a map, a search): no height worked out.
     int biome(int x, int z) {
         Tile t = tiles.get(slot(x >> 4, z >> 4));
-        return t != null && t.cx == x >> 4 && t.cz == z >> 4 ? t.biome[(x & 15) << 4 | z & 15] : near(x, z, new double[COUNT]);
+        if (t != null && t.cx == x >> 4 && t.cz == z >> 4) {
+            return t.biome[(x & 15) << 4 | z & 15];
+        }
+        Near p = place(x >> 4, z >> 4);
+        return p != null && p.place.out(x - p.x, z - p.z) == 0 ? p.place.biome : near(x, z, new double[COUNT]);
     }
 
     // ---- the relief of each biome: blocks over the sea's surface. d: distance from the biome's middle; f: 0 at the border, 1 inside.
@@ -407,6 +411,65 @@ public final class SoulsLand {
         c.height = h;
     }
 
+    // ---- the places made from zero (Lugar), one in the middle of each biome that has one
+
+    // A place and where its middle is.
+    record Near(Lugar place, int x, int z) {
+    }
+
+    private static final Near NOWHERE = new Near(null, 0, 0);
+    private final Map<Long, Near> nears = new ConcurrentHashMap<>();
+
+    // The place whose ground reaches a chunk, or null. Two are never that near one another (the middles of two biomes are ~1000 blocks apart).
+    Near place(int cx, int cz) {
+        long key = (long) cx << 32 | cz & 0xffffffffL;
+        Near n = nears.get(key);
+        if (n == null) {
+            if (nears.size() > 65536) {
+                nears.clear();
+            }
+            nears.put(key, n = findPlace(cx, cz));
+        }
+        return n == NOWHERE ? null : n;
+    }
+
+    private Near findPlace(int cx, int cz) {
+        int x = (cx << 4) + 8, z = (cz << 4) + 8;
+        double[] d = new double[COUNT];
+        near(x, z, d);
+        Near best = NOWHERE;
+        double least = Lugar.EDGE + 12;
+        for (Lugar p : Lugar.ALL) {
+            // (the map is bent: a generous first look)
+            if (d[p.biome] > 900) {
+                continue;
+            }
+            int[] m = middle(x, z, p.biome);
+            double far = m == null ? 1e9 : p.out(x - m[0], z - m[1]);
+            if (far < least) {
+                least = far;
+                best = new Near(p, m[0], m[1]);
+            }
+        }
+        return best;
+    }
+
+    // Whether a column is within a place, or within more blocks of it: nothing of the biome's own grows there.
+    boolean placed(int x, int z, int more) {
+        Near n = place(x >> 4, z >> 4);
+        return n != null && n.place.out(x - n.x, z - n.z) <= more;
+    }
+
+    // The height where a place's ground melts into the land's.
+    private static double melted(Near n, int x, int z, double h) {
+        double out = n.place.out(x - n.x, z - n.z);
+        if (out >= Lugar.EDGE) {
+            return h;
+        }
+        double own = n.place.height(x - n.x, z - n.z);
+        return out == 0 ? own : own + (h - own) * smooth(0, Lugar.EDGE, out);
+    }
+
     // ---- the places of WorldSites
 
     // A cell's place: where, its kind (WorldSites) and the level of its ground, or null when nothing fits.
@@ -444,7 +507,7 @@ public final class SoulsLand {
             int b = biome(x, z);
             // neighbours take turns in the list, so a biome has a bit of everything
             String kind = WorldSites.kindOf(BIOMES.get(b), Math.floorMod(cx + 2 * cz + (int) (h32(b, 3, s) * 12), 12));
-            if (kind == null) {
+            if (kind == null || WorldSites.onlyInside(kind) || placed(x, z, 70)) {
                 continue;
             }
             double r = WorldSites.groundOf(kind), low = 1e9, high = -1e9;
@@ -474,6 +537,9 @@ public final class SoulsLand {
 
     // Whether a column is on a place's level ground, or so near that a yard's square corner would cut a tree down there.
     boolean built(int x, int z) {
+        if (placed(x, z, 9)) {
+            return true;
+        }
         for (int i = Math.floorDiv(x - 60, CELL); i <= Math.floorDiv(x + 60, CELL); i++) {
             for (int k = Math.floorDiv(z - 60, CELL); k <= Math.floorDiv(z + 60, CELL); k++) {
                 Spot s = spot(i, k);
@@ -540,15 +606,26 @@ public final class SoulsLand {
         Spot[] near = new Spot[9];
         int n = spotsNear(x0, z0, near);
         Column c = new Column();
+        Near place = place(cx, cz);
         for (int i = 0; i < 256; i++) {
             int x = x0 + (i >> 4), z = z0 + (i & 15);
             natural(x, z, c);
             double h = n == 0 ? c.height : levelled(x, z, c.height, near);
+            boolean within = false;
+            if (place != null) {
+                h = melted(place, x, z, h);
+                within = place.place.out(x - place.x, z - place.z) == 0;
+                if (within && c.biome != place.place.biome) {
+                    c.biome = place.place.biome;
+                    Arrays.fill(c.w, 0);
+                    c.w[c.biome] = 1;
+                }
+            }
             t.height[i] = h;
             t.top[i] = (short) (SEA + (int) Math.floor(h));
             t.low = Math.min(t.low, t.top[i]);
             t.biome[i] = (byte) c.biome;
-            t.shut[i] = (float) Math.max(smooth(.54, .46, wave(x, z, 130, 2, 911)), smooth(420, 340, Math.hypot(x, z)));
+            t.shut[i] = within ? 1 : (float) Math.max(smooth(.54, .46, wave(x, z, 130, 2, 911)), smooth(420, 340, Math.hypot(x, z)));
             t.whole[i] = (float) c.w[c.biome];
             if (c.biome == JOGO) {
                 if (t.far == null) {
@@ -586,7 +663,9 @@ public final class SoulsLand {
         Column c = new Column();
         natural(x, z, c);
         Spot[] near = new Spot[9];
-        return SEA + (int) Math.floor(spotsNear(x & ~15, z & ~15, near) == 0 ? c.height : levelled(x, z, c.height, near));
+        double h = spotsNear(x & ~15, z & ~15, near) == 0 ? c.height : levelled(x, z, c.height, near);
+        Near place = place(x >> 4, z >> 4);
+        return SEA + (int) Math.floor(place == null ? h : melted(place, x, z, h));
     }
 
     private static int skin(int x, int z, Column c) {

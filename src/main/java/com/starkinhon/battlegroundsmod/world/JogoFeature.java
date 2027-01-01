@@ -13,7 +13,6 @@ import com.mojang.serialization.Codec;
 import com.starkinhon.battlegroundsmod.JujutsuBlocks;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -66,7 +65,7 @@ public final class JogoFeature extends Feature<NoneFeatureConfiguration> {
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 int h = ground.applyAsInt(x, z);
-                if (level.getBiome(pos.set(x, h + 1, z)).is(ModWorldgen.TERRAS_DO_JOGO)) {
+                if (Looks.free(land, x, z) && level.getBiome(pos.set(x, h + 1, z)).is(ModWorldgen.TERRAS_DO_JOGO)) {
                     inBiome[((x - x0) << 4) | (z - z0)] = true;
                     any = true;
                 }
@@ -215,8 +214,7 @@ public final class JogoFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean biomeAt(ChunkGenerator generator, RandomState random, int x, int y, int z) {
-        return generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
-                random.sampler()).is(ModWorldgen.TERRAS_DO_JOGO);
+        return Looks.wild(generator, random, x, y, z, ModWorldgen.TERRAS_DO_JOGO);
     }
 
     private static long key(int ci, int cj, int worldKey) {

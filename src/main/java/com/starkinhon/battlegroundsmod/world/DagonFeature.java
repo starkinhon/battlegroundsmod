@@ -13,7 +13,6 @@ import com.mojang.serialization.Codec;
 import com.starkinhon.battlegroundsmod.JujutsuBlocks;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -74,7 +73,7 @@ public final class DagonFeature extends Feature<NoneFeatureConfiguration> {
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 int h = Math.max(real.applyAsInt(x, z), sea);
-                if (level.getBiome(pos.set(x, h + 1, z)).is(ModWorldgen.MAR_DE_DAGON)) {
+                if (Looks.free(land, x, z) && level.getBiome(pos.set(x, h + 1, z)).is(ModWorldgen.MAR_DE_DAGON)) {
                     inBiome[((x - x0) << 4) | (z - z0)] = true;
                     any = true;
                 }
@@ -266,8 +265,7 @@ public final class DagonFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean biomeAt(ChunkGenerator generator, RandomState random, int x, int y, int z) {
-        return generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
-                random.sampler()).is(ModWorldgen.MAR_DE_DAGON);
+        return Looks.wild(generator, random, x, y, z, ModWorldgen.MAR_DE_DAGON);
     }
 
     // Out in the water (the bottom 2 to 40 under the sea) with the biome around as far as the tentacles curl (7 of 8).

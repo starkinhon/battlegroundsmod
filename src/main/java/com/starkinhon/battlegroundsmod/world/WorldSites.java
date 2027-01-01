@@ -75,6 +75,24 @@ public final class WorldSites {
     private static final List<String> FOREST = List.of(KARIN, KARIN, GOKU);
     private static final List<String> DESERT = List.of(WRECK, RADITZ, BABIDI, CELL_RING);
 
+    // The buildings that stand in the places made from zero (Lugar), which are the whole of what there is of them in the new land: each is a
+    // site like the others (missions, pads, who lives there, loot, mending), only the world itself made it. Where it is from the place's
+    // middle (y: its first air over the floor), and how far its blocks go to each side, down and up.
+    private record Inside(String kind, int dx, int y, int dz, int reach, int down, int up) {
+    }
+
+    private static final Map<String, List<Inside>> INSIDE = Map.of(
+            "terras", List.of(new Inside(CAPSULE, 0, 1, 0, 37, 12, 48), new Inside(CELL_RING, -126, 1, 126, 32, 2, 16), new Inside(BUU, 112, 1, 134, 30, 3, 26),
+                    new Inside(GOKU, 126, 1, -126, 32, 3, 24)),
+            "picos", List.of(new Inside(BUU, -130, 9, -4, 30, 3, 26)),
+            "deserto", List.of(new Inside(BABIDI, 0, 13, 0, 27, 48, 26), new Inside(RADITZ, 84, 13, -92, 5, 6, 6), new Inside(WRECK, -112, 16, 112, 14, 4, 16)),
+            "karin", List.of(new Inside(KARIN, 0, 1, -66, 18, 2, 150)),
+            "paozu", List.of(new Inside(GOKU, 0, 3, -72, 32, 3, 24)),
+            "sul", List.of(new Inside(KAME, 0, 1, -78, 20, 10, 40)));
+    // the look (Site) of these
+    private static final int OF_PLACE = 6;
+    private static final int PALACE_DX = -72, PALACE_Y = 190, PALACE_DZ = -52;
+
     private WorldSites() {
     }
 
@@ -123,13 +141,21 @@ public final class WorldSites {
             return look > 3 ? 3 : blocks;
         }
 
+        int lookoutX() {
+            return look == OF_PLACE ? x + PALACE_DX : x;
+        }
+
+        int lookoutY() {
+            return look == OF_PLACE ? y + 1 + PALACE_Y : LOOKOUT_Y;
+        }
+
         int lookoutZ() {
-            return z - (remade() ? NEW_LOOKOUT_OFFSET : LOOKOUT_OFFSET);
+            return look == OF_PLACE ? z + PALACE_DZ : z - (remade() ? NEW_LOOKOUT_OFFSET : LOOKOUT_OFFSET);
         }
 
         // The pad before the Time Chamber's door.
         BlockPos chamberPad() {
-            return remade() ? new BlockPos(x, LOOKOUT_Y + 2, lookoutZ() - 27) : new BlockPos(x, LOOKOUT_Y, lookoutZ() - 49);
+            return remade() ? new BlockPos(lookoutX(), lookoutY() + 2, lookoutZ() - 27) : new BlockPos(x, LOOKOUT_Y, lookoutZ() - 49);
         }
     }
 
@@ -153,6 +179,7 @@ public final class WorldSites {
         }
         podChestsForOldCraters(level, data);
         for (ServerPlayer player : level.players()) {
+            inside(level, data, player);
             int pcx = Math.floorDiv(player.getBlockX(), CELL);
             int pcz = Math.floorDiv(player.getBlockZ(), CELL);
             for (int cx = pcx - 1; cx <= pcx + 1; cx++) {
@@ -191,6 +218,57 @@ public final class WorldSites {
                 }
             }
         }
+    }
+
+    // The buildings of the place made from zero the player is at, or beside: known once its blocks are in the world.
+    private static void inside(ServerLevel level, Data data, ServerPlayer player) {
+        SoulsLand land = SoulsWorld.land(level);
+        SoulsLand.Near near = land == null ? null : land.place(player.getBlockX() >> 4, player.getBlockZ() >> 4);
+        if (near == null) {
+            return;
+        }
+        for (Inside in : INSIDE.getOrDefault(near.place().name, List.of())) {
+            int x = near.x() + in.dx(), z = near.z() + in.dz();
+            String key = near.place().name + " " + in.kind() + "," + x + "," + z;
+            // (a country explored before the places came has none of them there)
+            if (data.cells.containsKey(key) || !Loaded.at(level, new BlockPos(x, 64, z)) || !Lugar.here(level, x, z)) {
+                continue;
+            }
+            Site site = new Site(in.kind(), x, near.place().base + in.y() - 1, z, OF_PLACE);
+            data.cells.put(key, site.kind() + " " + site.x() + " " + site.y() + " " + site.z() + " " + site.look());
+            data.setDirty();
+            links(level, site);
+            MapPlaces.startAt(level, place(site));
+            if (KARIN.equals(site.kind())) {
+                MapPlaces.startAt(level, lookoutPlace(site));
+            }
+        }
+    }
+
+    // The nearest building of a kind in a place made from zero, known or not (null: none).
+    private static Site insideNear(ServerLevel level, String kind, BlockPos from) {
+        Site best = null;
+        double least = Double.MAX_VALUE;
+        for (Map.Entry<String, List<Inside>> e : INSIDE.entrySet()) {
+            for (Inside in : e.getValue()) {
+                Lugar place = Lugar.named(e.getKey());
+                int[] m = in.kind().equals(kind) && place != null ? place.find(level, from.getX(), from.getZ()) : null;
+                if (m == null || !Lugar.here(level, m[0] + in.dx(), m[2] + in.dz())) {
+                    continue;
+                }
+                double d = Math.hypot(m[0] + in.dx() - from.getX(), m[2] + in.dz() - from.getZ());
+                if (d < least) {
+                    least = d;
+                    best = new Site(kind, m[0] + in.dx(), m[1] + in.y() - 1, m[2] + in.dz(), OF_PLACE);
+                }
+            }
+        }
+        return best;
+    }
+
+    // Whether the new land has a building only in the places made from zero; the little ones that fell from the sky still lie about.
+    static boolean onlyInside(String kind) {
+        return !RADITZ.equals(kind) && !WRECK.equals(kind);
     }
 
     // The cell's spot: x, z and a random number for the kind, all from the world seed.
@@ -335,9 +413,9 @@ public final class WorldSites {
             MapPlaces.addWorldPlace(lookoutPlace(site));
             BlockPos korinPad = site.korinPad();
             BlockPos besideKorin = site.besideKorinPad();
-            int lx = site.x(), lz = site.lookoutZ() + (site.remade() ? 35 : 40);
-            BlockPos lookoutPad = new BlockPos(lx, LOOKOUT_Y - 1, lz);
-            BlockPos besideLookout = new BlockPos(lx, LOOKOUT_Y - 1, lz - 4);
+            int lx = site.lookoutX(), ly = site.lookoutY(), lz = site.lookoutZ() + (site.remade() ? 35 : 40);
+            BlockPos lookoutPad = new BlockPos(lx, ly - 1, lz);
+            BlockPos besideLookout = new BlockPos(lx, ly - 1, lz - 4);
             MapPlaces.addWorldPad(new MapPlaces.Pad(id(site) + "/ir_kami", id(site), korinPad, lookoutId(site), besideLookout,
                     "message.soulsbattlegrounds.pad_kami"));
             MapPlaces.addWorldPad(new MapPlaces.Pad(id(site) + "/voltar_karin", lookoutId(site), lookoutPad, id(site), besideKorin,
@@ -421,10 +499,10 @@ public final class WorldSites {
     }
 
     private static MapPlaces.Place lookoutPlace(Site site) {
-        int lz = site.lookoutZ();
-        return new MapPlaces.Place(lookoutId(site), site.x(), lz,
-                map -> new Build(site.x(), LOOKOUT_Y, lz, 280).template(site.remade() ? "dragonball/kami_palace" : "dragonball/kami_lookout", 0, 0, 0),
-                site.remade() ? WorldSites::underPalace : null, 0, 16, true);
+        int lx = site.lookoutX(), ly = site.lookoutY(), lz = site.lookoutZ();
+        return new MapPlaces.Place(lookoutId(site), lx, lz,
+                map -> new Build(lx, ly, lz, 280).template(site.remade() ? "dragonball/kami_palace" : "dragonball/kami_lookout", 0, 0, 0),
+                site.remade() && site.look() != OF_PLACE ? WorldSites::underPalace : null, 0, 16, true);
     }
 
     // Unseen lights over the treetops: the forest under the great disc is no cave (tools/mundo/karin.py, terra).
@@ -466,6 +544,17 @@ public final class WorldSites {
     // a mound instead of a cut platform hanging in the air (the crashed ship did, Stark's print 2026-11-12).
     private static Build build(Site site) {
         Build b = new Build(site.x(), site.y() + 1, site.z(), (long) site.x() * 31 + site.z());
+        if (site.look() == OF_PLACE) {
+            for (Map.Entry<String, List<Inside>> e : INSIDE.entrySet()) {
+                Lugar place = Lugar.named(e.getKey());
+                for (Inside in : e.getValue()) {
+                    if (in.kind().equals(site.kind()) && place.base + in.y() == b.y) {
+                        place.copy(b, in.dx(), in.y(), in.dz(), in.reach(), in.down(), in.up());
+                    }
+                }
+            }
+            return CAPSULE.equals(site.kind()) ? namekPad(b, NEW_NAMEK_PAD) : b;
+        }
         BlockState grass = s(Blocks.GRASS_BLOCK), dirt = s(Blocks.DIRT);
         BlockState sand = s(Blocks.RED_SAND), sandstone = s(Blocks.RED_SANDSTONE);
         if (site.remade() && !GOKU.equals(site.kind()) && !KAME.equals(site.kind())) {
@@ -822,6 +911,14 @@ public final class WorldSites {
         Site site = near(level, kind, from, Double.MAX_VALUE / 4);
         BlockPos best = site == null ? null : site.pos();
         double bestD = best == null ? Double.MAX_VALUE : best.distSqr(from);
+        Site inside = insideNear(level, kind, from);
+        if (inside != null && Math.pow(inside.x() - from.getX(), 2) + Math.pow(inside.z() - from.getZ(), 2) < bestD) {
+            best = new BlockPos(inside.x(), 0, inside.z());
+            bestD = Math.pow(inside.x() - from.getX(), 2) + Math.pow(inside.z() - from.getZ(), 2);
+        }
+        if (SoulsWorld.land(level) != null && onlyInside(kind)) {
+            return best;
+        }
         int pcx = Math.floorDiv(from.getX(), CELL);
         int pcz = Math.floorDiv(from.getZ(), CELL);
         for (int cx = pcx - cells; cx <= pcx + cells; cx++) {
@@ -843,6 +940,9 @@ public final class WorldSites {
     // The pad of the Sala do Tempo's door on the lookout over a Korin tower (the tower's position from locate, built or not).
     public static BlockPos timeChamberDoor(ServerLevel level, BlockPos karin) {
         Site site = near(level, KARIN, karin, 8);
+        if (site == null) {
+            site = insideNear(level, KARIN, karin);
+        }
         return (site != null ? site : new Site(KARIN, karin.getX(), 0, karin.getZ(), 2)).chamberPad();
     }
 
