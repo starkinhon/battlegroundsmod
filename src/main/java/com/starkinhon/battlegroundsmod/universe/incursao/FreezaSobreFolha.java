@@ -80,7 +80,17 @@ public final class FreezaSobreFolha extends Capitulo {
         return praca(s, .5, 26);
     }
 
+    // His blasts do not open the hull: the fight stays on top of it.
+    @Override
+    protected boolean firme(Sessao s, BlockPos b) {
+        return Nave.blocos().containsKey(b.offset(-s.palco.o.getX(), -s.palco.o.getY() - CASCO, -s.palco.o.getZ()));
+    }
+
     private static void nave(Sessao s, boolean tem) {
+        Incursoes.mexe(() -> poe(s, tem));
+    }
+
+    private static void poe(Sessao s, boolean tem) {
         BlockState ar = Blocks.AIR.defaultBlockState();
         for (Map.Entry<BlockPos, BlockState> e : Nave.blocos().entrySet()) {
             BlockPos b = e.getKey();

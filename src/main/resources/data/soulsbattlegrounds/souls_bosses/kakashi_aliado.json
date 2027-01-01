@@ -154,19 +154,6 @@
       "giroGrausPorTick": 14,
       "avisoCor": "#8a2a2a",
       "avisoSom": "minecraft:entity.wolf.growl"
-    },
-    "sennen": {
-      "slot": 11,
-      "tipo": "controle",
-      "peso": 0.5,
-      "recargaTicks": 1800,
-      "recargaMaxTicks": 2400,
-      "avisoTicks": 4,
-      "distanciaMin": 2,
-      "distanciaMax": 20,
-      "giroGrausPorTick": 14,
-      "avisoCor": "#ffffff",
-      "avisoSom": "minecraft:entity.player.attack.sweep"
     }
   },
   "combos": {
@@ -187,8 +174,7 @@
         "raiju",
         "kamui",
         "copia",
-        "ninken",
-        "sennen"
+        "ninken"
       ],
       "combos": [
         "kakashi_3"

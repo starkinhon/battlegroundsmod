@@ -186,7 +186,19 @@ public final class PonteNaNevoa extends Capitulo {
         }
     }
 
+    // What is left of the bridge holds: only he brings it down.
+    @Override
+    protected boolean firme(Sessao s, BlockPos b) {
+        int y = b.getY() - s.palco.o.getY();
+        return y <= 0 && y >= -9 && Math.abs(b.getZ() - s.palco.o.getZ()) <= 8 && Math.abs(b.getX() - s.palco.o.getX()) <= 80
+                && s.level.getBlockState(b).getFluidState().isEmpty();
+    }
+
     private static void fatia(Sessao s, int x) {
+        Incursoes.mexe(() -> corta(s, x));
+    }
+
+    private static void corta(Sessao s, int x) {
         boolean pilar = false;
         for (int q : PILARES) {
             pilar |= Math.abs(x - q) <= 3;

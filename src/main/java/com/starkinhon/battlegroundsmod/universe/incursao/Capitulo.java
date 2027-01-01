@@ -105,6 +105,11 @@ public abstract class Capitulo {
         return 30;
     }
 
+    // What the fight stands on and no technique may break (a deck, a hull): only asked for blocks that are there, in the fight.
+    protected boolean firme(Incursoes.Sessao s, BlockPos pos) {
+        return false;
+    }
+
     // Anything of its own left in the world when it ends.
     protected void acaba(Incursoes.Sessao s, boolean venceu) {
     }

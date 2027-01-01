@@ -71,6 +71,7 @@ public final class IncursoesCena {
             case "floresta" -> new CenaFloresta(p, level, c.segundos);
             case "freeza" -> new CenaFreeza(p, level, c.segundos);
             case "jogo" -> new CenaJogo(p, level, c.segundos);
+            case "irmao" -> new CenaSinal(p, level, c.segundos);
             case "medo" -> new CenaMedo(p, level, c.segundos);
             default -> null;
         };

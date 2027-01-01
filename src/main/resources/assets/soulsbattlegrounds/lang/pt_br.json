@@ -5493,5 +5493,10 @@
   "quest.soulsbattlegrounds.incursao_jogo1": "Derrote o Fantasma dos Uchiha",
   "quest.soulsbattlegrounds.incursao_jogo1.titulo": "Regra nova",
   "quest.soulsbattlegrounds.incursao_jogo2": "Derrote o Fantasma dos Uchiha",
-  "quest.soulsbattlegrounds.incursao_jogo2.titulo": "Ele está gostando"
+  "quest.soulsbattlegrounds.incursao_jogo2.titulo": "Ele está gostando",
+  "incursao.soulsbattlegrounds.irmao.venceu": "O CÉU PISCOU",
+  "incursao.soulsbattlegrounds.irmao.venceu.sub": "Do outro lado chovia",
+  "incursao.soulsbattlegrounds.irmao.fala1": "O céu piscou. E do outro lado dele estava chovendo.",
+  "quest.soulsbattlegrounds.incursao_irmao0": "O céu piscou por um segundo",
+  "quest.soulsbattlegrounds.incursao_irmao0.titulo": "O irmão"
 }

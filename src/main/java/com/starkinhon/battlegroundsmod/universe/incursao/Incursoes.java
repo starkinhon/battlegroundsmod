@@ -71,7 +71,7 @@ public final class Incursoes {
         NADA, CENA, LUTA, FIM
     }
 
-    public static final List<Capitulo> TODAS = List.of(new MedoTemNome(), new UltimaEstacao(), new CemPontos(), new FreezaSobreFolha(), new CincoDias(), new DoisReis(), new PonteNaNevoa(), new ChuvaQueEnxerga(), new OrgulhoDoPrincipe());
+    public static final List<Capitulo> TODAS = List.of(new MedoTemNome(), new UltimaEstacao(), new SinalNoCeu(), new CemPontos(), new FreezaSobreFolha(), new CincoDias(), new DoisReis(), new PonteNaNevoa(), new ChuvaQueEnxerga(), new OrgulhoDoPrincipe());
 
     private static final double ENTRA = 60, TURMA = 90;
     private static final int FIM_TICKS = 150;
@@ -324,6 +324,9 @@ public final class Incursoes {
                 barra.removeAllPlayers();
             }
             for (Lutador l : lutadores.values()) {
+                if (l.barra != null) {
+                    l.barra.removeAllPlayers();
+                }
                 if (!l.foi) {
                     para(l, FIM_TICKS);
                 }
@@ -426,6 +429,31 @@ public final class Incursoes {
         for (Resto r : RESTOS) {
             if (r.level == level && Math.abs(pos.getX() - r.o.getX()) <= r.raio && Math.abs(pos.getZ() - r.o.getZ()) <= r.raio) {
                 return true;
+            }
+        }
+        return false;
+    }
+
+    // The chapter itself is changing what it holds (the ship leaving, the bridge falling).
+    private static boolean mexendo;
+
+    static void mexe(Runnable r) {
+        mexendo = true;
+        try {
+            r.run();
+        } finally {
+            mexendo = false;
+        }
+    }
+
+    // Before any block of a level changes: a technique does not take the floor of a fight that needs it.
+    public static boolean firme(net.minecraft.world.level.Level level, BlockPos pos) {
+        if (mexendo || SESSOES.isEmpty() || level.isClientSide()) {
+            return false;
+        }
+        for (Sessao s : SESSOES) {
+            if (s.level == level && s.fase == Fase.LUTA && s.dentro(pos) && s.cap.firme(s, pos)) {
+                return !level.getBlockState(pos).isAir();
             }
         }
         return false;

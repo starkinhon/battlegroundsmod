@@ -62,7 +62,7 @@ public final class CemPontos extends Capitulo {
 
     @Override
     protected int arena() {
-        return 40;
+        return 48;
     }
 
     private static Vec3 beira(Sessao s) {
@@ -140,7 +140,7 @@ public final class CemPontos extends Capitulo {
             }
             double quando = Math.abs(s.conta.get(k));
             if (vivo == null) {
-                s.medidor += (s.conta.get(k) < 0 ? .14 : .08) / Math.sqrt(s.porGente(.6));
+                s.medidor += (s.conta.get(k) < 0 ? .11 : .06) / Math.sqrt(s.porGente(.6));
                 s.conta.remove(k);
                 Sons.toca(s.level, s.palco.em(.5, s.palco.o.getY(), .5), "incursao_i_olho", .7f, 1.5f);
             } else if (now - quando > DEMORA) {

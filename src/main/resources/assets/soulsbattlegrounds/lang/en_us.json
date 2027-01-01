@@ -5493,5 +5493,10 @@
   "quest.soulsbattlegrounds.incursao_jogo1": "Defeat the Ghost of the Uchiha",
   "quest.soulsbattlegrounds.incursao_jogo1.titulo": "New rule",
   "quest.soulsbattlegrounds.incursao_jogo2": "Defeat the Ghost of the Uchiha",
-  "quest.soulsbattlegrounds.incursao_jogo2.titulo": "He is enjoying it"
+  "quest.soulsbattlegrounds.incursao_jogo2.titulo": "He is enjoying it",
+  "incursao.soulsbattlegrounds.irmao.venceu": "THE SKY BLINKED",
+  "incursao.soulsbattlegrounds.irmao.venceu.sub": "It was raining over there",
+  "incursao.soulsbattlegrounds.irmao.fala1": "The sky blinked. And on its other side it was raining.",
+  "quest.soulsbattlegrounds.incursao_irmao0": "The sky blinked for a second",
+  "quest.soulsbattlegrounds.incursao_irmao0.titulo": "The brother"
 }

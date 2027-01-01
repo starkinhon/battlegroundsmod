@@ -107,7 +107,24 @@ public final class DoisReis extends Capitulo {
         s.conta.put("arma" + qual, s.agora() + (double) QUEDA);
     }
 
+    // The giant swords are the only floor when the lava comes: nothing breaks them.
+    @Override
+    protected boolean firme(Sessao s, BlockPos b) {
+        for (int i = 0; i < CRAVA.length; i++) {
+            int[] c = CRAVA[i];
+            if (s.conta.containsKey("posta" + i) && Arma.blocos(c[2] + s.palco.rot).containsKey(b.subtract(s.palco.bloco(c[0], s.palco.o.getY(), c[1])))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static void crava(Sessao s, int qual) {
+        Incursoes.mexe(() -> finca(s, qual));
+    }
+
+    private static void finca(Sessao s, int qual) {
+        s.conta.put("posta" + qual, 1.0);
         int[] c = CRAVA[qual];
         int giro = c[2] + s.palco.rot;
         BlockPos o = s.palco.bloco(c[0], s.palco.o.getY(), c[1]);

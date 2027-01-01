@@ -26,7 +26,7 @@ public abstract class LevelMixin {
 
     @Inject(method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z", at = @At("HEAD"), cancellable = true)
     private void soulsbattlegrounds$beforeSetBlock(BlockPos pos, BlockState state, int flags, int recursionLeft, CallbackInfoReturnable<Boolean> cir) {
-        if (ChallengeArenas.protectedBlock((Level) (Object) this, pos)) {
+        if (ChallengeArenas.protectedBlock((Level) (Object) this, pos) || com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.firme((Level) (Object) this, pos)) {
             cir.setReturnValue(false);
             return;
         }
