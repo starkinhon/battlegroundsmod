@@ -56,4 +56,22 @@ public final class MobNovoRenderer<T extends DbCreature> extends EntityRenderer<
         MobMalha m = Desenho.de(e).malha;
         return m.pronta() ? m.textura(e.alfa()) : net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation();
     }
+
+    // who swims in the ground or comes out of it (shark, centipede, Zetsu) takes the light of the air above, not the dark inside the block
+    private static net.minecraft.core.BlockPos claro(net.minecraft.world.entity.Entity e, net.minecraft.core.BlockPos pos) {
+        for (int i = 0; i < 4 && e.level().getBlockState(pos).canOcclude(); i++) {
+            pos = pos.above();
+        }
+        return pos;
+    }
+
+    @Override
+    protected int getSkyLightLevel(T e, net.minecraft.core.BlockPos pos) {
+        return super.getSkyLightLevel(e, claro(e, pos));
+    }
+
+    @Override
+    protected int getBlockLightLevel(T e, net.minecraft.core.BlockPos pos) {
+        return super.getBlockLightLevel(e, claro(e, pos));
+    }
 }

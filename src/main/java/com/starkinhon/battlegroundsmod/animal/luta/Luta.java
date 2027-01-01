@@ -538,6 +538,14 @@ public final class Luta {
                 }
             }
         }
+        if (l.f.voa > 0 && !livre) {
+            double g = chao(l.x, l.z, l.base + pe, 14);
+            double b = Double.isNaN(g) ? l.base : piso(l, g);
+            if (Math.abs(b - l.base) > 0.05) {
+                l.suave += l.base - b;
+                l.base = b;
+            }
+        }
         // the ground went away from under it
         if (l.queda > 0) {
             y += l.queda;
@@ -566,8 +574,25 @@ public final class Luta {
         l.posto = e.position();
     }
 
+    // What flies keeps to the floor of who it fights, not to the land far under a tower, a bridge or a cliff (the paper cranes
+    // sank sixty blocks down from the Angel's Tower).
+    private double piso(Lutador l, double g) {
+        double perto = 40 * 40, b = g;
+        for (Alvo v : alvos.values()) {
+            double d = Mth.square(v.x - l.x) + Mth.square(v.z - l.z);
+            if (d < perto) {
+                perto = d;
+                b = v.base > g + 3 ? v.base : g;
+            }
+        }
+        return b;
+    }
+
     private boolean passo(Lutador l, double x, double z, double pe) {
         double g = chao(x, z, l.base + pe, 14);
+        if (l.f.voa > 0 && !Double.isNaN(g)) {
+            g = piso(l, g);
+        }
         if (Double.isNaN(g) || !cabe(l, x, Math.max(g, l.base + pe), z)) {
             return false;
         }

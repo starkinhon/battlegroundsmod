@@ -1,4 +1,5 @@
 # Missões do Naruto com os mobs novos: sino, altar, espada, flor e o aliado do pergaminho.
+# (o /soul bando aqui aqui só espera o terreno carregar: os mobs não nascem sozinhos neste roteiro)
 # gradlew runClient -Pmundo=MobsMissoes -PmundoTipo=soulsbattlegrounds:souls -Proteiro=mobs-missoes
 espera 40
 /soul intro pular
@@ -14,10 +15,19 @@ espera 40
 /devc marca missao-folha
 /gamemode creative
 /soul estrutura folha
-espera 160
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
 /soul estrutura folha bell
-espera 160
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
 /soul estrutura folha bell
+espera 5
+/soul bando aqui
+espera bando 1500
 espera 20
 /gamemode survival
 /dev usarmarca folha bell
@@ -44,10 +54,19 @@ espera 60
 /devc marca missao-morte
 /gamemode creative
 /soul estrutura morte
-espera 160
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
 /soul estrutura morte altar
-espera 160
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
 /soul estrutura morte altar
+espera 5
+/soul bando aqui
+espera bando 1500
 espera 20
 /gamemode survival
 /give @s soulsbattlegrounds:pergaminho_ceu
@@ -74,10 +93,19 @@ espera 60
 /devc marca missao-nevoa
 /gamemode creative
 /soul estrutura nevoa
-espera 160
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
 /soul estrutura nevoa blade
-espera 160
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
 /soul estrutura nevoa blade
+espera 5
+/soul bando aqui
+espera bando 1500
 espera 20
 /gamemode survival
 /dev usarmarca nevoa blade
@@ -101,10 +129,19 @@ espera 60
 /devc marca missao-chuva
 /gamemode creative
 /soul estrutura chuva
-espera 160
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
 /soul estrutura chuva flower
-espera 160
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
 /soul estrutura chuva flower
+espera 5
+/soul bando aqui
+espera bando 1500
 espera 20
 /gamemode survival
 /dev usarmarca chuva flower
@@ -128,7 +165,9 @@ espera 60
 /devc marca aliado
 /gamemode creative
 /spreadplayers -180 320 0 8 false @s
-espera 100
+/soul bando aqui
+espera bando 1500
+espera 20
 /gamemode survival
 /soul bando ninja_renegado
 espera 60
