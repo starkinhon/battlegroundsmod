@@ -7,6 +7,7 @@ import com.starkinhon.battlegroundsmod.world.Loaded;
 import com.starkinhon.battlegroundsmod.world.NamekWorld;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongArrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -132,6 +133,38 @@ public final class Reparo {
             BattlegroundsMod.LOGGER.info("Incursão em Namek: o chão voltou");
         }
         return true;
+    }
+
+    // The ground the way out of Pain happens on, before the last fight: round him and between the group and Freeza, so that nobody
+    // goes up from, or starts at, the bottom of a hole.
+    static void arruma(ServerLevel level, long tempo) {
+        Dados d = dados(level);
+        java.util.Set<BlockPos> pedras = new java.util.HashSet<>(Ponto.pedras());
+        long t0 = System.nanoTime();
+        LongArrayList perto = new LongArrayList();
+        for (long k : d.velhos.keySet()) {
+            double x = BlockPos.getX(k) + .5, z = BlockPos.getZ(k) + .5, dx = Ponto.VX - Ponto.HX, dz = Ponto.VZ - Ponto.HZ;
+            double u = Math.max(0, Math.min(1, ((x - Ponto.HX) * dx + (z - Ponto.HZ) * dz) / (dx * dx + dz * dz)));
+            if ((Math.hypot(x - Ponto.HX - dx * u, z - Ponto.HZ - dz * u) < 9 || Math.hypot(x - Ponto.PX, z - Ponto.PZ) < 11) && !pedras.contains(BlockPos.of(k))) {
+                perto.add(k);
+            }
+        }
+        // from the bottom up
+        perto.sort((a, b) -> Integer.compare(BlockPos.getY(a), BlockPos.getY(b)));
+        pondo = true;
+        try {
+            for (int i = 0; i < perto.size() && System.nanoTime() - t0 < tempo; i++) {
+                BlockPos pos = BlockPos.of(perto.getLong(i));
+                Velho v = d.velhos.get(pos.asLong());
+                if (v.tag == null && Loaded.at(level, pos)) {
+                    level.setBlock(pos, v.state, FLAGS);
+                    d.velhos.remove(pos.asLong());
+                }
+            }
+        } finally {
+            pondo = false;
+            d.setDirty();
+        }
     }
 
     // ---------------------------------------------------------------- the tower that stays

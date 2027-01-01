@@ -602,6 +602,7 @@ public final class Incursao {
             Intangible.shield(b, TRAI_TICKS + 20);
         }
         l.barraRacha.removeAllPlayers();
+        Reparo.arruma(l.level, 120_000_000L);       // one long tick, hidden by the cut to the scene
         // the scene (client/fx/nk/Saida) draws them all; the real ones wait where it leaves them
         Vec3 de = topo(l.level, Ponto.PX, Ponto.PZ), ate = Ponto.rasgo().add(0, 6, 0), la = topo(l.level, Ponto.VX, Ponto.VZ);
         l.pain.setNoGravity(true);
@@ -614,14 +615,15 @@ public final class Incursao {
         l.freeza.setDeltaMovement(Vec3.ZERO);
         int i = 0;
         for (ServerPlayer p : dePe(l)) {
-            Vec3 at = topo(l.level, Ponto.lugar(i).x, Ponto.lugar(i).z);
+            double x = Ponto.lugar(i).x, z = Ponto.lugar(i).z;
             i++;
+            Vec3 at = topo(l.level, x, z);
             PowerLogic.interrupt(p);
             p.stopRiding();
             p.closeContainer();
             p.setDeltaMovement(Vec3.ZERO);
             p.connection.teleport(at.x, at.y, at.z, (float) (Math.toDegrees(Math.atan2(la.z - at.z, la.x - at.x)) - 90), 0);
-            Runnable a = Freeze.hold(p, TRAI_TICKS + 20, age -> at), b = Intangible.shield(p, TRAI_TICKS + 20);
+            Runnable a = Freeze.hold(p, TRAI_TICKS + 20, age -> topo(l.level, x, z)), b = Intangible.shield(p, TRAI_TICKS + 20);
             l.gente.get(p.getUUID()).solta = () -> {
                 a.run();
                 b.run();
@@ -649,6 +651,9 @@ public final class Incursao {
         if (!vigia(l)) {
             return;
         }
+        if (t % 5 == 0 && t < TRAI_FALA - 10) {
+            Reparo.arruma(l.level, 5_000_000L);     // what the first pass had no time for
+        }
         if (t == PAIN_PASSA) {
             l.pain.discard();
         }
@@ -666,6 +671,8 @@ public final class Incursao {
 
     private static void fimTraicao(Luta l) {
         SoulBoss f = l.freeza;
+        Vec3 la = topo(l.level, Ponto.VX, Ponto.VZ);
+        f.teleportTo(la.x, la.y, la.z);
         if (!some(l.pain)) {
             l.pain.discard();
         }
