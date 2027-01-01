@@ -101,6 +101,31 @@ final class NkMalha implements AutoCloseable {
         }
     }
 
+    // A flat lake of lava, r blocks around its middle.
+    static NkMalha lava(int r) {
+        var sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/lava_still"));
+        try (ByteBufferBuilder bytes = new ByteBufferBuilder(1 << 20)) {
+            BufferBuilder b = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
+            for (int x = -r; x < r; x++) {
+                for (int z = -r; z < r; z++) {
+                    if (Math.hypot(x + .5, z + .5) > r) {
+                        continue;
+                    }
+                    for (int i = 0; i < 4; i++) {
+                        int a = i == 1 || i == 2 ? 1 : 0, c = i > 1 ? 1 : 0;
+                        b.addVertex(x + c, 0, z + a).setColor(255, 255, 255, 255).setUv(c == 0 ? sprite.getU0() : sprite.getU1(), a == 0 ? sprite.getV0() : sprite.getV1()).setOverlay(OverlayTexture.NO_OVERLAY)
+                                .setLight(net.minecraft.client.renderer.LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                    }
+                }
+            }
+            VertexBuffer vb = new VertexBuffer(VertexBuffer.Usage.STATIC);
+            vb.bind();
+            vb.upload(b.buildOrThrow());
+            VertexBuffer.unbind();
+            return new NkMalha(vb, 0, 0, 0);
+        }
+    }
+
     // mat: relative to the camera, on top of the level's own view.
     void desenha(Matrix4f mat) {
         RenderType tipo = RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS);

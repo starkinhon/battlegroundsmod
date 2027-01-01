@@ -95,9 +95,14 @@ public abstract class Capitulo {
         return 0xC7B8E6;
     }
 
-    // Where who lost is put, when it has a roof.
+    // Where who lost is put; null: on the ground outside the spot.
     protected Vec3 fora(Incursoes.Sessao s) {
-        return s.palco.pe(s.level, .5, .5);
+        return coberto() ? s.palco.pe(s.level, .5, .5) : null;
+    }
+
+    // How far over or under the spot one may be for it to begin.
+    protected double altura() {
+        return 30;
     }
 
     // Anything of its own left in the world when it ends.

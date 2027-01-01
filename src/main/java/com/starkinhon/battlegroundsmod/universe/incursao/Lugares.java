@@ -32,6 +32,14 @@ final class Lugares {
         return teste("jogo", 0, 0);
     }
 
+    static BlockPos folha() {
+        return teste("folha", 0, 0);
+    }
+
+    static BlockPos colonia() {
+        return teste("colonia", 0, 0);
+    }
+
     static BlockPos morte() {
         return teste("morte", 0, 0);
     }

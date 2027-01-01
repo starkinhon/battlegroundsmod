@@ -214,7 +214,7 @@ final class CenaNevoa extends Cena {
             return entre(em(-3.5, 1, -5.4), em(-5, 1.8, -5.6), em(1, 3, 12), em(2, 2.5, 3), lento((t - PULAM) / 3), 70, 66);
         }
         if (t < TITULO) {
-            return entre(b.add(2.4, .8, -3.6), b.add(1.7, 1.2, -2.7), b.add(0, 1.5, 0), b.add(0, 1.8, 0), lento((t - MANDA) / 3.6), 50, 43);
+            return entre(b.add(-2.2, 2, -3.2), b.add(-1.5, 2, -2.4), b.add(0, 1.6, 0), b.add(0, 1.85, 0), lento((t - MANDA) / 3.6), 50, 43);
         }
         return entre(em(-5.6, 2, -4.8), em(-9.6, 4.4, -5.6), em(3, 3, 8), em(4, 5.5, 14), lento((t - TITULO) / 4), 66, 76);
     }

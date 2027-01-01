@@ -31,6 +31,11 @@ public final class Palco {
         this.rot = rot & 3;
     }
 
+    // The place itself changed (a ship came): the ground is looked for again.
+    public void esquece() {
+        chao.clear();
+    }
+
     // Local to world; y is the world's already.
     public Vec3 em(double x, double y, double z) {
         double a = x - .5, b = z - .5;
@@ -62,7 +67,7 @@ public final class Palco {
         int bx = (int) Math.floor(x), bz = (int) Math.floor(z), by = (int) Math.floor(y);
         return chao.computeIfAbsent(BlockPos.asLong(bx, by, bz), k -> {
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-            for (int i = by + sobe; i > by - 40; i--) {
+            for (int i = by + sobe; i > by - 80; i--) {
                 BlockState s = level.getBlockState(p.set(bx, i, bz));
                 if (s.getBlock() instanceof LeavesBlock || s.getCollisionShape(level, p).isEmpty()) {
                     continue;

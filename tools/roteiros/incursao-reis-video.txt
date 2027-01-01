@@ -1,0 +1,22 @@
+# A incursão "Os dois reis": a cena gravada a 30 quadros, com o jogo devagar.
+# gradlew runClient -Pmundo=Palco -PmundoTipo=plano -Proteiro=incursao-reis-video
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+time set 5000
+soul escolher goku
+soul tier 6
+gamemode creative
+execute in soulsbattlegrounds:palcos run tp @s 12292 70 4
+espera 200
+gamemode survival
+effect give @s minecraft:slow_falling 60 0 true
+devc fechar
+espera 60
+tick rate 3
+devc gravar reisvideo 30fps
+soul incursao reis
+espera 720
+devc gravar parar
+sair

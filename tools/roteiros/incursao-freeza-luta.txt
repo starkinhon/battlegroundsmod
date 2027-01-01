@@ -1,0 +1,78 @@
+# A incursão "Freeza sobre a Folha": a luta inteira.
+# gradlew runClient -Pmundo=Palco -PmundoTipo=plano -Proteiro=incursao-freeza-luta
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+time set 5000
+soul escolher goku
+soul tier 5
+gamemode survival
+espera 20
+soul incursao freeza
+espera 170
+soul incursao luta
+effect give @s minecraft:resistance 600 3 true
+espera 50
+devc print freezal/a00
+espera 50
+devc print freezal/a01
+espera 50
+devc print freezal/a02
+espera 50
+devc print freezal/a03
+espera 50
+devc print freezal/a04
+espera 50
+devc print freezal/a05
+espera 50
+devc print freezal/a06
+espera 50
+devc print freezal/a07
+espera 50
+devc print freezal/a08
+espera 50
+devc print freezal/a09
+espera 50
+devc print freezal/a10
+espera 50
+devc print freezal/a11
+soul incursao terco
+espera 50
+devc print freezal/a12
+espera 50
+devc print freezal/a13
+espera 50
+devc print freezal/a14
+espera 50
+devc print freezal/a15
+espera 50
+devc print freezal/a16
+espera 50
+devc print freezal/a17
+espera 50
+devc print freezal/a18
+espera 50
+devc print freezal/a19
+soul incursao terco
+espera 50
+devc print freezal/a20
+espera 50
+devc print freezal/a21
+espera 50
+devc print freezal/a22
+espera 50
+devc print freezal/a23
+soul incursao parte
+espera 50
+devc print freezal/a24
+espera 50
+devc print freezal/a25
+espera 50
+devc print freezal/a26
+espera 50
+devc print freezal/a27
+espera 50
+devc print freezal/a28
+espera 100
+sair

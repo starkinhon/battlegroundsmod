@@ -71,7 +71,7 @@ public final class Incursoes {
         NADA, CENA, LUTA, FIM
     }
 
-    public static final List<Capitulo> TODAS = List.of(new MedoTemNome(), new UltimaEstacao(), new PonteNaNevoa(), new ChuvaQueEnxerga(), new OrgulhoDoPrincipe());
+    public static final List<Capitulo> TODAS = List.of(new MedoTemNome(), new UltimaEstacao(), new FreezaSobreFolha(), new CincoDias(), new DoisReis(), new PonteNaNevoa(), new ChuvaQueEnxerga(), new OrgulhoDoPrincipe());
 
     private static final double ENTRA = 60, TURMA = 90;
     private static final int FIM_TICKS = 150;
@@ -518,7 +518,7 @@ public final class Incursoes {
                 Palco palco = c.palco(level, p.blockPosition(), 90);
                 double d = palco == null ? 1e9 : palco.longe(p.getX(), p.getZ());
                 longe &= d > c.perto() + 10;
-                if (d < c.perto() && Math.abs(p.getY() - palco.o.getY()) < 30 && p.getPersistentData().getBoolean(LONGE_TAG)) {
+                if (d < c.perto() && Math.abs(p.getY() - palco.o.getY()) < c.altura() && p.getPersistentData().getBoolean(LONGE_TAG)) {
                     comeca(p, c, palco);
                     return;
                 }
@@ -933,7 +933,7 @@ public final class Incursoes {
             p.getPersistentData().putBoolean(LONGE_TAG, !venceu);
             if (!venceu && p.level() == s.level) {
                 // out of the spot: walking back is what starts it again
-                Vec3 fora = s.cap.coberto() ? s.cap.fora(s) : fora(s);
+                Vec3 dele = s.cap.fora(s), fora = dele != null ? dele : fora(s);
                 p.teleportTo(fora.x, fora.y, fora.z);
                 mostra(p, "incursao.soulsbattlegrounds.perdeu_geral", 0xD8352A, 60);
             }

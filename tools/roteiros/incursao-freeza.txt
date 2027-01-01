@@ -1,0 +1,103 @@
+# A incursão "Freeza sobre a Folha": a cena, um print a cada 0,8 s.
+# gradlew runClient -Pmundo=Palco -PmundoTipo=plano -Proteiro=incursao-freeza
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+time set 5000
+soul escolher goku
+soul tier 5
+gamemode survival
+espera 20
+soul incursao freeza
+espera 170
+tick rate 8
+espera 10
+devc print freeza/c00
+espera 16
+devc print freeza/c01
+espera 16
+devc print freeza/c02
+espera 16
+devc print freeza/c03
+espera 16
+devc print freeza/c04
+espera 16
+devc print freeza/c05
+espera 16
+devc print freeza/c06
+espera 16
+devc print freeza/c07
+espera 16
+devc print freeza/c08
+espera 16
+devc print freeza/c09
+espera 16
+devc print freeza/c10
+espera 16
+devc print freeza/c11
+espera 16
+devc print freeza/c12
+espera 16
+devc print freeza/c13
+espera 16
+devc print freeza/c14
+espera 16
+devc print freeza/c15
+espera 16
+devc print freeza/c16
+espera 16
+devc print freeza/c17
+espera 16
+devc print freeza/c18
+espera 16
+devc print freeza/c19
+espera 16
+devc print freeza/c20
+espera 16
+devc print freeza/c21
+espera 16
+devc print freeza/c22
+espera 16
+devc print freeza/c23
+espera 16
+devc print freeza/c24
+espera 16
+devc print freeza/c25
+espera 16
+devc print freeza/c26
+espera 16
+devc print freeza/c27
+espera 16
+devc print freeza/c28
+espera 16
+devc print freeza/c29
+espera 16
+devc print freeza/c30
+espera 16
+devc print freeza/c31
+espera 16
+devc print freeza/c32
+espera 16
+devc print freeza/c33
+espera 16
+devc print freeza/c34
+espera 16
+devc print freeza/c35
+espera 16
+devc print freeza/c36
+espera 16
+devc print freeza/c37
+espera 16
+devc print freeza/c38
+espera 16
+devc print freeza/c39
+espera 16
+devc print freeza/c40
+espera 16
+devc print freeza/c41
+espera 16
+tick rate 20
+espera 30
+devc print freeza/d0
+sair
