@@ -34,6 +34,8 @@ def faces(s):
                 tx = mesher.resolve_tex(t, fd.get('texture', '#missing'))
                 if not tx: continue
                 uv = fd.get('uv') or mesher.default_uv(a, b, face); u0, v0, u1, v1 = uv; c = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]; k = (fd.get('rotation', 0) // 90) % 4; c = c[k:] + c[:k]; ps = [mesher.rot_block(mesher.rot_el(p, e.get('rotation')), xr, yr) for p in mesher.face_corners(a, b, face)]
+                
+                if 'petals' in name and face == 'down': continue
                 cull = fd.get('cullface'); tint = (2 if fol else 1) if 'tintindex' in fd else 0; nd = DIR[mesher.rot_dir(face, xr, yr)] if e.get('shade', True) else 1; r.append((DIR[mesher.rot_dir(cull, xr, yr)] if cull else -1, nd, camada(tx), (8 if glow or 'neoforge_data' in e else 0) | tint << 4, ps, c))
     return r
 def escreve(o, q): o.write(struct.pack('>i', len(q))); [o.write(struct.pack('>4i', *f[:4]) + b''.join(struct.pack('>5i', *(int(round(v * 8)) for v in p), int(round(u[0] * 8)), int(round(u[1] * 8))) for p, u in zip(f[4], f[5]))) for f in q]

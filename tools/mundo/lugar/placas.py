@@ -37,7 +37,11 @@ def vale(): placa('PAZ', '和', 3, 3, (120, 122, 118), (50, 52, 52), luz=(140, 1
 def vento():
     placa('VENTO', '風', 6, 6, (206, 184, 138), (150, 52, 36), luz=(190, 150, 90), grosso=3)
     for n, t, w, c in (('RAMEN', 'らーめん', 4, (150, 60, 40)), ('BONECOS', '傀儡', 3, (84, 60, 48)), ('AGUA', '水屋', 3, (50, 96, 130)), ('TECIDO', '布', 2, (160, 90, 40)), ('CHA', '茶', 2, (92, 104, 60)), ('ESPECIARIA', '香辛料', 3, (170, 100, 40)), ('POTES', '陶器', 3, (130, 74, 50)), ('REMEDIO', '薬草', 3, (70, 100, 64))): placa(n, t, w, 2, c, TIN, grosso=1)
-dict(vento=vento, vale=vale, colonia=colonia, folha=folha, morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
+def templos():
+    placa('ROLO', '呪', 3, 3, (232, 222, 196), (30, 26, 28), grosso=2)
+    placa('ESCOLA', '呪術高等専門学校', 13, 2, (58, 40, 28), (226, 190, 104), luz=(170, 140, 90), grosso=2)
+    for n, t, w, c in (('AULA', '教室', 4, (58, 40, 28)), ('DOJO', '道場', 4, (58, 40, 28)), ('HONDO', '本堂', 4, (58, 40, 28)), ('ESTRELA', '薨星宮', 5, (40, 36, 52)), ('CHA', '茶', 2, (92, 104, 60)), ('AMULETO', 'お守り', 3, (150, 50, 44)), ('DANGO', '団子', 3, (120, 74, 44))): placa(n, t, w, 2, c, (230, 200, 130), grosso=1)
+dict(templos=templos, vento=vento, vale=vale, colonia=colonia, folha=folha, morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
 W = 512; x = y = al = 0; P = []
 for s in S:
     if x + s[0].width > W: x = 0; y += al; al = 0
