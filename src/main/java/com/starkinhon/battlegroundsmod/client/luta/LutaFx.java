@@ -216,8 +216,10 @@ public final class LutaFx {
                 RenderSystem.defaultBlendFunc();
                 RenderSystem.depthMask(true);
                 int luz = mc.getTextureManager().getTexture(ResourceLocation.withDefaultNamespace("dynamic/light_map_1")).getId();
+                // (after the default uniforms, which put the game's own texture of the moment in every sampler)
+                caixa.setDefaultUniforms(VertexFormat.Mode.TRIANGLES, view, proj, mc.getWindow());
                 caixa.setSampler("Sampler2", luz);
-                liga(caixa, view, proj);
+                caixa.apply();
                 for (CityMesh m : pecas) {
                     m.draw(caixa.getId(), 0, 0);
                 }

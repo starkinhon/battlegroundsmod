@@ -377,8 +377,11 @@ public class NarutoMob extends DbCreature {
         Spec s = spec();
         if (novo()) {
             metasNovas(s.behavior == Behavior.HOSTILE || s.behavior == Behavior.TERRITORIAL, s.behavior == Behavior.TERRITORIAL ? Math.max(6, s.guard) : 20);
-            if (s.id.equals("pterodactilo")) {
-                goalSelector.addGoal(4, new SoarGoal());
+            switch (s.move) {
+                case FLYER -> goalSelector.addGoal(4, s.id.equals("pterodactilo") ? new SoarGoal() : new WaterAvoidingRandomFlyingGoal(this, 0.8));
+                case WATER -> goalSelector.addGoal(4, new RandomSwimmingGoal(this, 0.8, 20));
+                default -> {
+                }
             }
             return;
         }

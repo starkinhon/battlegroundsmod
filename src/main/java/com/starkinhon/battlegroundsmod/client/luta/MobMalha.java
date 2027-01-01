@@ -18,7 +18,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.animal.luta.Corpo;
-import com.starkinhon.battlegroundsmod.client.fx.Warm;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -53,7 +52,8 @@ final class MobMalha {
         MobMalha x = TODAS.computeIfAbsent(nome, MobMalha::new);
         if (!x.pedida) {
             x.pedida = true;
-            Warm.read(x::le);
+            // not in Warm's queue: behind the arenas' files the mob would stand there unseen
+            net.minecraft.Util.ioPool().execute(x::le);
         }
         return x;
     }
@@ -107,7 +107,7 @@ final class MobMalha {
             imagens[0] = NativeImage.read(a);
             imagens[1] = NativeImage.read(c);
             lida = true;
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException | RuntimeException | LinkageError e) {
             BattlegroundsMod.LOGGER.error("Mob model {} could not be read", nome, e);
         }
     }
@@ -116,10 +116,26 @@ final class MobMalha {
         int i = alfa ? 1 : 0;
         if (texturas[i] == null) {
             ResourceLocation r = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "mobs/" + nome + (alfa ? "_alfa" : ""));
-            Minecraft.getInstance().getTextureManager().register(r, new DynamicTexture(imagens[i]));
+            Minecraft.getInstance().getTextureManager().register(r, new Textura(imagens[i]));
             texturas[i] = r;
         }
         return texturas[i];
+    }
+
+    // The painting with its smaller sizes: without them a mob some blocks away is only specks.
+    private static final class Textura extends DynamicTexture {
+        private static final int NIVEIS = 3;
+
+        Textura(NativeImage imagem) {
+            super(imagem);
+            NativeImage[] n = net.minecraft.client.renderer.texture.MipmapGenerator.generateMipLevels(new NativeImage[] {imagem}, NIVEIS);
+            com.mojang.blaze3d.platform.TextureUtil.prepareImage(getId(), NIVEIS, imagem.getWidth(), imagem.getHeight());
+            bind();
+            for (int i = 0; i <= NIVEIS; i++) {
+                n[i].upload(i, 0, 0, 0, 0, n[i].getWidth(), n[i].getHeight(), false, false, true, i > 0);
+            }
+            setFilter(false, true);
+        }
     }
 
     void desenha(Corpo c, PoseStack.Pose pose, VertexConsumer out, boolean alfa, int cor, int overlay, int luz) {

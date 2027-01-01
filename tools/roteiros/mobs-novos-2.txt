@@ -1,0 +1,169 @@
+/devc fechar
+/dev preparar
+/devc hud off
+/devc fov 50
+/dev soltar
+/kill @e[type=!player]
+/time set 6000
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+espera 20
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 10
+/summon soulsbattlegrounds:bandido_deserto -2.5 -60 -7.0
+/summon soulsbattlegrounds:bandido_deserto 0.0 -60 -8.5
+/summon soulsbattlegrounds:bandido_deserto 2.5 -60 -7.0
+espera 15
+/devc camera fixa 5 -57.5 -1 150 18
+espera 10
+/devc print mobs-novos-2/bandido_deserto-parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 7 1.8
+/tick rate 4
+espera 22
+/devc print mobs-novos-2/bandido_deserto-luta0
+espera 22
+/devc print mobs-novos-2/bandido_deserto-luta1
+espera 22
+/devc print mobs-novos-2/bandido_deserto-luta2
+espera 22
+/devc print mobs-novos-2/bandido_deserto-luta3
+espera 22
+/devc print mobs-novos-2/bandido_deserto-luta4
+espera 22
+/devc print mobs-novos-2/bandido_deserto-luta5
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 10
+/summon soulsbattlegrounds:saibaman -2.5 -60 -7.0
+/summon soulsbattlegrounds:saibaman 0.0 -60 -8.5
+/summon soulsbattlegrounds:saibaman 2.5 -60 -7.0
+espera 15
+/devc camera fixa 5 -57.5 -1 150 18
+espera 10
+/devc print mobs-novos-2/saibaman-parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 7 1.8
+/tick rate 4
+espera 22
+/devc print mobs-novos-2/saibaman-luta0
+espera 22
+/devc print mobs-novos-2/saibaman-luta1
+espera 22
+/devc print mobs-novos-2/saibaman-luta2
+espera 22
+/devc print mobs-novos-2/saibaman-luta3
+espera 22
+/devc print mobs-novos-2/saibaman-luta4
+espera 22
+/devc print mobs-novos-2/saibaman-luta5
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 10
+/summon soulsbattlegrounds:jj_kitsune -1.2 -60 -7.0
+/summon soulsbattlegrounds:jj_kitsune 1.2 -60 -8.5
+espera 15
+/devc camera fixa 5 -57.5 -1 150 18
+espera 10
+/devc print mobs-novos-2/jj_kitsune-parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 7 1.8
+/tick rate 4
+espera 22
+/devc print mobs-novos-2/jj_kitsune-luta0
+espera 22
+/devc print mobs-novos-2/jj_kitsune-luta1
+espera 22
+/devc print mobs-novos-2/jj_kitsune-luta2
+espera 22
+/devc print mobs-novos-2/jj_kitsune-luta3
+espera 22
+/devc print mobs-novos-2/jj_kitsune-luta4
+espera 22
+/devc print mobs-novos-2/jj_kitsune-luta5
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 10
+/summon soulsbattlegrounds:ninja_leque 0.0 -60 -7.0
+espera 15
+/devc camera fixa 5 -57.5 -1 150 18
+espera 10
+/devc print mobs-novos-2/ninja_leque-parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 7 1.8
+/tick rate 4
+espera 22
+/devc print mobs-novos-2/ninja_leque-luta0
+espera 22
+/devc print mobs-novos-2/ninja_leque-luta1
+espera 22
+/devc print mobs-novos-2/ninja_leque-luta2
+espera 22
+/devc print mobs-novos-2/ninja_leque-luta3
+espera 22
+/devc print mobs-novos-2/ninja_leque-luta4
+espera 22
+/devc print mobs-novos-2/ninja_leque-luta5
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 10
+/summon soulsbattlegrounds:tubarao_agua 0.0 -60 -7.0
+espera 15
+/devc camera fixa 5 -57.5 -1 150 18
+espera 10
+/devc print mobs-novos-2/tubarao_agua-parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 7 1.8
+/tick rate 4
+espera 22
+/devc print mobs-novos-2/tubarao_agua-luta0
+espera 22
+/devc print mobs-novos-2/tubarao_agua-luta1
+espera 22
+/devc print mobs-novos-2/tubarao_agua-luta2
+espera 22
+/devc print mobs-novos-2/tubarao_agua-luta3
+espera 22
+/devc print mobs-novos-2/tubarao_agua-luta4
+espera 22
+/devc print mobs-novos-2/tubarao_agua-luta5
+/tick rate 20
+/devc marca fim
+espera 20
+sair

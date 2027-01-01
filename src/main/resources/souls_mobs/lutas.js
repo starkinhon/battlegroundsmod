@@ -20112,6 +20112,54 @@ var _loop22 = function _loop22(t) {
 for (var t in CLIPS) {
   _loop22(t);
 }
+{
+  var M_ = ESPEC.marionete,
+    r_ = M_.ronda;
+  M_.ronda = _regenerator().m(function _callee10(m, L, J, a) {
+    var _t0, w, x, z, d;
+    return _regenerator().w(function (_context107) {
+      while (1) switch (_context107.n) {
+        case 0:
+          if (!(L.tipo == 'marionete' && (!m.dono || m.dono.so))) {
+            _context107.n = 4;
+            break;
+          }
+          m.dono = {
+            so: 1,
+            morto: 0,
+            x: m.x,
+            z: m.z
+          };
+          _t0 = .7;
+        case 1:
+          if (!(_t0 > 0)) {
+            _context107.n = 3;
+            break;
+          }
+          _t0 -= L.dt;
+          w = ang(J, m) + .5, x = J.x + Math.sin(w) * 3, z = J.z + Math.cos(w) * 3, d = Math.hypot(x - m.x, z - m.z);
+          L.vira(m, 8);
+          L.move(m, x - m.x, z - m.z, Math.min(6, d * 4));
+          _context107.n = 2;
+          return;
+        case 2:
+          _context107.n = 1;
+          break;
+        case 3:
+          L.move(m, 0, 0, 0);
+          return _context107.a(2);
+        case 4:
+          return _context107.d(_regeneratorValues(r_.call(this, m, L, J, a)), 5);
+        case 5:
+          return _context107.a(2);
+      }
+    }, _callee10, this);
+  });
+}
+LutaMod.prototype.chaoCor = function (po, a, b, c) {
+  this.fx.po = po;
+  this.fx.terra = [a, b, c];
+};
 globalThis_.LutaMod = LutaMod;
 globalThis_.Jogador = Jogador;
 globalThis_.escreve = escreve;

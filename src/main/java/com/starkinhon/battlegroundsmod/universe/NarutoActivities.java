@@ -472,6 +472,8 @@ public final class NarutoActivities {
         final BlockPos center;
         final long end;
         final List<UUID> mobs = new ArrayList<>();
+        // all of a wave fight as one band (animal/luta)
+        int grupo = (int) (System.nanoTime() & 0x3FFFFFFF) + 1;
         int wave = 1;
         int bells = 1;
         int noBell;
@@ -487,6 +489,9 @@ public final class NarutoActivities {
         void add(Entity e) {
             if (e != null) {
                 mobs.add(e.getUUID());
+                if (e instanceof com.starkinhon.battlegroundsmod.animal.db.DbCreature c && c.novo()) {
+                    c.grupo(grupo + wave);
+                }
             }
         }
 
@@ -1279,10 +1284,9 @@ public final class NarutoActivities {
         }
         BlockPos hall = site.first("hall");
         if (hall != null) {
-            run.add(spawn(level, hall.above(), player, "marionetista", "ninja_renegado"));
+            // each one brings its puppet into the fight
             for (int i = 0; i < 2; i++) {
-                Entity puppet = spawn(level, spotNear(level, hall, 2, 6), player, "marionete");
-                run.add(puppet);
+                run.add(spawn(level, i == 0 ? hall.above() : spotNear(level, hall, 2, 6), player, "marionetista", "ninja_renegado"));
             }
         }
         List<ItemStack> loot = new ArrayList<>();
@@ -1937,6 +1941,10 @@ public final class NarutoActivities {
 
     // allies: entity -> { end tick }; the owner in the entity's persistent data
     private static final Map<UUID, long[]> ALLIES = new HashMap<>();
+
+    public static boolean ally(Entity e) {
+        return e.getTags().contains(ALLY_TAG);
+    }
 
     public static boolean isAllyOf(Entity ally, Entity owner) {
         return ally.getTags().contains(ALLY_TAG) && owner.getUUID().toString().equals(ally.getPersistentData().getString("souls_dono"));

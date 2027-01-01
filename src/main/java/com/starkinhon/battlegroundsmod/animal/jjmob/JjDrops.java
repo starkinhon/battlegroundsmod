@@ -45,6 +45,20 @@ final class JjDrops {
                 some(m, ModItems.CURSED_DOLL.get(), 1, 1, 0.5, r);
                 rare(m, ModItems.SUKUNA_FINGER.get(), 0.2, byPlayer, r);
             }
+            case "gafanhoto" -> {
+                some(m, Items.ROTTEN_FLESH, 0, 2, 0.7, r);
+                rare(m, ModItems.STRAW_DOLL.get(), 0.04, byPlayer, r);
+            }
+            case "variola" -> {
+                some(m, Items.BONE, 1, 3, 1, r);
+                rare(m, ModItems.CURSED_DOLL.get(), 0.06, byPlayer, r);
+            }
+            case "barata" -> some(m, Items.STRING, 0, 1, 0.3, r);
+            // the finger it carries
+            case "portador" -> {
+                some(m, Items.ROTTEN_FLESH, 2, 4, 1, r);
+                rare(m, ModItems.SUKUNA_FINGER.get(), 0.25, byPlayer, r);
+            }
             case "verme" -> some(m, Items.SLIME_BALL, 0, 2, 0.7, r);
             case "olhos" -> {
                 some(m, Items.SPIDER_EYE, 1, 3, 1, r);

@@ -112,6 +112,8 @@ public final class Fichas {
             NOMES.put("jj_" + s, s);
         }
         NOMES.forEach((id, n) -> IDS.put(n, id));
+        // the crab of the Mar de Dagon is the one of the Mar da Névoa
+        NOMES.put("jj_caranguejo", "caranguejo");
     }
 
     private static Map<String, Ficha> todas;

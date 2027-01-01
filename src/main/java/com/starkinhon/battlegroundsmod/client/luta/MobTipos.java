@@ -35,7 +35,7 @@ final class MobTipos extends RenderType {
     static final Function<ResourceLocation, RenderType> INTEIRO = Util.memoize(t -> create("soulsbattlegrounds_mob", DefaultVertexFormat.NEW_ENTITY,
             VertexFormat.Mode.QUADS, 65536, true, false, CompositeState.builder()
                     .setShaderState(RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)
-                    .setTextureState(new TextureStateShard(t, false, false))
+                    .setTextureState(new TextureStateShard(t, false, true))
                     .setTransparencyState(NO_TRANSPARENCY)
                     .setCullState(NO_CULL)
                     .setLightmapState(LIGHTMAP)
@@ -45,7 +45,7 @@ final class MobTipos extends RenderType {
     static final Function<ResourceLocation, RenderType> SOME = Util.memoize(t -> create("soulsbattlegrounds_mob_some", DefaultVertexFormat.NEW_ENTITY,
             VertexFormat.Mode.QUADS, 65536, true, true, CompositeState.builder()
                     .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
-                    .setTextureState(new TextureStateShard(t, false, false))
+                    .setTextureState(new TextureStateShard(t, false, true))
                     .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                     .setCullState(NO_CULL)
                     .setLightmapState(LIGHTMAP)

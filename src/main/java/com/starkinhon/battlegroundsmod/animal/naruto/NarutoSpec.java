@@ -189,6 +189,8 @@ public final class NarutoSpec {
         add("tigre").hp(110).speed(0.33).size(1.3f, 1.4f).xp(18).kb(0.5).shadow(0.9f).attacks(
                 Attack.of("salto", 60, 24, 2.5, 6.5, 70),
                 Attack.of("rugido", 64, 17, 0, 9, 320));
+        // the giant leeches that drop from the trees (the remake, 2027-01-01): they only fight as animal/luta has it
+        add("sanguessuga").hp(30).speed(0.26).size(0.8f, 0.8f).xp(6).shadow(0.5f);
         add("ninja_som").hp(120).speed(0.3).size(0.6f, 1.85f).xp(18).variants(3).keep(4.5).attacks(
                 Attack.of("onda", 60, 20, 2.5, 8, 130),
                 Attack.of("rajada", 64, 16, 0, 4.5, 90));

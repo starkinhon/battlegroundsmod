@@ -96,6 +96,8 @@ public final class Luta {
     // how many of the band fell to a blow (not run away): the end of a band pays extra
     int vencidos, fugiram;
     Integer tier;
+    // a band of the world, not a mission's
+    final boolean doMundo;
     Vec3 ultimoLugar;
     ServerPlayer ultimo;
 
@@ -117,6 +119,7 @@ public final class Luta {
         tipo = t;
         tier = com.starkinhon.battlegroundsmod.power.Progression.tierOf(um);
         ultimoLugar = um.position();
+        doMundo = !com.starkinhon.battlegroundsmod.universe.MissionMobs.kept(um);
         refY = um.getY() - oy;
         try (Context c = Motor.entra()) {
             Scriptable s = Motor.escopo();
@@ -149,7 +152,8 @@ public final class Luta {
         Motor.poe(p, "fala", Motor.f(a -> {
             Alvo v = alvos.get((int) Motor.num(a[1]));
             if (v != null && v.e instanceof ServerPlayer pl) {
-                pl.displayClientMessage(Component.literal(Context.toString(a[0])), true);
+                String t = Context.toString(a[0]);
+                pl.displayClientMessage(Component.translatableWithFallback(chave(t), t), true);
             }
             return null;
         }));
@@ -197,6 +201,51 @@ public final class Luta {
         }));
         Motor.poe(p, "chao", Motor.f(a -> (Object) chaoDe(Motor.num(a[0]), Motor.num(a[1]), Motor.num(a[2]))));
         return p;
+    }
+
+    // tools/mobs/remake/mod/textos.py writes the language files by the same rule
+    private static String chave(String t) {
+        String s = java.text.Normalizer.normalize(t.toLowerCase(java.util.Locale.ROOT), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
+        return "luta.soulsbattlegrounds." + s;
+    }
+
+    private BlockState piso;
+
+    // The dust and the clods are of the ground they fight on.
+    private void corDoChao(Context c) {
+        BlockPos p = BlockPos.containing(ultimoLugar.x, oy + refY - 0.2, ultimoLugar.z);
+        for (Alvo v : alvos.values()) {
+            p = BlockPos.containing(v.e.getX(), oy + v.base - 0.2, v.e.getZ());
+            break;
+        }
+        if (!Loaded.at(level, p)) {
+            return;
+        }
+        BlockState b = level.getBlockState(p);
+        if (b.isAir() || b == piso) {
+            return;
+        }
+        piso = b;
+        int cor = b.getMapColor(level, p).col;
+        if (cor == 0) {
+            return;
+        }
+        if (!b.getFluidState().isEmpty()) {
+            chama(c, "chaoCor", 0xd8ecf8, 0x5aa0d8, 0x9ad0f4, 0x3a78b8);
+        } else if (b.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK) || b.is(net.minecraft.world.level.block.Blocks.MOSS_BLOCK)) {
+            chama(c, "chaoCor", 0xc8ac80, 0x8a6040, cor, 0x6a4628);
+        } else {
+            chama(c, "chaoCor", mistura(cor, 0xffffff, 0.38f), cor, mistura(cor, 0xffffff, 0.16f), mistura(cor, 0, 0.3f));
+        }
+    }
+
+    private static int mistura(int a, int b, float k) {
+        int o = 0;
+        for (int i = 0; i < 24; i += 8) {
+            o |= Math.round((a >> i & 255) + ((b >> i & 255) - (a >> i & 255)) * k) << i;
+        }
+        return o;
     }
 
     private Lutador de(Object corpo) {
@@ -585,6 +634,9 @@ public final class Luta {
         if (dono != null) {
             return e != dono && (e == um.getTarget() || bateu);
         }
+        if (um != null && com.starkinhon.battlegroundsmod.universe.NarutoActivities.ally(um)) {
+            return !com.starkinhon.battlegroundsmod.universe.NarutoActivities.isAllyOf(um, e) && (e == um.getTarget() || bateu);
+        }
         if (um != null && (!um.podeMirar(e) || um.isAlliedTo(e))) {
             return false;
         }
@@ -786,6 +838,9 @@ public final class Luta {
             }
             if (!alvos.isEmpty()) {
                 refY = soma / alvos.size();
+            }
+            if (level.getGameTime() % 10 == 0 || piso == null) {
+                corDoChao(c);
             }
             Object passo = 0.025;
             chama(c, "passa", passo);

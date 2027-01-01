@@ -75,3 +75,7 @@ function escreve(L, B, tudo) { const fx = L.fx;
 LutaMod.prototype.chao = function (x, z, de) { return this.P.chao(x, z, de && de.corpo ? de.base : NaN); };
 LutaMod.prototype.pdt = .05;
 const CLIPN = {}; for (const t in CLIPS) { CLIPN[t] = {}; Object.keys(CLIPS[t]).forEach((k, i) => CLIPN[t][k] = i); }
+// a marionete sem ninguém segurando os fios (a do Pergaminho, que luta pelo jogador) luta por conta própria
+{ const M_ = ESPEC.marionete, r_ = M_.ronda; M_.ronda = function* (m, L, J, a) { if (L.tipo == 'marionete' && (!m.dono || m.dono.so)) { m.dono = { so: 1, morto: 0, x: m.x, z: m.z }; let t = .7; while (t > 0) { t -= L.dt; const w = ang(J, m) + .5, x = J.x + Math.sin(w) * 3, z = J.z + Math.cos(w) * 3, d = Math.hypot(x - m.x, z - m.z); L.vira(m, 8); L.move(m, x - m.x, z - m.z, Math.min(6, d * 4)); yield; } L.move(m, 0, 0, 0); return; } yield* r_.call(this, m, L, J, a); }; }
+// a cor do chão onde a luta está (o Java olha o bloco): poeira e torrões
+LutaMod.prototype.chaoCor = function (po, a, b, c) { this.fx.po = po; this.fx.terra = [a, b, c]; };

@@ -1,0 +1,545 @@
+/devc fechar
+/dev preparar
+/devc hud off
+/devc fov 50
+/dev soltar
+/kill @e[type=!player]
+/time set 6000
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+espera 20
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando tiranossauro
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/tiranossauro-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/tiranossauro-luta0
+espera 17
+/devc print mobs-todos-2/tiranossauro-luta1
+espera 17
+/devc print mobs-todos-2/tiranossauro-luta2
+espera 17
+/devc print mobs-todos-2/tiranossauro-luta3
+espera 17
+/devc print mobs-todos-2/tiranossauro-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando bandido_deserto
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/bandido_deserto-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/bandido_deserto-luta0
+espera 17
+/devc print mobs-todos-2/bandido_deserto-luta1
+espera 17
+/devc print mobs-todos-2/bandido_deserto-luta2
+espera 17
+/devc print mobs-todos-2/bandido_deserto-luta3
+espera 17
+/devc print mobs-todos-2/bandido_deserto-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando ladrao_urso alfa
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/ladrao_urso-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/ladrao_urso-luta0
+espera 17
+/devc print mobs-todos-2/ladrao_urso-luta1
+espera 17
+/devc print mobs-todos-2/ladrao_urso-luta2
+espera 17
+/devc print mobs-todos-2/ladrao_urso-luta3
+espera 17
+/devc print mobs-todos-2/ladrao_urso-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando pterodactilo
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/pterodactilo-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/pterodactilo-luta0
+espera 17
+/devc print mobs-todos-2/pterodactilo-luta1
+espera 17
+/devc print mobs-todos-2/pterodactilo-luta2
+espera 17
+/devc print mobs-todos-2/pterodactilo-luta3
+espera 17
+/devc print mobs-todos-2/pterodactilo-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando namekiano
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/namekiano-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/namekiano-luta0
+espera 17
+/devc print mobs-todos-2/namekiano-luta1
+espera 17
+/devc print mobs-todos-2/namekiano-luta2
+espera 17
+/devc print mobs-todos-2/namekiano-luta3
+espera 17
+/devc print mobs-todos-2/namekiano-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando centopeia
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/centopeia-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/centopeia-luta0
+espera 17
+/devc print mobs-todos-2/centopeia-luta1
+espera 17
+/devc print mobs-todos-2/centopeia-luta2
+espera 17
+/devc print mobs-todos-2/centopeia-luta3
+espera 17
+/devc print mobs-todos-2/centopeia-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando marionetista alfa
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/marionetista-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/marionetista-luta0
+espera 17
+/devc print mobs-todos-2/marionetista-luta1
+espera 17
+/devc print mobs-todos-2/marionetista-luta2
+espera 17
+/devc print mobs-todos-2/marionetista-luta3
+espera 17
+/devc print mobs-todos-2/marionetista-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando espadachim_nevoa
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/espadachim_nevoa-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/espadachim_nevoa-luta0
+espera 17
+/devc print mobs-todos-2/espadachim_nevoa-luta1
+espera 17
+/devc print mobs-todos-2/espadachim_nevoa-luta2
+espera 17
+/devc print mobs-todos-2/espadachim_nevoa-luta3
+espera 17
+/devc print mobs-todos-2/espadachim_nevoa-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando ninja_chuva
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/ninja_chuva-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/ninja_chuva-luta0
+espera 17
+/devc print mobs-todos-2/ninja_chuva-luta1
+espera 17
+/devc print mobs-todos-2/ninja_chuva-luta2
+espera 17
+/devc print mobs-todos-2/ninja_chuva-luta3
+espera 17
+/devc print mobs-todos-2/ninja_chuva-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando clone_madeira
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/clone_madeira-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/clone_madeira-luta0
+espera 17
+/devc print mobs-todos-2/clone_madeira-luta1
+espera 17
+/devc print mobs-todos-2/clone_madeira-luta2
+espera 17
+/devc print mobs-todos-2/clone_madeira-luta3
+espera 17
+/devc print mobs-todos-2/clone_madeira-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando inseto_gigante alfa
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/inseto_gigante-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/inseto_gigante-luta0
+espera 17
+/devc print mobs-todos-2/inseto_gigante-luta1
+espera 17
+/devc print mobs-todos-2/inseto_gigante-luta2
+espera 17
+/devc print mobs-todos-2/inseto_gigante-luta3
+espera 17
+/devc print mobs-todos-2/inseto_gigante-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando jj_gafanhoto
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/jj_gafanhoto-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/jj_gafanhoto-luta0
+espera 17
+/devc print mobs-todos-2/jj_gafanhoto-luta1
+espera 17
+/devc print mobs-todos-2/jj_gafanhoto-luta2
+espera 17
+/devc print mobs-todos-2/jj_gafanhoto-luta3
+espera 17
+/devc print mobs-todos-2/jj_gafanhoto-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando jj_utero
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/jj_utero-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/jj_utero-luta0
+espera 17
+/devc print mobs-todos-2/jj_utero-luta1
+espera 17
+/devc print mobs-todos-2/jj_utero-luta2
+espera 17
+/devc print mobs-todos-2/jj_utero-luta3
+espera 17
+/devc print mobs-todos-2/jj_utero-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando jj_kitsune
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/jj_kitsune-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/jj_kitsune-luta0
+espera 17
+/devc print mobs-todos-2/jj_kitsune-luta1
+espera 17
+/devc print mobs-todos-2/jj_kitsune-luta2
+espera 17
+/devc print mobs-todos-2/jj_kitsune-luta3
+espera 17
+/devc print mobs-todos-2/jj_kitsune-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando jj_espantalho alfa
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/jj_espantalho-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/jj_espantalho-luta0
+espera 17
+/devc print mobs-todos-2/jj_espantalho-luta1
+espera 17
+/devc print mobs-todos-2/jj_espantalho-luta2
+espera 17
+/devc print mobs-todos-2/jj_espantalho-luta3
+espera 17
+/devc print mobs-todos-2/jj_espantalho-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando jj_caranguejo
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/jj_caranguejo-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/jj_caranguejo-luta0
+espera 17
+/devc print mobs-todos-2/jj_caranguejo-luta1
+espera 17
+/devc print mobs-todos-2/jj_caranguejo-luta2
+espera 17
+/devc print mobs-todos-2/jj_caranguejo-luta3
+espera 17
+/devc print mobs-todos-2/jj_caranguejo-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando jj_inseto
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/jj_inseto-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/jj_inseto-luta0
+espera 17
+/devc print mobs-todos-2/jj_inseto-luta1
+espera 17
+/devc print mobs-todos-2/jj_inseto-luta2
+espera 17
+/devc print mobs-todos-2/jj_inseto-luta3
+espera 17
+/devc print mobs-todos-2/jj_inseto-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando jj_mechamaru
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/jj_mechamaru-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/jj_mechamaru-luta0
+espera 17
+/devc print mobs-todos-2/jj_mechamaru-luta1
+espera 17
+/devc print mobs-todos-2/jj_mechamaru-luta2
+espera 17
+/devc print mobs-todos-2/jj_mechamaru-luta3
+espera 17
+/devc print mobs-todos-2/jj_mechamaru-luta4
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 8
+/soul bando jj_barata alfa
+espera 12
+/devc camera fixa 4 -58 -2 150 14
+espera 6
+/devc print mobs-todos-2/jj_barata-0parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 6 1.7
+/tick rate 6
+espera 17
+/devc print mobs-todos-2/jj_barata-luta0
+espera 17
+/devc print mobs-todos-2/jj_barata-luta1
+espera 17
+/devc print mobs-todos-2/jj_barata-luta2
+espera 17
+/devc print mobs-todos-2/jj_barata-luta3
+espera 17
+/devc print mobs-todos-2/jj_barata-luta4
+/tick rate 20
+espera 20
+sair

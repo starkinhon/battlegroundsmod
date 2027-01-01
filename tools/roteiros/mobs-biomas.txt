@@ -1,0 +1,290 @@
+espera 40
+/soul intro pular
+/devc fechar
+/dev preparar
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/gamerule doImmediateRespawn true
+/time set 3000
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 4 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc hud off
+/devc marca bioma-terras
+/execute in minecraft:overworld run tp @s -180 230 320
+espera 50
+/spreadplayers -180 320 0 8 false @s
+/time set 3000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/terras
+espera 60
+/devc print mobs-biomas/terras-2
+/devc camera jogador
+/devc marca bioma-norte
+/execute in minecraft:overworld run tp @s -830 230 -880
+espera 50
+/spreadplayers -830 -880 0 8 false @s
+/time set 3000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/norte
+espera 60
+/devc print mobs-biomas/norte-2
+/devc camera jogador
+/devc marca bioma-picos
+/execute in minecraft:overworld run tp @s 470 230 -430
+espera 50
+/spreadplayers 470 -430 0 8 false @s
+/time set 9000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/picos
+espera 60
+/devc print mobs-biomas/picos-2
+/devc camera jogador
+/devc marca bioma-deserto
+/execute in minecraft:overworld run tp @s 970 230 470
+espera 50
+/spreadplayers 970 470 0 8 false @s
+/time set 9000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/deserto
+espera 60
+/devc print mobs-biomas/deserto-2
+/devc camera jogador
+/devc marca bioma-mar_do_sul
+/execute in minecraft:overworld run tp @s 70 230 1170
+espera 50
+/spreadplayers 70 1170 0 8 false @s
+/time set 9000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/mar_do_sul
+espera 60
+/devc print mobs-biomas/mar_do_sul-2
+/devc camera jogador
+/devc marca bioma-terra_sagrada
+/execute in minecraft:overworld run tp @s -830 230 1220
+espera 50
+/spreadplayers -830 1220 0 8 false @s
+/time set 9000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/terra_sagrada
+espera 60
+/devc print mobs-biomas/terra_sagrada-2
+/devc camera jogador
+/devc marca bioma-paozu
+/execute in minecraft:overworld run tp @s -1630 230 -230
+espera 50
+/spreadplayers -1630 -230 0 8 false @s
+/time set 9000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/paozu
+espera 60
+/devc print mobs-biomas/paozu-2
+/devc camera jogador
+/devc marca bioma-folha
+/execute in minecraft:overworld run tp @s -230 230 -2880
+espera 50
+/spreadplayers -230 -2880 0 8 false @s
+/time set 3000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/folha
+espera 60
+/devc print mobs-biomas/folha-2
+/devc camera jogador
+/devc marca bioma-chuva
+/execute in minecraft:overworld run tp @s -80 230 -1880
+espera 50
+/spreadplayers -80 -1880 0 8 false @s
+/time set 9000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/chuva
+espera 60
+/devc print mobs-biomas/chuva-2
+/devc camera jogador
+/devc marca bioma-myoboku
+/execute in minecraft:overworld run tp @s -1130 230 -2230
+espera 50
+/spreadplayers -1130 -2230 0 8 false @s
+/time set 9000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/myoboku
+espera 60
+/devc print mobs-biomas/myoboku-2
+/devc camera jogador
+/devc marca bioma-nevoa
+/execute in minecraft:overworld run tp @s 1270 230 2070
+espera 50
+/spreadplayers 1270 2070 0 8 false @s
+/time set 9000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/nevoa
+espera 60
+/devc print mobs-biomas/nevoa-2
+/devc camera jogador
+/devc marca bioma-vento
+/execute in minecraft:overworld run tp @s 2270 230 1270
+espera 50
+/spreadplayers 2270 1270 0 8 false @s
+/time set 9000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/vento
+espera 60
+/devc print mobs-biomas/vento-2
+/devc camera jogador
+/devc marca bioma-morte
+/execute in minecraft:overworld run tp @s -1780 230 2270
+espera 50
+/spreadplayers -1780 2270 0 8 false @s
+/time set 9000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/morte
+espera 60
+/devc print mobs-biomas/morte-2
+/devc camera jogador
+/devc marca bioma-vale
+/execute in minecraft:overworld run tp @s -2530 230 1170
+espera 50
+/spreadplayers -2530 1170 0 8 false @s
+/time set 14000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/vale
+espera 60
+/devc print mobs-biomas/vale-2
+/devc camera jogador
+/devc marca bioma-shibuya
+/execute in minecraft:overworld run tp @s 2820 230 -1380
+espera 50
+/spreadplayers 2820 -1380 0 8 false @s
+/time set 3000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/shibuya
+espera 60
+/devc print mobs-biomas/shibuya-2
+/devc camera jogador
+/devc marca bioma-templos
+/execute in minecraft:overworld run tp @s 1770 230 -2230
+espera 50
+/spreadplayers 1770 -2230 0 8 false @s
+/time set 3000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/templos
+espera 60
+/devc print mobs-biomas/templos-2
+/devc camera jogador
+/devc marca bioma-kyoto
+/execute in minecraft:overworld run tp @s 1370 230 -1680
+espera 50
+/spreadplayers 1370 -1680 0 8 false @s
+/time set 14000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/kyoto
+espera 60
+/devc print mobs-biomas/kyoto-2
+/devc camera jogador
+/devc marca bioma-aldeia
+/execute in minecraft:overworld run tp @s 1720 230 -730
+espera 50
+/spreadplayers 1720 -730 0 8 false @s
+/time set 9000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/aldeia
+espera 60
+/devc print mobs-biomas/aldeia-2
+/devc camera jogador
+/devc marca bioma-dagon
+/execute in minecraft:overworld run tp @s 2220 230 -30
+espera 50
+/spreadplayers 2220 -30 0 8 false @s
+/time set 3000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/dagon
+espera 60
+/devc print mobs-biomas/dagon-2
+/devc camera jogador
+/devc marca bioma-jogo
+/execute in minecraft:overworld run tp @s -830 230 2420
+espera 50
+/spreadplayers -830 2420 0 8 false @s
+/time set 9000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/jogo
+espera 60
+/devc print mobs-biomas/jogo-2
+/devc camera jogador
+/devc marca bioma-hanami
+/execute in minecraft:overworld run tp @s -80 230 2420
+espera 50
+/spreadplayers -80 2420 0 8 false @s
+/time set 9000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/hanami
+espera 60
+/devc print mobs-biomas/hanami-2
+/devc camera jogador
+/devc marca bioma-colonia
+/execute in minecraft:overworld run tp @s -2030 230 -1680
+espera 50
+/spreadplayers -2030 -1680 0 8 false @s
+/time set 9000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/colonia
+espera 60
+/devc print mobs-biomas/colonia-2
+/devc camera jogador
+/devc marca bioma-floresta_negra
+/execute in minecraft:overworld run tp @s -2180 230 -780
+espera 50
+/spreadplayers -2180 -780 0 8 false @s
+/time set 9000
+espera 420
+/devc camera duelo 9 2.5
+espera 30
+/devc print mobs-biomas/floresta_negra
+espera 60
+/devc print mobs-biomas/floresta_negra-2
+/devc camera jogador
+sair

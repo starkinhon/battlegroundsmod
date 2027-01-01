@@ -81,6 +81,17 @@ public abstract class DbCreature extends Monster {
         grupo = g;
     }
 
+    // came into the world as a band out to fight (Bandos), even of a kind that minds its own business
+    private boolean bravo;
+
+    public boolean bravo() {
+        return bravo;
+    }
+
+    public void bravo(boolean b) {
+        bravo = b;
+    }
+
     public float escalaLuta() {
         return ficha().escala(modelo(), chefe(), alfa());
     }
@@ -107,14 +118,13 @@ public abstract class DbCreature extends Monster {
         goalSelector.addGoal(5, new net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal(this, 0.7));
         goalSelector.addGoal(6, new net.minecraft.world.entity.ai.goal.LookAtPlayerGoal(this, net.minecraft.world.entity.player.Player.class, 12f));
         goalSelector.addGoal(7, new net.minecraft.world.entity.ai.goal.RandomLookAroundGoal(this));
-        if (hostil) {
-            targetSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(this,
-                    net.minecraft.world.entity.player.Player.class, 10, true, false, p -> p.distanceToSqr(this) < guarda * guarda && podeMirar(p)));
-        }
+        targetSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(this,
+                net.minecraft.world.entity.player.Player.class, 10, true, false,
+                p -> (hostil || bravo) && p.distanceToSqr(this) < (bravo ? ficha().voa > 3 ? 32 * 32 : 20 * 20 : guarda * guarda) && podeMirar(p)));
     }
 
     public boolean podeMirar(LivingEntity p) {
-        return p.isAlive() && !p.isSpectator() && !(p instanceof net.minecraft.world.entity.player.Player j && j.isCreative())
+        return p.isAlive() && !p.isSpectator() && !com.starkinhon.battlegroundsmod.universe.NarutoActivities.isAllyOf(this, p) && !(p instanceof net.minecraft.world.entity.player.Player j && j.isCreative())
                 && !com.starkinhon.battlegroundsmod.item.SoulCandyItem.outOfBody(p)
                 && !com.starkinhon.battlegroundsmod.combat.Intangible.is(p)
                 && !com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.apart(this, p)
@@ -151,7 +161,8 @@ public abstract class DbCreature extends Monster {
 
     @Override
     public boolean removeWhenFarAway(double distance) {
-        return luta == null && super.removeWhenFarAway(distance);
+        // a band goes all together, out of sight
+        return luta == null && (grupo == 0 || distance > 84 * 84) && super.removeWhenFarAway(distance);
     }
 
     @Override
@@ -252,6 +263,9 @@ public abstract class DbCreature extends Monster {
         if (grupo != 0) {
             tag.putInt("DbGrupo", grupo);
         }
+        if (bravo) {
+            tag.putBoolean("DbBravo", true);
+        }
     }
 
     @Override
@@ -259,6 +273,7 @@ public abstract class DbCreature extends Monster {
         super.readAdditionalSaveData(tag);
         setVariant(tag.getInt("DbVariant"));
         grupo = tag.getInt("DbGrupo");
+        bravo = tag.getBoolean("DbBravo");
     }
 
     public boolean attacking() {

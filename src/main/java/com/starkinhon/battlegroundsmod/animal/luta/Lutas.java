@@ -30,7 +30,10 @@ public final class Lutas {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> Motor.prepara());
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> LUTAS.clear());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
+            LUTAS.clear();
+            com.starkinhon.battlegroundsmod.universe.Bandos.esquece();
+        });
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> tick());
     }
 
@@ -100,6 +103,9 @@ public final class Lutas {
     // The band is over: whoever fought it takes what the ones that ran were worth, and one more for the band itself (two for an
     // alpha). Each of the fallen already paid like any enemy.
     static void venceu(Luta l) {
+        if (l.doMundo) {
+            com.starkinhon.battlegroundsmod.universe.Bandos.limpou(l.level, l.ultimoLugar);
+        }
         for (ServerPlayer p : l.gente()) {
             Progression.bando(p, l.tier, l.fugiram + (l.alfa() ? 2 : 1), l.ultimoLugar);
         }
