@@ -46,7 +46,9 @@ final class Mapa {
             Map.entry("karin", f(.0882f, .2216f)), Map.entry("nave", f(.2185f, .7641f)), Map.entry("babidi", f(.2844f, .8163f)), Map.entry("buu", f(.3563f, .2346f)),
             Map.entry("cell", f(.4724f, .3859f)), Map.entry("raditz", f(.6913f, .4883f)), Map.entry("guru", f(.2742f, .1758f)), Map.entry("vila", f(.2925f, .184f)),
             Map.entry("folha", f(.399f, .611f)), Map.entry("morte", f(.6186f, .3281f)), Map.entry("vale", f(.4928f, .2533f)), Map.entry("chuva", f(.23f, .2068f)),
-            Map.entry("myoboku", f(.7484f, .185f)), Map.entry("nevoa", f(.836f, .6968f)));
+            Map.entry("myoboku", f(.7484f, .185f)), Map.entry("nevoa", f(.836f, .6968f)),
+            Map.entry("portas", f(.2435f, .3953f)), Map.entry("tumbas", f(.4427f, .2442f)), Map.entry("escola", f(.6257f, .2619f)), Map.entry("detencao", f(.3065f, .5282f)),
+            Map.entry("zenin", f(.5289f, .6265f)), Map.entry("yasohachi", f(.7726f, .528f)));
     private static final String[] ESTADO = {"pronta", "andamento", "feita", "concluida", "oculta"};
     private static final int[] COR = {0xFFCE48, 0x6EC4FF, 0x70DA70, 0xC8AAFF, 0x786C80};
     private static final String[] MESTRE = {"npc_mestre_kame", "npc_kakashi", "npc_yaga"};
@@ -490,7 +492,7 @@ final class Mapa {
     // When it comes back: dawn for the dailies (minutes to the next day), never for the others.
     private static String volta(Mission m, int st) {
         var mc = Minecraft.getInstance();
-        long dia = mc.level == null ? 0 : (m.uni().equals("naruto") ? mc.level.getDayTime() : mc.level.getGameTime()) % 24000L;
+        long dia = mc.level == null ? 0 : (!m.uni().equals("dragonball") ? mc.level.getDayTime() : mc.level.getGameTime()) % 24000L;
         return st == 2 ? tr("volta_min", (int) Math.ceil((24000 - dia) / 20.0 / 60.0)) : st == 3 ? tr("pra_sempre") : tr(Journal.daily(m) ? "todo_dia" : "uma_vez");
     }
 

@@ -41,6 +41,15 @@ def templos():
     placa('ROLO', '呪', 3, 3, (232, 222, 196), (30, 26, 28), grosso=2)
     placa('ESCOLA', '呪術高等専門学校', 13, 2, (58, 40, 28), (226, 190, 104), luz=(170, 140, 90), grosso=2)
     for n, t, w, c in (('AULA', '教室', 4, (58, 40, 28)), ('DOJO', '道場', 4, (58, 40, 28)), ('HONDO', '本堂', 4, (58, 40, 28)), ('ESTRELA', '薨星宮', 5, (40, 36, 52)), ('CHA', '茶', 2, (92, 104, 60)), ('AMULETO', 'お守り', 3, (150, 50, 44)), ('DANGO', '団子', 3, (120, 74, 44))): placa(n, t, w, 2, c, (230, 200, 130), grosso=1)
+def zenin(): placa('ROLO', '禪', 3, 3, (232, 222, 196), (30, 26, 28), grosso=2); placa('ZENIN', '禪院', 4, 2, (58, 40, 28), (226, 190, 104), luz=(170, 140, 90), grosso=2); placa('DOJO', '道場', 4, 2, (58, 40, 28), (230, 200, 130), grosso=1)
+def portas(): placa('ROLO', '蔵', 3, 3, (232, 222, 196), (30, 26, 28), grosso=2); placa('KURA', '忌庫', 4, 2, (40, 30, 30), (226, 190, 104), luz=(170, 140, 90), grosso=2)
+def yasohachi(): placa('PONTE', '八十八橋', 6, 2, (54, 92, 70), (236, 238, 230), luz=(120, 130, 120), grosso=1); placa('ONIBUS', 'バス停', 3, 2, (226, 220, 200), (40, 70, 120), grosso=1); placa('ROLO', '封', 3, 3, (190, 180, 150), (130, 24, 28), grosso=2)
+def detencao():
+    placa('NOME', '英集少年院', 7, 2, (150, 148, 140), (34, 34, 36), luz=(120, 120, 116), grosso=1); placa('VISITA', '面会室', 3, 1, (226, 226, 220), (40, 60, 90), grosso=0); placa('CELAS', '第二宿舎', 4, 2, (60, 66, 70), (226, 226, 216), grosso=1); placa('REFEITORIO', '食堂', 3, 2, (60, 66, 70), (226, 226, 216), grosso=1); placa('GUARDA', '監視室', 3, 1, (226, 226, 220), (120, 40, 36), grosso=0)
+def escola():
+    placa('NOME', '杉沢第三小学校', 9, 2, (110, 104, 92), (36, 32, 30), luz=(110, 104, 92), grosso=1); placa('GINASIO', '体育館', 5, 2, (110, 104, 92), (36, 32, 30), grosso=1); placa('LOUSA', '三月十日', 7, 3, (34, 66, 54), (206, 212, 200), luz=(110, 130, 120), borda=False, tam=22); placa('LOUSA2', '自習', 7, 3, (34, 66, 54), (206, 212, 200), luz=(110, 130, 120), borda=False, tam=30)
+    for i, t in enumerate(('1-1', '1-2', '2-1', '2-2', '3-1', '3-2')): placa('S%d' % i, t, 2, 1, (226, 222, 206), (40, 40, 44), grosso=0)
+    placa('CIENCIA', '理科室', 3, 1, (226, 222, 206), (40, 40, 44), grosso=0); placa('MUSICA', '音楽室', 3, 1, (226, 222, 206), (40, 40, 44), grosso=0); placa('BIBLIOTECA', '図書室', 3, 1, (226, 222, 206), (40, 40, 44), grosso=0)
 def negra(): placa('ROLO', '封', 3, 3, (190, 180, 150), (130, 24, 28), grosso=2)
 def norte():
     placa('RR', 'RR', 4, 3, (176, 30, 34), (244, 240, 232), grosso=3)
@@ -58,7 +67,7 @@ def oficina(): placa('KIN', '禁', 4, 4, (236, 226, 196), (160, 30, 28), luz=(16
 def tumulo(): placa('ZABUZA', '再不斬', 1, 3, (92, 72, 52), (30, 24, 20), luz=(60, 60, 60), borda=False, grosso=0); placa('HAKU', '白', 1, 2, (92, 72, 52), (30, 24, 20), luz=(60, 60, 60), borda=False, grosso=0)
 def fonte(): placa('ABURA', '油', 3, 3, (118, 120, 110), (176, 40, 34), luz=(150, 100, 50), grosso=3); placa('ROLO', '蝦蟇', 2, 4, (232, 222, 196), (30, 26, 28), grosso=1)
 def pico(): placa('ABURA', '油', 3, 3, (118, 120, 110), (176, 40, 34), luz=(150, 100, 50), grosso=3)
-dict(treino=treino, torre=torre, anjo=anjo, selos=selos, covil=covil, oficina=oficina, tumulo=tumulo, fonte=fonte, pico=pico, kyoto=kyoto, picos=negra, karin=negra, sul=negra, norte=norte, paozu=negra, namek=negra, hanami=negra, dagon=negra, aldeia=negra, negra=negra, templos=templos, vento=vento, vale=vale, colonia=colonia, folha=folha, morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
+dict(treino=treino, torre=torre, anjo=anjo, selos=selos, covil=covil, oficina=oficina, tumulo=tumulo, fonte=fonte, pico=pico, kyoto=kyoto, picos=negra, karin=negra, sul=negra, norte=norte, paozu=negra, namek=negra, hanami=negra, dagon=negra, aldeia=negra, negra=negra, templos=templos, tumbas=templos, portas=portas, zenin=zenin, yasohachi=yasohachi, detencao=detencao, escola=escola, vento=vento, vale=vale, colonia=colonia, folha=folha, morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
 W = 512; x = y = al = 0; P = []
 for s in S:
     if x + s[0].width > W: x = 0; y += al; al = 0

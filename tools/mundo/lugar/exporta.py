@@ -10,6 +10,9 @@ NS = 'soulsbattlegrounds'; RES = A + '/../../../src/main/resources/'; GENTE = 24
 # place: its biome's number (world/SoulsLand) and the world's height of the page's y 0: the open water of each lies on the sea's own level (top block 62)
 LUGARES = dict(terras=(0, 64), norte=(1, 66), picos=(2, 67), deserto=(3, 66), sul=(4, 63), karin=(5, 65), paozu=(6, 65), folha=(7, 64), chuva=(8, 65), nevoa=(10, 72), vento=(11, 66), morte=(12, 65), vale=(13, 63),
                templos=(15, 64), kyoto=(16, 63), aldeia=(17, 64), dagon=(18, 63), jogo=(19, 66), hanami=(20, 64), colonia=(21, 64), negra=(22, 64), namek=(-1, 63))
+# the ones that stand aside from the great one, near the end of the biome (Lugar.side): the structures of Jujutsu with a mission (Shibuya is biome 14, whose great place is ShibuyaCity).
+# The Yasohachi's gorge is cut into a hill, so that its river is at the sea's level
+AO_LADO = dict(tumbas=(15, 64), portas=(15, 64), zenin=(16, 63), yasohachi=(22, 105), detencao=(14, 64), escola=(17, 64)); LUGARES.update(AO_LADO)
 # the nine mission places of Naruto (tools/mundo/missao): three are whole places with the mission's own added, baked from there ...
 DE = dict(morte='torre', chuva='anjo', vale='selos')
 # ... and the rest stand alone in a biome (Lugar.LOOSE): the same pair. Where the ground's own water meets the rim, its level is the sea's
@@ -115,7 +118,7 @@ def indice(w):
     f = RES + 'data/%s/lugares/indice.txt' % NS; l = {q.split()[1]: q for q in open(f).read().splitlines()} if os.path.exists(f) else {}
     for k, (b, _) in {**LUGARES, **SOLTOS}.items():
         m = '%s/%s/sb/medida.json' % (w, DE.get(k, k))
-        if os.path.exists(m): l[k] = '%d %s %d %d %d %d' % (b, k, *json.load(open(m))) + ' solto' * (k in SOLTOS)
+        if os.path.exists(m): l[k] = '%d %s %d %d %d %d' % (b, k, *json.load(open(m))) + (' solto' if k in SOLTOS else ' 1' if k in AO_LADO else '')
     open(f, 'w').write('\n'.join(l[k] for k in {**LUGARES, **SOLTOS} if k in l) + '\n')
 if __name__ == '__main__':
     for k in sys.argv[2:]: faz(k, '%s/%s/sb' % (sys.argv[1], DE.get(k, k)))

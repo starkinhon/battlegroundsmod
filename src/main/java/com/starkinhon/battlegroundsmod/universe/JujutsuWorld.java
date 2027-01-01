@@ -34,6 +34,8 @@ public final class JujutsuWorld {
         NeoForge.EVENT_BUS.addListener(JujutsuWorld::onDeath);
         NeoForge.EVENT_BUS.addListener(JujutsuWorld::onTick);
         NeoForge.EVENT_BUS.addListener(JujutsuWorld::onHurt);
+        JujutsuActivities.register();
+        com.starkinhon.battlegroundsmod.item.JujutsuLootItems.register();
     }
 
     // Whoever a player hits becomes their Boneco de Palha's target (Nobara's Ressonância).

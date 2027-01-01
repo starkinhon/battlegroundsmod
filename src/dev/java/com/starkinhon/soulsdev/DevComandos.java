@@ -358,6 +358,9 @@ public final class DevComandos {
             SoulsDev.log("lugar " + v[0] + ": meio em " + o[0] + " " + o[1] + " " + o[2]);
             return 1;
         })));
+        root.then(Commands.literal("jjolha").executes(c -> ProvaJj.olha(c.getSource().getPlayerOrException())));
+        root.then(Commands.literal("jjprova").then(Commands.argument("nomes", StringArgumentType.greedyString())
+                .executes(c -> ProvaJj.comeca(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "nomes")))));
         // /dev missao <tipo>: as marcas, os baús e os mobs da estrutura de Naruto mais perto; "<tipo> usa|quebra <marca> [n]" mexe no bloco da marca como o jogador; "<tipo> prova" diz se dá pra completar a pé (DevCaminho)
         root.then(Commands.literal("missao").then(Commands.argument("o", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(c -> {
             missao(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "o").trim().split(" +"));
@@ -892,6 +895,7 @@ public final class DevComandos {
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
+        ProvaJj.tick(event);
         if (AGENDA.isEmpty()) {
             return;
         }
