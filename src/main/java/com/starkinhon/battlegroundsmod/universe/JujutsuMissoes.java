@@ -384,8 +384,9 @@ final class JujutsuMissoes {
             return in.y < -3 && in.y > PB - 2 && Math.abs(in.x) < 38 && in.z > -64 && in.z < -14;
         }
 
+        // The pit with the open cells round its bottom.
         private boolean pit(Vec3 in) {
-            return in.y < PG - 3 && Math.hypot(in.x - 0.5, in.z - PZ - 0.5) < 12.4;
+            return in.y < PG - 3 && Math.hypot(in.x - 0.5, in.z - PZ - 0.5) < (in.y < PB + 6 ? 20 : 12.4);
         }
 
         @Override

@@ -324,7 +324,7 @@ public final class Lugar {
     }
 
     // Its block at a spot from its middle, or null where it has none of its own.
-    BlockState block(int dx, int y, int dz) {
+    public BlockState block(int dx, int y, int dz) {
         if (Math.abs(dx) > radius || Math.abs(dz) > radius) {
             return null;
         }
@@ -411,21 +411,6 @@ public final class Lugar {
                 }
             }
         }
-    }
-
-    // The block it puts at (dx, y, dz) from its middle and its own y 0, or null where it leaves the land alone.
-    public BlockState block(int dx, int y, int dz) {
-        if (Math.abs(dx) > radius || Math.abs(dz) > radius) {
-            return null;
-        }
-        Data d = data();
-        int at = d.column[(dx + radius) * (2 * radius + 1) + dz + radius];
-        for (int r = d.blocks.runStart[at]; r < d.blocks.runStart[at + 1]; r++) {
-            if (y >= d.blocks.runY[r] && y < d.blocks.runY[r] + d.blocks.runLen[r]) {
-                return d.states[d.blocks.runBlock[r]];
-            }
-        }
-        return null;
     }
 
     public interface Run {
