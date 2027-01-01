@@ -76,6 +76,11 @@ final class Looks {
                 net.minecraft.core.QuartPos.fromBlock(y), net.minecraft.core.QuartPos.fromBlock(z), random.sampler()).is(biome);
     }
 
+    // The same for a column already known to be in the biome.
+    static boolean free(SoulsLand land, int x, int z) {
+        return land == null || !land.placed(x, z, 24);
+    }
+
     // How far a column stands over its lowest neighbour.
     static int drop(SoulsLand land, int x, int z) {
         int top = land.ground(x, z);

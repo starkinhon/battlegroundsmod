@@ -67,7 +67,7 @@ public final class RainVillageFeature extends Feature<NoneFeatureConfiguration> 
         for (int x = x0; x <= x1 && !full; x++) {
             for (int z = z0; z <= z1; z++) {
                 int foot = ground.applyAsInt(x, z), g = foot - 1;
-                if (!level.getBiome(pos.set(x, foot, z)).is(ModWorldgen.VILA_DA_CHUVA)) {
+                if (!Looks.free(land, x, z) || !level.getBiome(pos.set(x, foot, z)).is(ModWorldgen.VILA_DA_CHUVA)) {
                     continue;
                 }
                 BlockState above = level.getBlockState(pos.set(x, foot, z));

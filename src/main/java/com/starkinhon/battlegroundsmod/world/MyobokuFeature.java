@@ -68,7 +68,7 @@ public final class MyobokuFeature extends Feature<NoneFeatureConfiguration> {
         for (int x = x0; x <= x1 && !full; x++) {
             for (int z = z0; z <= z1; z++) {
                 int g = ground.applyAsInt(x, z);
-                if (!level.getBiome(pos.set(x, g + 1, z)).is(ModWorldgen.MONTE_MYOBOKU)) {
+                if (!Looks.free(land, x, z) || !level.getBiome(pos.set(x, g + 1, z)).is(ModWorldgen.MONTE_MYOBOKU)) {
                     continue;
                 }
                 if (!level.getBlockState(pos.set(x, g + 1, z)).getFluidState().isEmpty()) {

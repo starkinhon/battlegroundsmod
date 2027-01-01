@@ -349,7 +349,11 @@ public final class DevComandos {
                 SoulsDev.log("lugar: nao tem, ou faltou numero");
                 return 0;
             }
-            p.teleportTo(p.serverLevel(), o[0] + Double.parseDouble(v[1]), o[1] + Double.parseDouble(v[2]), o[2] + Double.parseDouble(v[3]),
+            // g5: cinco blocos acima do chão dali
+            int cx = (int) Math.floor(o[0] + Double.parseDouble(v[1])), cz = (int) Math.floor(o[2] + Double.parseDouble(v[3]));
+            double y = v[2].startsWith("g") ? p.serverLevel().getChunk(cx >> 4, cz >> 4).getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, cx & 15, cz & 15) + 1
+                    + Double.parseDouble(v[2].substring(1)) : o[1] + Double.parseDouble(v[2]);
+            p.teleportTo(p.serverLevel(), o[0] + Double.parseDouble(v[1]), y, o[2] + Double.parseDouble(v[3]),
                     Float.parseFloat(v[4]), Float.parseFloat(v[5]));
             SoulsDev.log("lugar " + v[0] + ": meio em " + o[0] + " " + o[1] + " " + o[2]);
             return 1;

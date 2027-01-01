@@ -74,7 +74,7 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 int h = ground.applyAsInt(x, z);
-                if (level.getBiome(pos.set(x, h + 1, z)).is(ModWorldgen.FLORESTA_DE_HANAMI)) {
+                if (Looks.free(land, x, z) && level.getBiome(pos.set(x, h + 1, z)).is(ModWorldgen.FLORESTA_DE_HANAMI)) {
                     inBiome[((x - x0) << 4) | (z - z0)] = true;
                     any = true;
                 }

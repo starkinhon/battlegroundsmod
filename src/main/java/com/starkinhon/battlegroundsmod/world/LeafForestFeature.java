@@ -79,7 +79,7 @@ public final class LeafForestFeature extends Feature<NoneFeatureConfiguration> {
         // The ground.
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
-                if (!inForest(level.getBiome(pos.set(x, height.applyAsInt(x, z), z)))) {
+                if (!Looks.free(land, x, z) || !inForest(level.getBiome(pos.set(x, height.applyAsInt(x, z), z)))) {
                     continue;
                 }
                 int y = height.applyAsInt(x, z);
@@ -132,6 +132,19 @@ public final class LeafForestFeature extends Feature<NoneFeatureConfiguration> {
             case BUSH -> Looks.fits(land, SoulsLand.LEAF, o.x(), o.z(), 0, 3, 3, 1, 70);
         };
         return good && Looks.drop(land, o.x(), o.z()) < 5 && Math.abs(LandNoise.wave(o.x(), o.z(), 190, 2, 1105)) >= .016;
+    }
+
+    // For SoulsLooksFeature: no trunk of a great tree within so many blocks of its own.
+    static boolean clear(SoulsLand land, long worldSeed, int x, int z, int r) {
+        int seed = (int) (worldSeed ^ (worldSeed >>> 32));
+        List<LeafTreeGen.Obj> trees = new java.util.ArrayList<>(LeafTreeGen.objectsNear(x - 8, z - 8, x + 8, z + 8, seed, o -> fits(land, o)));
+        trees.addAll(LeafTreeGen.objectsNear(x - 8, z - 8, x + 8, z + 8, seed + 100, o -> between(land, o, seed)));
+        for (LeafTreeGen.Obj o : trees) {
+            if (Math.hypot(o.x() - x, o.z() - z) < r + (o.kind() == LeafTreeGen.Kind.GIANT ? 9 : o.kind() == LeafTreeGen.Kind.BUSH ? 1 : 4)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static final Cache<Long, Boolean> BETWEEN = CacheBuilder.newBuilder().maximumSize(20000).build();

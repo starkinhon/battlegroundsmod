@@ -75,7 +75,7 @@ public final class WindDesertFeature extends Feature<NoneFeatureConfiguration> {
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 int foot = height.applyAsInt(x, z), g = foot - 1;
-                if (!level.getBiome(pos.set(x, foot, z)).is(ModWorldgen.DESERTO_DO_VENTO)) {
+                if (!Looks.free(land, x, z) || !level.getBiome(pos.set(x, foot, z)).is(ModWorldgen.DESERTO_DO_VENTO)) {
                     continue;
                 }
                 inside[x - x0][z - z0] = true;

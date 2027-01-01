@@ -425,7 +425,8 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
     private static ValeGen.Frame findFrame(int i, int j, int seed, int sea, ChunkGenerator generator, RandomState random,
             IntBinaryOperator natural) {
         ValeGen.Obj o = ValeGen.cellObject(ValeGen.Kind.VALE, i, j, seed);
-        if (o == null) {
+        // (the new land has its one valley with the two statues in the middle of the biome: Lugar)
+        if (o == null || SoulsWorld.land(generator, random) != null) {
             return null;
         }
         ValeGen.Kind k = ValeGen.Kind.VALE;

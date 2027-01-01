@@ -3,22 +3,22 @@
 package com.starkinhon.battlegroundsmod.world;
 
 import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
-import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.lang.ref.SoftReference;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.zip.DataFormatException;
-import java.util.zip.Inflater;
+import java.util.zip.InflaterInputStream;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.pacote.ArenaCod;
+import com.starkinhon.battlegroundsmod.pacote.Pacote;
 
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
@@ -46,8 +46,8 @@ public final class Lugar {
         try (BufferedReader r = new BufferedReader(new InputStreamReader(Lugar.class.getResourceAsStream(FOLDER + "indice.txt"), StandardCharsets.UTF_8))) {
             for (String line; (line = r.readLine()) != null; ) {
                 String[] q = line.split(" ");
-                if (q.length == 4) {
-                    Lugar p = new Lugar(Integer.parseInt(q[0]), q[1], Integer.parseInt(q[2]), Integer.parseInt(q[3]));
+                if (q.length == 6) {
+                    Lugar p = new Lugar(Integer.parseInt(q[0]), q[1], Integer.parseInt(q[2]), Integer.parseInt(q[3]), Integer.parseInt(q[4]), Integer.parseInt(q[5]));
                     all.add(p);
                     OF[p.biome] = p;
                 }
@@ -62,13 +62,18 @@ public final class Lugar {
     public final String name;
     // half its side, and the world's height of its own y 0
     public final int radius, base;
-    private volatile Data data;
+    // the lowest of its heights and how many there are
+    private final int low, height;
+    private volatile short[] ground;
+    private volatile SoftReference<Data> data = new SoftReference<>(null);
 
-    private Lugar(int biome, String name, int radius, int base) {
+    private Lugar(int biome, String name, int radius, int base, int low, int height) {
         this.biome = biome;
         this.name = name;
         this.radius = radius;
         this.base = base;
+        this.low = low;
+        this.height = height;
     }
 
     // The place of a biome (SoulsLand's number), or null.
@@ -83,6 +88,13 @@ public final class Lugar {
             }
         }
         return null;
+    }
+
+    // The same for the one of the country around (x, z), or null: cheap, for every player every second.
+    public int[] middle(ServerLevel level, int x, int z) {
+        SoulsLand land = SoulsWorld.land(level);
+        int[] m = land == null ? null : land.middle(x, z, biome);
+        return m == null ? null : new int[] {m[0], base, m[1]};
     }
 
     // Where this place stands nearest to (x, z): {x, the height of its y 0, z}, or null in a world without the new land.
@@ -101,25 +113,49 @@ public final class Lugar {
         return best;
     }
 
+    // Whether the one whose middle is at (x, z) was made with the world there, or will be: a middle explored before the places came keeps
+    // what it had, and its people and signs must not show over it. Asked once for each; the chunk is read, never made.
+    public static boolean here(ServerLevel level, int x, int z) {
+        return HERE.computeIfAbsent(net.minecraft.core.GlobalPos.of(level.dimension(), new net.minecraft.core.BlockPos(x, 0, z)), k -> {
+            ChunkPos at = new ChunkPos(x >> 4, z >> 4);
+            var loaded = level.getChunkSource().getChunkNow(at.x, at.z);
+            if (loaded != null) {
+                return loaded.hasData(com.starkinhon.battlegroundsmod.ModAttachments.LUGAR);
+            }
+            try {
+                var tag = level.getChunkSource().chunkMap.read(at).join().orElse(null);
+                return tag == null || net.minecraft.world.level.chunk.status.ChunkStatus.byName(tag.getString("Status"))
+                        .isBefore(net.minecraft.world.level.chunk.status.ChunkStatus.FEATURES)
+                        || tag.getCompound("neoforge:attachments").contains("soulsbattlegrounds:lugar");
+            } catch (java.util.concurrent.CompletionException e) {
+                return false;
+            }
+        });
+    }
+
+    private static final Map<net.minecraft.core.GlobalPos, Boolean> HERE = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void forget() {
+        HERE.clear();
+    }
+
     private static final class Data {
-        int y0, height;
         BlockState[] states;
-        // the ground's top, in sixteenths, by x then z
-        short[] ground;
-        final Map<Long, int[]> chunks = new HashMap<>();
-        byte[] packed;
+        ArenaCod.Blocks blocks;
+        // which of the blocks' columns, by x then z
+        int[] column;
     }
 
     private Data data() {
-        Data d = data;
+        Data d = data.get();
         if (d == null) {
             synchronized (this) {
-                d = data;
+                d = data.get();
                 if (d == null) {
                     try {
-                        data = d = read();
-                    } catch (IOException | DataFormatException e) {
-                        throw new IllegalStateException("lugar " + name, e);
+                        data = new SoftReference<>(d = read());
+                    } catch (IOException e) {
+                        throw new UncheckedIOException(e);
                     }
                 }
             }
@@ -127,56 +163,53 @@ public final class Lugar {
         return d;
     }
 
-    private Data read() throws IOException, DataFormatException {
-        byte[] all;
-        try (InputStream in = Lugar.class.getResourceAsStream(FOLDER + name + ".bin")) {
-            all = in.readAllBytes();
-        }
-        DataInputStream in = new DataInputStream(new ByteArrayInputStream(all));
+    private Data read() throws IOException {
         Data d = new Data();
-        in.readInt();
-        d.y0 = in.readInt();
-        d.height = in.readInt();
-        d.states = new BlockState[in.readInt() + 1];
-        for (int i = 1; i < d.states.length; i++) {
-            String s = in.readUTF();
-            BlockState b = Blocks.STONE.defaultBlockState();
+        d.blocks = Pacote.arena(Lugar.class.getResourceAsStream(FOLDER + name + ".bin"));
+        d.states = new BlockState[d.blocks.palette.length];
+        for (int i = 0; i < d.states.length; i++) {
+            String s = d.blocks.palette[i];
+            BlockState b;
             try {
                 b = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), s, false).blockState();
             } catch (CommandSyntaxException e) {
-                BattlegroundsMod.LOGGER.error("[lugar] {}: bloco desconhecido: {}", name, s);
+                b = Blocks.AIR.defaultBlockState();
+                BattlegroundsMod.LOGGER.warn("[lugar] {}: bloco desconhecido: {}", name, s);
             }
             d.states[i] = b.hasProperty(LeavesBlock.PERSISTENT) ? b.setValue(LeavesBlock.PERSISTENT, true) : b;
         }
-        byte[] land = in.readNBytes(in.readInt());
-        int side = 2 * radius + 1, n = side * side;
-        byte[] raw = inflate(land, 0, land.length, n * 2);
-        d.ground = new short[n];
-        for (int i = 0; i < n; i++) {
-            int v = (raw[i] & 255) << 8 | raw[n + i] & 255;
-            d.ground[i] = (short) (i % side == 0 ? v : d.ground[i - 1] + v);
+        int side = 2 * radius + 1;
+        d.column = new int[side * side];
+        for (int c = 0; c < d.blocks.colX.length; c++) {
+            d.column[(d.blocks.colX[c] + radius) * side + d.blocks.colZ[c] + radius] = c;
         }
-        int chunks = in.readInt();
-        for (int i = 0; i < chunks; i++) {
-            d.chunks.put(ChunkPos.asLong(in.readInt(), in.readInt()), new int[] {in.readInt(), in.readInt()});
-        }
-        d.packed = in.readAllBytes();
         return d;
     }
 
-    private static byte[] inflate(byte[] from, int at, int length, int size) throws DataFormatException {
-        byte[] raw = new byte[size];
-        Inflater inflater = new Inflater();
-        try {
-            inflater.setInput(from, at, length);
-            int n = 0;
-            while (n < size && !inflater.finished()) {
-                n += inflater.inflate(raw, n, size - n);
+    // The ground's top, in sixteenths, by x then z (kept as steps from the one before).
+    private short[] ground() {
+        short[] g = ground;
+        if (g == null) {
+            synchronized (this) {
+                g = ground;
+                if (g == null) {
+                    int side = 2 * radius + 1, n = side * side;
+                    byte[] raw;
+                    try (InputStream in = new InflaterInputStream(Lugar.class.getResourceAsStream(FOLDER + name + ".chao"))) {
+                        raw = in.readAllBytes();
+                    } catch (IOException e) {
+                        throw new UncheckedIOException(e);
+                    }
+                    g = new short[n];
+                    for (int i = 0; i < n; i++) {
+                        int v = (raw[i] & 255) << 8 | raw[n + i] & 255;
+                        g[i] = (short) (i % side == 0 ? v : g[i - 1] + v);
+                    }
+                    ground = g;
+                }
             }
-        } finally {
-            inflater.end();
         }
-        return raw;
+        return g;
     }
 
     // ---- its ground, for SoulsLand: dx, dz from its middle
@@ -189,8 +222,7 @@ public final class Lugar {
 
     // The height (SoulsLand's, over the sea) of its ground at a column; past its edge the ground goes on as in a mirror.
     double height(int dx, int dz) {
-        Data d = data();
-        return base + d.ground[(mirror(dx) + radius) * (2 * radius + 1) + mirror(dz) + radius] / 16.0 - SoulsLand.SEA;
+        return base + ground()[(mirror(dx) + radius) * (2 * radius + 1) + mirror(dz) + radius] / 16.0 - SoulsLand.SEA;
     }
 
     private int mirror(int v) {
@@ -202,16 +234,8 @@ public final class Lugar {
     // The chunk's part of the place whose middle is at (ox, oz): what the land, the caves and the lakes left is put right, and over it the place.
     void put(WorldGenLevel level, ChunkPos chunk, int ox, int oz) {
         Data d = data();
-        int[] at = d.chunks.get(ChunkPos.asLong(chunk.x - (ox >> 4), chunk.z - (oz >> 4)));
-        byte[] raw = null;
-        if (at != null) {
-            try {
-                raw = inflate(d.packed, at[0], at[1], 512 * d.height);
-            } catch (DataFormatException e) {
-                BattlegroundsMod.LOGGER.error("[lugar] {}: o pedaço {} não abre", name, chunk, e);
-            }
-        }
-        int half = 256 * d.height, bottom = base + d.y0;
+        int side = 2 * radius + 1, bottom = base + low;
+        int[] column = new int[height];
         BlockState air = Blocks.AIR.defaultBlockState(), stone = Blocks.STONE.defaultBlockState();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int c = 0; c < 256; c++) {
@@ -222,11 +246,17 @@ public final class Lugar {
             int top = SoulsLand.SEA + (int) Math.floor(height(dx, dz)), deep = Math.max(top - 24, bottom);
             // near the edge the place's ground gives way to the biome's in spots, so no line shows
             boolean mixed = radius - Math.max(Math.abs(dx), Math.abs(dz)) < 14 * (.5 + .5 * LandNoise.wave(x, z, 9, 2, 3301));
-            for (int y = 0; y < d.height; y++) {
-                int i = c * d.height + y, t = raw == null ? 0 : (raw[i] & 255) << 8 | raw[half + i] & 255, h = bottom + y;
+            java.util.Arrays.fill(column, 0);
+            int at = d.column[(dx + radius) * side + dz + radius];
+            for (int r = d.blocks.runStart[at]; r < d.blocks.runStart[at + 1]; r++) {
+                int from = d.blocks.runY[r] - low;
+                java.util.Arrays.fill(column, from, from + d.blocks.runLen[r], d.blocks.runBlock[r] + 1);
+            }
+            for (int y = 0; y < height; y++) {
+                int t = column[y], h = bottom + y;
                 pos.set(x, h, z);
                 if (t != 0) {
-                    BlockState b = d.states[t];
+                    BlockState b = d.states[t - 1];
                     if (!mixed || h > top || b.isAir() || !b.getFluidState().isEmpty()) {
                         level.setBlock(pos, b, 2);
                     }
@@ -238,6 +268,31 @@ public final class Lugar {
                         }
                     } else if (there.isAir() || !there.getFluidState().isEmpty()) {
                         level.setBlock(pos, stone, 2);
+                    }
+                }
+            }
+        }
+    }
+
+    // What a building of it is made of, for who mends it (WorldSites): its blocks within so many to each side, down and up of (dx, y, dz).
+    void copy(Build b, int dx, int y, int dz, int reach, int down, int up) {
+        Data d = data();
+        int side = 2 * radius + 1;
+        for (int i = -reach; i <= reach; i++) {
+            for (int k = -reach; k <= reach; k++) {
+                int x = dx + i, z = dz + k;
+                if (Math.abs(x) > radius || Math.abs(z) > radius) {
+                    continue;
+                }
+                int at = d.column[(x + radius) * side + z + radius];
+                for (int r = d.blocks.runStart[at]; r < d.blocks.runStart[at + 1]; r++) {
+                    BlockState state = d.states[d.blocks.runBlock[r]];
+                    if (state.isAir() || !state.getFluidState().isEmpty()) {
+                        continue;
+                    }
+                    int to = Math.min(d.blocks.runY[r] + d.blocks.runLen[r] - 1, y + up);
+                    for (int h = Math.max(d.blocks.runY[r], y - down); h <= to; h++) {
+                        b.set(i, h - y, k, state);
                     }
                 }
             }

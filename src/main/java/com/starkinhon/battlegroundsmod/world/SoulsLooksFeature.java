@@ -80,6 +80,7 @@ public final class SoulsLooksFeature extends Feature<NoneFeatureConfiguration> {
             if ((near & 1 << b) != 0 && SoulsGround.has(b)) {
                 pen.biome = b;
                 pen.grow();
+                Stamps.grow(level, land, cx, cz, b, pen::room);
             }
         }
         pen.plants();
@@ -195,6 +196,15 @@ public final class SoulsLooksFeature extends Feature<NoneFeatureConfiguration> {
             return true;
         }
 
+        // For what the places made from zero lend to the rest of their lands (Stamps).
+        private boolean room(int x, int z, int r) {
+            return switch (biome) {
+                case SoulsLand.LEAF -> LeafForestFeature.clear(land, level.getSeed(), x, z, r);
+                case SoulsLand.DEATH -> DeathForestFeature.clear(land, level.getSeed(), x, z, 9 + r);
+                default -> clear(x, z, r - 12);
+            };
+        }
+
         private int[] spot(int kind, long i, long k, Search search) {
             try {
                 return SPOTS.get((i << 34) ^ ((k & 0x3FFFFFFL) << 8) ^ kind ^ worldKey * 0x9E3779B97F4A7C15L, search::find);
@@ -208,6 +218,7 @@ public final class SoulsLooksFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         void grow() {
+            keep = List.of();
             switch (biome) {
                 case SoulsLand.DEATH -> grid(62, 44, 1260, 21, this::log);
                 case SoulsLand.VALLEY -> valley();

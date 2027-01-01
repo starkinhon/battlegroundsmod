@@ -507,7 +507,7 @@ public final class SoulsLand {
             int b = biome(x, z);
             // neighbours take turns in the list, so a biome has a bit of everything
             String kind = WorldSites.kindOf(BIOMES.get(b), Math.floorMod(cx + 2 * cz + (int) (h32(b, 3, s) * 12), 12));
-            if (kind == null || placed(x, z, 70)) {
+            if (kind == null || WorldSites.onlyInside(kind) || placed(x, z, 70)) {
                 continue;
             }
             double r = WorldSites.groundOf(kind), low = 1e9, high = -1e9;

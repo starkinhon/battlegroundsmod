@@ -80,7 +80,7 @@ public final class DeathForestFeature extends Feature<NoneFeatureConfiguration> 
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 int y = height.applyAsInt(x, z);
-                if (!level.getBiome(pos.set(x, y, z)).is(ModWorldgen.FLORESTA_DA_MORTE)) {
+                if (!Looks.free(land, x, z) || !level.getBiome(pos.set(x, y, z)).is(ModWorldgen.FLORESTA_DA_MORTE)) {
                     continue;
                 }
                 pos.set(x, y - 1, z);
