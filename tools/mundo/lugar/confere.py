@@ -6,7 +6,7 @@ from scipy import ndimage
 w = sys.argv[1]; f = open(w + '/vox.bin', 'rb'); R, Y0, Y1, n = struct.unpack('>4i', f.read(16)); pal = [f.read(struct.unpack('>H', f.read(2))[0]).decode() for _ in range(n)]
 N = 2 * R + 1; H = Y1 - Y0 + 1; V = np.frombuffer(f.read(N * N * H * 2), '>i2').reshape(N, N, H); J = json.load(open(w + '/vox.bin.json'))
 LEVE = ('carpet', 'short_grass', 'tall_grass', 'dandelion', 'tulip', 'allium', 'poppy', 'daisy', 'petals', 'fern', 'candle', 'zabuton', 'noren', 'shide', 'selo_de_papel', 'camada_de', 'capim', 'folhas_caidas', 'entulho', 'vine', 'cipo', 'corda', 'lanterna_vermelha', 'lantern[', 'light[', 'water', 'pressure', 'fio_', 'talisma', 'mancha', 'button', 'torch', 'sino_', 'junco', 'wall_sign', 'ladder')
-leve = np.array([i == 0 or any(k in s for k in LEVE) for i, s in enumerate(pal)]); baixo = np.array(['_slab[type=bottom' in s or 'futon' in s or 'chabudai' in s or '_bed[' in s for s in pal]); esc = np.array(['ladder' in s for s in pal])
+leve = np.array([i == 0 or any(k in s for k in LEVE) or '_door[' in s and 'open=true' in s for i, s in enumerate(pal)]); baixo = np.array(['_slab[type=bottom' in s or 'futon' in s or 'chabudai' in s or '_bed[' in s for s in pal]); esc = np.array(['ladder' in s for s in pal])
 L = leve[V]; B = baixo[V]; Lv = L | B; chao = np.zeros_like(L); chao[:, :, 1:] = ~L[:, :, :-1]; pe = Lv & chao; pe[:, :, :-1] &= L[:, :, 1:]; pe |= esc[V]
 def anda(x, y, z):
     a = [int(np.floor(x)) + R, int(np.floor(z)) + R, int(round(y)) - Y0]
