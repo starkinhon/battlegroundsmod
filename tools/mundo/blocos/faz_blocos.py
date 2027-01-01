@@ -199,4 +199,8 @@ def grava():
     f = RAIZ + 'src/main/java/com/starkinhon/battlegroundsmod/CenaBlocks.java'; s = open(f).read(); i, j = s.index('// >>> faz_blocos.py'), s.index('        // <<< faz_blocos.py'); i = s.index('\n', i) + 1; open(f, 'w').write(s[:i] + '\n'.join(java) + '\n' + s[j:]); print(len(C), 'blocos,', len(MINHAS), 'imagens')
 
 
-if __name__ == '__main__': grava()
+if __name__ == '__main__':
+    grava()
+    # two faces never share a plane (the build checks it): the smaller box grows a thousandth of a pixel
+    import subprocess
+    subprocess.run([sys.executable, RAIZ + 'tools/zfight/zfight.py', '--corrigir'], check=True, stdout=subprocess.DEVNULL)

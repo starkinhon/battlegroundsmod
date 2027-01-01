@@ -5,10 +5,10 @@ import numpy as np, mesher, previa
 from PIL import Image
 lugar, sb, out = sys.argv[1:4]; raio = sys.argv[4] if len(sys.argv) > 4 else '180'; env = {k: v for k, v in os.environ.items() if k not in ('JAVA_TOOL_OPTIONS', '_JAVA_OPTIONS')}; os.makedirs(out, exist_ok=True); os.makedirs(sb, exist_ok=True); cls = sb + '/cls'; J_ = lugar[0].upper() + lugar[1:]
 if not os.environ.get('SO_BLOCOS'): [subprocess.run([sys.executable, '-W', 'ignore', A + '/' + k, lugar, sb], check=True) for k in ('placas.py', 'pecas.py', 'roupas.py')]
-subprocess.run(['javac', '-nowarn', '-d', cls, A + '/Mundo.java', *(A + '/' + k for k in ('Casas.java',) if os.path.exists(A + '/' + k)), A + '/' + J_ + '.java', A + '/../shibuya/Malha.java'], check=True, env=env); subprocess.run(['java', '-Xmx4g', '-cp', cls, 'com.starkinhon.battlegroundsmod.world.' + J_, sb + '/placas.txt', sb + '/pecas.txt', sb + '/vox.bin', raio], check=True, env=env)
+subprocess.run(['javac', '-nowarn', '-d', cls, A + '/Mundo.java', *(A + '/' + k for k in ('Casas.java',) if os.path.exists(A + '/' + k)), *([A + '/Bosque.java'] + [A + '/../../../src/main/java/com/starkinhon/battlegroundsmod/world/%sGen.java' % k for k in ('LeafTree', 'DeathTree', 'Crown', 'Desert', 'Bones')] if 'extends Bosque' in open(A + '/' + J_ + '.java').read() else []), A + '/' + J_ + '.java', A + '/../shibuya/Malha.java'], check=True, env=env); subprocess.run(['java', '-Xmx4g', '-cp', cls, 'com.starkinhon.battlegroundsmod.world.' + J_, sb + '/placas.txt', sb + '/pecas.txt', sb + '/vox.bin', raio], check=True, env=env)
 f = open(sb + '/vox.bin', 'rb'); f.read(12); n = struct.unpack('>i', f.read(4))[0]; pal = [f.read(struct.unpack('>H', f.read(2))[0]).decode() for _ in range(n)]
 DIR = {'down': 0, 'up': 1, 'north': 2, 'south': 3, 'west': 4, 'east': 5}; tex = {}; cores = {(255, 255, 255): 0, 'grass': 1, 'foliage': 2}
-BRILHA = ('sea_lantern', 'froglight', 'letreiro_', 'luz_', 'lanterna_vermelha', 'maquina_de_bebida', 'coroa_de_led', 'placa_do_metro', 'end_rod', 'letreiro_capsula', 'redstone_lamp[lit=true]')
+BRILHA = ('rachado_de_magma', 'brasa', 'sea_lantern', 'froglight', 'letreiro_', 'luz_', 'lanterna_vermelha', 'maquina_de_bebida', 'coroa_de_led', 'placa_do_metro', 'end_rod', 'letreiro_capsula', 'redstone_lamp[lit=true]')
 def camada(t): return tex.setdefault(t, len(tex))
 def lanterna(): # new block of the mod: a red paper lantern
     els = [([4, 1, 4], [12, 13, 12], 'pele'), ([5, 0, 5], [11, 1, 11], 'aro'), ([5, 13, 5], [11, 14, 11], 'aro'), ([7, 14, 7], [9, 16, 9], 'aro')]; r = []

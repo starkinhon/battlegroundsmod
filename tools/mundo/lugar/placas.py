@@ -23,7 +23,10 @@ def nevoa():
     for n, t, w in (('ESPADAS', '刀鍛冶', 4), ('AGUA', '忍具', 3), ('HOSPEDARIA', '宿屋', 3), ('CACA', '霧酒場', 4)): placa(n, t, w, 2, (52, 66, 78), (214, 232, 240), luz=(150, 200, 230), grosso=1)
 def jogo():
     for n, t, w, c in (('YU', 'ゆ', 2, (36, 62, 120)), ('LAMEN', 'らーめん', 4, (150, 46, 40)), ('CHA', '茶', 2, (52, 92, 60)), ('OVO', '温泉卵', 3, (196, 132, 50)), ('TOALHA', '手拭', 3, (40, 84, 120)), ('SAQUE', '酒', 2, (120, 40, 36)), ('DANGO', '団子', 3, (170, 84, 110)), ('FERRO', '鍛冶', 3, (52, 50, 58)), ('RYOKAN', '火山温泉', 6, MAD)): placa(n, t, w, 2, c, TIN, grosso=1)
-dict(jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
+def morte():
+    placa('CEU', '天', 4, 4, (236, 228, 206), (40, 44, 60), grosso=2); placa('TERRA', '地', 4, 4, (52, 44, 40), (236, 228, 206), grosso=2); placa('PORTAO', '第四十四演習場', 9, 2, (92, 62, 40), TIN, grosso=1); placa('PERIGO', '立入禁止', 5, 2, (206, 176, 60), (30, 28, 30), grosso=1); placa('PROVA', '試験受付', 5, 2, (40, 74, 60), TIN, grosso=1); placa('CHA', '茶', 2, 2, (52, 92, 60), TIN)
+    for i in (6, 12, 16, 20, 27, 38): placa('G%d' % i, str(i), 2, 2, (150, 146, 136), (40, 40, 44), grosso=1)
+dict(morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
 W = 512; x = y = al = 0; P = []
 for s in S:
     if x + s[0].width > W: x = 0; y += al; al = 0

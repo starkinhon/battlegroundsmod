@@ -63,11 +63,11 @@ def chuva_(a): manto(a, rnd.choice(((58, 62, 84), (74, 82, 92), (88, 76, 70), (4
 L = dict(
     deserto=lambda: do_mod('db/bandido_deserto_*.png')[:8] + povo(36, areia) + povo(20, lambda a: trabalho(a, t(), (92, 76, 60))),
     chuva=lambda: do_mod('naruto/ninja_chuva_*.png')[:8] + povo(40, chuva_) + povo(16, lambda a: ninja(a, (96, 104, 112), (52, 56, 74), (40, 48, 70))),
+    jogo=lambda: povo(56, sorte(lambda a: kimono(a, rnd.choice(((70, 92, 140), (226, 226, 220), (120, 150, 178), (150, 62, 48))), t()), aldeia)),
     nevoa=lambda: povo(46, aldeia) + povo(18, lambda a: ninja(a, (120, 132, 140), (64, 74, 92), (52, 74, 120))),
     folha=lambda: povo(44, aldeia) + povo(20, lambda a: ninja(a, (84, 112, 70))),
     morte=lambda: do_mod('naruto/ninja_som_*.png')[:3] + povo(40, lambda a: ninja(a, (84, 112, 70))) + povo(21, lambda a: ninja(a, rnd.choice(((150, 130, 92), (110, 120, 130), (128, 96, 82))))),
     vento=lambda: povo(40, areia) + povo(24, lambda a: ninja(a, (176, 150, 104), (88, 70, 58), (70, 54, 48))),
-    jogo=lambda: povo(64, lambda a: uniforme(a, (32, 34, 52), (214, 180, 90))),
     templos=lambda: povo(40, lambda a: uniforme(a, (32, 34, 52), (214, 180, 90))) + povo(24, lambda a: hakama(a, (238, 234, 226), rnd.choice(((196, 44, 44), (52, 60, 96), (70, 70, 78))))),
     kyoto=lambda: povo(56, aldeia) + povo(8, lambda a: hakama(a, (240, 236, 228), (196, 44, 44))),
     atual=lambda: [b.copy() for b in B])
