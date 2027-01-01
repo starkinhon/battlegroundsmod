@@ -222,6 +222,8 @@ public final class JogoAirFx {
             return;
         }
         boolean in = BiomeAura.in("terras_do_jogo_ar", b -> b.is(ModWorldgen.TERRAS_DO_JOGO));
+        // the story's fight there has the volcano to itself
+        in &= !com.starkinhon.battlegroundsmod.client.fx.nk.IncursoesCena.ocupa();
         strength = Mth.clamp(strength + (in ? 0.015f : -0.02f), 0, 1);
         if (strength <= 0) {
             if (lastStrength > 0) {

@@ -73,14 +73,14 @@ final class Petalas {
             return;
         }
         Random q = new Random(seed);
-        int voltas = 11;
+        int voltas = 19;
         for (int i = 0; i < voltas; i++) {
             double alto = (i + .5) / voltas * 1.5, y = Math.sin(alto) * raio, rr = Math.cos(alto) * raio;
-            int n = (int) Math.ceil(rr * 6.2832 / .62);
+            int n = (int) Math.ceil(rr * 6.2832 / .36);
             for (int j = 0; j < n; j++) {
-                double a = (j + .5 * (i & 1)) / n * 6.2832, s = .62 + r(q) * .34, falta = r(q), sobe = su((k * 1.5 - i / (double) voltas * .5 - falta * .3) / .6);
+                double a = (j + .5 * (i & 1)) / n * 6.2832, s = .36 + r(q) * .2, falta = r(q), sobe = su((k * 1.5 - i / (double) voltas * .5 - falta * .3) / .6);
                 // windows one sees out by
-                boolean janela = (i == 2 || i == 3) && Math.floorMod((int) Math.round(a / 6.2832 * 24), 6) < 2;
+                boolean janela = i >= 3 && i <= 6 && Math.floorMod((int) Math.round(a / 6.2832 * 24), 6) < 2;
                 if (sobe <= 0 || janela) {
                     continue;
                 }
@@ -93,9 +93,9 @@ final class Petalas {
     void muro(Vec3 o, double yaw, double largo, double alto, double k, double t, long seed) {
         Random q = new Random(seed);
         Vec3 l = new Vec3(Math.cos(yaw), 0, -Math.sin(yaw)), f = new Vec3(Math.sin(yaw), 0, Math.cos(yaw));
-        for (int i = 0; k > .01 && i < 620; i++) {
+        for (int i = 0; k > .01 && i < 1900; i++) {
             double x = (r(q) - .5) * 2, y = r(q), teto = alto * (1 - .55 * x * x) * k, curva = -1.6 * x * x + .9 * y * y * k;
-            grao(o.add(l.scale(x * largo / 2)).add(f.scale(curva + (r(q) - .5) * .9)).add(0, y * teto - .2, 0), .34 + r(q) * .5, i + t * .3, i);
+            grao(o.add(l.scale(x * largo / 2)).add(f.scale(curva + (r(q) - .5) * 1.1)).add(0, y * teto - .2, 0), .14 + r(q) * .26, i + t * .3, i);
         }
     }
 

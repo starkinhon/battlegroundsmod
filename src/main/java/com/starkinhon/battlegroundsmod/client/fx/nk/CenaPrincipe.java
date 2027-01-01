@@ -184,7 +184,7 @@ final class CenaPrincipe extends Cena {
             return entre(m.add(3.2, 2.4, 2.6), m.add(2.8, 2.2, 2.2), m.add(-9, 1, 2.2), m.add(-10, 1, 2.4), lento((t - PUXA) / 2.3), 60, 52);
         }
         if (t < CHEGA) {
-            return entre(w.add(4.6, .6, 1.5), w.add(3.4, 1.1, 1.1), w.add(.7, 1, 0), w.add(.7, 1.5, 0), lento((t - SOLTA) / 3.1), 50, 42);
+            return entre(w.add(4.2, .6, 3.4), w.add(2.9, 1.1, 2.7), w.add(.7, 1, 0), w.add(.7, 1.5, 0), lento((t - SOLTA) / 3.1), 50, 42);
         }
         return entre(em(3.6, 1.2, 14.4), em(6.4, 2.9, 16.6), em(-1, 1.4, -3), em(0, 3, -6), lento((t - CHEGA) / 5.2), 62, 68);
     }

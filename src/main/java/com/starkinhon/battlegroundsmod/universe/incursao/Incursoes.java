@@ -403,12 +403,32 @@ public final class Incursoes {
 
     public static void resetStatics() {
         SESSOES.clear();
+        RESTOS.clear();
         ESPERA.clear();
         natural = false;
     }
 
+    // Just over: what was in the air still lands there, and has to go too.
+    private record Resto(ServerLevel level, BlockPos o, int raio, long ate) {
+    }
+
+    private static final List<Resto> RESTOS = new ArrayList<>();
+
     static boolean vazia() {
-        return SESSOES.isEmpty();
+        return SESSOES.isEmpty() && RESTOS.isEmpty();
+    }
+
+    // A change here belongs to a fight, or to one that has just ended.
+    static boolean anota(ServerLevel level, BlockPos pos) {
+        if (gravando(level, pos)) {
+            return true;
+        }
+        for (Resto r : RESTOS) {
+            if (r.level == level && Math.abs(pos.getX() - r.o.getX()) <= r.raio && Math.abs(pos.getZ() - r.o.getZ()) <= r.raio) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // A fight is using this block now.
@@ -606,6 +626,7 @@ public final class Incursoes {
     private static void onTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         int now = server.getTickCount();
+        RESTOS.removeIf(r -> r.level.getGameTime() > r.ate);
         for (Sessao s : List.copyOf(SESSOES)) {
             tick(s);
         }
@@ -940,6 +961,7 @@ public final class Incursoes {
             casa(p);
             DbQuests.sync(p);
         }
+        RESTOS.add(new Resto(s.level, s.palco.o, s.cap.raio(), s.agora() + 300));
         CONSERTANDO.add(s.level);
         for (ServerPlayer p : s.level.players()) {
             manda(p);

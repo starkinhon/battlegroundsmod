@@ -107,7 +107,7 @@ final class CenaReis extends Cena {
     }
 
     private Vec3 sukunaFim() {
-        return pe(-9, -5);
+        return pe(-5.5, -5);
     }
 
     private Vec3 sukuna(double t) {
@@ -119,7 +119,7 @@ final class CenaReis extends Cena {
 
     // up on the hilt, until they clash
     private Vec3 gilgamesh(double t) {
-        Vec3 alto = em(ESPADA[0] - 18.5, 5, ESPADA[1] + .5), fim = pe(10, -5);
+        Vec3 alto = em(ESPADA[0] - 18.5, 5, ESPADA[1] + .5), fim = pe(6.5, -5);
         if (t < CRAVA) {
             return alto.add(arma(t));
         }
@@ -225,7 +225,7 @@ final class CenaReis extends Cena {
             return entre(em(5, 1.1, 17), em(3.6, 1.5, 15.4), em(0, 9, -20), em(0, 30, -34), lento(t / 2.6), 64, 72);
         }
         if (t < SUK) {
-            return entre(em(-2, 1.2, 4), em(-3, 1.6, 2.4), em(-9, 3.4, -5), em(-9, 1.2, -5), lento((t - BATE + .5) / 1.2), 62, 56);
+            return entre(em(1, 1.2, 3.4), em(.2, 1.6, 2), em(-5.5, 3.4, -5), em(-5.5, 1.2, -5), lento((t - BATE + .5) / 1.2), 62, 56);
         }
         if (t < OURO) {
             return entre(u.add(1.6, .9, 3.2), u.add(1, 1.35, 2.2), u.add(0, 1.4, 0), u.add(0, 1.6, 0), lento((t - SUK) / 3.8), 48, 40);
@@ -234,10 +234,10 @@ final class CenaReis extends Cena {
             return entre(em(-3, 1.3, 7), em(-2, 1.8, 6), em(3, 20, -9), em(7, 4, -7), lento((t - OURO) / 2.1), 70, 62);
         }
         if (t < REI - .7) {
-            return entre(g.add(-3.4, -.9, 2.8), g.add(-2.5, .2, 2), g.add(0, 1.2, 0), g.add(0, 1.55, 0), lento((t - GIL) / 4), 50, 42);
+            return entre(g.add(-3.3, .8, 2.3), g.add(-2.4, 1.3, 1.6), g.add(0, 1.2, 0), g.add(0, 1.55, 0), lento((t - GIL) / 4), 50, 42);
         }
         if (t < CHOQUE) {
-            return entre(em(.5, 1.5, 6), em(.5, 1.9, 4.4), em(.5, 2, -5), em(.5, 2, -5), lento((t - REI + .7) / 4), 84, 82);
+            return entre(em(.5, 1.4, 6), em(.5, 1.8, 4.2), em(.5, 1.7, -5), em(.5, 1.5, -5), lento((t - REI + .7) / 4), 78, 74);
         }
         if (t < OLHAM) {
             return entre(em(-3, 9, 14), em(-6, 19, 21), em(.5, 1, -4), em(.5, -2, -6), lento((t - CHOQUE - .4) / 3), 66, 74);

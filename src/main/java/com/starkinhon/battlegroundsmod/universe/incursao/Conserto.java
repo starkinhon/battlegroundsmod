@@ -44,7 +44,7 @@ public final class Conserto {
     // Before any block of a level changes.
     public static void antes(Level level, BlockPos pos, BlockState novo) {
         if (pondo || level.isClientSide() || Incursoes.vazia() || !(level instanceof ServerLevel server) || !server.getServer().isSameThread()
-                || !Incursoes.gravando(server, pos)) {
+                || !Incursoes.anota(server, pos)) {
             return;
         }
         Dados d = dados(server);

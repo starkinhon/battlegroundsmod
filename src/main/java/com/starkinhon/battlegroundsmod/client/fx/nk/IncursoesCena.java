@@ -139,6 +139,11 @@ public final class IncursoesCena {
         return cena != null && mc.player != null && mc.level == cena.level;
     }
 
+    // An incursion is on around here, in its cutscene or its fight.
+    public static boolean ocupa() {
+        return aqui() && cena.fase() != Fase.NADA;
+    }
+
     // This player is in the cutscene now.
     static boolean cutscene() {
         return aqui() && cena.fase() == Fase.CENA && st.gente().contains(Minecraft.getInstance().player.getUUID());
