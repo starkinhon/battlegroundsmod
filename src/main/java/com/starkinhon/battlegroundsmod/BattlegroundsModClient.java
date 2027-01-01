@@ -408,6 +408,8 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.nk.IncursoesCena::onComputeFov);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.nk.IncursoesCena::onFogColor);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, true, net.neoforged.neoforge.client.event.ViewportEvent.RenderFog.class,
+                com.starkinhon.battlegroundsmod.client.fx.nk.IncursoesCena::onFog);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.nk.NkArte::onNameTag);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, com.starkinhon.battlegroundsmod.client.fx.nk.IncursoesCena::onMovementInput);

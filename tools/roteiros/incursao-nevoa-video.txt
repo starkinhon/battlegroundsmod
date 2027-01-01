@@ -1,0 +1,22 @@
+# A incursão "A ponte na névoa": a cena gravada a 30 quadros, com o jogo devagar.
+# gradlew runClient -Pmundo=Palco -PmundoTipo=plano -Proteiro=incursao-nevoa-video
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+time set 5000
+soul escolher goku
+soul tier 4
+gamemode creative
+execute in soulsbattlegrounds:palcos run tp @s 8196 70 0
+espera 200
+gamemode survival
+effect give @s minecraft:slow_falling 60 0 true
+devc fechar
+espera 60
+tick rate 3
+devc gravar nevoavideo 30fps
+soul incursao nevoa
+espera 720
+devc gravar parar
+sair

@@ -71,7 +71,7 @@ public final class Incursoes {
         NADA, CENA, LUTA, FIM
     }
 
-    public static final List<Capitulo> TODAS = List.of(new MedoTemNome(), new UltimaEstacao(), new ChuvaQueEnxerga(), new OrgulhoDoPrincipe());
+    public static final List<Capitulo> TODAS = List.of(new MedoTemNome(), new UltimaEstacao(), new PonteNaNevoa(), new ChuvaQueEnxerga(), new OrgulhoDoPrincipe());
 
     private static final double ENTRA = 60, TURMA = 90;
     private static final int FIM_TICKS = 150;
@@ -170,6 +170,21 @@ public final class Incursoes {
             }
             barra = chave == null ? null : new ServerBossEvent(Component.translatable(texto(chave)), cor, BossEvent.BossBarOverlay.NOTCHED_10);
             medidor = 0;
+        }
+
+        // A small enemy of the mod, with so much life, that only goes for the group.
+        Mob capanga(EntityType<? extends Mob> tipo, Vec3 at, double vida) {
+            Mob b = tipo.create(level);
+            b.moveTo(at.x, at.y, at.z, level.random.nextFloat() * 360, 0);
+            var v = b.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+            if (v != null) {
+                v.setBaseValue(vida);
+            }
+            b.setHealth((float) vida);
+            b.setPersistenceRequired();
+            level.addFreshEntity(b);
+            bando.add(b);
+            return b;
         }
 
         Entity figura(String nome, EntityType<? extends Mob> tipo, Vec3 at, Vec3 olha) {
@@ -1052,8 +1067,10 @@ public final class Incursoes {
             comecaLuta(s);
         })));
         // what is left of the enemies' life goes: to the next part
-        base.then(Commands.literal("parte").executes(x -> daqui(x.getSource(), Fase.LUTA, s -> s.lutadores.values().stream().filter(l -> l.lado != 0 && !l.foi && !l.parado)
-                .forEach(l -> l.b.setHealth(l.b.getMaxHealth() * .02f)))));
+        base.then(Commands.literal("parte").executes(x -> daqui(x.getSource(), Fase.LUTA, s -> {
+            List.copyOf(s.bando).forEach(m -> m.hurt(s.level.damageSources().genericKill(), 1e6f));
+            s.lutadores.values().stream().filter(l -> l.lado != 0 && !l.foi && !l.parado).forEach(l -> l.b.setHealth(l.b.getMaxHealth() * .02f));
+        })));
         base.then(Commands.literal("certo").executes(x -> daqui(x.getSource(), Fase.LUTA, s -> {
             Lutador l = s.l("certo");
             if (l != null) {

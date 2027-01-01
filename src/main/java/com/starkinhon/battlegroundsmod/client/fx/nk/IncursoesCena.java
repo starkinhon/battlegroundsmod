@@ -66,6 +66,7 @@ public final class IncursoesCena {
             case "estacao" -> new CenaEstacao(p, level, c.segundos);
             case "principe" -> new CenaPrincipe(p, level, c.segundos);
             case "chuva" -> new CenaChuva(p, level, c.segundos);
+            case "nevoa" -> new CenaNevoa(p, level, c.segundos);
             case "medo" -> new CenaMedo(p, level, c.segundos);
             default -> null;
         };
@@ -255,6 +256,19 @@ public final class IncursoesCena {
     }
 
     // ---------------------------------------------------------------- drawing
+
+    public static void onFog(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog event) {
+        if (quebrou || !aqui() || cena.fase() == Fase.NADA || event.getMode() != net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN) {
+            return;
+        }
+        cena.partial = (float) event.getPartialTick();
+        double[] n = cena.neblina();
+        if (n != null) {
+            event.setNearPlaneDistance((float) n[0]);
+            event.setFarPlaneDistance((float) Math.min(n[1], event.getFarPlaneDistance()));
+            event.setCanceled(true);
+        }
+    }
 
     public static void onRenderLevel(RenderLevelStageEvent event) {
         boolean corpos = event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES, efeitos = event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL;

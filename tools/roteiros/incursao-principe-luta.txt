@@ -12,6 +12,7 @@ espera 20
 soul incursao principe
 espera 170
 soul incursao luta
+effect give @s minecraft:resistance 600 3 true
 espera 50
 devc print principel/a00
 espera 50

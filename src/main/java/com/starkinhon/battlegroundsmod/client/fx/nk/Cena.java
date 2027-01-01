@@ -82,6 +82,11 @@ abstract class Cena implements AutoCloseable {
         return false;
     }
 
+    // how far one sees: where the haze begins and where it is whole; null for the place's own
+    double[] neblina() {
+        return null;
+    }
+
     // the whole picture going white for an instant
     double clarao(double t) {
         return 0;
