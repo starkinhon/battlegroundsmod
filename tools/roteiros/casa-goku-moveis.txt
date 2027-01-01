@@ -1,0 +1,65 @@
+# A casa do Goku posta num mundo plano: passagem e escada da torre, quartos, armário e geladeira (1/1/2027).
+# O /place não lê as estruturas da pasta de recursos (o build as guarda sem compressão): antes de rodar, copie goku_home.nbt pra
+# run/saves/<mundo>/generated/soulsbattlegrounds/structures/dragonball/ (o mundo precisa existir).
+espera 40
+soul intro pular
+devc fechar
+dev preparar
+gamemode spectator @s
+devc hud off
+time set noon
+weather clear
+difficulty peaceful
+tp @s 41 -40 29 180 20
+espera 60
+place template soulsbattlegrounds:dragonball/goku_home 0 -61 0
+espera 200
+devc camera fixa 33.60 -58.30 35.60 62 4
+espera 60
+devc print casa/torre_baixo
+devc camera fixa 31.80 -52.30 34.90 50 30
+espera 60
+devc print casa/torre_cima
+devc camera fixa 37.00 -51.30 33.00 115 8
+espera 60
+devc print casa/passagem
+devc camera fixa 38.50 -51.10 34.00 160 15
+espera 60
+devc print casa/quarto
+devc camera fixa 45.00 -58.30 26.00 -140 6
+espera 60
+devc print casa/cozinha
+devc camera fixa 43.00 -58.30 31.00 65 5
+espera 60
+devc print casa/sala
+devc camera fixa 13.00 -58.20 15.00 150 8
+espera 60
+devc print casa/vovo
+devc camera fixa 13.00 -58.20 11.00 -55 8
+espera 60
+devc print casa/vovo_armario
+devc camera fixa 15.00 -52.00 59.00 -145 8
+espera 60
+devc print casa/fora
+devc camera jogador
+# pôr dois armários lado a lado e quebrar um
+fill 95 -60 94 105 -57 103 air
+tp @s 100.5 -60 100.5 180 40
+gamemode survival @s
+item replace entity @s weapon.mainhand with soulsbattlegrounds:armario_de_abeto 4
+espera 20
+devc tecla usar 2
+espera 10
+tp @s 99.5 -60 100.5 180 40
+espera 10
+devc tecla usar 2
+espera 10
+devc print casa/par
+tp @s 99.5 -60 100.5 180 10
+item replace entity @s weapon.mainhand with diamond_axe
+espera 10
+devc tecla ataque 60
+espera 80
+devc print casa/quebrou
+execute if data entity @s Inventory[{id:"soulsbattlegrounds:armario_de_abeto"}] run say OK_ITEM_NA_MOCHILA
+sair

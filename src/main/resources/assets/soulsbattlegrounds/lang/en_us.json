@@ -5328,5 +5328,11 @@
   "block.soulsbattlegrounds.garrafa_de_saque": "Sake Bottle and Cups",
   "block.soulsbattlegrounds.kunai_fincada": "Stuck Kunai",
   "block.soulsbattlegrounds.papel_dobrado_cheio": "Folded Paper",
-  "block.soulsbattlegrounds.pele_de_cobra": "Shed Snake Skin"
+  "block.soulsbattlegrounds.pele_de_cobra": "Shed Snake Skin",
+  "block.soulsbattlegrounds.armario_de_carvalho": "Oak Wardrobe",
+  "block.soulsbattlegrounds.armario_de_abeto": "Spruce Wardrobe",
+  "block.soulsbattlegrounds.armario_de_betula": "Birch Wardrobe",
+  "block.soulsbattlegrounds.armario_de_carvalho_escuro": "Dark Oak Wardrobe",
+  "block.soulsbattlegrounds.armario_de_cerejeira": "Cherry Wardrobe",
+  "block.soulsbattlegrounds.geladeira": "Fridge"
 }
