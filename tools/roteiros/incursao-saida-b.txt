@@ -9,10 +9,27 @@ espera 300
 soul escolher vegeta
 soul tier 9
 espera 40
-soul desafios aceitar Dev
 gamemode survival
-espera 240
-espera 160
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
 devc print saida/b0
 espera 60
 devc print saida/b1-um-voto
