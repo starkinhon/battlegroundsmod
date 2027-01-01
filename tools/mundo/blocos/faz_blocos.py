@@ -1,7 +1,8 @@
 """python3 faz_blocos.py: the real things of the new places (Stark 2026-12-31: no more fences, bars and slabs playing tables, antennas and lamp posts).
 Writes the models, blockstates, item models, names, loot tables and tags, the few pictures no block had yet, and CenaBlocks.java, which registers them.
 A block: (kind, parts, pt, en, material, options). Kinds: livre (one way), lado (facing; the model looks north), eixo (axis; the model stands), junta (joins its
-neighbours like a fence: parts = the middle, options['braco'] = the arm to the north). A part: (from, to, texture, options)."""
+neighbours like a fence: parts = the middle, options['braco'] = the arm to the north), alto (two blocks tall, facing: parts = the lower half, options['cima'] = the
+upper one; hinge=right is the same thing seen in a mirror, so two side by side are a pair of doors). A part: (from, to, texture, options)."""
 import json, os, sys
 import numpy as np
 from PIL import Image
@@ -72,6 +73,13 @@ for n, k, pt, en in (('prateleira_de_loja', 'mercadorias', 'Prateleira de Loja',
 bloco('fliperama', 'lado', [c((1, 0, 3), (15, 10, 15), 'black_concrete'), c((1, 10, 5.5), (15, 30, 15), 'black_concrete'), c((1, 10, 0), (15, 12, 5.5), 'purple_concrete'), c((1, 0, 1.6), (15, 9, 3), 'blue_concrete'), c((2, 13.4, 5), (14, 24, 5.5), '+letreiro_ciano', f=dict(north='tela_de_fliperama'), luz=1), c((1, 26, 2.6), (15, 30, 5.5), '+letreiro_rosa', luz=1), c((.4, 0, 2), (1, 30, 15), 'magenta_concrete'), c((15, 0, 2), (15.6, 30, 15), 'magenta_concrete'), c((4, 12, 2), (4.8, 14, 2.8), PE), c((3.6, 14, 1.6), (5.2, 15.4, 3.2), 'red_concrete'), *[c((8 + i * 2, 12, 2 + i % 2), (9.2 + i * 2, 12.6, 3.2 + i % 2), t) for i, t in enumerate(('yellow_concrete', 'lime_concrete', 'red_concrete'))]], 'Fliperama', 'Arcade Cabinet', luz=10)
 bloco('pia_de_cozinha', 'lado', [c((0, 0, 2), (16, 13, 16), 'light_gray_concrete'), c((0, 13, 1), (16, 14.4, 16), PC), c((7.3, 14.4, 13), (8.7, 18, 14.4), PC), c((7.3, 17, 8), (8.7, 18, 13), PC), c((3, 14.4, 5), (13, 14.6, 12), PE), c((1, 4, 1.6), (7.6, 12, 2), 'white_concrete'), c((8.4, 4, 1.6), (15, 12, 2), 'white_concrete')], 'Pia de Cozinha', 'Kitchen Sink')
 bloco('alca_de_trem', 'lado', [c((0, 13, 7.5), (16, 14, 8.5), PC), *[q for x in (2.5, 8, 13.5) for q in (c((x - .3, 8, 7.7), (x + .3, 13, 8.3), 'white_wool'), c((x - 1.6, 4.4, 7.6), (x + 1.6, 5.2, 8.4), 'white_concrete'), c((x - 1.6, 5.2, 7.6), (x - .9, 8, 8.4), 'white_concrete'), c((x + .9, 5.2, 7.6), (x + 1.6, 8, 8.4), 'white_concrete'), c((x - 1.6, 7.4, 7.6), (x + 1.6, 8, 8.4), 'white_concrete'))]], 'Alças de Trem', 'Train Hand Straps', vazio=1)
+# ---- wardrobes and the fridge (Stark 2027-01-01: no more trapdoors on planks playing a wardrobe)
+for n, m, pt, en in (('carvalho', 'oak', 'Carvalho', 'Oak'), ('abeto', 'spruce', 'Abeto', 'Spruce'), ('betula', 'birch', 'Bétula', 'Birch'), ('carvalho_escuro', 'dark_oak', 'Carvalho Escuro', 'Dark Oak'), ('cerejeira', 'cherry', 'Cerejeira', 'Cherry')):
+    T, Q = m + '_planks', 'stripped_%s_log' % m; lado = lambda y0, y1: [c((0, y0, 2.4), (1.4, y1, 16), Q), c((14.6, y0, 2.4), (16, y1, 16), Q)]; almofada = lambda y0, y1: [c((3.6, y0, 1.1), (12.4, y1, 1.5), T)]
+    bloco('armario_de_' + n, 'alto', [c((0, 0, 3), (16, 1.6, 16), Q), *lado(1.6, 16), c((1.4, 1.6, 3), (14.6, 16, 16), T), c((.6, 2, 1.5), (15.4, 16, 3), Q), *almofada(4, 14), c((13.4, 13, .7), (14.4, 16, 1.5), 'gold_block')], 'Armário de ' + pt, en + ' Wardrobe', 'madeira',
+          cima=[*lado(0, 14), c((1.4, 0, 3), (14.6, 14, 16), T), c((.6, 0, 1.5), (15.4, 13.6, 3), Q), *almofada(2, 11.6), c((13.4, 0, .7), (14.4, 3, 1.5), 'gold_block'), c((0, 14, 1), (16, 16, 16), Q)])
+bloco('geladeira', 'alto', [c((1, 0, 3), (15, 1.4, 15), PE), c((.6, 1.4, 2.6), (15.4, 16, 16), 'white_concrete'), c((.6, 1.8, 1.2), (15.4, 16, 2.4), 'quartz_block_bottom'), c((12.8, 9, .4), (13.8, 16, 1.2), PC)], 'Geladeira', 'Fridge', 'metal',
+      cima=[c((.6, 0, 2.6), (15.4, 15.6, 16), 'white_concrete'), c((.6, 0, 1.2), (15.4, 4, 2.4), 'quartz_block_bottom'), c((.6, 4.8, 1.2), (15.4, 15.4, 2.4), 'quartz_block_bottom'), c((12.8, 0, .4), (13.8, 3, 1.2), PC), c((12.8, 5.8, .4), (13.8, 11, 1.2), PC), c((3, 11, 1), (5, 13, 1.2), 'red_concrete'), c((5.6, 8.6, 1), (7.4, 10.4, 1.2), 'yellow_concrete')])
 # ---- the old villages
 bloco('chabudai', 'livre', [*[c((x, 0, z), (x + 1.6, 5, z + 1.6), CARVE) for x in (2, 12.4) for z in (2, 12.4)], c((.5, 5, .5), (15.5, 6.6, 15.5), 'dark_oak_planks'), c((9, 6.6, 4), (11, 8.6, 6), 'white_terracotta'), *r(5.6, 9, 2, 6.6, 9, 'light_blue_terracotta')], 'Chabudai', 'Chabudai Low Table', 'madeira')
 for n, t, pt, en in (('zabuton_vermelho', 'red_wool', 'Zabuton Vermelho', 'Red Zabuton'), ('zabuton_azul', 'blue_wool', 'Zabuton Azul', 'Blue Zabuton'), ('zabuton_verde', 'green_wool', 'Zabuton Verde', 'Green Zabuton')):
@@ -179,6 +187,12 @@ def caixas(b, chave='partes'):
     return o[0] if len(o) == 1 else 'Shapes.or(%s)' % ', '.join(o)
 
 
+def saque(n, b):
+    l = loot(n)
+    if b['tipo'] == 'alto': l['pools'][0]['entries'][0]['conditions'] = [{'condition': 'minecraft:block_state_property', 'block': NS + ':' + n, 'properties': {'half': 'lower'}}]
+    return l
+
+
 def grava():
     imagens(); pt, en, tags, java = {}, {}, {}, []
     for n, i in MINHAS.items(): i.save(A + 'textures/block/%s.png' % n, optimize=True)
@@ -187,13 +201,18 @@ def grava():
         if b['tipo'] == 'livre': bs = {'variants': {'': {'model': M}}}
         elif b['tipo'] == 'lado': bs = {'variants': {'facing=' + f: {'model': M, **({'y': k} if k else {})} for f, k in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}}
         elif b['tipo'] == 'eixo': bs = {'variants': {'axis=y': {'model': M}, 'axis=x': {'model': M, 'x': 90, 'y': 90}, 'axis=z': {'model': M, 'x': 90}}}
+        elif b['tipo'] == 'alto':
+            esp = lambda ps: [((16 - p[1][0], *p[0][1:]), (16 - p[0][0], *p[1][1:]), p[2], p[3]) for p in ps]; sobe = lambda ps: [((p[0][0], p[0][1] + 16, p[0][2]), (p[1][0], p[1][1] + 16, p[1][2]), p[2], p[3]) for p in ps]
+            for k, q in (('', b['partes']), ('_cima', b['cima']), ('_espelho', esp(b['partes'])), ('_cima_espelho', esp(b['cima']))): write(A + 'models/block/%s%s.json' % (n, k), modelo(q))
+            bs = {'variants': {'facing=%s,half=%s,hinge=%s' % (f, h, l): {'model': M + ('_cima' if h == 'upper' else '') + ('_espelho' if l == 'right' else ''), **({'y': k} if k else {})} for f, k in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for h in ('lower', 'upper') for l in ('left', 'right')}}
+            write(A + 'models/block/%s_item.json' % n, modelo(b['partes'] + sobe(b['cima']))); it = M + '_item'
         else:
             write(A + 'models/block/%s_braco.json' % n, modelo(b['braco'])); bs = {'multipart': [{'apply': {'model': M}}] + [{'when': {f: 'true'}, 'apply': {'model': M + '_braco', **({'y': k} if k else {})}} for f, k in (('north', 0), ('east', 90), ('south', 180), ('west', 270))]}
             vira = [(tuple(16 - p[j][i] if i != 1 else p[j][i] for i in range(3)) for j in (0, 1)) for p in b['braco']]; outro = [(*map(tuple, q), p[2], p[3]) for q, p in zip(vira, b['braco'])]; write(A + 'models/block/%s_item.json' % n, modelo(b['partes'] + b['braco'] + outro)); it = M + '_item'
-        write(A + 'blockstates/%s.json' % n, bs); write(A + 'models/item/%s.json' % n, {'parent': it}); write(D + NS + '/loot_table/blocks/%s.json' % n, json.dumps(loot(n), indent=2) + '\n')
+        write(A + 'blockstates/%s.json' % n, bs); write(A + 'models/item/%s.json' % n, {'parent': it}); write(D + NS + '/loot_table/blocks/%s.json' % n, json.dumps(saque(n, b), indent=2) + '\n')
         cor, som, ferr, forca = MAT[b['mat']]; pt['block.%s.%s' % (NS, n)] = b['pt']; en['block.%s.%s' % (NS, n)] = b['en']
         if ferr: tags.setdefault(ferr, []).append(NS + ':' + n)
-        java.append('        %s("%s", MapColor.%s, SoundType.%s, %gf, %d, %s, %s%s);' % (b['tipo'], n, cor, som, forca, b.get('luz', 0), 'false' if b.get('vazio') else 'true', caixas(b), ', ' + caixas(b, 'braco') if b['tipo'] == 'junta' else ''))
+        java.append('        %s("%s", MapColor.%s, SoundType.%s, %gf, %d, %s, %s%s);' % (b['tipo'], n, cor, som, forca, b.get('luz', 0), 'false' if b.get('vazio') else 'true', caixas(b), ', ' + caixas(b, 'braco') if b['tipo'] == 'junta' else ', ' + caixas(b, 'cima') if b['tipo'] == 'alto' else ''))
     merge_lang(A + 'lang/pt_br.json', pt); merge_lang(A + 'lang/en_us.json', en)
     for t, l in tags.items(): merge_tag(D + 'minecraft/tags/block/mineable/%s.json' % t, l)
     f = RAIZ + 'src/main/java/com/starkinhon/battlegroundsmod/CenaBlocks.java'; s = open(f).read(); i, j = s.index('// >>> faz_blocos.py'), s.index('        // <<< faz_blocos.py'); i = s.index('\n', i) + 1; open(f, 'w').write(s[:i] + '\n'.join(java) + '\n' + s[j:]); print(len(C), 'blocos,', len(MINHAS), 'imagens')

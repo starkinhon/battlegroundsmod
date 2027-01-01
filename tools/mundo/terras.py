@@ -63,7 +63,7 @@ def boo():
     rug(v, -4, -4, 4, 4, 0, 'pink', 'magenta'); table(v, -2, -1, 1, 1, 0, 'mesa_de_cerejeira'); [v.set(x, 1, z, c) for x, z, c in ((-2, -1, 'cake[bites=0]'), (0, 0, 'cake[bites=2]'), (1, 1, 'pink_candle_cake[lit=false]'), (-1, 1, 'potted_pink_tulip'))]; chair(v, -3, 0, 0, 'east', 'cadeira_de_cerejeira'); chair(v, 2, 0, 0, 'west', 'cadeira_de_cerejeira'); chair(v, 0, 0, -2, 'south', 'cadeira_de_cerejeira')
     for x in range(-3, 4): v.set(x, 0, -7, 'smoker[facing=south,lit=false]' if x == 0 else 'water_cauldron[level=3]' if x == 2 else ('barrel[facing=south,open=false]', 'smooth_quartz')[x % 2])
     v.set(-2, 1, -7, 'cake[bites=0]'); v.set(3, 1, -7, 'candle[candles=3,lit=false,waterlogged=false]'); v.set(-6, 0, 3, 'chest[facing=east,type=single,waterlogged=false]')
-    sofa(v, 10, 0, -4, 'south', 3, 'cherry_stairs', 'cherry_trapdoor'); tv(v, 14, 0, 5, 'north', 3); rug(v, 11, -2, 15, 3, 0, 'yellow', 'orange')
+    sofa(v, 10, 0, -4, 'south', 3, 'vermelho'); tv(v, 14, 0, 5, 'north', 3); rug(v, 11, -2, 15, 3, 0, 'yellow', 'orange')
     bed(v, 22, 0, -3, 'north', 'brown'); v.set(22, 0, -4, 'cherry_planks'); v.set(23, 0, -3, 'barrel[facing=up,open=false]'); v.set(23, 1, -3, 'lantern[hanging=false,waterlogged=false]'); rug(v, 21, -1, 24, 2, 0, 'white', 'light_blue'); v.set(20, 0, 5, 'chest[facing=north,type=single,waterlogged=false]'); v.set(23, 0, 5, 'smooth_quartz'); v.set(23, 1, 5, 'potted_red_tulip')
     v.set(30, 0, -3, 'water_cauldron[level=3]'); v.set(30, 0, 4, 'smooth_quartz'); v.set(31, 0, 4, 'smooth_quartz'); rug(v, 29, -1, 31, 1, 0, 'light_blue', 'white')
     v.set(37, 0, 0, 'hay_block[axis=y]'); v.set(38, 0, 0, 'white_carpet'); v.set(36, 0, 2, 'cauldron')
@@ -74,6 +74,7 @@ def boo():
             q0 = 11 if x < -1 else 12 if x < 5 else 13 if x < 11 else 14
             for q in range(q0 - 4, q0):
                 if v.get(x, q, z) == 'minecraft:air' and q > 7: v.set(x, q, z, 'pink_terracotta')
+    for q in range(5, 12): [v.set(x, q, z, 'white_concrete') for x in range(1, 5) for z in range(-4, -1) if not v.get(x, q, z)]      # between the body's roof and the capsule the shaft needs its own walls
     for q in range(0, 12): v.set(3, q, -3, 'ladder[facing=west,waterlogged=false]'); v.set(4, q, -3, 'pink_concrete'); q > 7 or v.set(2, q, -3, 'air')
     [v.set(3, q, -3, 'air') for q in (12, 13)]
     bed(v, 13, 14, 0, 'east', 'pink'); bed(v, 13, 14, 1, 'east', 'pink'); v.box(14, 14, -1, 14, 14, 2, 'cherry_planks'); v.set(13, 14, -2, 'chest[facing=south,type=single,waterlogged=false]'); rug(v, 6, -1, 9, 2, 13, 'magenta', 'pink'); v.set(8, 13, 3, 'cherry_planks'); v.set(8, 14, 3, 'cake[bites=1]'); v.set(3, 12, 3, 'jukebox[has_record=false]')
