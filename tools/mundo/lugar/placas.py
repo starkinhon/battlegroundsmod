@@ -48,7 +48,17 @@ def norte():
 def kyoto():
     placa('ROLO', '秋', 3, 3, (232, 222, 196), (170, 50, 30), grosso=2)
     for n, t, w, c in (('CHA', '茶', 2, (92, 104, 60)), ('DOCES', '和菓子', 3, (170, 90, 100)), ('LEQUES', '扇子', 2, (60, 76, 120)), ('QUIMONO', '着物', 2, (120, 50, 90)), ('SOBA', 'そば', 2, (70, 54, 44)), ('INCENSO', '香', 2, (90, 70, 110)), ('CERAMICA', '清水焼', 3, (50, 90, 120)), ('MOMIJI', '紅葉', 2, (180, 60, 36)), ('SAQUE', '酒', 2, (44, 50, 66)), ('TOFU', '豆腐', 2, (120, 110, 80))): placa(n, t, w, 2, c, (240, 226, 190), grosso=1)
-dict(kyoto=kyoto, picos=negra, karin=negra, sul=negra, norte=norte, paozu=negra, namek=negra, hanami=negra, dagon=negra, aldeia=negra, negra=negra, templos=templos, vento=vento, vale=vale, colonia=colonia, folha=folha, morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
+PED = (70, 76, 92)
+def treino(): placa('HEROIS', '慰霊', 1, 5, (46, 52, 66), (196, 204, 220), luz=(40, 44, 60), tam=15, borda=False, grosso=0); placa('CAMPO3', '第三演習場', 8, 2, MAD, TIN, luz=(150, 120, 80))
+def torre(): morte(); placa('HITO', '人', 8, 8, (150, 30, 28), (240, 196, 84), luz=(160, 110, 50), grosso=6); placa('ROLO', '忍', 3, 3, (232, 222, 196), (30, 26, 28), grosso=2)
+def anjo(): chuva(); placa('PERIGO', '危険', 3, 2, (206, 176, 60), (30, 28, 30), grosso=1)
+def selos(): vale(); placa('SENJU', '千手', 2, 4, (118, 120, 116), (44, 46, 46), luz=(70, 120, 70), borda=False, grosso=1); placa('UCHIHA', '団扇', 2, 4, (118, 120, 116), (150, 30, 28), luz=(140, 50, 40), borda=False, grosso=1)
+def covil(): placa('X', 'X', 1, 1, MAD, TIN)
+def oficina(): placa('KIN', '禁', 4, 4, (236, 226, 196), (160, 30, 28), luz=(160, 130, 80), grosso=4); placa('ROLO', '傀儡', 2, 4, (232, 222, 196), (120, 30, 30), grosso=1); placa('SASORI', '赤砂', 2, 4, (120, 34, 30), (236, 214, 170), grosso=1)
+def tumulo(): placa('ZABUZA', '再不斬', 1, 3, (92, 72, 52), (30, 24, 20), luz=(60, 60, 60), borda=False, grosso=0); placa('HAKU', '白', 1, 2, (92, 72, 52), (30, 24, 20), luz=(60, 60, 60), borda=False, grosso=0)
+def fonte(): placa('ABURA', '油', 3, 3, (118, 120, 110), (176, 40, 34), luz=(150, 100, 50), grosso=3); placa('ROLO', '蝦蟇', 2, 4, (232, 222, 196), (30, 26, 28), grosso=1)
+def pico(): placa('ABURA', '油', 3, 3, (118, 120, 110), (176, 40, 34), luz=(150, 100, 50), grosso=3)
+dict(treino=treino, torre=torre, anjo=anjo, selos=selos, covil=covil, oficina=oficina, tumulo=tumulo, fonte=fonte, pico=pico, kyoto=kyoto, picos=negra, karin=negra, sul=negra, norte=norte, paozu=negra, namek=negra, hanami=negra, dagon=negra, aldeia=negra, negra=negra, templos=templos, vento=vento, vale=vale, colonia=colonia, folha=folha, morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
 W = 512; x = y = al = 0; P = []
 for s in S:
     if x + s[0].width > W: x = 0; y += al; al = 0

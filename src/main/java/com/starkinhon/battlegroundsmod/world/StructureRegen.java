@@ -160,7 +160,7 @@ public final class StructureRegen {
                 if (!data.touched.contains(place.id()) && !anyone) {
                     continue;
                 }
-                if (MapPlaces.noRegen(place.id()) || !MapPlaces.built(level, place.id())) {
+                if (MapPlaces.noRegen(level, place.id()) || !MapPlaces.built(level, place.id())) {
                     continue;
                 }
                 String key = key(level, place.id());

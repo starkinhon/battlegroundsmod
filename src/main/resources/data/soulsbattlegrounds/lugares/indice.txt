@@ -6,7 +6,7 @@
 5 karin 185 65 -12 245
 6 paozu 185 65 -12 117
 7 folha 225 64 -12 105
-8 chuva 180 65 -14 173
+8 chuva 180 65 -30 189
 10 nevoa 180 72 -33 126
 11 vento 225 66 -6 99
 12 morte 192 65 -14 107
@@ -20,3 +20,9 @@
 21 colonia 190 64 -5 114
 22 negra 180 64 -14 99
 -1 namek 170 63 -12 143
+7 treino 92 64 -14 89 solto
+12 covil 92 65 -18 97 solto
+11 oficina 96 71 -12 79 solto
+10 tumulo 92 72 -30 81 solto
+9 fonte 92 65 -12 91 solto
+9 pico 80 73 -8 101 solto

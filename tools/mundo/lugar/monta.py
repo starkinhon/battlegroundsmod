@@ -3,9 +3,9 @@ import gzip, json, os, re, shutil, struct, subprocess, sys
 A = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [A + '/..', A + '/../../arenas', A + '/../../structures']
 import numpy as np, mesher, previa
 from PIL import Image
-lugar, sb, out = sys.argv[1:4]; raio = sys.argv[4] if len(sys.argv) > 4 else '180'; env = {k: v for k, v in os.environ.items() if k not in ('JAVA_TOOL_OPTIONS', '_JAVA_OPTIONS')}; os.makedirs(out, exist_ok=True); os.makedirs(sb, exist_ok=True); cls = sb + '/cls'; J_ = lugar[0].upper() + lugar[1:]
+lugar, sb, out = sys.argv[1:4]; raio = sys.argv[4] if len(sys.argv) > 4 else '180'; env = {k: v for k, v in os.environ.items() if k not in ('JAVA_TOOL_OPTIONS', '_JAVA_OPTIONS')}; os.makedirs(out, exist_ok=True); os.makedirs(sb, exist_ok=True); cls = sb + '/cls'; J_ = lugar[0].upper() + lugar[1:]; AQ = os.environ.get('SO_PASTA', A) # where <Place>.java and <place>.js are; away from here, all the places come along to be borrowed from
 if not os.environ.get('SO_BLOCOS'): [subprocess.run([sys.executable, '-W', 'ignore', A + '/' + k, lugar, sb], check=True) for k in ('placas.py', 'pecas.py', 'roupas.py')]
-subprocess.run(['javac', '-nowarn', '-d', cls, A + '/Mundo.java', *(A + '/' + k for k in ('Casas.java',) if os.path.exists(A + '/' + k)), *([A + '/Bosque.java'] + [A + '/../../../src/main/java/com/starkinhon/battlegroundsmod/world/%sGen.java' % k for k in ('LeafTree', 'DeathTree', 'Crown', 'Desert', 'Bones', 'Vale', 'Templo', 'Jjk', 'FlorestaNegra', 'Hanami', 'Dagon', 'Kyoto', 'Aldeia')] + ([A + '/../../../src/main/java/com/starkinhon/battlegroundsmod/world/%s.java' % k for k in ('NamekTerrain', 'LandNoise')] if lugar == 'namek' else []) + [A + '/%s.java' % k for k in ('Vila', 'Santo', 'Antigo', 'Dragao')] if re.search('extends (Bosque|Vila|Santo|Antigo|Dragao)', open(A + '/' + J_ + '.java').read()) else []), A + '/' + J_ + '.java', A + '/../shibuya/Malha.java'], check=True, env=env); subprocess.run(['java', '-Xmx4g', '-cp', cls, 'com.starkinhon.battlegroundsmod.world.' + J_, sb + '/placas.txt', sb + '/pecas.txt', sb + '/vox.bin', raio], check=True, env=env)
+subprocess.run(['javac', '-nowarn', '-d', cls, A + '/Mundo.java', *(A + '/' + k for k in ('Casas.java',) if os.path.exists(A + '/' + k)), *([A + '/Bosque.java'] + [A + '/../../../src/main/java/com/starkinhon/battlegroundsmod/world/%sGen.java' % k for k in ('LeafTree', 'DeathTree', 'Crown', 'Desert', 'Bones', 'Vale', 'Templo', 'Jjk', 'FlorestaNegra', 'Hanami', 'Dagon', 'Kyoto', 'Aldeia')] + ([A + '/../../../src/main/java/com/starkinhon/battlegroundsmod/world/%s.java' % k for k in ('NamekTerrain', 'LandNoise')] if lugar == 'namek' else []) + [A + '/%s.java' % k for k in ('Vila', 'Santo', 'Antigo', 'Dragao')] if AQ != A or re.search('extends (Bosque|Vila|Santo|Antigo|Dragao)', open(A + '/' + J_ + '.java').read()) else []), *([A + '/%s.java' % k for k in ('Morte', 'Folha', 'Chuva', 'Vale', 'Nevoa')] + [A + '/../../../src/main/java/com/starkinhon/battlegroundsmod/world/MyobokuGen.java', AQ + '/Missao.java'] if AQ != A else []), AQ + '/' + J_ + '.java', A + '/../shibuya/Malha.java'], check=True, env=env); subprocess.run(['java', '-Xmx4g', '-cp', cls, 'com.starkinhon.battlegroundsmod.world.' + J_, sb + '/placas.txt', sb + '/pecas.txt', sb + '/vox.bin', raio], check=True, env=env)
 f = open(sb + '/vox.bin', 'rb'); f.read(12); n = struct.unpack('>i', f.read(4))[0]; pal = [f.read(struct.unpack('>H', f.read(2))[0]).decode() for _ in range(n)]
 DIR = {'down': 0, 'up': 1, 'north': 2, 'south': 3, 'west': 4, 'east': 5}; tex = {}; cores = {(255, 255, 255): 0, 'grass': 1, 'foliage': 2}
 BRILHA = ('polen_dourado', 'veio_amaldicoado', 'fungo_amaldicoado', 'olho_amaldicoado', 'rachado_de_magma', 'brasa', 'sea_lantern', 'froglight', 'letreiro_', 'luz_', 'lanterna_vermelha', 'maquina_de_bebida', 'coroa_de_led', 'placa_do_metro', 'end_rod', 'letreiro_capsula', 'redstone_lamp[lit=true]')
@@ -17,6 +17,7 @@ def lanterna(): # new block of the mod: a red paper lantern
     return r
 def cubo_liso(t, fl): return [(d, d, camada(t), fl, mesher.face_corners([0] * 3, [16] * 3, fc), [(0, 0), (16, 0), (16, 16), (0, 16)]) for fc, d in DIR.items()]
 def faces(s):
+    if 'kubikiribocho_fincada' in s: return [] if 'half=upper' in s else espada(dict(north=0, east=90, south=180, west=270)[re.search('facing=(\\w+)', s).group(1)])
     if s.startswith('minecraft:water['): return cubo_liso('novo:agua', 64)
     if s.startswith('minecraft:lava['): return cubo_liso('block/lava_still', 104)
     if s.endswith('agua_caindo'): return cubo_liso('novo:cascata', 80)
@@ -38,6 +39,16 @@ def faces(s):
                 if 'petals' in name and face == 'down': continue
                 cull = fd.get('cullface'); tint = (2 if fol else 1) if 'tintindex' in fd else 0; nd = DIR[mesher.rot_dir(face, xr, yr)] if e.get('shade', True) else 1; r.append((DIR[mesher.rot_dir(cull, xr, yr)] if cull else -1, nd, camada(tx), (8 if glow or 'neoforge_data' in e else 0) | tint << 4, ps, c))
     return r
+def espada(giro): # the stuck sword is a mesh of its own (.obj): each triangle takes the colour of its middle, from a palette
+    import mesher as M; B = os.path.join(M._root('soulsbattlegrounds'), 'models/block/kubikiribocho_fincada.obj'); im = np.array(Image.open(os.path.join(M._root('soulsbattlegrounds'), 'textures/block/kubikiribocho_fincada.png')).convert('RGB')).astype(int); v, t, r = [], [], []; L = camada('novo:paleta_espada')
+    for l in open(B):
+        q = l.split()
+        if l.startswith('v '): v.append([float(a) * 16 for a in q[1:4]])
+        elif l.startswith('vt '): t.append([float(a) for a in q[1:3]])
+        elif l.startswith('f '):
+            i = [[int(a) - 1 for a in k.split('/')[:2]] for k in q[1:]]; uv = np.mean([t[k[1]] for k in i], 0); c = im[int(uv[1] % 1 * im.shape[0]) % im.shape[0], int(uv[0] % 1 * im.shape[1]) % im.shape[1]]; k = ESP.setdefault(tuple(int(a) >> 4 for a in c), len(ESP)) % 256; ps = [M.rot_block(tuple(v[a[0]]), 0, giro) for a in i]; ps += [ps[-1]] * (4 - len(ps)); n = np.cross(np.subtract(ps[1], ps[0]), np.subtract(ps[2], ps[0])); e = int(np.argmax(np.abs(n))); d = {0: (4, 5), 1: (0, 1), 2: (2, 3)}[e][int(n[e] > 0)]; u, w = k % 16 + .5, k // 16 + .5; r.append((-1, d, L, 0, ps, [(u, w)] * 4))
+    return r
+ESP = {}
 def escreve(o, q): o.write(struct.pack('>i', len(q))); [o.write(struct.pack('>4i', *f[:4]) + b''.join(struct.pack('>5i', *(int(round(v * 8)) for v in p), int(round(u[0] * 8)), int(round(u[1] * 8))) for p, u in zip(f[4], f[5]))) for f in q]
 with open(sb + '/estados.bin', 'wb') as o:
     o.write(struct.pack('>i', n))
@@ -55,6 +66,11 @@ def textura_de_entidade(t): # a piece of a texture of bed or chest, as previa.py
     if k in 'lr': q = q.transpose(Image.ROTATE_90 if k == 'l' else Image.ROTATE_270)
     o = Image.new('RGBA', (16, 16)); o.paste(q, (0, 0)); return o
 def imagem(t):
+    if t == 'novo:paleta_espada':
+        a = np.zeros((16, 16, 4), np.uint8); a[..., 3] = 255
+        for c, k in ESP.items():
+            if k < 256: a[k // 16, k % 16, :3] = [v * 16 + 8 for v in c]
+        return a
     if t.startswith('novo:maq_'): # a drinks machine: two shelves of cans behind lit glass, buttons, then the panel and the slot
         _, c, y = t.split('_'); b = dict(azul=(38, 92, 190), branca=(228, 230, 234), vermelha=(196, 34, 40), preta=(40, 42, 50))[c]; a = np.zeros((16, 16, 4), np.uint8); a[...] = (*b, 255); a[:, 0] = a[:, 15] = (*(int(v * .7) for v in b), 255)
         if y == '2':
@@ -66,7 +82,7 @@ def imagem(t):
         elif y == '1': a[2:6, 10:14] = (30, 32, 38, 255); a[3, 11:13] = (90, 230, 160, 255); a[9:13, 3:13] = (24, 26, 30, 255); a[10, 4:12] = (60, 64, 70, 255); a[15] = (20, 20, 24, 255)
         return a
     if t in ('novo:agua', 'novo:cascata'):
-        g = np.random.default_rng(3); a = np.zeros((16, 16, 4)); k = g.random((16, 16)); k = (k + np.roll(k, 1, 1) + np.roll(k, 2, 1) + np.roll(k, -1, 1)) / 4; c = t.endswith('cascata'); branca = c and lugar in ('vale', 'hanami', 'picos', 'paozu'); k = k.T if c else k; a[..., :3] = np.array((206, 224, 232) if branca else (70, 176, 226)) + (k[..., None] - .5) * (190 if branca else 150 if c else 70) + (40 if c else 0); a[..., 3] = 225 if c else 190; return a.clip(0, 255).astype(np.uint8)
+        g = np.random.default_rng(3); a = np.zeros((16, 16, 4)); k = g.random((16, 16)); k = (k + np.roll(k, 1, 1) + np.roll(k, 2, 1) + np.roll(k, -1, 1)) / 4; c = t.endswith('cascata'); branca = c and lugar in ('vale', 'hanami', 'picos', 'paozu', 'treino', 'selos', 'pico'); k = k.T if c else k; a[..., :3] = np.array((206, 224, 232) if branca else (70, 176, 226)) + (k[..., None] - .5) * (190 if branca else 150 if c else 70) + (40 if c else 0); a[..., 3] = 225 if c else 190; return a.clip(0, 255).astype(np.uint8)
     if t.startswith('novo:vidro_aceso'): # a lit room behind a blind
         c = np.array(dict(quente=(255, 208, 128), frio=(214, 232, 255), rosa=(255, 130, 200))[t.split('_')[-1]]); a = np.zeros((16, 16, 4)); a[..., 3] = 255; k = np.linspace(1, .80, 16)[:, None] * np.ones(16); k[::3] *= .93; k[:, 0] *= .72; k[0] *= .72; a[..., :3] = c * k[..., None]; return a.astype(np.uint8)
     if t == 'lanterna:pele': a = np.zeros((16, 16, 4), np.uint8); a[...] = (226, 40, 30, 255); a[::3] = (170, 22, 20, 255); a[5:9, 6:10] = (255, 214, 120, 255); return a
@@ -82,6 +98,6 @@ for n_ in ('geo', 'luz'):
     if n_ == 'geo': c = np.frombuffer(b[16:], '<i2').reshape(-1, 8)[:, :7]; b = b[:16] + c.T.tobytes()              # one column after the other packs far better
     with gzip.GzipFile(out + '/' + n_ + '.wasm', 'wb', 6, mtime=0) as z: z.write(b)
 J = json.load(open(sb + '/vox.bin.json')); J['texturas'] = len(tex); J['placas'] = [list(map(int, l.split()[1:3] + l.split()[7:9])) for l in open(sb + '/placas.txt')]; json.dump(J, open(out + '/cidade.json', 'w')); shutil.copy(sb + '/placas.png', out)
-open(out + '/index.html', 'w').write(open(A + '/pagina.html').read().replace('/*BASE*/', open(A + '/../pagina/base.glsl').read()).replace('/*LUGAR*/', open(A + '/' + lugar + '.js').read()).replace('@TITULO@', re.search(r"titulo:'([^']+)'", open(A + '/' + lugar + '.js').read()).group(1)).replace('@BUSCA@', re.search(r"busca:'([^']+)'", open(A + '/' + lugar + '.js').read()).group(1))); shutil.copy(sb + '/gente.png', out)
+open(out + '/index.html', 'w').write(open(A + '/pagina.html').read().replace('/*BASE*/', open(A + '/../pagina/base.glsl').read()).replace('+.018;}', '+.034;}' if AQ != A else '+.018;}').replace('/*LUGAR*/', open(AQ + '/' + lugar + '.js').read()).replace('@TITULO@', re.search(r"titulo:'([^']+)'", open(AQ + '/' + lugar + '.js').read()).group(1)).replace('@BUSCA@', re.search(r"busca:'([^']+)'", open(AQ + '/' + lugar + '.js').read()).group(1))); shutil.copy(sb + '/gente.png', out)
 
 print({k: os.path.getsize(out + '/' + k) >> 10 for k in os.listdir(out)})

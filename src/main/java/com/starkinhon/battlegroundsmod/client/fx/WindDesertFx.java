@@ -308,7 +308,7 @@ public final class WindDesertFx {
                     float near = (float) Mth.clamp((d - 1.0) / 6.0, 0, 1);
                     near = near * near * (3 - 2 * near);
                     float far = (float) Mth.clamp((half - Math.sqrt(dx * dx + dz * dz)) / (half * 0.35), 0, 1);
-                    alpha[i][j] = (float) (LAYERS[layer][1] * veil(x, z, layer, t, g)) * near * far * fade;
+                    alpha[i][j] = (float) (LAYERS[layer][1] * veil(x, z, layer, t, g)) * near * far * fade * Even.at(GROUND, i, j);
                     ys[i][j] = (float) (y - camera.y);
                 }
             }

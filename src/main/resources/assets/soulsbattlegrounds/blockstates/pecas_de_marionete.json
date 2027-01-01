@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/pecas_de_marionete"}, "facing=east": {"model": "soulsbattlegrounds:block/pecas_de_marionete", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/pecas_de_marionete", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/pecas_de_marionete", "y": 270}}}
