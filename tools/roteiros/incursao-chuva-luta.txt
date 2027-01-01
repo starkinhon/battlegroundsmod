@@ -1,5 +1,5 @@
 # A incursão "A chuva que enxerga": a luta inteira.
-# gradlew runClient -Pmundo=Palco -PmundoTipo=plano -Proteiro=incursao-chuva-luta
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-chuva-luta
 espera 40
 devc janela 1280 720
 dev preparar
@@ -7,10 +7,13 @@ soul intro pular
 time set 5000
 soul escolher goku
 soul tier 5
+gamemode creative
+dev lugar chuva 6 25 20 180 20
+espera 1500
 gamemode survival
 espera 20
 soul incursao chuva
-espera 170
+espera 20
 soul incursao luta
 effect give @s minecraft:resistance 600 3 true
 espera 50

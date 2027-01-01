@@ -9,7 +9,7 @@ import com.starkinhon.battlegroundsmod.ModEntities;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.Lutador;
 import com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.Sessao;
-import com.starkinhon.battlegroundsmod.world.PalcoDeTeste;
+import net.minecraft.world.level.Level;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -39,18 +39,18 @@ public final class PonteNaNevoa extends Capitulo {
     private static final int ONDA = 60 * 20;
 
     public PonteNaNevoa() {
-        super("nevoa", 34, PalcoDeTeste.MUNDO);
+        super("nevoa", 34, Level.OVERWORLD);
     }
 
     @Override
     protected Palco palco(ServerLevel level, BlockPos perto, double r) {
-        BlockPos o = Lugares.nevoa();
+        BlockPos o = Lugares.Onde.NEVOA.aqui(level, perto);
         return o != null && Math.hypot(perto.getX() - o.getX(), perto.getZ() - o.getZ()) <= r && level.isLoaded(o) ? palco(o, 0) : null;
     }
 
     @Override
     protected BlockPos procura(ServerLevel level, BlockPos de) {
-        return Lugares.nevoa();
+        return Lugares.Onde.NEVOA.longe(level, de);
     }
 
     @Override

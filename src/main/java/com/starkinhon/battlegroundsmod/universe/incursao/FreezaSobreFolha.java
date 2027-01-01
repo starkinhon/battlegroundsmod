@@ -10,7 +10,7 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.Lutador;
 import com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.Sessao;
-import com.starkinhon.battlegroundsmod.world.PalcoDeTeste;
+import net.minecraft.world.level.Level;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -34,18 +34,18 @@ public final class FreezaSobreFolha extends Capitulo {
     private static final double[][] EM_CIMA = {{-9, 24}, {-11, 26}, {-12, 22}, {-14, 25}};
 
     public FreezaSobreFolha() {
-        super("freeza", 34, PalcoDeTeste.MUNDO);
+        super("freeza", 34, Level.OVERWORLD);
     }
 
     @Override
     protected Palco palco(ServerLevel level, BlockPos perto, double r) {
-        BlockPos o = Lugares.folha();
+        BlockPos o = Lugares.Onde.FOLHA.aqui(level, perto);
         return o != null && Math.hypot(perto.getX() - o.getX(), perto.getZ() - o.getZ()) <= r && level.isLoaded(o) ? palco(o.above(ALTO), 0) : null;
     }
 
     @Override
     protected BlockPos procura(ServerLevel level, BlockPos de) {
-        return Lugares.folha();
+        return Lugares.Onde.FOLHA.longe(level, de);
     }
 
     @Override

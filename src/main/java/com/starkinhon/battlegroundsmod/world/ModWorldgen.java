@@ -145,9 +145,6 @@ public final class ModWorldgen {
 
     public static final Supplier<MapCodec<MapChunkGenerator>> MAP = CHUNK_GENERATORS.register("map", () -> MapChunkGenerator.CODEC);
     public static final Supplier<MapCodec<NamekGenerator>> NAMEK_LAND = CHUNK_GENERATORS.register("namek", () -> NamekGenerator.CODEC);
-    // the incursions' test stage
-    public static final Supplier<MapCodec<PalcoDeTeste>> PALCO = CHUNK_GENERATORS.register("palco", () -> PalcoDeTeste.CODEC);
-    public static final Supplier<MapCodec<PalcoDeTeste.Biomas>> PALCO_BIOMAS = BIOME_SOURCES.register("palco", () -> PalcoDeTeste.Biomas.CODEC);
     public static final Supplier<MapCodec<MapBiomeSource>> MAP_BIOMES = BIOME_SOURCES.register("map", () -> MapBiomeSource.CODEC);
     // The "Souls" world type's overworld: only the universe biomes (worldgen/world_preset/souls.json, SoulsWorld).
     public static final Supplier<MapCodec<SoulsBiomeSource>> SOULS_BIOMES = BIOME_SOURCES.register("souls", () -> SoulsBiomeSource.CODEC);

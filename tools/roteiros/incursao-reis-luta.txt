@@ -1,5 +1,5 @@
 # A incursão "Os dois reis": a luta inteira.
-# gradlew runClient -Pmundo=Palco -PmundoTipo=plano -Proteiro=incursao-reis-luta
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-reis-luta
 espera 40
 devc janela 1280 720
 dev preparar
@@ -7,10 +7,13 @@ soul intro pular
 time set 5000
 soul escolher goku
 soul tier 6
+gamemode creative
+dev lugar jogo 6 25 20 180 20
+espera 1500
 gamemode survival
 espera 20
 soul incursao reis
-espera 170
+espera 20
 soul incursao luta
 effect give @s minecraft:resistance 600 3 true
 espera 50

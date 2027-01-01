@@ -75,7 +75,7 @@ public final class Incursoes {
 
     private static final double ENTRA = 60, TURMA = 90;
     private static final int FIM_TICKS = 150;
-    private static final String MODO = "souls_incursoes_modo", LONGE_TAG = "souls_incursoes_longe", FEITA = "souls_incursoes_feitas", DE_ONDE = "souls_incursoes_de_onde";
+    private static final String MODO = "souls_incursoes_modo", LONGE_TAG = "souls_incursoes_longe", FEITA = "souls_incursoes_feitas";
 
     // Until Stark has seen them they only start with /soul incursao <nome>; /soul incursao natural turns the story's own start on.
     private static boolean natural;
@@ -508,6 +508,20 @@ public final class Incursoes {
 
     public static boolean dentro(Entity e) {
         return de(e) != null;
+    }
+
+    // The people of a place (npc/CityCrowd) are off its streets while an incursion is on there: nobody strolls through the scene or the fight.
+    public static boolean vazio(ServerLevel level, double x, double z) {
+        for (Sessao s : SESSOES) {
+            if (s.level == level && vazio(s.cap, s.palco.o, x, z)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean vazio(Capitulo cap, BlockPos o, double x, double z) {
+        return !cap.coberto() && Math.max(Math.abs(x - o.getX()), Math.abs(z - o.getZ())) <= cap.raio() + 8;
     }
 
     public static boolean feita(ServerPlayer p, String cap) {
@@ -1037,7 +1051,6 @@ public final class Incursoes {
                 p.teleportTo(fora.x, fora.y, fora.z);
                 mostra(p, "incursao.soulsbattlegrounds.perdeu_geral", 0xD8352A, 60);
             }
-            casa(p);
             DbQuests.sync(p);
         }
         RESTOS.add(new Resto(s.level, s.palco.o, s.cap.raio(), s.agora() + 300));
@@ -1046,19 +1059,6 @@ public final class Incursoes {
             manda(p);
         }
         BattlegroundsMod.LOGGER.info("Incursão {}: {}", s.cap.id, venceu ? "vencida" : "perdida");
-    }
-
-    // From the test stage back to where he was.
-    private static void casa(ServerPlayer p) {
-        if (p.level().dimension() != com.starkinhon.battlegroundsmod.world.PalcoDeTeste.MUNDO || !p.getPersistentData().contains(DE_ONDE)) {
-            return;
-        }
-        var v = p.getPersistentData().getCompound(DE_ONDE);
-        ServerLevel level = p.server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, net.minecraft.resources.ResourceLocation.parse(v.getString("mundo"))));
-        if (level != null) {
-            p.getPersistentData().remove(DE_ONDE);
-            p.teleportTo(level, v.getDouble("x"), v.getDouble("y"), v.getDouble("z"), p.getYRot(), 0);
-        }
     }
 
     private static Vec3 fora(Sessao s) {
@@ -1151,14 +1151,6 @@ public final class Incursoes {
     }
 
     private static void leva(ServerPlayer p, Capitulo c, ServerLevel level, BlockPos at) {
-        if (c.mundo == com.starkinhon.battlegroundsmod.world.PalcoDeTeste.MUNDO && p.level() != level) {
-            var v = new net.minecraft.nbt.CompoundTag();
-            v.putString("mundo", p.level().dimension().location().toString());
-            v.putDouble("x", p.getX());
-            v.putDouble("y", p.getY());
-            v.putDouble("z", p.getZ());
-            p.getPersistentData().put(DE_ONDE, v);
-        }
         if (p.level() != level || Math.hypot(at.getX() - p.getX(), at.getZ() - p.getZ()) > 60) {
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 400, 0, false, false));
             p.teleportTo(level, at.getX() + 20.5, Math.max(at.getY() + 30, 150), at.getZ() + 20.5, 135, 30);
@@ -1172,6 +1164,7 @@ public final class Incursoes {
                 ServerLevel level = p.server.getLevel(c.mundo);
                 BlockPos at = level == null ? null : c.procura(level, p.level() == level ? p.blockPosition() : BlockPos.ZERO);
                 if (at == null) {
+                    x.getSource().sendFailure(Component.translatable("message.soulsbattlegrounds.incursao.sem_lugar"));
                     return 0;
                 }
                 // the group comes along

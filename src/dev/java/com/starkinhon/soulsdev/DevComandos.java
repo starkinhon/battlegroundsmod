@@ -358,6 +358,13 @@ public final class DevComandos {
             SoulsDev.log("lugar " + v[0] + ": meio em " + o[0] + " " + o[1] + " " + o[2]);
             return 1;
         })));
+        root.then(Commands.literal("dano").then(Commands.literal("comeca").executes(c -> {
+            DevDano.comeca(c.getSource().getPlayerOrException());
+            return 1;
+        })).then(Commands.literal("fim").then(Commands.argument("nome", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> {
+            DevDano.fim(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "nome"));
+            return 1;
+        }))));
         root.then(Commands.literal("irbioma")
                 .then(Commands.argument("bioma", net.minecraft.commands.arguments.ResourceLocationArgument.id())
                         .executes(c -> irBioma(c.getSource(), net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "bioma"), 0))

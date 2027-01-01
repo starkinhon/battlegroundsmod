@@ -1,5 +1,5 @@
 # A incursão "Cinco dias na floresta": a luta inteira.
-# gradlew runClient -Pmundo=Palco -PmundoTipo=plano -Proteiro=incursao-floresta-luta
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-floresta-luta
 espera 40
 devc janela 1280 720
 dev preparar
@@ -7,10 +7,13 @@ soul intro pular
 time set 5000
 soul escolher goku
 soul tier 3
+gamemode creative
+dev lugar morte 6 25 20 180 20
+espera 1500
 gamemode survival
 espera 20
 soul incursao floresta
-espera 170
+espera 20
 soul incursao luta
 effect give @s minecraft:resistance 600 3 true
 espera 50

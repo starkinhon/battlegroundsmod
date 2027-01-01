@@ -7,7 +7,7 @@ import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.Lutador;
 import com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.Sessao;
-import com.starkinhon.battlegroundsmod.world.PalcoDeTeste;
+import net.minecraft.world.level.Level;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -27,7 +27,7 @@ public final class CincoDias extends Capitulo {
     private static final int CALMA = 19 * 20;
 
     public CincoDias() {
-        super("floresta", 34, PalcoDeTeste.MUNDO);
+        super("floresta", 34, Level.OVERWORLD);
     }
 
     // Where the wall is, so many seconds after it was called; under 0: gone.
@@ -49,13 +49,13 @@ public final class CincoDias extends Capitulo {
 
     @Override
     protected Palco palco(ServerLevel level, BlockPos perto, double r) {
-        BlockPos o = Lugares.morte();
+        BlockPos o = Lugares.Onde.MORTE.aqui(level, perto);
         return o != null && Math.hypot(perto.getX() - o.getX(), perto.getZ() - o.getZ()) <= r && level.isLoaded(o) ? palco(o, 0) : null;
     }
 
     @Override
     protected BlockPos procura(ServerLevel level, BlockPos de) {
-        return Lugares.morte();
+        return Lugares.Onde.MORTE.longe(level, de);
     }
 
     @Override

@@ -1,0 +1,288 @@
+# Quanto cada incursão bate em quem fica parado (/dev dano), nos tiers 9 e 5.
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-dano
+espera 40
+dev preparar
+soul intro pular
+soul escolher goku
+gamemode creative
+dev lugar deserto 6 25 75 180 20
+espera 500
+gamemode survival
+effect clear @s
+soul tier 9
+espera 30
+soul incursao principe
+espera 60
+soul incursao luta
+espera 60
+dev dano comeca
+espera 500
+dev dano fim principe_p0_t9
+soul incursao parte
+espera 80
+dev dano comeca
+espera 500
+dev dano fim principe_p1_t9
+soul incursao parte
+espera 80
+soul incursao desistir
+espera 300
+gamemode survival
+effect clear @s
+soul tier 5
+espera 30
+soul incursao principe
+espera 60
+soul incursao luta
+espera 60
+dev dano comeca
+espera 500
+dev dano fim principe_p0_t5
+soul incursao parte
+espera 80
+dev dano comeca
+espera 500
+dev dano fim principe_p1_t5
+soul incursao parte
+espera 80
+soul incursao desistir
+espera 300
+gamemode creative
+dev lugar chuva 6 25 20 180 20
+espera 500
+gamemode survival
+effect clear @s
+soul tier 9
+espera 30
+soul incursao chuva
+espera 60
+soul incursao luta
+espera 60
+dev dano comeca
+espera 500
+dev dano fim chuva_p0_t9
+soul incursao parte
+espera 80
+soul incursao desistir
+espera 300
+gamemode survival
+effect clear @s
+soul tier 5
+espera 30
+soul incursao chuva
+espera 60
+soul incursao luta
+espera 60
+dev dano comeca
+espera 500
+dev dano fim chuva_p0_t5
+soul incursao parte
+espera 80
+soul incursao desistir
+espera 300
+gamemode creative
+dev lugar nevoa 6 25 2 180 20
+espera 500
+gamemode survival
+effect clear @s
+soul tier 9
+espera 30
+soul incursao nevoa
+espera 60
+soul incursao luta
+espera 60
+dev dano comeca
+espera 500
+dev dano fim nevoa_p0_t9
+soul incursao parte
+espera 80
+dev dano comeca
+espera 500
+dev dano fim nevoa_p1_t9
+soul incursao parte
+espera 80
+dev dano comeca
+espera 500
+dev dano fim nevoa_p2_t9
+soul incursao parte
+espera 80
+soul incursao desistir
+espera 300
+gamemode survival
+effect clear @s
+soul tier 5
+espera 30
+soul incursao nevoa
+espera 60
+soul incursao luta
+espera 60
+dev dano comeca
+espera 500
+dev dano fim nevoa_p0_t5
+soul incursao parte
+espera 80
+dev dano comeca
+espera 500
+dev dano fim nevoa_p1_t5
+soul incursao parte
+espera 80
+dev dano comeca
+espera 500
+dev dano fim nevoa_p2_t5
+soul incursao parte
+espera 80
+soul incursao desistir
+espera 300
+gamemode creative
+dev lugar morte 6 25 20 180 20
+espera 500
+gamemode survival
+effect clear @s
+soul tier 9
+espera 30
+soul incursao floresta
+espera 60
+soul incursao luta
+espera 60
+dev dano comeca
+espera 500
+dev dano fim floresta_p0_t9
+soul incursao parte
+espera 80
+soul incursao desistir
+espera 300
+gamemode survival
+effect clear @s
+soul tier 5
+espera 30
+soul incursao floresta
+espera 60
+soul incursao luta
+espera 60
+dev dano comeca
+espera 500
+dev dano fim floresta_p0_t5
+soul incursao parte
+espera 80
+soul incursao desistir
+espera 300
+gamemode creative
+dev lugar folha 6 25 20 180 20
+espera 500
+gamemode survival
+effect clear @s
+soul tier 9
+espera 30
+soul incursao freeza
+espera 60
+soul incursao luta
+espera 60
+dev dano comeca
+espera 500
+dev dano fim freeza_p0_t9
+soul incursao parte
+espera 80
+soul incursao desistir
+espera 300
+gamemode survival
+effect clear @s
+soul tier 5
+espera 30
+soul incursao freeza
+espera 60
+soul incursao luta
+espera 60
+dev dano comeca
+espera 500
+dev dano fim freeza_p0_t5
+soul incursao parte
+espera 80
+soul incursao desistir
+espera 300
+gamemode creative
+dev lugar jogo 6 25 20 180 20
+espera 500
+gamemode survival
+effect clear @s
+soul tier 9
+espera 30
+soul incursao reis
+espera 60
+soul incursao luta
+espera 60
+dev dano comeca
+espera 500
+dev dano fim reis_p0_t9
+soul incursao parte
+espera 80
+dev dano comeca
+espera 500
+dev dano fim reis_p1_t9
+soul incursao parte
+espera 80
+soul incursao desistir
+espera 300
+gamemode survival
+effect clear @s
+soul tier 5
+espera 30
+soul incursao reis
+espera 60
+soul incursao luta
+espera 60
+dev dano comeca
+espera 500
+dev dano fim reis_p0_t5
+soul incursao parte
+espera 80
+dev dano comeca
+espera 500
+dev dano fim reis_p1_t5
+soul incursao parte
+espera 80
+soul incursao desistir
+espera 300
+gamemode creative
+dev lugar colonia 6 25 20 180 20
+espera 500
+gamemode survival
+effect clear @s
+soul tier 9
+espera 30
+soul incursao jogo
+espera 60
+soul incursao luta
+espera 60
+dev dano comeca
+espera 500
+dev dano fim jogo_p0_t9
+soul incursao parte
+espera 80
+dev dano comeca
+espera 500
+dev dano fim jogo_p1_t9
+soul incursao parte
+espera 80
+soul incursao desistir
+espera 300
+gamemode survival
+effect clear @s
+soul tier 5
+espera 30
+soul incursao jogo
+espera 60
+soul incursao luta
+espera 60
+dev dano comeca
+espera 500
+dev dano fim jogo_p0_t5
+soul incursao parte
+espera 80
+dev dano comeca
+espera 500
+dev dano fim jogo_p1_t5
+soul incursao parte
+espera 80
+soul incursao desistir
+espera 300
+sair

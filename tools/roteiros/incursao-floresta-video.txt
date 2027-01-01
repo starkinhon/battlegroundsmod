@@ -1,5 +1,5 @@
 # A incursão "Cinco dias na floresta": a cena gravada a 30 quadros, com o jogo devagar.
-# gradlew runClient -Pmundo=Palco -PmundoTipo=plano -Proteiro=incursao-floresta-video
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-floresta-video
 espera 40
 devc janela 1280 720
 dev preparar
@@ -8,8 +8,8 @@ time set 5000
 soul escolher goku
 soul tier 3
 gamemode creative
-execute in soulsbattlegrounds:palcos run tp @s 16388 70 4
-espera 200
+dev lugar morte 6 25 20 180 20
+espera 1500
 gamemode survival
 effect give @s minecraft:slow_falling 60 0 true
 devc fechar

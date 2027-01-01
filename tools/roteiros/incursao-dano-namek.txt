@@ -1,0 +1,110 @@
+# Quanto a incursão de Namek bate em quem fica parado, em cada tier (/dev dano).
+# gradlew runClient -Pmundo=NamekNova -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-dano-namek
+espera 40
+dev preparar
+soul intro pular
+soul escolher goku
+gamemode creative
+execute in soulsbattlegrounds:namek run tp @s -58 112 9 135 0
+espera 300
+gamemode survival
+effect clear @s
+soul tier 10
+espera 40
+soul incursao
+espera 60
+soul incursao segura
+espera 60
+dev dano comeca
+espera 600
+dev dano fim pain_t10
+soul incursao trai
+espera 240
+dev dano comeca
+espera 600
+dev dano fim freeza_t10
+soul incursao parar
+espera 20
+espera 1
+espera 400
+gamemode survival
+effect clear @s
+soul tier 9
+espera 40
+soul incursao
+espera 60
+soul incursao segura
+espera 60
+dev dano comeca
+espera 600
+dev dano fim pain_t9
+soul incursao trai
+espera 240
+dev dano comeca
+espera 600
+dev dano fim freeza_t9
+soul incursao parar
+espera 20
+espera 1
+espera 400
+gamemode survival
+effect clear @s
+soul tier 8
+espera 40
+soul incursao
+espera 60
+soul incursao segura
+espera 60
+dev dano comeca
+espera 600
+dev dano fim pain_t8
+soul incursao trai
+espera 240
+dev dano comeca
+espera 600
+dev dano fim freeza_t8
+soul incursao parar
+espera 20
+espera 1
+espera 400
+gamemode survival
+effect clear @s
+soul tier 6
+espera 40
+soul incursao
+espera 60
+soul incursao segura
+espera 60
+dev dano comeca
+espera 600
+dev dano fim pain_t6
+soul incursao trai
+espera 240
+dev dano comeca
+espera 600
+dev dano fim freeza_t6
+soul incursao parar
+espera 20
+espera 1
+espera 400
+gamemode survival
+effect clear @s
+soul tier 3
+espera 40
+soul incursao
+espera 60
+soul incursao segura
+espera 60
+dev dano comeca
+espera 600
+dev dano fim pain_t3
+soul incursao trai
+espera 240
+dev dano comeca
+espera 600
+dev dano fim freeza_t3
+soul incursao parar
+espera 20
+espera 1
+espera 400
+sair

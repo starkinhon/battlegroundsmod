@@ -1,5 +1,5 @@
 # A incursão "O orgulho do príncipe": a cena gravada a 30 quadros, com o jogo devagar.
-# gradlew runClient -Pmundo=Palco -PmundoTipo=plano -Proteiro=incursao-principe-video
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-principe-video
 espera 40
 devc janela 1280 720
 dev preparar
@@ -8,8 +8,8 @@ time set 5000
 soul escolher goku
 soul tier 6
 gamemode creative
-execute in soulsbattlegrounds:palcos run tp @s 4 70 60
-espera 200
+dev lugar deserto 6 25 75 180 20
+espera 1500
 gamemode survival
 effect give @s minecraft:slow_falling 60 0 true
 devc fechar

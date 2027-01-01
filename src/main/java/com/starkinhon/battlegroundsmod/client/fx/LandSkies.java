@@ -64,14 +64,9 @@ public final class LandSkies {
     private LandSkies() {
     }
 
-    // The Souls world, and the incursions' test stage, which stands under the same skies.
-    static boolean ceu(ClientLevel level) {
-        return level.dimension() == Level.OVERWORLD || level.dimension() == com.starkinhon.battlegroundsmod.world.PalcoDeTeste.MUNDO;
-    }
-
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        boolean here = mc.level != null && mc.player != null && ceu(mc.level);
+        boolean here = mc.level != null && mc.player != null && mc.level.dimension() == Level.OVERWORLD;
         if (here && mc.isPaused()) {
             return;
         }
@@ -93,7 +88,7 @@ public final class LandSkies {
 
     public static void onRenderLevel(RenderLevelStageEvent event) {
         ClientLevel level = Minecraft.getInstance().level;
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || level == null || !ceu(level)) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || level == null || level.dimension() != Level.OVERWORLD) {
             return;
         }
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
@@ -108,7 +103,7 @@ public final class LandSkies {
     // How much of the sky is a painted one, here or over the Dragon Ball lands (0 to 1).
     public static float painted() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || !ceu(mc.level)) {
+        if (mc.level == null || mc.level.dimension() != Level.OVERWORLD) {
             return 0;
         }
         float partial = mc.getTimer().getGameTimeDeltaPartialTick(false), k = DragonWind.painted(mc, partial);

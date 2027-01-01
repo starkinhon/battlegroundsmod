@@ -142,35 +142,8 @@ final class CenaEstacao extends Cena {
         return mirando(q, at, gojo(t), rumo(at, gojo(t)));
     }
 
-    // The station was emptied before: the city draws its crowd by itself (client/fx/cidade, from its own pull request), so each one is told
-    // to be away for a while.
-    private static java.lang.reflect.Field fora, relogio;
-    private static boolean semCidade;
-
-    private static void esvazia() {
-        if (semCidade) {
-            return;
-        }
-        try {
-            if (fora == null) {
-                Class<?> c = Class.forName("com.starkinhon.battlegroundsmod.client.fx.cidade.CityClient");
-                fora = c.getDeclaredField("missing");
-                relogio = c.getDeclaredField("clock");
-                fora.setAccessible(true);
-                relogio.setAccessible(true);
-            }
-            long[] m = (long[]) fora.get(null);
-            if (m != null) {
-                java.util.Arrays.fill(m, relogio.getLong(null) + 60);
-            }
-        } catch (ReflectiveOperationException e) {
-            semCidade = true;
-        }
-    }
-
     @Override
     void corpos(double t) {
-        esvazia();
         if (!rua(t)) {
             turma(i -> jogador(t, i));
             desenha(boneco("gojo", ModEntities.GOJO), gojoC(t));
@@ -257,7 +230,6 @@ final class CenaEstacao extends Cena {
 
     @Override
     void naLuta(double f) {
-        esvazia();
         double t = (level.getGameTime() + partial) / 20.0 % 1000;
         for (Estilhaco e : estilhacos) {
             double q = (level.getGameTime() - e.quando() + partial) / 20;

@@ -6,7 +6,7 @@ import com.starkinhon.battlegroundsmod.ModEntities;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.Lutador;
 import com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.Sessao;
-import com.starkinhon.battlegroundsmod.world.PalcoDeTeste;
+import net.minecraft.world.level.Level;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -29,18 +29,18 @@ public final class ChuvaQueEnxerga extends Capitulo {
     public static final int ABRE = 0, ACHOU = 1;
 
     public ChuvaQueEnxerga() {
-        super("chuva", 36, PalcoDeTeste.MUNDO);
+        super("chuva", 36, Level.OVERWORLD);
     }
 
     @Override
     protected Palco palco(ServerLevel level, BlockPos perto, double r) {
-        BlockPos o = Lugares.chuva();
+        BlockPos o = Lugares.Onde.CHUVA.aqui(level, perto);
         return o != null && Math.hypot(perto.getX() - o.getX(), perto.getZ() - o.getZ()) <= r && level.isLoaded(o) ? palco(o, 0) : null;
     }
 
     @Override
     protected BlockPos procura(ServerLevel level, BlockPos de) {
-        return Lugares.chuva();
+        return Lugares.Onde.CHUVA.longe(level, de);
     }
 
     @Override

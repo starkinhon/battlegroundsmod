@@ -6,7 +6,7 @@ import com.starkinhon.battlegroundsmod.ModEntities;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.Lutador;
 import com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.Sessao;
-import com.starkinhon.battlegroundsmod.world.PalcoDeTeste;
+import net.minecraft.world.level.Level;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -32,7 +32,7 @@ public final class DoisReis extends Capitulo {
     private static final int[][] CRAVA = {{-17, -6, 0}, {6, 17, 3}, {17, 5, 2}, {-5, -17, 1}, {-15, 9, 0}, {14, -10, 2}};
 
     public DoisReis() {
-        super("reis", 34, PalcoDeTeste.MUNDO);
+        super("reis", 34, Level.OVERWORLD);
     }
 
     public static double altura(double q) {
@@ -46,13 +46,13 @@ public final class DoisReis extends Capitulo {
 
     @Override
     protected Palco palco(ServerLevel level, BlockPos perto, double r) {
-        BlockPos o = Lugares.jogo();
+        BlockPos o = Lugares.Onde.JOGO.aqui(level, perto);
         return o != null && Math.hypot(perto.getX() - o.getX(), perto.getZ() - o.getZ()) <= r && level.isLoaded(o) ? palco(o, 0) : null;
     }
 
     @Override
     protected BlockPos procura(ServerLevel level, BlockPos de) {
-        return Lugares.jogo();
+        return Lugares.Onde.JOGO.longe(level, de);
     }
 
     @Override

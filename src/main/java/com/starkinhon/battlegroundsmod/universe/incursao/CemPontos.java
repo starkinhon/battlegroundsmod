@@ -9,7 +9,7 @@ import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
 import com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.Lutador;
 import com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.Sessao;
-import com.starkinhon.battlegroundsmod.world.PalcoDeTeste;
+import net.minecraft.world.level.Level;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -31,18 +31,18 @@ public final class CemPontos extends Capitulo {
     public static final double[] BEIRA = {.5, -43.5};
 
     public CemPontos() {
-        super("jogo", 34, PalcoDeTeste.MUNDO);
+        super("jogo", 34, Level.OVERWORLD);
     }
 
     @Override
     protected Palco palco(ServerLevel level, BlockPos perto, double r) {
-        BlockPos o = Lugares.colonia();
+        BlockPos o = Lugares.Onde.COLONIA.aqui(level, perto);
         return o != null && Math.hypot(perto.getX() - o.getX(), perto.getZ() - o.getZ()) <= r && level.isLoaded(o) ? palco(o, 0) : null;
     }
 
     @Override
     protected BlockPos procura(ServerLevel level, BlockPos de) {
-        return Lugares.colonia();
+        return Lugares.Onde.COLONIA.longe(level, de);
     }
 
     @Override

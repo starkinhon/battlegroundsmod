@@ -147,6 +147,15 @@ public final class IncursoesCena {
         return aqui() && cena.fase() != Fase.NADA;
     }
 
+    // The place's own crowd is not drawn here now (Incursoes.vazio).
+    public static boolean vazio(double x, double z) {
+        if (st == null || !ocupa()) {
+            return false;
+        }
+        Capitulo c = Incursoes.TODAS.get(st.cap());
+        return c.coberto() || Incursoes.vazio(c, st.onde(), x, z);
+    }
+
     // One is on around here or has just ended: its last title is still up.
     public static boolean perto() {
         return aqui();

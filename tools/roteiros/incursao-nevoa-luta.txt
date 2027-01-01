@@ -1,5 +1,5 @@
 # A incursão "A ponte na névoa": a luta inteira.
-# gradlew runClient -Pmundo=Palco -PmundoTipo=plano -Proteiro=incursao-nevoa-luta
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-nevoa-luta
 espera 40
 devc janela 1280 720
 dev preparar
@@ -7,10 +7,13 @@ soul intro pular
 time set 5000
 soul escolher goku
 soul tier 4
+gamemode creative
+dev lugar nevoa 6 25 20 180 20
+espera 1500
 gamemode survival
 espera 20
 soul incursao nevoa
-espera 170
+espera 20
 soul incursao luta
 effect give @s minecraft:resistance 600 3 true
 espera 50

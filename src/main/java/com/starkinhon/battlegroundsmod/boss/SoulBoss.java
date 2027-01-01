@@ -540,6 +540,13 @@ public abstract class SoulBoss extends Monster {
         return 1;
     }
 
+    // In a story fight its blows follow the life a PLAYER of the tier has, not the tier's own curve: at Tier 9 a player has 50 and the curve
+    // 95, so two moves of Freeza took 42 (Stark 2027-01-01: "o freeza ta MUITO forte").
+    public float missionDano() {
+        int tier = powerData().tier;
+        return missionFile == null ? 1 : (float) (com.starkinhon.battlegroundsmod.power.Tiers.playerHealth(tier) / com.starkinhon.battlegroundsmod.power.Tiers.health(tier));
+    }
+
     // One of those changed.
     protected final void refazVida() {
         if (configured && level() instanceof ServerLevel level) {
@@ -588,7 +595,7 @@ public abstract class SoulBoss extends Monster {
         }
         if (missionFile != null) {
             maxLife = missionLife;
-            raisedByHard = tier < ownTier;          // a SubAlma up here hits at a player's scale
+            raisedByHard = true;                    // a SubAlma here hits at a player's scale, at any tier
         }
         setBase(Attributes.MAX_HEALTH, maxLife * partVida());
         // Armor 0 counts too (the Escudo replaced the bosses' armor on 2026-11-08), so an old save loses its 20.

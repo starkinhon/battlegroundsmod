@@ -1,5 +1,5 @@
 # A incursão "O fantasma no jogo": a cena, um print a cada 0,8 s.
-# gradlew runClient -Pmundo=Palco -PmundoTipo=plano -Proteiro=incursao-jogo
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-jogo
 espera 40
 devc janela 1280 720
 dev preparar
@@ -7,10 +7,13 @@ soul intro pular
 time set 5000
 soul escolher goku
 soul tier 7
+gamemode creative
+dev lugar colonia 6 25 20 180 20
+espera 1500
 gamemode survival
 espera 20
 soul incursao jogo
-espera 170
+espera 20
 tick rate 8
 espera 10
 devc print jogo/c00

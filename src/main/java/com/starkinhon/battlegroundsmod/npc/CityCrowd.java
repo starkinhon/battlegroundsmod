@@ -10,6 +10,7 @@ import java.util.UUID;
 
 import com.starkinhon.battlegroundsmod.ModEntities;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
+import com.starkinhon.battlegroundsmod.universe.incursao.Incursoes;
 import com.starkinhon.battlegroundsmod.world.CityLife;
 import com.starkinhon.battlegroundsmod.world.Loaded;
 import com.starkinhon.battlegroundsmod.world.Lugar;
@@ -187,7 +188,7 @@ public final class CityCrowd {
                 return;
             }
             life.at(person, t, s);
-            if (!stands(level, o, s)) {
+            if (!stands(level, o, s) || Incursoes.vazio(level, o[0] + s.x, o[2] + s.z)) {
                 continue;
             }
             Pedestre e = ModEntities.PEDESTRE.get().create(level);
@@ -248,7 +249,7 @@ public final class CityCrowd {
         Player near = level.getNearestPlayer(e.getX(), e.getY(), e.getZ(), 60, false);
         if (b.flee > 0) {
             b.flee--;
-            if (near == null || b.flee == 0 || near.distanceToSqr(e) > 45 * 45) {
+            if (near == null || Incursoes.vazio(level, e.getX(), e.getZ()) || b.flee == 0 || near.distanceToSqr(e) > 45 * 45) {
                 c.missing.put(key(o, b.person), now + MISSING);
                 e.discard();
                 return false;
@@ -256,7 +257,7 @@ public final class CityCrowd {
             run(level, b);
             return true;
         }
-        if (near == null || near.distanceToSqr(e) > BACK * BACK) {
+        if (near == null || near.distanceToSqr(e) > BACK * BACK || Incursoes.vazio(level, e.getX(), e.getZ())) {
             e.discard();
             return false;
         }
