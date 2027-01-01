@@ -201,13 +201,14 @@ final class CenaEstacao extends Cena {
             return entre(em(-61.2, 1.9, -3.9), em(-61.6, 1.7, -4.4), em(-63.8, 1.35, -6.1), em(-63.4, 1.35, -6.3), lento((t - MAO) / 2.2), 46, 40);
         }
         if (t < GOJO) {
-            return entre(em(-22.4, 3, -2.2), em(-25.6, 2.5, -2.2), em(-50, 1.2, -8), em(-46, 1.3, -6), lento((t - PO) / 4.2), 64, 58);
+            return t < 17.4 ? entre(em(-50, 2.3, -2.4), em(-42, 2.3, -2.6), em(-60, 1.3, -8), em(-53, 1.3, -8), lento((t - PO) / 2.6), 66, 62)
+                    : entre(em(-28, 2.4, -1.9), em(-30.4, 2.2, -1.8), em(-40, 1.4, -5), em(-39, 1.5, -5), lento((t - 17.4) / 2.2), 58, 52);
         }
         if (t < SAI) {
-            return entre(g.add(2.4, 1.2, 1.9), g.add(1.9, 1.5, 1.5), g.add(-.4, 1.5, -.2), g.add(-.5, 1.6, -.2), lento((t - GOJO) / 3.2), 50, 44);
+            return entre(g.add(-2.5, 1.35, 1.9), g.add(-1.9, 1.5, 1.55), g.add(0, 1.45, -.25), g.add(0, 1.58, -.2), lento((t - GOJO) / 3.2), 48, 42);
         }
         if (t < PRONTO) {
-            return entre(s.add(3.6, .5, .7), s.add(2.7, .9, .5), s.add(0, 1.3, 0), s.add(0, 1.55, 0), lento((t - SAI) / 3.6), 46, 42);
+            return entre(s.add(3.3, .7, .7), s.add(2.5, 1, .5), s.add(0, 1.3, 0), s.add(0, 1.55, 0), lento((t - SAI) / 3.6), 46, 42);
         }
         if (t < TITULO) {
             Vec3 j = pe(TURMA[0][0], TURMA[0][1]);
@@ -227,6 +228,9 @@ final class CenaEstacao extends Cena {
         for (double[] m : muro) {
             double idade = (t / m[5] + m[6]) % 1, gira = m[4] + t * .5;
             Vec3 at = em(f + m[0] + .5 * Math.sin(gira), m[1] + .4 * Math.cos(gira), m[2]);
+            if (t > GOJO && t < PRONTO + .4 && fase() == com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.Fase.CENA && at.x > shiga(t).x - 3.4 && at.distanceTo(shiga(t)) < 7.5) {
+                continue;
+            }
             vivas.add(new double[] {at.x, at.y, at.z, m[3] * k, 0, .15, 0, t - idade * m[5], m[5], m[6], 1, 0});
         }
         poeira(vivas, cam, t, .25, ESC, CLA);
@@ -241,7 +245,7 @@ final class CenaEstacao extends Cena {
         poeira(teto, cam, t, .2, ESC, CLA);
         double chega = cl((t - UltimaEstacao.TOQUE) / 4.4);
         if (t > UltimaEstacao.TOQUE) {
-            muro(mx(UltimaEstacao.RABO + 1, UltimaEstacao.FRENTE[0], chega), t, su((t - UltimaEstacao.TOQUE - .3) / 1));
+            muro(mx(UltimaEstacao.RABO + 1, UltimaEstacao.FRENTE[0], chega) - 6 * (1 - su((t - 17.6) / .5)), t, su((t - UltimaEstacao.TOQUE - .3) / 1));
         }
         double w = t - 18;
         if (w > 0 && w < 1.2) {

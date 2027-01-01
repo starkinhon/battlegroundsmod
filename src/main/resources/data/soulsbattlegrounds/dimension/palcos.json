@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:overworld",
+  "generator": {
+    "type": "soulsbattlegrounds:palco",
+    "biome_source": {
+      "type": "soulsbattlegrounds:palco"
+    }
+  }
+}

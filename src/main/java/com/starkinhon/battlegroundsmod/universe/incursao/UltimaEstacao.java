@@ -96,6 +96,17 @@ public final class UltimaEstacao extends Capitulo {
 
     @Override
     protected void cena(Sessao s, long t, boolean pulou) {
+        if (t == 0) {
+            // the lamps of the station alone leave everybody in the dark
+            for (int x = -76; x <= 70; x += 6) {
+                for (int z : new int[] {-5, 4}) {
+                    BlockPos p = s.palco.bloco(x, s.palco.o.getY() + 2, z);
+                    if (s.level.getBlockState(p).isAir()) {
+                        s.level.setBlock(p, net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState(), 2);
+                    }
+                }
+            }
+        }
         if (t == Math.round(TOQUE * 20) || pulou && s.conta.get("tocou") == null) {
             s.conta.put("tocou", 1.0);
             toca(s, RABO, FRENTE[0]);
@@ -159,7 +170,7 @@ public final class UltimaEstacao extends Capitulo {
         if (s.agora() % 10 == 0) {
             for (ServerPlayer p : s.dePe()) {
                 if (x(s, p.position()) < f - 1) {
-                    p.hurt(s.level.damageSources().wither(), p.getMaxHealth() * .035f);
+                    p.hurt(s.level.damageSources().wither(), p.getMaxHealth() * .02f);
                     p.push(.55, .12, 0);
                     p.hurtMarked = true;
                 }

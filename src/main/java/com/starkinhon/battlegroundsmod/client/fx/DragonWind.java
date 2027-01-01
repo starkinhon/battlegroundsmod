@@ -294,7 +294,7 @@ public final class DragonWind {
     // The skies of the preview (Stark 2026-12-31) over the lands of the Earth.
     private static void skies(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || mc.level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+        if (mc.level == null || !LandSkies.ceu(mc.level)) {
             return;
         }
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false), day = day(mc, partial);
