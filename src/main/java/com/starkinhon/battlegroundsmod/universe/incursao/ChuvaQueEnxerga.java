@@ -58,6 +58,12 @@ public final class ChuvaQueEnxerga extends Capitulo {
         return new double[] {.5, -40};
     }
 
+    // The square is a thin floor over the canals: it holds, or the fight would go on under water.
+    @Override
+    protected boolean firme(Sessao s, BlockPos b) {
+        return b.getY() < s.palco.o.getY() && s.palco.longe(b.getX() + .5, b.getZ() + .5) < 42;
+    }
+
     @Override
     protected int arena() {
         return 40;
