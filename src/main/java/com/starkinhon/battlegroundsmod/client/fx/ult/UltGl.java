@@ -23,9 +23,7 @@ import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL31;
 import org.lwjgl.opengl.GL33;
 import org.lwjgl.opengl.ARBInstancedArrays;
-import org.lwjgl.opengl.ARBParallelShaderCompile;
 import org.lwjgl.opengl.GL;
-import org.lwjgl.opengl.KHRParallelShaderCompile;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
@@ -34,6 +32,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.client.fx.Forno;
 import com.starkinhon.battlegroundsmod.client.fx.Warm;
 
 import net.minecraft.client.Minecraft;
@@ -186,13 +185,8 @@ public final class UltGl {
         broken = true;
     }
 
-    // One that the card is still working on: asked for, not looked at yet.
-    private record Espera(String frag, int v, int f, int id) {
-    }
-
-    private static final Map<String, Espera> ESPERAS = new HashMap<>();
-    // whether the card compiles on threads of its own and says when it is done
-    private static Boolean aoLado;
+    // the ones asked for and not looked at yet
+    private static final Map<String, Forno.Pedido> ESPERAS = new HashMap<>();
     private static boolean aquecido;
     private static int vazio;
 
@@ -256,12 +250,12 @@ public final class UltGl {
         if (PROGRAMS.containsKey(frag)) {
             return true;
         }
-        Espera e = ESPERAS.get(frag);
+        Forno.Pedido e = ESPERAS.get(frag);
         if (e == null) {
             pedido(vert, frag);
             return false;
         }
-        if (aoLado() && GL20.glGetProgrami(e.id(), KHRParallelShaderCompile.GL_COMPLETION_STATUS_KHR) == GL11.GL_FALSE) {
+        if (!e.pronto()) {
             return false;
         }
         // the first use can be slow by itself: out of a world only, in the middle of a fight it would be the very stop this avoids
@@ -288,21 +282,6 @@ public final class UltGl {
         return true;
     }
 
-    private static boolean aoLado() {
-        if (aoLado == null) {
-            var c = GL.getCapabilities();
-            aoLado = c.GL_KHR_parallel_shader_compile || c.GL_ARB_parallel_shader_compile;
-            // some of the processor stays for the game
-            int fios = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() / 3));
-            if (c.GL_KHR_parallel_shader_compile) {
-                KHRParallelShaderCompile.glMaxShaderCompilerThreadsKHR(fios);
-            } else if (c.GL_ARB_parallel_shader_compile) {
-                ARBParallelShaderCompile.glMaxShaderCompilerThreadsARB(fios);
-            }
-        }
-        return aoLado;
-    }
-
     // F3+T: read them again.
     static void reload() {
         for (Program p : PROGRAMS.values()) {
@@ -311,9 +290,7 @@ public final class UltGl {
             }
         }
         PROGRAMS.clear();
-        for (Espera e : ESPERAS.values()) {
-            larga(e);
-        }
+        ESPERAS.values().forEach(Forno.Pedido::larga);
         ESPERAS.clear();
         broken = false;
         // (what Warm still had to ask about the old ones finds the new ones)
@@ -326,8 +303,8 @@ public final class UltGl {
         }
         Program made = null;
         try {
-            Espera e = ESPERAS.remove(frag);
-            made = pronto(e != null ? e : pede(vert, frag));
+            Forno.Pedido e = ESPERAS.remove(frag);
+            made = pronto(frag, e != null ? e : pede(vert, frag));
         } catch (Exception e) {
             falha(frag, e);
         }
@@ -342,35 +319,21 @@ public final class UltGl {
         BattlegroundsMod.LOGGER.error("The ults' shader {} failed; their sky and light are off", frag, e);
     }
 
-    // Hands it to the card, and asks nothing: any question would wait for the answer.
-    private static Espera pede(String vert, String frag) throws java.io.IOException {
-        aoLado();
-        String tv = texto(vert + ".vsh"), tf = comNevoa(vert, frag, texto(frag + ".fsh"));
-        int v = compile(GL20.GL_VERTEX_SHADER, tv), f = compile(GL20.GL_FRAGMENT_SHADER, tf), id = GL20.glCreateProgram();
-        GL20.glAttachShader(id, v);
-        GL20.glAttachShader(id, f);
-        for (Object[] a : ATTRIBUTES) {
-            GL20.glBindAttribLocation(id, (Integer) a[0], (String) a[1]);
-        }
-        GL20.glLinkProgram(id);
-        return new Espera(frag, v, f, id);
+    private static Forno.Pedido pede(String vert, String frag) throws java.io.IOException {
+        return Forno.pede(texto(vert + ".vsh"), comNevoa(vert, frag, texto(frag + ".fsh")), id -> {
+            for (Object[] a : ATTRIBUTES) {
+                GL20.glBindAttribLocation(id, (Integer) a[0], (String) a[1]);
+            }
+        });
     }
 
-    private static void larga(Espera e) {
-        GL20.glDeleteShader(e.v());
-        GL20.glDeleteShader(e.f());
-        GL20.glDeleteProgram(e.id());
-    }
-
-    private static Program pronto(Espera e) {
-        int id = e.id();
-        if (GL20.glGetProgrami(id, GL20.GL_LINK_STATUS) == 0) {
-            String log = e.frag() + ": " + GL20.glGetShaderInfoLog(e.v()) + GL20.glGetShaderInfoLog(e.f()) + GL20.glGetProgramInfoLog(id);
-            larga(e);
-            throw new IllegalStateException(log);
+    private static Program pronto(String frag, Forno.Pedido e) {
+        int id;
+        try {
+            id = e.pega();
+        } catch (IllegalStateException x) {
+            throw new IllegalStateException(frag + ": " + x.getMessage());
         }
-        GL20.glDeleteShader(e.v());
-        GL20.glDeleteShader(e.f());
         List<Uniform> uniforms = new ArrayList<>();
         int count = GL20.glGetProgrami(id, GL20.GL_ACTIVE_UNIFORMS);
         try (MemoryStack stack = MemoryStack.stackPush()) {
@@ -384,13 +347,6 @@ public final class UltGl {
             }
         }
         return new Program(id, uniforms);
-    }
-
-    private static int compile(int kind, String source) {
-        int id = GL20.glCreateShader(kind);
-        GL20.glShaderSource(id, source);
-        GL20.glCompileShader(id);
-        return id;
     }
 
     // Attacks of different people in one place (UltCena.afunda): every volume says where its smoke begins, and every piece drawn
