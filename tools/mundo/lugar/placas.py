@@ -26,7 +26,10 @@ def jogo():
 def morte():
     placa('CEU', '天', 4, 4, (236, 228, 206), (40, 44, 60), grosso=2); placa('TERRA', '地', 4, 4, (52, 44, 40), (236, 228, 206), grosso=2); placa('PORTAO', '第四十四演習場', 9, 2, (92, 62, 40), TIN, grosso=1); placa('PERIGO', '立入禁止', 5, 2, (206, 176, 60), (30, 28, 30), grosso=1); placa('PROVA', '試験受付', 5, 2, (40, 74, 60), TIN, grosso=1); placa('CHA', '茶', 2, 2, (52, 92, 60), TIN)
     for i in (6, 12, 16, 20, 27, 38): placa('G%d' % i, str(i), 2, 2, (150, 146, 136), (40, 40, 44), grosso=1)
-dict(morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
+def folha():
+    placa('A', 'あ', 4, 4, (54, 104, 70), (196, 44, 40), grosso=3, borda=False); placa('AN', 'ん', 4, 4, (54, 104, 70), (196, 44, 40), grosso=3, borda=False); placa('SHINOBI', '忍', 8, 4, (236, 228, 206), (40, 44, 60), tam=56, grosso=3); placa('FOLHA', '木ノ葉', 7, 3, (236, 228, 206), (40, 90, 60), grosso=2); placa('FOGO', '火', 4, 4, (236, 228, 206), (190, 40, 36), grosso=3); placa('FOGO6', '火', 6, 6, (236, 228, 206), (190, 40, 36), grosso=4)
+    for n, t, w, c in (('LAMEN', '一楽', 3, (150, 46, 40)), ('FLORES', '花屋', 3, (190, 84, 120)), ('DANGO', '甘味処', 3, (170, 104, 60)), ('KUNAI', '忍具', 3, (52, 56, 68)), ('LIVROS', '本屋', 3, (46, 84, 120)), ('CHA', '茶', 2, (52, 92, 60)), ('CARNE', '焼肉', 3, (120, 40, 36)), ('ROUPA', '呉服', 3, (96, 60, 110)), ('REMEDIO', '薬', 2, (60, 110, 100)), ('DOCES', '菓子', 3, (196, 132, 50))): placa(n, t, w, 2, c, TIN, grosso=1)
+dict(folha=folha, morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
 W = 512; x = y = al = 0; P = []
 for s in S:
     if x + s[0].width > W: x = 0; y += al; al = 0
