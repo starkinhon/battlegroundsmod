@@ -179,8 +179,11 @@ final class CenaChuva extends Cena {
         if (t < DESCE) {
             return entre(a.add(1.3, 1.2, 3.1), a.add(.85, 1.5, 2.1), a.add(0, 1.45, 0), a.add(0, 1.6, 0), lento((t - ROSTO) / 3.8), 44, 36);
         }
+        if (t < DESCE + 2.3) {
+            return entre(em(3.4, 50, -60), em(3, 46, -58), a.add(0, 1, 0), a.add(0, .8, 0), lento((t - DESCE) / 2.3), 52, 42);
+        }
         if (t < MESTRE) {
-            return entre(em(3.4, 1, 14.4), em(2.6, 1.4, 13.2), pain(t).add(-.5, 1, 0), pain(t).add(-.5, 1, 0), lento((t - DESCE) / 5), 58, 54);
+            return entre(em(3.4, 1, 14.4), em(2.6, 1.4, 13.2), pain(t).add(-.5, 1, 0), pain(t).add(-.5, 1, 0), lento((t - DESCE - 2.3) / 2.7), 56, 48);
         }
         if (t < FALA) {
             return entre(j.add(1.9, 1.2, -3), j.add(1.4, 1.5, -2.2), j.add(.1, 1.45, 0), j.add(.1, 1.58, 0), lento((t - MESTRE) / 3.8), 46, 40);

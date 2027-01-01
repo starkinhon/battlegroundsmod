@@ -29,7 +29,7 @@ final class CenaPrincipe extends Cena {
         super("principe", p, level, fim);
         Random q = new Random(11);
         junta(q, dabura(0), JOELHO + .35, 26, 2.2);
-        junta(q, parede(), SOLTA + .1, 40, 3);
+        junta(q, parede(), SOLTA + .1, 14, 1.9);
         junta(q, pe(-3, 0), CHEGA + .55, 40, 3.4);
     }
 

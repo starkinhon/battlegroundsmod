@@ -26,7 +26,7 @@ final class Elos {
 
     Elos(Vec3 cam, float luz) {
         this.cam = cam;
-        sh = pinta(cam, LONGE, 0, luz, AMB);
+        sh = pinta(cam, LONGE, -1, luz, AMB);
     }
 
     // From a to c, hanging by so much; only the first part of it (0 to 1) is out. cor: the iron; quente: how red hot it is.

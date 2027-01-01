@@ -26,7 +26,7 @@ final class GuardaChuva {
         if (abre <= .01) {
             return;
         }
-        var sh = pinta(cam, new Vec3(0, -9999, 0), 0, luz, AMB);
+        var sh = pinta(cam, cam, -1, luz, AMB);
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
         double x = pe.x - cam.x, y = pe.y - cam.y, z = pe.z - cam.z, r = RAIO * (.06 + .94 * abre), topo = 5.6, cai = mx(4.6, 1.75, abre);
         caixa(b, x, y + topo / 2 + .1, z, .22, topo + .5, .22, MADEIRA, .4);
