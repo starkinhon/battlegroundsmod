@@ -238,13 +238,15 @@ public final class UniverseSpawns {
         if (mobs == null) {
             return false;
         }
-        if (!drawn && nearWater(level, new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z))) {
+        // (not in the frozen north, whose ground is ice over the sea, nor by the rivers of Goku's mountains)
+        boolean rio = mobs.contains("yeti") && !drawn || mobs.contains("tigre_sabre");
+        if (!drawn && !rio && nearWater(level, new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z))) {
             // the shore of a Dragon Ball biome: pirates
             mobs = List.of("pirata");
         }
         String id = mobs.get(random.nextInt(mobs.size()));
         // the pirates live by the sea; the rest keep off it
-        boolean shore = "pirata".equals(id), voa = "pterodactilo".equals(id);
+        boolean shore = rio || "pirata".equals(id), voa = "pterodactilo".equals(id);
         return Bandos.poe(level, id, x, z, Bandos.quantos(id, random), (px, pz) -> {
             BlockPos pos = ground(level, px, pz);
             return pos == null || !shore && nearWater(level, pos) ? null : voa ? pos.above(5) : pos;

@@ -2,6 +2,7 @@ espera 40
 /soul intro pular
 /devc fechar
 /dev preparar
+/gamerule doMobSpawning true
 /gamerule sendCommandFeedback false
 /gamerule doDaylightCycle false
 /gamerule doImmediateRespawn true
@@ -16,7 +17,7 @@ espera 40
 espera 50
 /spreadplayers -180 320 0 8 false @s
 /time set 3000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/terras
@@ -28,7 +29,7 @@ espera 60
 espera 50
 /spreadplayers -830 -880 0 8 false @s
 /time set 3000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/norte
@@ -40,7 +41,7 @@ espera 60
 espera 50
 /spreadplayers 470 -430 0 8 false @s
 /time set 9000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/picos
@@ -52,7 +53,7 @@ espera 60
 espera 50
 /spreadplayers 970 470 0 8 false @s
 /time set 9000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/deserto
@@ -64,7 +65,7 @@ espera 60
 espera 50
 /spreadplayers 70 1170 0 8 false @s
 /time set 9000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/mar_do_sul
@@ -76,7 +77,7 @@ espera 60
 espera 50
 /spreadplayers -830 1220 0 8 false @s
 /time set 9000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/terra_sagrada
@@ -88,7 +89,7 @@ espera 60
 espera 50
 /spreadplayers -1630 -230 0 8 false @s
 /time set 9000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/paozu
@@ -100,7 +101,7 @@ espera 60
 espera 50
 /spreadplayers -230 -2880 0 8 false @s
 /time set 3000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/folha
@@ -112,7 +113,7 @@ espera 60
 espera 50
 /spreadplayers -80 -1880 0 8 false @s
 /time set 9000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/chuva
@@ -124,7 +125,7 @@ espera 60
 espera 50
 /spreadplayers -1130 -2230 0 8 false @s
 /time set 9000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/myoboku
@@ -136,7 +137,7 @@ espera 60
 espera 50
 /spreadplayers 1270 2070 0 8 false @s
 /time set 9000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/nevoa
@@ -148,7 +149,7 @@ espera 60
 espera 50
 /spreadplayers 2270 1270 0 8 false @s
 /time set 9000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/vento
@@ -160,7 +161,7 @@ espera 60
 espera 50
 /spreadplayers -1780 2270 0 8 false @s
 /time set 9000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/morte
@@ -172,7 +173,7 @@ espera 60
 espera 50
 /spreadplayers -2530 1170 0 8 false @s
 /time set 14000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/vale
@@ -184,7 +185,7 @@ espera 60
 espera 50
 /spreadplayers 2820 -1380 0 8 false @s
 /time set 3000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/shibuya
@@ -196,7 +197,7 @@ espera 60
 espera 50
 /spreadplayers 1770 -2230 0 8 false @s
 /time set 3000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/templos
@@ -208,7 +209,7 @@ espera 60
 espera 50
 /spreadplayers 1370 -1680 0 8 false @s
 /time set 14000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/kyoto
@@ -220,7 +221,7 @@ espera 60
 espera 50
 /spreadplayers 1720 -730 0 8 false @s
 /time set 9000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/aldeia
@@ -232,7 +233,7 @@ espera 60
 espera 50
 /spreadplayers 2220 -30 0 8 false @s
 /time set 3000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/dagon
@@ -244,7 +245,7 @@ espera 60
 espera 50
 /spreadplayers -830 2420 0 8 false @s
 /time set 9000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/jogo
@@ -256,7 +257,7 @@ espera 60
 espera 50
 /spreadplayers -80 2420 0 8 false @s
 /time set 9000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/hanami
@@ -268,7 +269,7 @@ espera 60
 espera 50
 /spreadplayers -2030 -1680 0 8 false @s
 /time set 9000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/colonia
@@ -280,7 +281,7 @@ espera 60
 espera 50
 /spreadplayers -2180 -780 0 8 false @s
 /time set 9000
-espera 420
+espera 500
 /devc camera duelo 9 2.5
 espera 30
 /devc print mobs-biomas/floresta_negra

@@ -9197,7 +9197,7 @@ Object.assign(Visual.prototype, {
     var k = corDe(o.cor),
       mx = Math.max(k.r, k.g, k.b),
       cinza = mx - Math.min(k.r, k.g, k.b) < .3 * mx;
-    if (!V || o.cor === this.po || cinza && ['lava', 'fogo', 'sangue', 'mald', 'tinta', 'folha', 'ki', 'raio'].includes(V.e)) return Efeitos.prototype.solta.call(this, o);
+    if (!V || o.cor === this.po || cinza && mx > .8 && V.e == 'agua' || cinza && ['lava', 'fogo', 'sangue', 'mald', 'tinta', 'folha', 'ki', 'raio'].includes(V.e)) return Efeitos.prototype.solta.call(this, o);
     if (Math.random() < .5) return;
     var v = Math.hypot(o.vx, o.vy, o.vz),
       anda = function anda(q, dt) {

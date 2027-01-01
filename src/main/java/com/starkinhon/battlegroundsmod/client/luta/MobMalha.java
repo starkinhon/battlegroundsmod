@@ -104,10 +104,11 @@ final class MobMalha {
             byte[] a = new byte[t0], c = new byte[t1];
             b.get(a);
             b.get(c);
-            imagens[0] = NativeImage.read(a);
-            imagens[1] = NativeImage.read(c);
+            // (not read(byte[]): that one puts the file in the 64 KB stack, and the dinosaurs' paintings are larger)
+            imagens[0] = NativeImage.read(new java.io.ByteArrayInputStream(a));
+            imagens[1] = NativeImage.read(new java.io.ByteArrayInputStream(c));
             lida = true;
-        } catch (IOException | RuntimeException | LinkageError e) {
+        } catch (IOException | RuntimeException | Error e) {
             BattlegroundsMod.LOGGER.error("Mob model {} could not be read", nome, e);
         }
     }
