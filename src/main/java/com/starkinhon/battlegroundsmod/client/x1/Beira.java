@@ -99,7 +99,7 @@ public final class Beira {
     public static float direita(List<Tira> l) {
         float w = 0;
         for (Tira q : l) {
-            w = Math.max(w, q.x + q.w + 20);
+            w = Math.max(w, q.w + 20);
         }
         return canto == null ? 0 : w * canto.a.k();
     }
