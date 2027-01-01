@@ -1,0 +1,21 @@
+"""python3 placas.py <place> <out dir>: the place's signs, 16 pixels a block on one sheet; placas.txt: id, width, height, light, kind, x, y, name. A name is ASCII; what is painted may be Japanese."""
+import sys
+from PIL import Image, ImageDraw, ImageFont
+lugar, out = sys.argv[1:3]; F = '/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf'; S = []
+def placa(nome, t, w, h, fundo, tinta, luz=(235, 200, 150), tam=None, borda=True, k='h', grosso=1):
+    W, H = w * 16, h * 16; im = Image.new('RGB', (W, H), fundo); d = ImageDraw.Draw(im); d.fontmode = '1'; n = len(t); em_pe = h > w
+    tam = tam or (min(W - 4, (H - 6) // n) if em_pe else min(H - 6, (W - 6) // max(1, n if ord(t[0]) > 255 else n * .5))); f = ImageFont.truetype(F, int(tam))
+    for i, c in enumerate(t if em_pe else [t]):
+        a = d.textbbox((0, 0), c, font=f); x = (W - a[2] - a[0]) / 2; y = (H - n * tam) / 2 + i * tam if em_pe else (H - a[3] - a[1]) / 2
+        for g in range(grosso + 1): d.text((x + g, y), c, font=f, fill=tinta)
+    if borda: d.rectangle((1, 1, W - 2, H - 2), outline=tinta)
+    S.append((im, w, h, luz, k, nome))
+MAD, TIN = (92, 62, 40), (246, 232, 200)
+def deserto(): placa('YAMCHA', '千錘百煉', 4, 16, (206, 212, 226), (168, 40, 34), borda=False, grosso=3); placa('POSTO', '給水所', 5, 2, (236, 220, 184), (40, 96, 150)); placa('OFICINA', '修理', 4, 2, (60, 66, 78), (255, 200, 50)); placa('POUSADA', '宿', 2, 2, (150, 46, 40), TIN); placa('COMIDA', '飯', 2, 2, (236, 220, 184), (190, 40, 34)); placa('ARMAZEM', '雑貨', 4, 2, (226, 176, 70), (70, 40, 24))
+dict(deserto=deserto).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
+W = 512; x = y = al = 0; P = []
+for s in S:
+    if x + s[0].width > W: x = 0; y += al; al = 0
+    P.append((x, y)); x += s[0].width; al = max(al, s[0].height)
+im = Image.new('RGB', (W, y + al)); [im.paste(s[0], p) for s, p in zip(S, P)]; im.save(out + '/placas.png', optimize=True)
+open(out + '/placas.txt', 'w').writelines('%d %d %d %d %d %d %s %d %d %s\n' % (i, s[1], s[2], *s[3], s[4], *P[i], s[5]) for i, s in enumerate(S))
