@@ -262,7 +262,7 @@ final class JujutsuMissoes {
             if (stage == 2) {
                 int n = crowd(1);
                 for (int i = 0; i < n; i++) {
-                    put(level, i * 4 - (n - 1) * 2, -54, "jj_portador", "jj_sino");
+                    put(level, i * 4 - (n - 1) * 2, -54, "jj_portador");
                 }
                 for (int i = 0; i < crowd(3); i++) {
                     put(level, (i % 2 == 0 ? 1 : -1) * (5 + i), -50, "jj_boneco");
@@ -442,7 +442,7 @@ final class JujutsuMissoes {
                         double a = level.random.nextDouble() * Math.PI * 2;
                         BlockPos at = JjTrilha.stand(level, site.at((int) Math.round(Math.cos(a) * 9), PB + 1, PZ + (int) Math.round(Math.sin(a) * 9)));
                         boolean big = second >= 50 && i == 0;
-                        curse(level, p, at == null ? spot(level, p, 3, 10) : at, big ? new String[] {"jj_solta", "jj_oni"} : i % 2 == 0
+                        curse(level, p, at == null ? spot(level, p, 3, 10) : at, big ? new String[] {"jj_oni"} : i % 2 == 0
                                 ? new String[] {"jj_transfigurado"} : new String[] {"jj_verme"});
                     }
                 }
@@ -792,7 +792,7 @@ final class JujutsuMissoes {
                 if (wave == 1) {
                     wave = 2;
                     age = 1;
-                    wave(level, crowd(1), 6, 13, "jj_portador", "jj_solta");
+                    wave(level, crowd(1), 6, 13, "jj_portador");
                     wave(level, 2, 5, 12, "jj_transfigurado");
                 } else {
                     win(level);

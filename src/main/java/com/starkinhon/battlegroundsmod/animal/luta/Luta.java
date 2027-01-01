@@ -312,6 +312,9 @@ public final class Luta {
             e.grupo(membros.get(0).e.grupo());
         }
         level.addFreshEntity(e);
+        if (!membros.isEmpty()) {
+            com.starkinhon.battlegroundsmod.universe.JujutsuActivities.born(membros.get(0).e, e);
+        }
         try (Context c = Motor.entra()) {
             Scriptable o = entrada(c, s, e);
             e.luta.invocado = meio;

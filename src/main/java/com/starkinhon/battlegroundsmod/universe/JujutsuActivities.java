@@ -487,6 +487,15 @@ public final class JujutsuActivities {
             return all.isEmpty() ? p.blockPosition() : all.get(all.size() - 1);
         }
 
+        private final int grupo = (int) (System.nanoTime() & 0x3FFFFFFF) + 1;
+
+        private void join(Mob mob) {
+            mob.addTag(TAG);
+            MissionMobs.mark(mob);
+            mob.setPersistenceRequired();
+            mobs.add(mob.getUUID());
+        }
+
         // The first of the kinds that exists.
         Mob curse(ServerLevel level, ServerPlayer target, BlockPos at, String... ids) {
             for (String id : ids) {
@@ -494,11 +503,12 @@ public final class JujutsuActivities {
                 if (type == null || !(type.spawn(level, at, MobSpawnType.EVENT) instanceof Mob mob)) {
                     continue;
                 }
-                mob.addTag(TAG);
-                MissionMobs.mark(mob);
-                mob.setPersistenceRequired();
+                join(mob);
+                if (mob instanceof com.starkinhon.battlegroundsmod.animal.db.DbCreature c && c.novo()) {
+                    // those of one stage fight as one band (animal/luta)
+                    c.grupo(grupo + stage);
+                }
                 mob.setTarget(target);
-                mobs.add(mob.getUUID());
                 level.sendParticles(ParticleTypes.LARGE_SMOKE, mob.getX(), mob.getY(0.5), mob.getZ(), 24, 0.5, 0.7, 0.5, 0.03);
                 level.sendParticles(CURSE, mob.getX(), mob.getY(0.5), mob.getZ(), 24, 0.5, 0.7, 0.5, 0);
                 level.playSound(null, at, SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.HOSTILE, 0.5f, 1.5f);
@@ -693,6 +703,16 @@ public final class JujutsuActivities {
         for (Run r : RUNS.values()) {
             if (target.level() instanceof ServerLevel level && r.targets.remove(target.getUUID())) {
                 r.missed(level, target);
+            }
+        }
+    }
+
+    // A creature of a mission brought another into the fight (the worm's two halves, what hatches from the womb): that one counts too.
+    public static void born(Mob parent, Mob child) {
+        for (Run r : RUNS.values()) {
+            if (r.mobs.contains(parent.getUUID())) {
+                r.join(child);
+                return;
             }
         }
     }
