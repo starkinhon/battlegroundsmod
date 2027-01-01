@@ -71,6 +71,8 @@ final class IntroScript {
     // pedestrians and the lights): the metro station found for it ({ox, c, cityY}: ShibuyaFeature.introStation),
     // searched off the server thread from the start of the intro; null when the world has none near (the arenas then).
     private final java.util.concurrent.CompletableFuture<int[]> shibuya;
+    // that Shibuya is the new city (world/ShibuyaCity): other streets and another station, measured from its scramble
+    private boolean anew;
     // in the real world now (the overworld's Shibuya), not on the intro's own arena row
     private boolean real;
     // Gojo's walk in Shibuya: the waypoints, the one he heads for, and since when he has not got closer to it
@@ -126,7 +128,9 @@ final class IntroScript {
                         continue;
                     }
                     tried.add(new int[] {x, z});
-                    int[] station = com.starkinhon.battlegroundsmod.world.ShibuyaFeature.introStation(level, x, z, 7);
+                    int[] city = com.starkinhon.battlegroundsmod.world.ShibuyaCity.origin(level, x, z);
+                    int[] station = city != null ? new int[] {city[0], city[2], city[1], 1}
+                            : com.starkinhon.battlegroundsmod.world.ShibuyaFeature.introStation(level, x, z, 7);
                     if (station != null) {
                         return station;
                     }
@@ -929,14 +933,15 @@ final class IntroScript {
     // sidewalk with the pedestrians to the metro entrance and down its stairs, then on the island platform, where Sukuna
     // waits at the far end. No loading in between: one place, the same world.
     private void realThree(int[] station) {
+        anew = station.length > 3;
         add(realEnter(station));
         add((s, p, t) -> {
             int ox = s.center.getX(), c = s.center.getZ();
-            newGojo(s, sidewalk(s.level, ox + 92, c + 8, s.center.getY()));
+            newGojo(s, s.anew ? sidewalk(s.level, ox + 1, c + 91, s.center.getY()) : sidewalk(s.level, ox + 92, c + 8, s.center.getY()));
             SoulBoss gojo = s.ally();
             if (gojo != null) {
-                gojo.setYRot(90);
-                gojo.setYHeadRot(90);
+                gojo.setYRot(s.anew ? 180 : 90);
+                gojo.setYHeadRot(s.anew ? 180 : 90);
             }
             return true;
         });
@@ -964,23 +969,26 @@ final class IntroScript {
         return (s, p, t) -> {
             ServerLevel overworld = p.server.overworld();
             int ox = station[0], c = station[1], y = station[2];
+            // the new city: up the south avenue's east sidewalk, to the scramble
+            int sx = s.anew ? 1 : 96, sz = s.anew ? 95 : 8;
+            float turn = s.anew ? 180 : 90;
             if (t == 0) {
                 s.act = -1;
                 s.level = overworld;
                 s.center = new BlockPos(ox, y, c);
                 s.real = true;
                 Intro.ui(p, "black", "", 1, 0);
-                p.teleportTo(overworld, ox + 96.5, y + 2, c + 8.5, 90, 0);
+                p.teleportTo(overworld, ox + sx + 0.5, y + 2, c + sz + 0.5, turn, 0);
                 p.setDeltaMovement(Vec3.ZERO);
                 p.fallDistance = 0;
                 return false;
             }
-            BlockPos start = new BlockPos(ox + 96, y, c + 8);
+            BlockPos start = new BlockPos(ox + sx, y, c + sz);
             if (!overworld.hasChunkAt(start) && t < 600) {
                 return false;
             }
-            BlockPos ground = sidewalk(overworld, ox + 96, c + 8, y);
-            p.teleportTo(overworld, ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, 90, 0);
+            BlockPos ground = sidewalk(overworld, ox + sx, c + sz, y);
+            p.teleportTo(overworld, ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, turn, 0);
             prepare(p, "itadori", all("itadori"), 0);
             s.act = 2;
             return true;
@@ -1012,7 +1020,8 @@ final class IntroScript {
                 s.wp = 0;
                 s.wpSince = 0;
                 s.wpBest = Double.MAX_VALUE;
-                s.path = List.of(Vec3.atBottomCenterOf(sidewalk(s.level, ox + 32, c + 9, y)),
+                s.path = s.anew ? List.of(Vec3.atBottomCenterOf(sidewalk(s.level, ox + 5, c + 41, y)), new Vec3(ox + 9.5, y + 1, c + 33.5),
+                        new Vec3(ox + 18.5, y + 1, c + 33.5), new Vec3(ox + 18.5, y - 7, c + 22.5)) : List.of(Vec3.atBottomCenterOf(sidewalk(s.level, ox + 32, c + 9, y)),
                         new Vec3(ox + 20.5, y + com.starkinhon.battlegroundsmod.world.ShibuyaGen.FLOOR_C + 1, c + 9.5));
                 Intro.ui(p, "goal", goalId, 0, 1);
             }
@@ -1021,7 +1030,10 @@ final class IntroScript {
             for (int k = s.wp + 1; k < s.path.size(); k++) {
                 left += s.path.get(k - 1).distanceTo(s.path.get(k));
             }
-            double total = 64 + s.path.get(0).distanceTo(s.path.get(1));
+            double total = s.anew ? 50 : 64;
+            for (int k = 1; k < s.path.size(); k++) {
+                total += s.path.get(k).distanceTo(s.path.get(k - 1));
+            }
             int pct = (int) Math.round(100 * Mth.clamp(1 - left / total, 0, 1));
             if (s.used < TIPS_AT.length && pct >= TIPS_AT[s.used]) {
                 Intro.ui(p, "say", "dica" + (s.used + 1), 110, 0);
@@ -1060,18 +1072,19 @@ final class IntroScript {
     private Step realPlatform() {
         return (s, p, t) -> {
             int ox = s.center.getX(), c = s.center.getZ();
-            double py = s.center.getY() + com.starkinhon.battlegroundsmod.world.ShibuyaGen.FLOOR_P + 1;
-            p.teleportTo(s.level, ox + 19.5, py, c - 1.5, 90, 0);
+            double py = s.anew ? s.center.getY() - 16 : s.center.getY() + com.starkinhon.battlegroundsmod.world.ShibuyaGen.FLOOR_P + 1;
+            double pz = c + (s.anew ? 1.9 : -1.5);
+            p.teleportTo(s.level, ox + 19.5, py, pz, 90, 0);
             p.fallDistance = 0;
             p.setDeltaMovement(Vec3.ZERO);
             SoulBoss gojo = s.ally();
             if (gojo != null) {
                 gojo.getNavigation().stop();
-                gojo.teleportTo(ox + 16.5, py, c - 1.5);
+                gojo.teleportTo(ox + 16.5, py, pz);
                 gojo.setYRot(90);
                 gojo.setYHeadRot(90);
             }
-            Entity e = ModEntities.SUKUNA.get().spawn(s.level, BlockPos.containing(ox - 16.5, py, c - 1.5), MobSpawnType.EVENT);
+            Entity e = ModEntities.SUKUNA.get().spawn(s.level, BlockPos.containing(ox - 16.5, py, pz), MobSpawnType.EVENT);
             if (e instanceof SoulBoss boss) {
                 boss.setPersistenceRequired();
                 boss.addTag(SoulBoss.INTRO_TAG);

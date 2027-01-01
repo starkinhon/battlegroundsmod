@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/cabideiro"}, "facing=east": {"model": "soulsbattlegrounds:block/cabideiro", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/cabideiro", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/cabideiro", "y": 270}}}

@@ -47,6 +47,7 @@ public abstract class LevelRendererMixin {
             net.minecraft.world.level.block.state.BlockState oldState, net.minecraft.world.level.block.state.BlockState newState, int flags,
             CallbackInfo ci) {
         com.starkinhon.battlegroundsmod.client.fx.ShibuyaAirFx.blockChanged(pos);
+        com.starkinhon.battlegroundsmod.client.fx.cidade.CityClient.blockChanged(pos);
         // the blocks the Izanami puts back come flying in
         com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.bloco(pos, oldState, newState);
     }

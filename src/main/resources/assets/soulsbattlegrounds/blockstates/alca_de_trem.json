@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/alca_de_trem"}, "facing=east": {"model": "soulsbattlegrounds:block/alca_de_trem", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/alca_de_trem", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/alca_de_trem", "y": 270}}}

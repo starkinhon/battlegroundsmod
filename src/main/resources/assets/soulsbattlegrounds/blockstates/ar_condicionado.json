@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/ar_condicionado"}, "facing=east": {"model": "soulsbattlegrounds:block/ar_condicionado", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/ar_condicionado", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/ar_condicionado", "y": 270}}}

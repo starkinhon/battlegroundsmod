@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/sofa_cinza"}, "facing=east": {"model": "soulsbattlegrounds:block/sofa_cinza", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/sofa_cinza", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/sofa_cinza", "y": 270}}}

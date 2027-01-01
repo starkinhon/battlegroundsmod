@@ -178,8 +178,14 @@ public final class ShibuyaAirFx {
         double dir = WIND + Math.sin(time * 0.03) * 0.5;
         wx = Math.cos(dir);
         wz = Math.sin(dir);
-        ShibuyaScan.tick(level, p.x, p.z);
-        underground = ShibuyaScan.station && mc.player.getEyeY() < ShibuyaScan.stCity - 2.5
+        // the new city (world/ShibuyaCity) draws its own signs, metro and cars (client/fx/cidade)
+        boolean anew = com.starkinhon.battlegroundsmod.client.fx.cidade.CityClient.here();
+        if (anew) {
+            ShibuyaScan.clear();
+        } else {
+            ShibuyaScan.tick(level, p.x, p.z);
+        }
+        underground = com.starkinhon.battlegroundsmod.client.fx.cidade.CityClient.below(mc.player.getEyePosition()) || ShibuyaScan.station && mc.player.getEyeY() < ShibuyaScan.stCity - 2.5
                 && Math.abs(p.z - ShibuyaScan.stC) < 16 && Math.abs(p.x - ShibuyaScan.stOx) < 120;
         under = Mth.clamp(under + (underground ? 0.06f : -0.06f), 0, 1);
         ShibuyaMetro.tick(level, mc.player);

@@ -1,0 +1,1 @@
+{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "soulsbattlegrounds:vidro_aceso_rosa"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}], "random_sequence": "soulsbattlegrounds:blocks/vidro_aceso_rosa"}

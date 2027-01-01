@@ -825,6 +825,29 @@ public final class ModPayloads {
         }
     }
 
+    // The new Shibuya nearest to the player (world/ShibuyaCity): the scramble's middle and the street's height; far false, none near.
+    public record CityAt(boolean near, net.minecraft.core.BlockPos pos) implements CustomPacketPayload {
+        public static final Type<CityAt> TYPE = payloadType("city_at");
+        public static final StreamCodec<ByteBuf, CityAt> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, CityAt::near,
+                net.minecraft.core.BlockPos.STREAM_CODEC, CityAt::pos, CityAt::new);
+
+        @Override
+        public Type<CityAt> type() {
+            return TYPE;
+        }
+    }
+
+    // A fight heard in that city: those of the crowd that only the screens draw run from it too.
+    public record CityFright(net.minecraft.core.BlockPos pos) implements CustomPacketPayload {
+        public static final Type<CityFright> TYPE = payloadType("city_fright");
+        public static final StreamCodec<ByteBuf, CityFright> STREAM_CODEC = net.minecraft.core.BlockPos.STREAM_CODEC.map(CityFright::new, CityFright::pos);
+
+        @Override
+        public Type<CityFright> type() {
+            return TYPE;
+        }
+    }
+
     // Server -> client: the bosses just opened whose scene the Livro dos Desafios has not played yet.
     public record SyncOpenedBosses(List<String> ids) implements CustomPacketPayload {
         public static final Type<SyncOpenedBosses> TYPE = payloadType("sync_opened_bosses");
@@ -3118,6 +3141,10 @@ public final class ModPayloads {
                 com.starkinhon.battlegroundsmod.client.WallRun.remote(payload.entity(), payload.dir());
             }
         }));
+        registrar.playToClient(CityAt.TYPE, CityAt.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> com.starkinhon.battlegroundsmod.client.fx.cidade.CityClient.at(payload.near() ? payload.pos() : null)));
+        registrar.playToClient(CityFright.TYPE, CityFright.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> com.starkinhon.battlegroundsmod.client.fx.cidade.CityClient.fright(payload.pos())));
         registrar.playToClient(SyncArenaWins.TYPE, SyncArenaWins.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> payload.applyTo(context.player())));
         registrar.playToClient(SyncArenaRecords.TYPE, SyncArenaRecords.STREAM_CODEC, (payload, context) -> context.enqueueWork(payload::apply));
         registrar.playToClient(SyncOpenedBosses.TYPE, SyncOpenedBosses.STREAM_CODEC, (payload, context) -> context.enqueueWork(

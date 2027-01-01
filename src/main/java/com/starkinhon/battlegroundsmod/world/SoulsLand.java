@@ -174,6 +174,53 @@ public final class SoulsLand {
         return best;
     }
 
+    // The column at the very middle of the biome of that kind nearest to (x, z), on a chunk's corner, or null when the country there
+    // has none: the bent map turned back by a few steps towards the point. The same for every column of one country.
+    int[] middle(int x, int z, int biome) {
+        double[] p = new double[2];
+        bend(x, z, p);
+        double a = p[0] + startX, b = p[1] + startZ, least = 1e18;
+        long at = 0;
+        int j0 = (int) Math.floor(b / (COUNTRY * .866) + .5);
+        for (int j = j0 - 1; j <= j0 + 1; j++) {
+            int i0 = (int) Math.floor(a / COUNTRY - .5 * (j & 1) + .5);
+            for (int i = i0 - 1; i <= i0 + 1; i++) {
+                int k = (biome - FIRST[country(i, j)]) * 3;
+                if (k < 0 || k >= COUNTRIES[country(i, j)].length * 3) {
+                    continue;
+                }
+                double[] c = points(i, j);
+                double dx = a - c[k], dz = b - c[k + 1], d = dx * dx + dz * dz;
+                if (d < least) {
+                    least = d;
+                    at = (long) i << 32 | j & 0xffffffffL;
+                }
+            }
+        }
+        if (least == 1e18) {
+            return null;
+        }
+        int[] known = middles.get(at * 31 + biome);
+        return known != null ? known : keepMiddle(at, biome);
+    }
+
+    private final Map<Long, int[]> middles = new ConcurrentHashMap<>();
+
+    private int[] keepMiddle(long at, int biome) {
+        int i = (int) (at >> 32), j = (int) at, k = (biome - FIRST[country(i, j)]) * 3;
+        double[] c = points(i, j), p = new double[2];
+        double tx = c[k] - startX, tz = c[k + 1] - startZ, x = (tx - ox) * cos + (tz - oz) * sin, z = (tz - oz) * cos - (tx - ox) * sin;
+        for (int n = 0; n < 60; n++) {
+            bend((int) Math.round(x), (int) Math.round(z), p);
+            double ex = tx - p[0], ez = tz - p[1];
+            x += .5 * (ex * cos + ez * sin);
+            z += .5 * (ez * cos - ex * sin);
+        }
+        int[] out = {(int) Math.round(x / 16) * 16, (int) Math.round(z / 16) * 16};
+        middles.put(at * 31 + biome, out);
+        return out;
+    }
+
     // Which way the column lies from the nearest point of a biome (the tongues of fire of the Terras do Jogo run down from there).
     double angle(int x, int z, int biome) {
         double[] p = new double[2];
