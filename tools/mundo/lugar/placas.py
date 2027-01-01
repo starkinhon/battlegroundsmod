@@ -29,7 +29,11 @@ def morte():
 def folha():
     placa('A', 'あ', 4, 4, (54, 104, 70), (196, 44, 40), grosso=3, borda=False); placa('AN', 'ん', 4, 4, (54, 104, 70), (196, 44, 40), grosso=3, borda=False); placa('SHINOBI', '忍', 8, 4, (236, 228, 206), (40, 44, 60), tam=56, grosso=3); placa('FOLHA', '木ノ葉', 7, 3, (236, 228, 206), (40, 90, 60), grosso=2); placa('FOGO', '火', 4, 4, (236, 228, 206), (190, 40, 36), grosso=3); placa('FOGO6', '火', 6, 6, (236, 228, 206), (190, 40, 36), grosso=4)
     for n, t, w, c in (('LAMEN', '一楽', 3, (150, 46, 40)), ('FLORES', '花屋', 3, (190, 84, 120)), ('DANGO', '甘味処', 3, (170, 104, 60)), ('KUNAI', '忍具', 3, (52, 56, 68)), ('LIVROS', '本屋', 3, (46, 84, 120)), ('CHA', '茶', 2, (52, 92, 60)), ('CARNE', '焼肉', 3, (120, 40, 36)), ('ROUPA', '呉服', 3, (96, 60, 110)), ('REMEDIO', '薬', 2, (60, 110, 100)), ('DOCES', '菓子', 3, (196, 132, 50))): placa(n, t, w, 2, c, TIN, grosso=1)
-dict(folha=folha, morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
+def colonia():
+    for i, (t, f, k) in enumerate([('焼肉酒場', (168, 40, 34), (250, 236, 200)), ('英会話', (236, 236, 230), (40, 80, 160)), ('歯科医院', (226, 236, 240), (40, 120, 110)), ('個室居酒屋', (40, 38, 44), (240, 190, 70)), ('漫画喫茶', (230, 190, 50), (40, 40, 44)), ('法律事務所', (70, 84, 110), (236, 236, 230)), ('整体', (90, 140, 90), (246, 246, 236)), ('麻雀', (52, 90, 64), (240, 220, 120))]): placa('V%d' % i, t, 2, len(t) * 2 + 1, tuple(int(c * .8) for c in f), tuple(int(c * .85) for c in k), luz=(60, 56, 50), grosso=1)
+    for i, (t, w, f, k) in enumerate([('カラオケ', 8, (150, 40, 90), (240, 226, 200)), ('ホテル', 6, (60, 64, 90), (226, 200, 140)), ('ドラッグ', 8, (200, 170, 50), (150, 40, 40)), ('銀行', 4, (52, 96, 80), (230, 230, 220)), ('不動産', 6, (226, 226, 220), (40, 70, 130)), ('ラーメン', 8, (140, 40, 36), (246, 226, 170))]): placa('H%d' % i, t, w, 2, tuple(int(c * .8) for c in f), tuple(int(c * .85) for c in k), luz=(60, 56, 50), grosso=1)
+    placa('TEATRO', '劇場', 8, 4, (60, 34, 30), (236, 200, 120), grosso=3); placa('FAIXA', '本日の公演は中止', 14, 2, (236, 230, 214), (40, 36, 40), luz=(230, 200, 140), grosso=1); placa('PISCINA', 'スポーツ', 8, 2, (40, 96, 150), (236, 240, 244), grosso=1)
+dict(colonia=colonia, folha=folha, morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
 W = 512; x = y = al = 0; P = []
 for s in S:
     if x + s[0].width > W: x = 0; y += al; al = 0
