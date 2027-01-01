@@ -18,7 +18,15 @@ public final class Palco {
     public final int rot;
     private final Map<Long, Double> chao = new HashMap<>();
 
+    // how far over its own floor the ground is looked for (little where there is a ceiling)
+    private final int sobe;
+
     public Palco(BlockPos o, int rot) {
+        this(o, rot, 7);
+    }
+
+    public Palco(BlockPos o, int rot, int sobe) {
+        this.sobe = sobe;
         this.o = o;
         this.rot = rot & 3;
     }
@@ -46,7 +54,7 @@ public final class Palco {
     }
 
     public Vec3 pe(BlockGetter level, double x, double z) {
-        return pe(level, x, z, o.getY(), 7);
+        return pe(level, x, z, o.getY(), sobe);
     }
 
     // The same for a place of the world.
@@ -69,7 +77,7 @@ public final class Palco {
     }
 
     public double chao(BlockGetter level, double x, double z) {
-        return chao(level, x, z, o.getY(), 7);
+        return chao(level, x, z, o.getY(), sobe);
     }
 
     public double longe(double x, double z) {

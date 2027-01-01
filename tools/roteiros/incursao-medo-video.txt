@@ -1,0 +1,22 @@
+# A cena "O medo tem nome" em vídeo liso (30 quadros por segundo de jogo).
+# gradlew runClient -Pmundo=NamekVideo -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-medo-video
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+gamemode creative
+execute in soulsbattlegrounds:namek run tp @s 105 150 -30 135 30
+espera 300
+soul escolher goku
+soul tier 8
+espera 200
+devc fechar
+gamemode survival
+effect give @s minecraft:slow_falling 20 0 true
+espera 160
+tick rate 3
+devc gravar medovideo 30fps
+soul incursao medo
+espera 700
+devc gravar parar
+sair

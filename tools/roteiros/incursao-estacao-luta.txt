@@ -1,0 +1,55 @@
+# A incursão "A última estação" (Shigaraki e Gojo no trem parado embaixo de Shibuya), a luta inteira.
+# gradlew runClient -Pmundo=Shib -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-estacao-luta
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+gamemode creative
+dev irbioma soulsbattlegrounds:shibuya
+espera 300
+soul escolher goku
+soul tier 6
+gamemode survival
+effect give @s minecraft:slow_falling 20 0 true
+espera 60
+soul incursao confere
+espera 20
+soul incursao estacao
+espera 60
+soul incursao luta
+espera 50
+devc print estl/a00
+espera 50
+devc print estl/a01
+espera 50
+devc print estl/a02
+espera 50
+devc print estl/a03
+soul incursao terco
+espera 50
+devc print estl/a04
+espera 50
+devc print estl/a05
+espera 50
+devc print estl/a06
+espera 50
+devc print estl/a07
+soul incursao terco
+espera 50
+devc print estl/a08
+espera 50
+devc print estl/a09
+espera 50
+devc print estl/a10
+espera 50
+devc print estl/a11
+soul incursao parte
+espera 14
+devc print estl/e0
+espera 60
+devc print estl/e1
+espera 240
+soul incursao confere
+espera 40
+devc print estl/e2
+sair

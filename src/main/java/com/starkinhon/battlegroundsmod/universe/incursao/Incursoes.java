@@ -71,7 +71,7 @@ public final class Incursoes {
         NADA, CENA, LUTA, FIM
     }
 
-    public static final List<Capitulo> TODAS = List.of(new MedoTemNome());
+    public static final List<Capitulo> TODAS = List.of(new MedoTemNome(), new UltimaEstacao());
 
     private static final double ENTRA = 60, TURMA = 90;
     private static final int FIM_TICKS = 150;
@@ -888,7 +888,7 @@ public final class Incursoes {
             p.getPersistentData().putBoolean(LONGE_TAG, !venceu);
             if (!venceu && p.level() == s.level) {
                 // out of the spot: walking back is what starts it again
-                Vec3 fora = fora(s);
+                Vec3 fora = s.cap.coberto() ? s.cap.fora(s) : fora(s);
                 p.teleportTo(fora.x, fora.y, fora.z);
                 mostra(p, "incursao.soulsbattlegrounds.perdeu_geral", 0xD8352A, 60);
             }
@@ -918,6 +918,9 @@ public final class Incursoes {
     static Vec3 topo(Sessao s, double x, double z) {
         int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
         s.level.getChunk(bx >> 4, bz >> 4);
+        if (s.cap.coberto()) {
+            return new Vec3(x, s.palco.chao(s.level, x, z), z);
+        }
         return new Vec3(x, Math.max(s.palco.o.getY() - 30, s.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz)), z);
     }
 
@@ -1004,6 +1007,8 @@ public final class Incursoes {
                 l.b.setHealth(l.b.getMaxHealth() * .02f);
             }
         })));
+        base.then(Commands.literal("terco").executes(x -> daqui(x.getSource(), Fase.LUTA, s -> s.lutadores.values().stream().filter(l -> l.lado != 0 && !l.foi)
+                .forEach(l -> l.b.setHealth(Math.max(l.b.getMaxHealth() * .04f, l.b.getHealth() - l.b.getMaxHealth() * .34f))))));
         base.then(Commands.literal("vencer").executes(x -> daqui(x.getSource(), Fase.LUTA, Sessao::venceu)));
         base.then(Commands.literal("desistir").executes(x -> daqui(x.getSource(), null, s -> acaba(s, false))));
         base.then(Commands.literal("confere").executes(x -> {

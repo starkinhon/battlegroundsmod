@@ -61,8 +61,9 @@ public final class IncursoesCena {
             return null;
         }
         Capitulo c = Incursoes.TODAS.get(s.cap());
-        Palco p = new Palco(s.onde(), s.giro());
+        Palco p = c.palco(s.onde(), s.giro());
         return switch (c.id) {
+            case "estacao" -> new CenaEstacao(p, level, c.segundos);
             case "medo" -> new CenaMedo(p, level, c.segundos);
             default -> null;
         };

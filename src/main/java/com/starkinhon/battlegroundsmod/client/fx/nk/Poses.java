@@ -21,6 +21,16 @@ final class Poses {
             ESPADA = NkPose.de(0, 11.6, 0, -2.5, 0, 1, 2.5, 0, -1, -34, 2, -14, -78, 0, -6, 0).com(.5, 0, 1),
             COSTAS = NkPose.de(0, 10.9, 0, -3.4, 0, -2, 3.4, 0, 2, -16, -16, 16, -22, 5, 0, 2).com(.6, .6, 1);
 
+    // one hand out, open, holding something back; touching with the whole hand
+    static final NkPose SEGURA = NkPose.de(0, 11.4, 0, -2.9, 0, 2.2, 2.9, 0, -2.4, -2, 4, -14, -78, 3, -12, 0).com(.15, 0, 1.06),
+            TOCA = NkPose.de(0, 11.3, 0, -2.6, 0, 2.6, 2.6, 0, -2, 4, -12, -12, -76, 8, -14, 10).com(.1, 0, 1.06);
+
+    // Walking: f goes round once every two steps.
+    static NkPose anda(double f, double passo) {
+        double s = Math.sin(f * 6.2832), c = Math.cos(f * 6.2832);
+        return NkPose.de(0, 11.5 + .25 * Math.abs(c), 0, -2, Math.max(0, c) * 1.5, passo * s, 2, Math.max(0, -c) * 1.5, -passo * s, 8, -80 - 9 * s, -8, -80 + 9 * s, 4, -5 * s, 2);
+    }
+
     private Poses() {
     }
 }

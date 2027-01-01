@@ -56,6 +56,15 @@ public abstract class Capitulo {
         return 46;
     }
 
+    // It has a roof: nobody is put on top of it, and the floor is looked for from right above it.
+    public boolean coberto() {
+        return false;
+    }
+
+    public final Palco palco(BlockPos o, int rot) {
+        return new Palco(o, rot, coberto() ? 1 : 7);
+    }
+
     // How near the middle it starts by itself.
     protected double perto() {
         return 26;
@@ -84,6 +93,11 @@ public abstract class Capitulo {
 
     protected int cor() {
         return 0xC7B8E6;
+    }
+
+    // Where who lost is put, when it has a roof.
+    protected Vec3 fora(Incursoes.Sessao s) {
+        return s.palco.pe(s.level, .5, .5);
     }
 
     // Anything of its own left in the world when it ends.

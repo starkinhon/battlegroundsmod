@@ -1,0 +1,100 @@
+# A incursão "A última estação" (Shigaraki e Gojo no trem parado embaixo de Shibuya), a cena: um print a cada 0,8 s.
+# gradlew runClient -Pmundo=Shib -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-estacao
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+gamemode creative
+dev irbioma soulsbattlegrounds:shibuya
+espera 300
+soul escolher goku
+soul tier 6
+gamemode survival
+effect give @s minecraft:slow_falling 20 0 true
+tick rate 8
+soul incursao estacao
+espera 60
+devc print est/c00
+espera 16
+devc print est/c01
+espera 16
+devc print est/c02
+espera 16
+devc print est/c03
+espera 16
+devc print est/c04
+espera 16
+devc print est/c05
+espera 16
+devc print est/c06
+espera 16
+devc print est/c07
+espera 16
+devc print est/c08
+espera 16
+devc print est/c09
+espera 16
+devc print est/c10
+espera 16
+devc print est/c11
+espera 16
+devc print est/c12
+espera 16
+devc print est/c13
+espera 16
+devc print est/c14
+espera 16
+devc print est/c15
+espera 16
+devc print est/c16
+espera 16
+devc print est/c17
+espera 16
+devc print est/c18
+espera 16
+devc print est/c19
+espera 16
+devc print est/c20
+espera 16
+devc print est/c21
+espera 16
+devc print est/c22
+espera 16
+devc print est/c23
+espera 16
+devc print est/c24
+espera 16
+devc print est/c25
+espera 16
+devc print est/c26
+espera 16
+devc print est/c27
+espera 16
+devc print est/c28
+espera 16
+devc print est/c29
+espera 16
+devc print est/c30
+espera 16
+devc print est/c31
+espera 16
+devc print est/c32
+espera 16
+devc print est/c33
+espera 16
+devc print est/c34
+espera 16
+devc print est/c35
+espera 16
+devc print est/c36
+espera 16
+devc print est/c37
+espera 16
+devc print est/c38
+espera 16
+devc print est/c39
+espera 16
+tick rate 20
+espera 30
+devc print est/d0
+sair
