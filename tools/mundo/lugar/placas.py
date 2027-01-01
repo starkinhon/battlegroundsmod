@@ -48,7 +48,7 @@ def norte():
 def kyoto():
     placa('ROLO', '秋', 3, 3, (232, 222, 196), (170, 50, 30), grosso=2)
     for n, t, w, c in (('CHA', '茶', 2, (92, 104, 60)), ('DOCES', '和菓子', 3, (170, 90, 100)), ('LEQUES', '扇子', 2, (60, 76, 120)), ('QUIMONO', '着物', 2, (120, 50, 90)), ('SOBA', 'そば', 2, (70, 54, 44)), ('INCENSO', '香', 2, (90, 70, 110)), ('CERAMICA', '清水焼', 3, (50, 90, 120)), ('MOMIJI', '紅葉', 2, (180, 60, 36)), ('SAQUE', '酒', 2, (44, 50, 66)), ('TOFU', '豆腐', 2, (120, 110, 80))): placa(n, t, w, 2, c, (240, 226, 190), grosso=1)
-dict(kyoto=kyoto, picos=negra, karin=negra, sul=negra, norte=norte, paozu=negra, namek=negra, hanami=negra, dagon=negra, aldeia=negra, negra=negra, templos=templos, vento=vento, vale=vale, colonia=colonia, folha=folha, morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
+dict(kyoto=kyoto, picos=negra, karin=negra, sul=negra, norte=norte, paozu=negra, namek=negra, hanami=negra, dagon=negra, aldeia=negra, negra=negra, templos=templos, tumbas=templos, vento=vento, vale=vale, colonia=colonia, folha=folha, morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
 W = 512; x = y = al = 0; P = []
 for s in S:
     if x + s[0].width > W: x = 0; y += al; al = 0
