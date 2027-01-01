@@ -114,7 +114,7 @@ final class JjMobSpawns {
             JjMob.kogane(level, player);
         }
         RandomSource random = level.getRandom();
-        if (random.nextInt(level.isDay() ? 3 : 2) != 0 || !Bandos.cabe(level, player)) {
+        if (!Bandos.sorte(level) || !Bandos.cabe(level, player)) {
             return;
         }
         for (int attempt = 0; attempt < 4; attempt++) {

@@ -1,0 +1,345 @@
+# O bando de cada bioma do Mundo Souls: no meio do lugar (gente não tem bando) e na natureza em volta.
+# gradlew runClient -Pmundo=MobsBiomasB -PmundoTipo=soulsbattlegrounds:souls -Proteiro=mobs-biomas-b
+espera 40
+/soul intro pular
+/devc fechar
+/dev preparar
+/gamerule doMobSpawning true
+/gamerule sendCommandFeedback false
+/gamerule doImmediateRespawn true
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance infinite 4 true
+/effect give @s minecraft:regeneration infinite 3 true
+/effect give @s minecraft:slow_falling infinite 0 true
+/devc hud off
+/devc marca morte
+/time set 6000
+/dev lugar morte 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/morte-meio
+/devc camera jogador
+/time set 6000
+/dev lugar morte 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/morte-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/morte-noite
+/devc camera jogador
+/devc marca vale
+/time set 6000
+/dev lugar vale 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/vale-meio
+/devc camera jogador
+/time set 6000
+/dev lugar vale 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/vale-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/vale-noite
+/devc camera jogador
+/devc marca templos
+/time set 6000
+/dev lugar templos 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/templos-meio
+/devc camera jogador
+/time set 6000
+/dev lugar templos 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/templos-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/templos-noite
+/devc camera jogador
+/devc marca kyoto
+/time set 6000
+/dev lugar kyoto 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/kyoto-meio
+/devc camera jogador
+/time set 6000
+/dev lugar kyoto 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/kyoto-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/kyoto-noite
+/devc camera jogador
+/devc marca aldeia
+/time set 6000
+/dev lugar aldeia 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/aldeia-meio
+/devc camera jogador
+/time set 6000
+/dev lugar aldeia 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/aldeia-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/aldeia-noite
+/devc camera jogador
+/devc marca dagon
+/time set 6000
+/dev lugar dagon 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/dagon-meio
+/devc camera jogador
+/time set 6000
+/dev lugar dagon 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/dagon-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/dagon-noite
+/devc camera jogador
+/devc marca jogo
+/time set 6000
+/dev lugar jogo 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/jogo-meio
+/devc camera jogador
+/time set 6000
+/dev lugar jogo 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/jogo-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/jogo-noite
+/devc camera jogador
+/devc marca hanami
+/time set 6000
+/dev lugar hanami 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/hanami-meio
+/devc camera jogador
+/time set 6000
+/dev lugar hanami 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/hanami-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/hanami-noite
+/devc camera jogador
+/devc marca colonia
+/time set 6000
+/dev lugar colonia 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/colonia-meio
+/devc camera jogador
+/time set 6000
+/dev lugar colonia 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/colonia-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/colonia-noite
+/devc camera jogador
+/devc marca negra
+/time set 6000
+/dev lugar negra 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/negra-meio
+/devc camera jogador
+/time set 6000
+/dev lugar negra 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/negra-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/negra-noite
+/devc camera jogador
+/devc marca shibuya
+/time set 6000
+/dev shibuya 0 30 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/shibuya-meio
+/devc camera jogador
+/time set 6000
+/dev shibuya 390 40 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/shibuya-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/shibuya-noite
+/devc camera jogador

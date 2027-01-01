@@ -66,7 +66,9 @@ public final class Bandos {
 
     // /soul bando <id> [alfa] (dev): a whole band in front of who asks
     public static void register() {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> responde(e.getServer()));
         com.starkinhon.battlegroundsmod.command.SoulCommand.addSubcommand(() -> net.minecraft.commands.Commands.literal("bando").requires(s -> s.hasPermission(2))
+                .then(net.minecraft.commands.Commands.literal("aqui").executes(c -> aqui(c.getSource().getPlayerOrException())))
                 .then(net.minecraft.commands.Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
                         .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(QUANTOS.keySet(), b))
                         .executes(c -> comando(c, false))
@@ -90,6 +92,60 @@ public final class Bandos {
             return null;
         }) ? 1 : 0;
     }
+
+    // a test asks for a band now instead of waiting for its chance
+    static boolean teste;
+
+    static boolean sorte(ServerLevel level) {
+        return teste || level.getRandom().nextInt(level.isDay() ? 3 : 2) == 0;
+    }
+
+    // /soul bando aqui (dev): what this place would bring, without the wait for its chance. The land around has to be there
+    // first, so the answer comes some ticks later (respostas grows with each).
+    private static int aqui(ServerPlayer p) {
+        pediu = p.getUUID();
+        desde = p.server.getTickCount();
+        return 1;
+    }
+
+    private static java.util.UUID pediu;
+    private static int desde;
+    public static volatile int respostas;
+
+    private static void responde(net.minecraft.server.MinecraftServer server) {
+        ServerPlayer p = pediu == null ? null : server.getPlayerList().getPlayer(pediu);
+        int t = server.getTickCount() - desde;
+        if (p == null || t % 10 != 0) {
+            return;
+        }
+        boolean pronto = true;
+        for (int i = 0; i < 16; i++) {
+            pronto &= com.starkinhon.battlegroundsmod.world.Loaded.at(p.serverLevel(), Mth.floor(p.getX() + Math.cos(i * Math.PI / 8) * 64),
+                    Mth.floor(p.getZ() + Math.sin(i * Math.PI / 8) * 64));
+        }
+        if (!pronto && t < 1200) {
+            return;
+        }
+        pediu = null;
+        p.serverLevel().getEntitiesOfClass(DbCreature.class, p.getBoundingBox().inflate(150), DbCreature::novo).forEach(Entity::discard);
+        int antes = vindos;
+        teste = true;
+        try {
+            for (int i = 0; i < 40 && vindos == antes; i++) {
+                UniverseSpawns.vez(p);
+            }
+        } finally {
+            teste = false;
+        }
+        String o = (vindos == antes ? "none" : ultimo) + (pronto ? "" : " (land not loaded)");
+        p.sendSystemMessage(net.minecraft.network.chat.Component.literal(o));
+        BattlegroundsMod.LOGGER.info("Band here ({} {} {} {}{}): {}", p.getBlockX(), p.getBlockY(), p.getBlockZ(),
+                p.level().getBiome(p.blockPosition()).unwrapKey().map(k -> k.location().getPath()).orElse("?"), p.level().isDay() ? "" : " night", o);
+        respostas++;
+    }
+
+    private static int vindos;
+    private static String ultimo = "";
 
     static int quantos(String id, RandomSource random) {
         int n = QUANTOS.getOrDefault(id, 1);
@@ -128,6 +184,9 @@ public final class Bandos {
     }
 
     static boolean cabe(ServerLevel level, ServerPlayer player, boolean dia) {
+        if (teste) {
+            return true;
+        }
         if (descansa(level, player.getX(), player.getZ())) {
             return false;
         }
@@ -189,6 +248,10 @@ public final class Bandos {
                 c.bravo(!(c instanceof com.starkinhon.battlegroundsmod.animal.db.Namekiano));
             }
             foi++;
+        }
+        if (foi > 0) {
+            vindos++;
+            ultimo = foi + " " + id + (alfa ? " alfa" : "") + " " + x + " " + z;
         }
         BattlegroundsMod.LOGGER.debug("Band of {} {}{} at {} {}", foi, id, alfa ? " (alpha)" : "", x, z);
         return foi > 0;

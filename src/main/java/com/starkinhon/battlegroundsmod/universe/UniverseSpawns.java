@@ -57,50 +57,55 @@ public final class UniverseSpawns {
             return;
         }
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
-            // the introduction's scenes (Shibuya's real streets in its last act) bring no creatures of their own
-            if (player.isSpectator() || !player.isAlive() || com.starkinhon.battlegroundsmod.intro.Intro.active(player)) {
-                continue;
-            }
-            ServerLevel level = player.serverLevel();
-            if (level.getDifficulty() == Difficulty.PEACEFUL || !level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)) {
-                continue;
-            }
-            String id = UniverseBiomes.universeAt(level, player.blockPosition());
-            ChallengeSpec.Universe universe = id == null ? null : ChallengeSpec.get().universe(id);
-            if (universe == null || universe.mobs() == null || universe.mobs().isEmpty()) {
-                continue;
-            }
-            if (NarutoWorld.UNIVERSE.equals(id) && level.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
-                // The Naruto biomes have their own creatures, each in its biome (NarutoMobSpawns).
-                NarutoMobSpawns.tick(level, player);
-                continue;
-            }
-            if (JujutsuWorld.UNIVERSE.equals(id) && level.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
-                // The Jujutsu biomes have their own curses, each in its biome (JjMobSpawns), in place of the old common
-                // enemies.
-                JjMobSpawns.tick(level, player);
-                continue;
-            }
-            List<String> mobs = universe.mobs();
-            if (DragonBallWorld.UNIVERSE.equals(id)) {
-                if (com.starkinhon.battlegroundsmod.world.DragonBallPlaces.onNamek(player)) {
-                    spawnNamek(level, player);
-                    spawnNamekians(level, player);
-                } else {
-                    spawnEarth(level, player);
-                    DbCreatureSpawns.tick(level, player);
-                    if (level.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
-                        skyLife(level, player);
-                    }
+            vez(player);
+        }
+    }
+
+    // One try around this player.
+    static void vez(ServerPlayer player) {
+        // the introduction's scenes (Shibuya's real streets in its last act) bring no creatures of their own
+        if (player.isSpectator() || !player.isAlive() || com.starkinhon.battlegroundsmod.intro.Intro.active(player)) {
+            return;
+        }
+        ServerLevel level = player.serverLevel();
+        if (level.getDifficulty() == Difficulty.PEACEFUL || !level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)) {
+            return;
+        }
+        String id = UniverseBiomes.universeAt(level, player.blockPosition());
+        ChallengeSpec.Universe universe = id == null ? null : ChallengeSpec.get().universe(id);
+        if (universe == null || universe.mobs() == null || universe.mobs().isEmpty()) {
+            return;
+        }
+        if (NarutoWorld.UNIVERSE.equals(id) && level.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+            // The Naruto biomes have their own creatures, each in its biome (NarutoMobSpawns).
+            NarutoMobSpawns.tick(level, player);
+            return;
+        }
+        if (JujutsuWorld.UNIVERSE.equals(id) && level.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+            // The Jujutsu biomes have their own curses, each in its biome (JjMobSpawns), in place of the old common
+            // enemies.
+            JjMobSpawns.tick(level, player);
+            return;
+        }
+        List<String> mobs = universe.mobs();
+        if (DragonBallWorld.UNIVERSE.equals(id)) {
+            if (com.starkinhon.battlegroundsmod.world.DragonBallPlaces.onNamek(player)) {
+                spawnNamek(level, player);
+                spawnNamekians(level, player);
+            } else {
+                spawnEarth(level, player);
+                DbCreatureSpawns.tick(level, player);
+                if (level.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+                    skyLife(level, player);
                 }
-                continue;
             }
-            AABB around = player.getBoundingBox().inflate(NEARBY_RADIUS);
-            List<String> pool = mobs;
-            int nearby = level.getEntitiesOfClass(SoulBoss.class, around, mob -> pool.contains(mob.bossId())).size();
-            if (nearby < NEARBY_CAP && Bandos.cabe(level, player)) {
-                spawnGroup(level, player, mobs);
-            }
+            return;
+        }
+        AABB around = player.getBoundingBox().inflate(NEARBY_RADIUS);
+        List<String> pool = mobs;
+        int nearby = level.getEntitiesOfClass(SoulBoss.class, around, mob -> pool.contains(mob.bossId())).size();
+        if (nearby < NEARBY_CAP && Bandos.cabe(level, player)) {
+            spawnGroup(level, player, mobs);
         }
     }
 
@@ -210,7 +215,7 @@ public final class UniverseSpawns {
 
     private static void spawnEarth(ServerLevel level, ServerPlayer player) {
         RandomSource random = level.getRandom();
-        if (random.nextInt(level.isDay() ? 3 : 2) != 0 || !Bandos.cabe(level, player)) {
+        if (!Bandos.sorte(level) || !Bandos.cabe(level, player)) {
             return;
         }
         // A few spots per try: outside the desert most single spots failed (water by the islands, trees, the houses) and
@@ -287,7 +292,7 @@ public final class UniverseSpawns {
     private static void spawnNamek(ServerLevel level, ServerPlayer player) {
         // twice as many at night (Stark 2026-11-11)
         boolean day = level.getServer().overworld().isDay();
-        if (level.getRandom().nextInt(day ? 3 : 2) == 0 && Bandos.cabe(level, player, day)) {
+        if ((Bandos.teste || level.getRandom().nextInt(day ? 3 : 2) == 0) && Bandos.cabe(level, player, day)) {
             groupOn(level, player, "soldado_freeza", Bandos.quantos("soldado_freeza", level.getRandom()));
         }
     }
@@ -350,6 +355,10 @@ public final class UniverseSpawns {
     static BlockPos ground(ServerLevel level, int x, int z) {
         if (!Loaded.at(level, x, z) || inStructure(level, x, z)) {
             return null;
+        }
+        if (com.starkinhon.battlegroundsmod.world.Lugar.at(level, x, z) != null) {
+            // among the ruins: in the street or inside a house, never on its roof
+            return landGround(level, x, z);
         }
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         BlockPos pos = new BlockPos(x, y, z);
@@ -429,6 +438,9 @@ public final class UniverseSpawns {
     // Inside a mission's or a special place (Stark 2026-11-13: pirates in the Kame House, dinosaurs in Goku's house, a
     // crowd in the bell test): no creature of the world comes in there. The missions bring their own enemies.
     public static boolean inStructure(ServerLevel level, int x, int z) {
+        if (quiet(level, x, z)) {
+            return true;
+        }
         if (level.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
             for (com.starkinhon.battlegroundsmod.world.WorldSites.Site s : com.starkinhon.battlegroundsmod.world.WorldSites.known(level)) {
                 int r = structureRadius(s.kind());
@@ -439,6 +451,19 @@ public final class UniverseSpawns {
             }
         }
         return com.starkinhon.battlegroundsmod.world.NarutoSites.near(level, null, new BlockPos(x, 0, z), 80) != null;
+    }
+
+    // The places made from zero in the middle of each biome (Lugar): the ones people live in have no enemies at all; these are wild
+    // or in ruins, and only their ground for a fight is kept free.
+    private static final java.util.Set<String> WILD = java.util.Set.of("deserto", "picos", "morte", "vale", "colonia", "aldeia", "negra", "jogo", "dagon", "hanami");
+
+    private static boolean quiet(ServerLevel level, int x, int z) {
+        com.starkinhon.battlegroundsmod.world.Lugar place = com.starkinhon.battlegroundsmod.world.Lugar.at(level, x, z);
+        if (place == null) {
+            return false;
+        }
+        // (Hanami's by day keeps the bands to its edge)
+        return !WILD.contains(place.name) || com.starkinhon.battlegroundsmod.world.Lugar.arena(level, x, z, "hanami".equals(place.name) && level.isDay() ? 110 : 36);
     }
 
     // How far around a Dragon Ball place nothing spawns: its footprint and a margin. Korin's tower is thin (Bora guards

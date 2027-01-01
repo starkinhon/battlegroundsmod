@@ -42,6 +42,8 @@ public final class Roteiro {
     private static int espera;
     private static String esperaArena;
     private static String esperaAlvo;
+    private static boolean esperaBando;
+    private static int bandosVistos;
     private static String esperaBioma;
     private static String[] esperaArea;
     private static int esperaGente;
@@ -186,6 +188,14 @@ public final class Roteiro {
                     espera = 0;
                 }
             }
+            int respostas = com.starkinhon.battlegroundsmod.universe.Bandos.respostas;
+            if (esperaBando && respostas != bandosVistos) {
+                espera = 0;
+            }
+            if (esperaBando && espera == 0) {
+                esperaBando = false;
+                bandosVistos = respostas;
+            }
             if (esperaBioma != null) {
                 boolean chegou = mc.level.getBiome(mc.player.blockPosition()).unwrapKey()
                         .map(k -> k.location().toString().equals(esperaBioma)).orElse(false);
@@ -255,6 +265,12 @@ public final class Roteiro {
                 } catch (RuntimeException e) {
                     erro(numero, "espera area <tipo> <valor|-> <max>: " + linha);
                 }
+                return;
+            }
+            // espera bando <max>: até o /soul bando aqui responder
+            if (linha.startsWith("espera bando ")) {
+                esperaBando = true;
+                espera = Integer.parseInt(linha.substring(13).trim());
                 return;
             }
             // espera alvo <id de um botão da tela, ou convite> <max>; espera fase <n do X1> <max>
