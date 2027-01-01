@@ -292,6 +292,13 @@ public final class IncursaoScene {
         }
     }
 
+    // Nobody who walks by is seen in the scene: Freeza's soldiers and the villagers keep coming while it plays.
+    public static void onRenderLiving(RenderLivingEvent.Pre<?, ?> event) {
+        if (agora == null && minha()) {
+            event.setCanceled(true);
+        }
+    }
+
     // ---------------------------------------------------------------- the camera
 
     private static Vec3 at(double f, double l, double y) {

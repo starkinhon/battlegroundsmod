@@ -390,7 +390,7 @@ public final class Incursoes {
             }
         });
         NeoForge.EVENT_BUS.addListener((FinalizeSpawnEvent e) -> {
-            if (!SESSOES.isEmpty() && e.getSpawnType() == MobSpawnType.NATURAL && gravando(e.getLevel().getLevel(), BlockPos.containing(e.getX(), e.getY(), e.getZ()))) {
+            if (!SESSOES.isEmpty() && e.getEntity() instanceof Enemy && solto(e.getSpawnType()) && cerca(e.getLevel().getLevel(), e.getX(), e.getZ())) {
                 e.setSpawnCancelled(true);
                 e.setCanceled(true);
             }
@@ -467,6 +467,34 @@ public final class Incursoes {
             }
         }
         return false;
+    }
+
+    // How far past the ground of the fight the beasts are kept away: the longest of their shots.
+    private static final int CERCA = 24;
+
+    private static boolean cerca(ServerLevel level, double x, double z) {
+        for (Sessao s : SESSOES) {
+            int r = s.cap.raio() + CERCA;
+            if (s.level == level && Math.abs(x - s.palco.o.getX()) <= r && Math.abs(z - s.palco.o.getZ()) <= r) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Comes by itself (the world's own spawns and the mod's, which are EVENT), not called by a player, a power or a command.
+    public static boolean solto(MobSpawnType tipo) {
+        return tipo == MobSpawnType.NATURAL || tipo == MobSpawnType.EVENT || tipo == MobSpawnType.CHUNK_GENERATION
+                || tipo == MobSpawnType.SPAWNER || tipo == MobSpawnType.PATROL || tipo == MobSpawnType.REINFORCEMENT || tipo == MobSpawnType.JOCKEY;
+    }
+
+    // The place's own beasts that walked in from outside: they go, so nobody of the group is attacked by who is not in the story.
+    // Whoever a mission put there (it stays in the world for good) is left alone. todos: whoever called them too (the scene: their shots would burst on the bodies of the group).
+    public static void enxota(ServerLevel level, AABB onde, boolean todos, java.util.function.Predicate<Entity> daqui) {
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, onde, e -> e instanceof Enemy && (todos || solto(e.getSpawnType())) && !e.hasCustomName() && !e.isPersistenceRequired()
+                && !daqui.test(e) && ArenaParty.controller(e) == e)) {
+            mob.discard();
+        }
     }
 
     private static Sessao de(Entity e) {
@@ -712,6 +740,10 @@ public final class Incursoes {
                 l.some = 0;
                 l.b.discard();
             }
+        }
+        if (t % 10 == 0) {
+            int r = s.cap.raio() + CERCA;
+            enxota(s.level, new AABB(s.palco.o).inflate(r, 90, r), s.fase == Fase.CENA, e -> lado(s, e) >= 0 || s.figurantes.containsValue(e));
         }
         switch (s.fase) {
             case CENA -> {

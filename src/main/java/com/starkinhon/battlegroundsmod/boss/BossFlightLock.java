@@ -61,6 +61,8 @@ public final class BossFlightLock {
 
     private static final String KI_BROKEN_KEY = "clash.soulsbattlegrounds.no_flight";
 
+    private static final String INCURSAO_KEY = "message.soulsbattlegrounds.flight_lock.incursao";
+
     private BossFlightLock() {
     }
 
@@ -82,6 +84,10 @@ public final class BossFlightLock {
         }
         if (airCombatOff(player.level()) && com.starkinhon.battlegroundsmod.combat.CombatMode.in(player)) {
             return AIR_COMBAT_OFF_KEY;
+        }
+        if (com.starkinhon.battlegroundsmod.universe.namek.Incursao.dentro(player) || com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.dentro(player)) {
+            // the story's incursions are fought on the ground (Stark 2027-01-01: "da pra voar aq, e n devia")
+            return INCURSAO_KEY;
         }
         long now = player.level().getGameTime();
         Seen seen = SEEN.get(player.getUUID());

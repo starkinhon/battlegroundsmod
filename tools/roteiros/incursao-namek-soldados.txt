@@ -1,0 +1,56 @@
+# A incursão em Namek com soldados do Freeza nascendo em volta: nenhum aparece na cena nem ataca na luta, e o voo é recusado.
+# gradlew runClient -Pmundo=NamekTeste -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-namek-soldados
+espera 40
+devc janela 1280 720
+dev preparar
+gamemode creative
+soul escolher kuririn
+soul tier 6
+dev tecnica voo
+execute in soulsbattlegrounds:namek run tp @s -40 125 40 135 0
+espera 160
+tp @s -58 112 9 135 0
+espera 60
+gamemode survival
+effect give @s resistance 99999 4 true
+devc vista terceira
+espera 400
+devc print nks/a-antes
+execute at @s run say soldados antes
+execute store result score s s run execute if entity @e[type=soulsbattlegrounds:soldado_freeza]
+execute if entity @e[type=soulsbattlegrounds:soldado_freeza]
+soul incursao
+espera 20
+# quem entra andando depois que a cena começou (comando não é varrido)
+execute at @s run summon soulsbattlegrounds:soldado_freeza ~8 ~2 ~
+execute at @s run summon soulsbattlegrounds:soldado_freeza ~-8 ~2 ~4
+espera 180
+devc print nks/b1
+espera 100
+devc print nks/b2
+espera 100
+devc print nks/b3
+espera 100
+devc print nks/b4
+espera 60
+devc print nks/b5
+espera 60
+devc print nks/b6
+kill @e[type=soulsbattlegrounds:soldado_freeza]
+espera 100
+devc print nks/c0-luta
+devc tecla espaco 2
+espera 4
+devc tecla espaco 2
+espera 8
+devc tecla espaco 12
+devc print nks/c1-voo
+espera 10
+dev voo
+espera 600
+execute if entity @e[type=soulsbattlegrounds:soldado_freeza]
+devc print nks/c2-luta
+espera 600
+execute if entity @e[type=soulsbattlegrounds:soldado_freeza]
+devc print nks/c3-luta
+sair

@@ -1,0 +1,68 @@
+# A virada da luta de Namek: o Pain vai embora, a vida do jogador volta inteira e o Freeza vira inimigo.
+# gradlew runClient -Pmundo=NamekTeste -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-namek-virada
+espera 40
+devc janela 1280 720
+dev preparar
+gamemode creative
+soul escolher kuririn
+soul tier 6
+execute in soulsbattlegrounds:namek run tp @s -40 125 40 135 0
+espera 160
+tp @s -58 112 9 135 0
+espera 60
+gamemode survival
+devc vista terceira
+devc chat off
+soul incursao
+espera 40
+soul incursao segura
+espera 60
+damage @s 120 minecraft:generic
+espera 4
+data get entity @s Health
+effect give @s resistance 99999 4 true
+devc print nkv/a0
+soul incursao trai
+espera 4
+data get entity @s Health
+espera 8
+devc print nkv/b10
+espera 8
+devc print nkv/b11
+espera 8
+devc print nkv/b12
+espera 8
+devc print nkv/b13
+espera 8
+devc print nkv/b14
+espera 8
+devc print nkv/b15
+espera 8
+devc print nkv/b16
+espera 8
+devc print nkv/b17
+espera 8
+devc print nkv/b18
+espera 8
+devc print nkv/b19
+espera 8
+devc print nkv/b20
+espera 8
+devc print nkv/b21
+espera 8
+devc print nkv/b22
+espera 8
+devc print nkv/b23
+espera 8
+devc print nkv/b24
+espera 8
+devc print nkv/b25
+espera 8
+devc print nkv/b26
+espera 8
+devc print nkv/b27
+espera 8
+devc print nkv/b28
+espera 8
+devc print nkv/b29
+sair

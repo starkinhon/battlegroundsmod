@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.starkinhon.battlegroundsmod.universe.incursao.Incursoes;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.ModEntities;
 import com.starkinhon.battlegroundsmod.boss.BossFalas;
@@ -75,6 +76,8 @@ public final class Incursao {
     }
 
     private static final double PERTO = 28, TURMA = 96, ENTRA = 60, LONGE = 105;
+    // Freeza's soldiers come 24 to 48 blocks from each player: none that near to anyone of the fight
+    private static final double CERCA = 130;
     // the crack closes by itself in this long; all of Pain's life in damage takes SHARE of it off
     private static final double FECHA_TICKS = 20 * 88, SHARE = .55;
     private static final int TRAI_FALA = 96, TRAI_TICKS = 136, FIM_TICKS = 150;
@@ -135,8 +138,8 @@ public final class Incursao {
         NeoForge.EVENT_BUS.addListener((BlockEvent.BreakEvent e) -> trava(e, e.getPos()));
         NeoForge.EVENT_BUS.addListener((BlockEvent.EntityPlaceEvent e) -> trava(e, e.getPos()));
         NeoForge.EVENT_BUS.addListener((FinalizeSpawnEvent e) -> {
-            if (luta != null && e.getLevel().getLevel() == luta.level && e.getSpawnType() == MobSpawnType.NATURAL
-                    && Reparo.dentro(BlockPos.containing(e.getX(), e.getY(), e.getZ()))) {
+            if (luta != null && e.getLevel().getLevel() == luta.level && e.getEntity() instanceof Enemy && Incursoes.solto(e.getSpawnType())
+                    && Math.abs(e.getX() - Ponto.PX) <= CERCA && Math.abs(e.getZ() - Ponto.PZ) <= CERCA) {
                 e.setSpawnCancelled(true);
                 e.setCanceled(true);
             }
@@ -396,6 +399,9 @@ public final class Incursao {
             acaba(l, false);
             return;
         }
+        if (t % 10 == 0) {
+            Incursoes.enxota(l.level, new AABB(Ponto.PX, 0, Ponto.PZ, Ponto.PX, 320, Ponto.PZ).inflate(CERCA, 0, CERCA), l.fase == Fase.CENA, e -> e == l.pain || e == l.freeza);
+        }
         switch (l.fase) {
             case CENA -> cena(l, t);
             case SEGURA -> segura(l, t);
@@ -601,7 +607,16 @@ public final class Incursao {
         }, 0);
         l.freeza.introFace = l.pain;
         BossFalas.line(l.pain, "fala.soulsbattlegrounds.pain.incursao_volta", BossFalas.colors("pain"));
+        cura(l);
         vai(l, Fase.TRAI);
+    }
+
+    // Whoever is still standing starts the last fight whole (Stark 2027-01-01).
+    private static void cura(Luta l) {
+        for (ServerPlayer p : dePe(l)) {
+            p.setHealth(p.getMaxHealth());
+            p.clearFire();
+        }
     }
 
     private static void trai(Luta l, long t) {
@@ -640,6 +655,7 @@ public final class Incursao {
             Fx.burst(l.level, ParticleTypes.END_ROD, f.position().add(0, 1, 0), 60, .6, .25);
             f.missionTarget(maisPerto(l));
             l.troca = l.level.getGameTime() + 160;
+            cura(l);
             vai(l, Fase.FREEZA);
             titulo(l, "freeza", 0xE24AA0);
         }
