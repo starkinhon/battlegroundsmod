@@ -127,7 +127,7 @@ final class CenaFloresta extends Cena {
             return entre(em(9, 2.2, 7), em(10.4, 3, 4.6), em(-1, 3, -3), em(-1, 2.4, 1.6), lento((t - RIO) / 3), 66, 62);
         }
         if (t < VOLTA) {
-            return entre(g.add(-2.9, 1.1, .2), g.add(-2.3, 1.4, -.2), g.add(0, 1.3, .2), g.add(0, 1.5, .2), lento((t - GAARA) / 3.6), 50, 42);
+            return entre(g.add(2.6, 1.1, .7), g.add(2, 1.4, .6), g.add(0, 1.35, 0), g.add(0, 1.52, 0), lento((t - GAARA) / 3.6), 50, 42);
         }
         return entre(em(2.4, 1.7, 12.6), em(4.4, 4.4, 17), em(-.4, 2, -4), em(-.4, 3.4, -8), lento((t - VOLTA) / 6), 62, 74);
     }
