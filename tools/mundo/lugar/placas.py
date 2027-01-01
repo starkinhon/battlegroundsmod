@@ -34,7 +34,10 @@ def colonia():
     for i, (t, w, f, k) in enumerate([('カラオケ', 8, (150, 40, 90), (240, 226, 200)), ('ホテル', 6, (60, 64, 90), (226, 200, 140)), ('ドラッグ', 8, (200, 170, 50), (150, 40, 40)), ('銀行', 4, (52, 96, 80), (230, 230, 220)), ('不動産', 6, (226, 226, 220), (40, 70, 130)), ('ラーメン', 8, (140, 40, 36), (246, 226, 170))]): placa('H%d' % i, t, w, 2, tuple(int(c * .8) for c in f), tuple(int(c * .85) for c in k), luz=(60, 56, 50), grosso=1)
     placa('TEATRO', '劇場', 8, 4, (60, 34, 30), (236, 200, 120), grosso=3); placa('FAIXA', '本日の公演は中止', 14, 2, (236, 230, 214), (40, 36, 40), luz=(230, 200, 140), grosso=1); placa('PISCINA', 'スポーツ', 8, 2, (40, 96, 150), (236, 240, 244), grosso=1)
 def vale(): placa('PAZ', '和', 3, 3, (120, 122, 118), (50, 52, 52), luz=(140, 120, 80), grosso=2); placa('CHA', '茶', 2, 2, (52, 92, 60), TIN)
-dict(vale=vale, colonia=colonia, folha=folha, morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
+def vento():
+    placa('VENTO', '風', 6, 6, (206, 184, 138), (150, 52, 36), luz=(190, 150, 90), grosso=3)
+    for n, t, w, c in (('RAMEN', 'らーめん', 4, (150, 60, 40)), ('BONECOS', '傀儡', 3, (84, 60, 48)), ('AGUA', '水屋', 3, (50, 96, 130)), ('TECIDO', '布', 2, (160, 90, 40)), ('CHA', '茶', 2, (92, 104, 60)), ('ESPECIARIA', '香辛料', 3, (170, 100, 40)), ('POTES', '陶器', 3, (130, 74, 50)), ('REMEDIO', '薬草', 3, (70, 100, 64))): placa(n, t, w, 2, c, TIN, grosso=1)
+dict(vento=vento, vale=vale, colonia=colonia, folha=folha, morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
 W = 512; x = y = al = 0; P = []
 for s in S:
     if x + s[0].width > W: x = 0; y += al; al = 0
