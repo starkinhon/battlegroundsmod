@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/estante_de_pergaminhos"}, "facing=east": {"model": "soulsbattlegrounds:block/estante_de_pergaminhos", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/estante_de_pergaminhos", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/estante_de_pergaminhos", "y": 270}}}

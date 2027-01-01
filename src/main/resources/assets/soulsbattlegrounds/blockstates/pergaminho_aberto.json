@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/pergaminho_aberto"}, "facing=east": {"model": "soulsbattlegrounds:block/pergaminho_aberto", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/pergaminho_aberto", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/pergaminho_aberto", "y": 270}}}

@@ -86,6 +86,25 @@ public final class CenaBlocks {
         livre("sacos_de_arroz", MapColor.WOOL, SoundType.WOOL, 0.6f, 0, true, Block.box(1, 0, 0.8, 15.4, 11.5, 15.2));
         livre("lixeira", MapColor.METAL, SoundType.METAL, 1.5f, 0, true, Block.box(2.4, 0, 2.4, 13.6, 14.8, 13.6));
         lado("caixa_de_correio", MapColor.METAL, SoundType.METAL, 1.5f, 0, true, Block.box(2.6, 0, 3.6, 13.4, 16, 12.4));
+        eixo("poste_de_treino", MapColor.WOOD, SoundType.WOOD, 1.5f, 0, true, Block.box(1.6, 0, 1.6, 14.4, 16, 14.4));
+        eixo("poste_de_treino_com_corda", MapColor.WOOD, SoundType.WOOD, 1.5f, 0, true, Block.box(0.9, 0, 0.9, 15.1, 16, 15.1));
+        eixo("tronco_fino", MapColor.WOOD, SoundType.WOOD, 1.5f, 0, true, Block.box(3.6, 0, 3.6, 12.4, 16, 12.4));
+        lado("cruz_de_tronco", MapColor.WOOD, SoundType.WOOD, 1.5f, 0, true, Block.box(0, 0, 2.4, 16, 16, 13.6));
+        lado("marionete_pendurada", MapColor.WOOD, SoundType.WOOD, 1.5f, 0, false, Block.box(0.4, 0, 4.2, 15.6, 16, 11.8));
+        lado("marionete_pendurada_clara", MapColor.WOOD, SoundType.WOOD, 1.5f, 0, false, Block.box(0.4, 0, 4.2, 15.6, 16, 11.8));
+        lado("marionete_pendurada_escura", MapColor.WOOD, SoundType.WOOD, 1.5f, 0, false, Block.box(0.4, 0, 4.2, 15.6, 16, 11.8));
+        lado("pecas_de_marionete", MapColor.WOOD, SoundType.WOOD, 1.5f, 0, false, Block.box(1, 0, 1.4, 15, 6.6, 15.4));
+        lado("estante_de_pergaminhos", MapColor.WOOD, SoundType.WOOD, 1.5f, 0, true, Block.box(0, 0, 4, 16, 16, 16));
+        lado("pergaminho_aberto", MapColor.WOOL, SoundType.WOOL, 0.6f, 0, false, Block.box(1.6, 0, 1, 14.4, 2, 15));
+        livre("ovos_de_cobra", MapColor.STONE, SoundType.STONE, 1.5f, 0, true, Block.box(0.9, 0, 1.25, 14.75, 10.12, 15.02));
+        livre("ovo_de_cobra_grande", MapColor.STONE, SoundType.STONE, 1.5f, 0, true, Block.box(1, 0, 1, 15, 16, 15));
+        livre("flor_de_papel", MapColor.WOOL, SoundType.WOOL, 0.6f, 0, false, Block.box(1.4, 0, 1.4, 14.6, 11, 14.6));
+        livre("folhas_de_papel", MapColor.WOOL, SoundType.WOOL, 0.6f, 0, false, Block.box(1, 0.1, 1, 14.4, 1, 14));
+        livre("incenso", MapColor.METAL, SoundType.METAL, 1.5f, 3, true, Block.box(4, 0, 4, 12, 12.1, 12));
+        livre("garrafa_de_saque", MapColor.STONE, SoundType.STONE, 1.5f, 0, true, Block.box(3, 0, 2.8, 13.2, 9.4, 10.8));
+        lado("kunai_fincada", MapColor.METAL, SoundType.METAL, 1.5f, 0, false, Block.box(6.6, 0, 7.4, 9.4, 10.8, 8.6));
+        livre("papel_dobrado_cheio", MapColor.WOOL, SoundType.WOOL, 0.6f, 0, true, Block.box(0, 0, 0, 16, 16, 16));
+        livre("pele_de_cobra", MapColor.WOOL, SoundType.WOOL, 0.6f, 0, true, Block.box(0, 0, 0, 16, 16, 16));
         // <<< faz_blocos.py
     }
 
