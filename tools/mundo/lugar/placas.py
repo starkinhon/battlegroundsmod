@@ -17,7 +17,13 @@ def chuva():
     for i, (t, w, h) in enumerate([('雨隠', 2, 5), ('鉄工', 2, 5), ('酒場', 2, 5), ('薬', 2, 2), ('宿', 2, 2), ('食堂', 2, 5), ('質屋', 2, 5), ('傘', 2, 2), ('茶', 2, 2), ('電気街', 2, 7)]): placa('N%d' % i, t, w, h, (20, 22, 32), N[i % 5][1], N[i % 5][1], k='n', grosso=1)
     for n, t in (('LAMEN', 'らーめん'), ('FERRO', '金物店'), ('ARMAS', '武器'), ('GUARDA', '傘屋')): placa(n, t, 4, 2, (34, 38, 50), (236, 214, 170), grosso=1)
     placa('AME', '雨', 5, 5, (46, 50, 62), (190, 60, 60), borda=True, grosso=3)
-dict(deserto=deserto, chuva=chuva).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
+def nevoa():
+    placa('PONTE', 'なると大橋', 2, 8, (70, 74, 80), (226, 230, 232), luz=(90, 95, 100)); placa('MAR', '波の国', 2, 8, (70, 74, 80), (226, 230, 232), luz=(90, 95, 100)); placa('KIRI', '霧', 5, 5, (58, 84, 104), (226, 236, 240), luz=(120, 160, 190), grosso=3)
+    for n, t, w, c in (('PEIXE', '魚', 2, (30, 60, 110)), ('LAMEN', 'らーめん', 4, (150, 46, 40)), ('CHA', '茶', 2, (52, 92, 60)), ('BARCOS', '船大工', 4, MAD), ('SAQUE', '酒', 2, (120, 40, 36)), ('ISCA', '釣具', 3, MAD)): placa(n, t, w, 2, c, TIN, grosso=1)
+    for n, t, w in (('ESPADAS', '刀鍛冶', 4), ('AGUA', '忍具', 3), ('HOSPEDARIA', '宿屋', 3), ('CACA', '霧酒場', 4)): placa(n, t, w, 2, (52, 66, 78), (214, 232, 240), luz=(150, 200, 230), grosso=1)
+def jogo():
+    for n, t, w, c in (('YU', 'ゆ', 2, (36, 62, 120)), ('LAMEN', 'らーめん', 4, (150, 46, 40)), ('CHA', '茶', 2, (52, 92, 60)), ('OVO', '温泉卵', 3, (196, 132, 50)), ('TOALHA', '手拭', 3, (40, 84, 120)), ('SAQUE', '酒', 2, (120, 40, 36)), ('DANGO', '団子', 3, (170, 84, 110)), ('FERRO', '鍛冶', 3, (52, 50, 58)), ('RYOKAN', '火山温泉', 6, MAD)): placa(n, t, w, 2, c, TIN, grosso=1)
+dict(jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
 W = 512; x = y = al = 0; P = []
 for s in S:
     if x + s[0].width > W: x = 0; y += al; al = 0
