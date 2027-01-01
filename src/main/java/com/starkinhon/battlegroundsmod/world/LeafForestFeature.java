@@ -13,7 +13,6 @@ import com.starkinhon.battlegroundsmod.ModBlocks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
@@ -166,8 +165,7 @@ public final class LeafForestFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean biomeAt(ChunkGenerator generator, RandomState random, int x, int y, int z) {
-        return inForest(generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
-                random.sampler()));
+        return Looks.wild(generator, random, x, y, z, ModWorldgen.FLORESTA_DA_FOLHA);
     }
 
     private static boolean inForest(Holder<Biome> biome) {

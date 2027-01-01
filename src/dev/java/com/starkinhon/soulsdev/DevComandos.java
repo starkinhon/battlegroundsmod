@@ -339,6 +339,21 @@ public final class DevComandos {
             SoulsDev.log("shibuya: meio em " + o[0] + " " + o[1] + " " + o[2]);
             return 1;
         })));
+        // /dev lugar folha x y z yaw pitch: contado do meio do lugar feito do zero mais perto do começo do mundo (world/Lugar)
+        root.then(Commands.literal("lugar").then(Commands.argument("onde", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(c -> {
+            var p = c.getSource().getPlayerOrException();
+            String[] v = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "onde").trim().split(" +");
+            var l = com.starkinhon.battlegroundsmod.world.Lugar.named(v[0]);
+            int[] o = l == null ? null : l.find(p.serverLevel(), 0, 0);
+            if (o == null || v.length != 6) {
+                SoulsDev.log("lugar: nao tem, ou faltou numero");
+                return 0;
+            }
+            p.teleportTo(p.serverLevel(), o[0] + Double.parseDouble(v[1]), o[1] + Double.parseDouble(v[2]), o[2] + Double.parseDouble(v[3]),
+                    Float.parseFloat(v[4]), Float.parseFloat(v[5]));
+            SoulsDev.log("lugar " + v[0] + ": meio em " + o[0] + " " + o[1] + " " + o[2]);
+            return 1;
+        })));
         root.then(Commands.literal("irbioma")
                 .then(Commands.argument("bioma", net.minecraft.commands.arguments.ResourceLocationArgument.id())
                         .executes(c -> irBioma(c.getSource(), net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "bioma"), 0))

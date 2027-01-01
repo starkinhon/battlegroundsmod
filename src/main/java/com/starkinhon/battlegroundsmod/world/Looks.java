@@ -68,6 +68,14 @@ final class Looks {
         return true;
     }
 
+    // Whether the biome's own things may take root at a place: in that biome, and clear of what was made from zero in its middle (Lugar).
+    static boolean wild(net.minecraft.world.level.chunk.ChunkGenerator generator, net.minecraft.world.level.levelgen.RandomState random, int x, int y, int z,
+            net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> biome) {
+        SoulsLand land = SoulsWorld.land(generator, random);
+        return (land == null || !land.placed(x, z, 24)) && generator.getBiomeSource().getNoiseBiome(net.minecraft.core.QuartPos.fromBlock(x),
+                net.minecraft.core.QuartPos.fromBlock(y), net.minecraft.core.QuartPos.fromBlock(z), random.sampler()).is(biome);
+    }
+
     // How far a column stands over its lowest neighbour.
     static int drop(SoulsLand land, int x, int z) {
         int top = land.ground(x, z);

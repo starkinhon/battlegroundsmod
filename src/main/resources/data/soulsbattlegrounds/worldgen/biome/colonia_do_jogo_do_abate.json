@@ -102,6 +102,8 @@
       "minecraft:glow_lichen",
       "soulsbattlegrounds:colonia_do_jogo_do_abate"
     ],
-    []
+    [
+      "soulsbattlegrounds:lugar"
+    ]
   ]
 }

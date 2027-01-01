@@ -18,7 +18,6 @@ import com.starkinhon.battlegroundsmod.npc.UniverseNpc;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
@@ -329,8 +328,7 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean biomeAt(ChunkGenerator generator, RandomState random, int x, int y, int z) {
-        return generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
-                random.sampler()).is(ModWorldgen.TEMPLOS_ANTIGOS);
+        return Looks.wild(generator, random, x, y, z, ModWorldgen.TEMPLOS_ANTIGOS);
     }
 
     // A cell's temple, built once: its spot (on the game's ground), and good only with the biome under the whole

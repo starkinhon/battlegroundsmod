@@ -1061,6 +1061,9 @@ public final class SoulsLooksFeature extends Feature<NoneFeatureConfiguration> {
                     continue; // at a border the two grounds enter one another: nothing is sown there
                 }
                 int x = x0 + (i >> 4), z = z0 + (i & 15), y = t.top[i], h = y - SEA;
+                if (land.placed(x, z, 0)) {
+                    continue;
+                }
                 BlockState over = level.getBlockState(pos.set(x, y + 1, z));
                 boolean wet = over.is(Blocks.WATER);
                 if (!wet && !over.isAir()) {

@@ -12,7 +12,6 @@ import com.mojang.serialization.Codec;
 import com.starkinhon.battlegroundsmod.ModBlocks;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
@@ -244,8 +243,7 @@ public final class RainVillageFeature extends Feature<NoneFeatureConfiguration> 
     }
 
     private static boolean biomeAt(ChunkGenerator generator, RandomState random, int x, int y, int z) {
-        return generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
-                random.sampler()).is(ModWorldgen.VILA_DA_CHUVA);
+        return Looks.wild(generator, random, x, y, z, ModWorldgen.VILA_DA_CHUVA);
     }
 
     // Is the spot good: the biome all around as far as the piece reaches; a tower or a stump on ground not too steep (or
