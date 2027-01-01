@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/prateleira_de_loja"}, "facing=east": {"model": "soulsbattlegrounds:block/prateleira_de_loja", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/prateleira_de_loja", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/prateleira_de_loja", "y": 270}}}

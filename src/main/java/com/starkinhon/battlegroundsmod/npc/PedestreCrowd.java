@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Random;
 
 import com.starkinhon.battlegroundsmod.ModEntities;
+import com.starkinhon.battlegroundsmod.world.Loaded;
 import com.starkinhon.battlegroundsmod.world.ModWorldgen;
 import com.starkinhon.battlegroundsmod.world.ShibuyaFeature;
 import com.starkinhon.battlegroundsmod.world.ShibuyaGen;
@@ -69,10 +70,11 @@ public final class PedestreCrowd {
         NeoForge.EVENT_BUS.addListener(PedestreCrowd::onJoin);
         NeoForge.EVENT_BUS.addListener(PedestreCrowd::onDamage);
         NeoForge.EVENT_BUS.addListener(PedestreCrowd::onExplosion);
+        CityCrowd.register();
     }
 
     private static void onJoin(EntityJoinLevelEvent event) {
-        if (event.getEntity() instanceof Pedestre p && event.getLevel() instanceof ServerLevel level) {
+        if (event.getEntity() instanceof Pedestre p && p.citizen() < 0 && event.getLevel() instanceof ServerLevel level) {
             List<Pedestre> list = CROWDS.computeIfAbsent(level, k -> new ArrayList<>());
             if (!list.contains(p)) {
                 list.add(p);
@@ -85,6 +87,7 @@ public final class PedestreCrowd {
         if (event.getEntity().level() instanceof ServerLevel level && !(event.getEntity() instanceof Pedestre)
                 && event.getSource().getEntity() != null) {
             noise(level, event.getEntity().getX(), event.getEntity().getZ());
+            CityCrowd.noise(level, event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ());
         }
     }
 
@@ -92,6 +95,7 @@ public final class PedestreCrowd {
         if (event.getLevel() instanceof ServerLevel level) {
             Vec3 c = event.getExplosion().center();
             noise(level, c.x, c.z);
+            CityCrowd.noise(level, c.x, c.y, c.z);
         }
     }
 
@@ -188,7 +192,7 @@ public final class PedestreCrowd {
     // feet and head free.
     static boolean intact(ServerLevel level, int x, int z, int seed, int cityY) {
         BlockPos g = new BlockPos(x, cityY, z);
-        if (!level.isLoaded(g)) {
+        if (!Loaded.at(level, g)) {
             return false;
         }
         int t = ShibuyaGen.groundAt(x, z, seed);
@@ -889,6 +893,9 @@ public final class PedestreCrowd {
             BlockPos at = pl.blockPosition();
             if (!level.getBiome(at).is(ModWorldgen.SHIBUYA)) {
                 continue;
+            }
+            if (!com.starkinhon.battlegroundsmod.world.ShibuyaCity.old(level, at.getX(), at.getZ())) {
+                continue; // the new city has its own people (CityCrowd)
             }
             if (seed == -1) {
                 seed = seed(level);

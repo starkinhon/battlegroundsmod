@@ -207,6 +207,11 @@ public final class FxPost {
     }
 
     // The outline over the frame as it is now, read from the mask.
+    // The same round one body so far away, going with it into the smoke of somebody else's attack.
+    static void kaioOutline(ShaderInstance shader, int id, double longe) {
+        Mescla.contorno(id, longe, () -> kaioOutline(shader));
+    }
+
     static void kaioOutline(ShaderInstance shader) {
         if (kaioMask == null) {
             return;

@@ -4,11 +4,11 @@
   "downfall": 0.9,
   "effects": {
     "sky_color": 6449770,
-    "fog_color": 9344394,
-    "water_color": 2765860,
+    "fog_color": 9081220,
+    "water_color": 2898472,
     "water_fog_color": 1712152,
-    "grass_color": 5925434,
-    "foliage_color": 4608570,
+    "grass_color": 6320190,
+    "foliage_color": 5135420,
     "mood_sound": {
       "block_search_extent": 8,
       "offset": 2.0,
@@ -100,8 +100,11 @@
     ],
     [
       "minecraft:glow_lichen",
-      "soulsbattlegrounds:aldeia_amaldicoada"
+      "soulsbattlegrounds:aldeia_amaldicoada",
+      "soulsbattlegrounds:souls_looks"
     ],
-    []
+    [
+      "soulsbattlegrounds:lugar"
+    ]
   ]
 }

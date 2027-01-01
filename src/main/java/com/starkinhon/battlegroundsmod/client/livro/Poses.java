@@ -114,7 +114,6 @@ public final class Poses {
     // Out of the pose and facing whoever is there.
     public static final P GUARDA = pose("sobe 0 -.5 0, t -6 -18 0, c 4 16 0, bd -3.4 21.4 8.6, be 4.6 20 9.4, pd -4.2 .5 -2.4, pe 4 .5 3");
     public static final P CALMO = pose("t 2 -8 0, c 3 8 0, bd -9.4 14.2 4, be 8.6 13.4 1, pd -3.2 0 1.6, pe 3.2 0 -1.6");
-    public static final P SOBEM = pose("t -24 0 0, c 20 0 0, bd -9 14.5 9, be 9 14.5 9");
 
     // ---------------------------------------------------------------- arithmetic
 
@@ -317,11 +316,6 @@ public final class Poses {
     }
 
     // ---------------------------------------------------------------- what each one holds
-
-    // Where a thing is measured from.
-    private enum Base {
-        CORPO, CABECA
-    }
 
     // A plain box from a to b, l x p thick.
     private record Caixa(float[] a, float[] b, float l, float p, int cor, float z) {

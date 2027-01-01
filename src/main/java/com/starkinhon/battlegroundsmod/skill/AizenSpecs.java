@@ -11,7 +11,6 @@ public final class AizenSpecs {
     public static final String REIATSU = "aizen.reiatsu";
     public static final String UM_DEDO = "aizen.um_dedo";
     // The sword cut after the finger stopped a hit (only its pose).
-    public static final String UM_DEDO_CORTE = "aizen.um_dedo_corte";
     public static final String HOGYOKU = "aizen.hogyoku";
 
     private AizenSpecs() {

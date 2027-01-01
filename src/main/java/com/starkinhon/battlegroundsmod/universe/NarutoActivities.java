@@ -20,6 +20,7 @@ import com.starkinhon.battlegroundsmod.command.SoulCommand;
 import com.starkinhon.battlegroundsmod.item.NarutoLootItems;
 import com.starkinhon.battlegroundsmod.power.Tiers;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
+import com.starkinhon.battlegroundsmod.world.Loaded;
 import com.starkinhon.battlegroundsmod.world.NarutoSites;
 import com.starkinhon.battlegroundsmod.world.NarutoStructGen;
 import com.starkinhon.battlegroundsmod.world.PaperSealBlock;
@@ -60,7 +61,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.monster.Vex;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
@@ -287,10 +287,6 @@ public final class NarutoActivities {
 
     private static EntityType<?> type(String id) {
         return BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, id)).orElse(null);
-    }
-
-    private static Item item(String id) {
-        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, id)).orElse(null);
     }
 
     private static String typeId(Entity e) {
@@ -841,7 +837,7 @@ public final class NarutoActivities {
             return;
         }
         for (BlockPos p : site.mark("altar")) {
-            if (!level.isLoaded(p) || !level.isLoaded(p.below())) {
+            if (!Loaded.at(level, p) || !Loaded.at(level, p.below())) {
                 continue;
             }
             if (!level.getBlockState(p.below()).is(Blocks.POLISHED_BLACKSTONE)) {
@@ -860,7 +856,7 @@ public final class NarutoActivities {
 
     private static void restore(ServerLevel level, List<BlockPos> list, BlockState state) {
         for (BlockPos p : list) {
-            if (level.isLoaded(p) && level.getBlockState(p) != state) {
+            if (Loaded.at(level, p) && level.getBlockState(p) != state) {
                 level.setBlock(p, state, 3);
             }
         }
@@ -1643,7 +1639,7 @@ public final class NarutoActivities {
 
     private static boolean loaded(ServerLevel level, List<BlockPos> list) {
         for (BlockPos p : list) {
-            if (!level.isLoaded(p)) {
+            if (!Loaded.at(level, p)) {
                 return false;
             }
         }
@@ -1667,7 +1663,7 @@ public final class NarutoActivities {
             }
             case NarutoStructGen.CHUVA -> {
                 BlockPos fl = site.first("flower");
-                if (fl != null && level.isLoaded(fl) && !busy(site.id(), "flor") && emptySpot(level, fl, ModBlocks.PAPER_SEAL.get())
+                if (fl != null && Loaded.at(level, fl) && !busy(site.id(), "flor") && emptySpot(level, fl, ModBlocks.PAPER_SEAL.get())
                         && com.starkinhon.battlegroundsmod.world.MapPlaces.built(level, site.id())) {
                     putSeal(level, fl);
                 }

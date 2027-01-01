@@ -41,14 +41,4 @@ public final class Db {
         double r = Math.sqrt(Math.max(0, 1 - y * y));
         return new Vec3(Math.cos(a) * r, y, Math.sin(a) * r);
     }
-
-    // Kakusandan: where bolt i of a rain falls (relative to the middle of the area, on the ground) and when, in ticks
-    // after the ball splits. The client draws the same (DbFx.rain).
-    public static Vec3 rainSpot(int seed, int i, double area) {
-        return new Vec3((hash(i, 10 + seed, 2) - 0.5) * area, 0, (hash(i, 10 + seed, 3) - 0.5) * area);
-    }
-
-    public static float rainTime(int seed, int i, float spread) {
-        return hash(i, 10 + seed, 1) * spread;
-    }
 }

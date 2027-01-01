@@ -180,6 +180,7 @@ public final class CargaFx {
 
     static void draw(Vec3 camera, float partial, boolean render) {
         for (Fx f : ALL.values()) {
+            Mescla.de(f.id);
             if (fora(f)) {
                 continue;
             }
@@ -201,6 +202,7 @@ public final class CargaFx {
         BlockRenderDispatcher blocks = mc.getBlockRenderer();
         PoseStack pose = new PoseStack();
         for (Fx f : ALL.values()) {
+            Mescla.de(f.id);
             if (fora(f)) {
                 continue;
             }
@@ -209,9 +211,19 @@ public final class CargaFx {
         source.endBatch();
     }
 
+    static void luzes(float partial) {
+        for (Fx f : ALL.values()) {
+            GokuFx.Light l = fora(f) ? null : f.light(partial);
+            if (l != null) {
+                com.starkinhon.battlegroundsmod.client.fx.ult.Luzes.poe(l.pos(), l.col(), l.amt(), l.radius() * .45f, Mescla.quem(f.id));
+            }
+        }
+    }
+
     static GokuFx.Light light(float partial) {
         GokuFx.Light best = null;
         for (Fx f : ALL.values()) {
+            Mescla.de(f.id);
             if (fora(f)) {
                 continue;
             }
@@ -233,6 +245,7 @@ public final class CargaFx {
             return;
         }
         for (Fx f : ALL.values()) {
+            Mescla.de(f.id);
             if (fora(f)) {
                 continue;
             }
@@ -271,7 +284,7 @@ public final class CargaFx {
             sh.safeGetUniform("ColCore").set(cols[2][0], cols[2][1], cols[2][2]);
             sh.safeGetUniform("FillCol").set(fc[0], fc[1], fc[2]);
             sh.safeGetUniform("FillAmt").set(Mth.clamp(fill, 0, 1));
-            FxPost.kaioOutline(sh);
+            FxPost.kaioOutline(sh, f.id, d);
         }
     }
 
@@ -287,6 +300,7 @@ public final class CargaFx {
         LivingEntity e = event.getEntity();
         float s = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.incha(e.getId());
         for (Fx f : ALL.values()) {
+            Mescla.de(f.id);
             if (fora(f)) {
                 continue;
             }

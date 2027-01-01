@@ -59,6 +59,8 @@ public class PedestreRenderer extends HumanoidMobRenderer<Pedestre, PlayerModel<
         public void setupAnim(Pedestre p, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
             super.setupAnim(p, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
             hat.visible = jacket.visible = leftSleeve.visible = rightSleeve.visible = leftPants.visible = rightPants.visible = false;
+            // the people of the other places wear hoods and headbands painted on the head's outer layer
+            hat.visible = PedestreLook.isPlace(p.look());
             PedestreLook S = PedestreLook.of(p.look());
             boolean flee = p.fleeing();
             if (p.deathTime > 0) {
@@ -126,6 +128,11 @@ public class PedestreRenderer extends HumanoidMobRenderer<Pedestre, PlayerModel<
     private static ResourceLocation GRAIN, STRANDS, PLEAT;
 
     private static ResourceLocation tex(String name, int kind) {
+        return Minecraft.getInstance().getTextureManager().register("soulsbattlegrounds_pedestre_" + name, new DynamicTexture(paint(kind)));
+    }
+
+    // 0 grain, 1 strands, 2 pleats
+    public static NativeImage paint(int kind) {
         NativeImage img = new NativeImage(16, 16, true);
         Rand r = new Rand(kind * 7919 + 13);
         for (int y = 0; y < 16; y++) {
@@ -144,7 +151,20 @@ public class PedestreRenderer extends HumanoidMobRenderer<Pedestre, PlayerModel<
                 img.setPixelRGBA(x, y, 0xFF000000 | (v << 16) | (v << 8) | v);
             }
         }
-        return Minecraft.getInstance().getTextureManager().register("soulsbattlegrounds_pedestre_" + name, new DynamicTexture(img));
+        return img;
+    }
+
+    // What the pieces being drawn hang from (0 head, 1 body, 2 the right hand) and their texture (as paint): the new Shibuya's crowd
+    // (client/fx/cidade/CityFolk) takes the same pieces once and draws everybody of a look at once.
+    public static int bone, piece;
+
+    // The pieces of somebody standing straight, into any buffer.
+    public void pieces(Pedestre p, MultiBufferSource into) {
+        PlayerModel<Pedestre> m = getModel();
+        m.head.resetPose();
+        m.body.resetPose();
+        m.rightArm.resetPose();
+        new Pieces(this).render(new PoseStack(), into, 0, p, 0, 0, 0, 0, 0, 0);
     }
 
     static final class Pieces extends RenderLayer<Pedestre, PlayerModel<Pedestre>> {
@@ -159,7 +179,7 @@ public class PedestreRenderer extends HumanoidMobRenderer<Pedestre, PlayerModel<
         @Override
         public void render(PoseStack pose, MultiBufferSource buffers, int light, Pedestre p, float limbSwing, float limbSwingAmount,
                 float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-            if (p.isInvisible()) {
+            if (p.isInvisible() || PedestreLook.isPlace(p.look())) {
                 return;
             }
             if (GRAIN == null) {
@@ -178,6 +198,7 @@ public class PedestreRenderer extends HumanoidMobRenderer<Pedestre, PlayerModel<
 
             // the head: hair, hat, headphones
             pose.pushPose();
+            bone = 0;
             m.head.translateAndRotate(pose);
             double[] hair = S.hairC;
             String hs = S.hairStyle;
@@ -243,6 +264,7 @@ public class PedestreRenderer extends HumanoidMobRenderer<Pedestre, PlayerModel<
             pose.popPose();
 
             // the skirt: a box at the hip, not swinging with the legs
+            bone = 1;
             if (S.skirt()) {
                 double L = switch (S.bottom.kind) {
                     case "pencil" -> 6.4;
@@ -273,6 +295,7 @@ public class PedestreRenderer extends HumanoidMobRenderer<Pedestre, PlayerModel<
             PedestreLook.Piece held = S.held;
             if (held != null && !(p.fleeing() && held.kind.equals("phone"))) {
                 pose.pushPose();
+                bone = 2;
                 m.rightArm.translateAndRotate(pose);
                 switch (held.kind) {
                     case "briefcase" -> {
@@ -347,6 +370,7 @@ public class PedestreRenderer extends HumanoidMobRenderer<Pedestre, PlayerModel<
 
         // A box in model space (pixels, y down), centered at (x, y, z), the texture whole on each face.
         private void box(ResourceLocation t, double[] c, double x, double y, double z, double w, double h, double d) {
+            piece = t == STRANDS ? 1 : t == PLEAT ? 2 : 0;
             VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(t));
             PoseStack.Pose e = pose.last();
             float x0 = (float) ((x - w / 2) / 16), x1 = (float) ((x + w / 2) / 16);

@@ -163,7 +163,7 @@ public final class LuaPele {
             }
         }
         Vec3 reto = new Vec3(g.base.fwd().x, 0, g.base.fwd().z);
-        Tinta.quente(meio, g.j.frente > 0 && reto.lengthSqr() > .01 ? reto.normalize() : null, g.j.raio, g.j.frente, 4, g.cor + 1);
+        Tinta.quente(meio, g.j.frente > 0 && reto.lengthSqr() > .01 ? reto.normalize() : null, g.j.raio, g.j.frente, 4, g.cor + 1, g.dono);
     }
 
     // ---------- a blow lands on someone ----------
@@ -209,6 +209,14 @@ public final class LuaPele {
             }
         }
         return melhor == null ? null : new Luz(melhor.luzEm, LUZ[melhor.cor], melhor.luz, (float) melhor.j.luz[5] * 1.9f);
+    }
+
+    static void luzes() {
+        for (Golpe g : GOLPES) {
+            if (g.luzEm != null && g.luz > 0) {
+                Luzes.poe(g.luzEm, LUZ[g.cor], g.luz * 1.6f, (float) g.j.luz[5], g.dono);
+            }
+        }
     }
 
     private static void ilumina(Golpe g, double t, Frame fr) {
@@ -523,11 +531,9 @@ public final class LuaPele {
         Matrix4f vista = new Matrix4f(RenderSystem.getModelViewMatrix());
         Vals c = new Vals().mat("projectionMatrix", new Matrix4f(RenderSystem.getProjectionMatrix())).set("uT", (float) (t % 1800));
         UltGl.begin();
-        boolean nevoa = UltCena.nevoa(c, true);
         try {
             for (Golpe g : GOLPES) {
-                // how many blocks in they are gone, and how much of them always shows
-                g.v.set("uNev", nevoa ? 1 : 0, UltCena.quem(g.dono), 2.2f, .13f);
+                UltCena.afunda(g.dono);
                 desenha(g, Math.max(0, t - g.t0), cam, vista, c);
             }
         } catch (RuntimeException e) {

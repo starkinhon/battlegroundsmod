@@ -31,11 +31,6 @@ final class TodoPecas {
     private TodoPecas() {
     }
 
-    static float ha(double n) {
-        double s = Math.sin(n * 91.7 + 47.3) * 24634.6345;
-        return (float) (s - Math.floor(s));
-    }
-
     // ---------- the ones that come many at a time ----------
 
     // place, birth; axis (palm to palm), size; pull, how far the mouth turns; life, side, seed, palette

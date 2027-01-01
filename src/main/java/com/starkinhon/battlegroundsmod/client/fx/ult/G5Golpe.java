@@ -3,7 +3,6 @@
 package com.starkinhon.battlegroundsmod.client.fx.ult;
 
 import static com.starkinhon.battlegroundsmod.power.powers.luffy.g5.G5Conta.cl;
-import static com.starkinhon.battlegroundsmod.power.powers.luffy.g5.G5Conta.eo;
 import static com.starkinhon.battlegroundsmod.power.powers.luffy.g5.G5Conta.mx;
 import static com.starkinhon.battlegroundsmod.power.powers.luffy.g5.G5Conta.su;
 import static com.starkinhon.battlegroundsmod.power.powers.luffy.g5.V3.v;
@@ -262,14 +261,6 @@ abstract class G5Golpe {
         inimQuanto = 2;
     }
 
-    // only squashed and stretched, the rest is the game's
-    void espreme(double s) {
-        V3 a = alvoPes();
-        inim.amassa(s);
-        inim.pos.copy(a);
-        inimQuanto = 1;
-    }
-
     // ---------- what every blow has ----------
 
     // the seed of the bolts of this twentieth of a second
@@ -294,9 +285,5 @@ abstract class G5Golpe {
 
     static double entre(double a, double b, double t, double de, double ate) {
         return mx(a, b, cl((t - de) / (ate - de)));
-    }
-
-    static double solta(double q, double dur) {
-        return eo(q / dur);
     }
 }

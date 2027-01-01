@@ -4,11 +4,11 @@
   "downfall": 0.0,
   "effects": {
     "sky_color": 6965818,
-    "fog_color": 9067072,
-    "water_color": 6992056,
+    "fog_color": 8011562,
+    "water_color": 5934220,
     "water_fog_color": 3828336,
-    "grass_color": 5918784,
-    "foliage_color": 4866096,
+    "grass_color": 7233596,
+    "foliage_color": 5917746,
     "mood_sound": {
       "block_search_extent": 8,
       "offset": 2.0,
@@ -86,8 +86,11 @@
     ],
     [
       "minecraft:glow_lichen",
-      "soulsbattlegrounds:terras_do_jogo"
+      "soulsbattlegrounds:terras_do_jogo",
+      "soulsbattlegrounds:souls_looks"
     ],
-    []
+    [
+      "soulsbattlegrounds:lugar"
+    ]
   ]
 }

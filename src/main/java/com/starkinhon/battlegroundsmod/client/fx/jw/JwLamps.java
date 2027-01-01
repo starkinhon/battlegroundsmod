@@ -76,6 +76,11 @@ final class JwLamps {
         now = next;
         next = q;
         next.clear();
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.Luzes.quer()) {
+            for (Lamp l : now) {
+                com.starkinhon.battlegroundsmod.client.fx.ult.Luzes.poe(l.p, new float[] {l.r, l.g, l.b}, .8f, l.R * .4f, com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.NINGUEM);
+            }
+        }
     }
 
     private static float night() {

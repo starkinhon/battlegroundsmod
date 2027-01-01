@@ -34,10 +34,6 @@ public final class DamageDebug {
     private DamageDebug() {
     }
 
-    public static boolean on() {
-        return on;
-    }
-
     public static LiteralArgumentBuilder<CommandSourceStack> command() {
         return Commands.literal("debugdano").requires(source -> source.hasPermission(2)).executes(context -> {
             on = !on;

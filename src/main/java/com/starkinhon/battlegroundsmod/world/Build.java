@@ -18,11 +18,8 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.Block;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LadderBlock;
-import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 // A list of blocks to place, written relative to a place's center (x, z) and its floor (y = first air above the
@@ -56,6 +53,15 @@ public final class Build {
     public final int x, y, z;
     public final RandomSource random;
     final List<Put> puts = new ArrayList<>();
+    // What making it found out about the place, to be kept in the world's data: run on the server's thread (a build can be made on another).
+    Runnable found;
+
+    void known() {
+        if (found != null) {
+            found.run();
+            found = null;
+        }
+    }
 
     public Build(int x, int y, int z, long seed) {
         this.x = x;
@@ -71,33 +77,6 @@ public final class Build {
 
     public Build set(int dx, int dy, int dz, net.minecraft.world.level.block.Block block) {
         return set(dx, dy, dz, block.defaultBlockState());
-    }
-
-    // Solid box, both corners included.
-    public Build box(int x0, int y0, int z0, int x1, int y1, int z1, BlockState state) {
-        for (int i = Math.min(x0, x1); i <= Math.max(x0, x1); i++) {
-            for (int j = Math.min(y0, y1); j <= Math.max(y0, y1); j++) {
-                for (int k = Math.min(z0, z1); k <= Math.max(z0, z1); k++) {
-                    set(i, j, k, state);
-                }
-            }
-        }
-        return this;
-    }
-
-    // Four walls of a box (no floor, no roof).
-    public Build walls(int x0, int y0, int z0, int x1, int y1, int z1, BlockState state) {
-        for (int j = y0; j <= y1; j++) {
-            for (int i = x0; i <= x1; i++) {
-                set(i, j, z0, state);
-                set(i, j, z1, state);
-            }
-            for (int k = z0 + 1; k < z1; k++) {
-                set(x0, j, k, state);
-                set(x1, j, k, state);
-            }
-        }
-        return this;
     }
 
     // Air where there is something, in a cylinder (clears trees and grass where a place is built).
@@ -223,46 +202,6 @@ public final class Build {
         return this;
     }
 
-    // Round wall (hollow cylinder of thickness 1).
-    public Build ring(int cx, int y0, int cz, double radius, int y1, BlockState state) {
-        int r = (int) Math.ceil(radius);
-        for (int i = -r; i <= r; i++) {
-            for (int k = -r; k <= r; k++) {
-                double d = Math.sqrt(i * i + k * k);
-                if (d <= radius && d > radius - 1.2) {
-                    for (int j = y0; j <= y1; j++) {
-                        set(cx + i, j, cz + k, state);
-                    }
-                }
-            }
-        }
-        return this;
-    }
-
-    // Upper half of a hollow sphere (dome) whose base is at dy, with a band of another block and windows.
-    public Build dome(int cx, int dy, int cz, double radius, BlockState shell, BlockState band, BlockState window) {
-        int r = (int) Math.ceil(radius);
-        for (int i = -r; i <= r; i++) {
-            for (int j = 0; j <= r; j++) {
-                for (int k = -r; k <= r; k++) {
-                    double d = Math.sqrt(i * i + j * j + k * k);
-                    if (d <= radius && d > radius - 1.3) {
-                        BlockState s = shell;
-                        if (band != null && j == Math.max(1, r / 3)) {
-                            s = band;
-                        } else if (window != null && j == Math.max(1, r / 3) + 1 && (Math.floorMod(i + k, 4) == 0)) {
-                            s = window;
-                        }
-                        set(cx + i, dy + j, cz + k, s);
-                    } else if (d <= radius - 1.3) {
-                        set(cx + i, dy + j, cz + k, Blocks.AIR.defaultBlockState());
-                    }
-                }
-            }
-        }
-        return this;
-    }
-
     // Hollow ball (a ship, a planet's core is done by the caller).
     public Build ball(int cx, int cy, int cz, double radius, BlockState shell, BlockState band, BlockState window) {
         int r = (int) Math.ceil(radius);
@@ -287,60 +226,6 @@ public final class Build {
         return this;
     }
 
-    // Pointed roof: square layers shrinking upward.
-    public Build pyramid(int cx, int dy, int cz, int half, BlockState state) {
-        for (int h = 0; half - h >= 0; h++) {
-            int s = half - h;
-            box(cx - s, dy + h, cz - s, cx + s, dy + h, cz + s, state);
-        }
-        return this;
-    }
-
-    // Round pointed roof.
-    public Build cone(int cx, int dy, int cz, double radius, int height, BlockState state) {
-        for (int h = 0; h < height; h++) {
-            double r = radius * (1 - (double) h / height);
-            disc(cx, dy + h, cz, Math.max(0.5, r), state);
-        }
-        return this;
-    }
-
-    // Palm tree: a slightly bent trunk with a crown of leaves.
-    public Build palm(int cx, int cz) {
-        BlockState log = Blocks.JUNGLE_LOG.defaultBlockState();
-        BlockState leaf = Blocks.JUNGLE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
-        int height = 6 + random.nextInt(3);
-        int bx = 0;
-        for (int h = 0; h < height; h++) {
-            if (h == height / 2) {
-                bx = 1;
-            }
-            set(cx + bx, h, cz, log);
-        }
-        int top = height;
-        int tx = cx + bx;
-        set(tx, top, cz, leaf);
-        for (Direction d : Direction.Plane.HORIZONTAL) {
-            for (int s = 1; s <= 3; s++) {
-                set(tx + d.getStepX() * s, top - (s == 3 ? 1 : 0), cz + d.getStepZ() * s, leaf);
-            }
-        }
-        set(tx + 1, top, cz + 1, leaf);
-        set(tx - 1, top, cz - 1, leaf);
-        set(tx + 1, top, cz - 1, leaf);
-        set(tx - 1, top, cz + 1, leaf);
-        return this;
-    }
-
-    // Ladder going up on the given side of a column (the ladder faces away from the wall).
-    public Build ladder(int lx, int y0, int lz, int y1, Direction facing) {
-        BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, facing);
-        for (int j = y0; j <= y1; j++) {
-            set(lx, j, lz, ladder);
-        }
-        return this;
-    }
-
     // A building drawn in a structure file (data/soulsbattlegrounds/structure/<path>.nbt, written by
     // tools/structures/*.py and editable in game with a structure block), its origin (0,0,0) put at (dx, dy, dz).
     // The file's "soulsbattlegrounds.origin" says where that origin is inside it (else its corner is the origin).
@@ -350,7 +235,7 @@ public final class Build {
             if (in == null) {
                 throw new IllegalStateException("Construção não encontrada: " + file);
             }
-            CompoundTag tag = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
+            CompoundTag tag = NbtIo.read(new java.io.DataInputStream(com.starkinhon.battlegroundsmod.pacote.Pacote.stream(in)), NbtAccounter.unlimitedHeap());
             HolderGetter<Block> blocks = BuiltInRegistries.BLOCK.asLookup();
             ListTag palette = tag.getList("palette", Tag.TAG_COMPOUND);
             BlockState[] states = new BlockState[palette.size()];
@@ -372,9 +257,5 @@ public final class Build {
         }
         StructureLoot.extraChest(this, path, dx, dy, dz);
         return this;
-    }
-
-    public int size() {
-        return puts.size();
     }
 }

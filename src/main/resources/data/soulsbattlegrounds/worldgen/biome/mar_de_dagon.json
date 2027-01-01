@@ -4,11 +4,11 @@
   "downfall": 0.6,
   "effects": {
     "sky_color": 3968220,
-    "fog_color": 12903662,
-    "water_color": 2803912,
+    "fog_color": 12577006,
+    "water_color": 4251874,
     "water_fog_color": 944778,
-    "grass_color": 6987840,
-    "foliage_color": 4098606,
+    "grass_color": 8307796,
+    "foliage_color": 5548098,
     "mood_sound": {
       "block_search_extent": 8,
       "offset": 2.0,
@@ -114,8 +114,11 @@
     ],
     [
       "minecraft:glow_lichen",
-      "soulsbattlegrounds:mar_de_dagon"
+      "soulsbattlegrounds:mar_de_dagon",
+      "soulsbattlegrounds:souls_looks"
     ],
-    []
+    [
+      "soulsbattlegrounds:lugar"
+    ]
   ]
 }

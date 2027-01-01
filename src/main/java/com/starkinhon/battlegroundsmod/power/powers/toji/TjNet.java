@@ -34,8 +34,7 @@ public final class TjNet {
     // Phases every move has: a building that is about to be cut (pos = its lowest corner, dir = its size), somebody hit (pos =
     // their feet), and the move cut short.
     public static final int PREDIO = 5, ACERTO = 6, CORTOU = 9;
-    // In c of FAN, GHOST and SHARDS: the final boss's own. The Toji Divino sends them without it and
-    // keeps the look he has. A TOPPLE of his has -1 there.
+    // In c of FAN, GHOST and SHARDS: the final boss's own. A TOPPLE of his has -1 there.
     public static final int CHEFE = 1;
     public static final int LAST = 579;
 

@@ -45,12 +45,16 @@ def comeco(mundo):
     while pais(i, j) != DB: i += 1
     x, z = pontos(i, j, mundo)[0][:2]; a = math.radians(30 + 60 * int(float(h32(mundo, 3, 7)) * 6)); o = np.zeros((1, 1)); A, B = dobra(o, o, mundo * 1000); return x + math.cos(a) * 380 - float(A[0, 0]), z + math.sin(a) * 380 - float(B[0, 0])
 
+ANG = [None]                                                          # which way each column of the last lugares() lies from the nearest volcano
 def lugares(X, Z, mundo):
     """For every column: how much of each biome is in it (n biomes first), and how far it is from its own biome's middle."""
-    m = mundo * 1000; A, B = dobra(X, Z, m); s = comeco(mundo) if ANCORA else (0, 0); A, B = A + s[0], B + s[1]; i0, i1 = math.floor(A.min() / PAIS) - 1, math.ceil(A.max() / PAIS) + 1; j0, j1 = math.floor(B.min() / (PAIS * .866)) - 1, math.ceil(B.max() / (PAIS * .866)) + 1; D = np.full((len(BIOMAS),) + X.shape, 1e9)
+    m = mundo * 1000; A, B = dobra(X, Z, m); s = comeco(mundo) if ANCORA else (0, 0); A, B = A + s[0], B + s[1]; i0, i1 = math.floor(A.min() / PAIS) - 1, math.ceil(A.max() / PAIS) + 1; j0, j1 = math.floor(B.min() / (PAIS * .866)) - 1, math.ceil(B.max() / (PAIS * .866)) + 1; D = np.full((len(BIOMAS),) + X.shape, 1e9); ANG[0] = np.zeros(X.shape); J = ID['terras_do_jogo']
     for i in range(i0, i1 + 1):
         for j in range(j0, j1 + 1):
-            for x, z, b, t in pontos(i, j, mundo): D[b] = np.minimum(D[b], np.hypot(A - x, B - z) - (t - 1) * 1100)
+            for x, z, b, t in pontos(i, j, mundo):
+                d = np.hypot(A - x, B - z) - (t - 1) * 1100
+                if b == J: ANG[0] = np.where(d < D[b], np.arctan2(B - z, A - x), ANG[0])
+                D[b] = np.minimum(D[b], d)
     p = D.min(0); W = np.clip(1 - (D - p) / BORDA, 0, 1) ** 2; W /= W.sum(0); return D, W
 
 def crista(X, Z, tam, oit, s): return 1 - np.abs(onda(X, Z, tam, oit, s)) * 2
@@ -64,29 +68,57 @@ def r_deserto(X, Z, D, F):
     n2 = onda(X, Z, 42, 3, 702); m = onda(X, Z, 150, 3, 705) + .05 * n2; q = 0.
     for a, alt in ((.16, 14), (.24, 18), (.34, 16), (.45, 14)): q = q + alt * suave(a, a + .02, m)
     v = np.abs(onda(X + n2 * 20, Z, 330, 3, 26)); return 9 + 5 * onda(X, Z, 170, 2, 701) + q * F * suave(.03, .10, v) - 4 * (1 - suave(.015, .05, v)) * F
-def r_norte(X, Z, D, F): c = np.clip(crista(X, Z, 560, 5, 27), 0, 1); return 12 + 30 * F * suave(-.3, .4, onda(X, Z, 700, 2, 28)) + 118 * F * c ** 3 * suave(1000, 250, D) + 4 * onda(X, Z, 60, 2, 29)
+# The biomes made anew (naruto.py, jujutsu.py, dragao.py) with what their pages dug by hand made to repeat over the land. Java: world/Reliefs.java
+def cel(X, tam): return np.floor(X / tam)
+def viz(X, Z, tam):
+    i0, k0 = cel(X, tam), cel(Z, tam)
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1): yield i0 + a, k0 + b
+def lagos(X, Z, tam, chance, s, rx, rz):
+    """A lake to a cell, when it has one: under 1 is water; how far (in lake radii) the nearest is."""
+    m = np.full(X.shape, 9.)
+    for i, k in viz(X, Z, tam): g = .8 + .4 * h32(i, k, s + 3); e = np.sqrt(((X - (i + .5 + (h32(i, k, s + 1) - .5) * .5) * tam) / (rx * g)) ** 2 + ((Z - (k + .5 + (h32(i, k, s + 2) - .5) * .5) * tam) / (rz * g)) ** 2); m = np.where(h32(i, k, s) < chance, np.minimum(m, e), m)
+    return np.where(m > 2.2, 9, m + .28 * onda(X, Z, 38, 3, s + 9))
+def r_folha(*a): return naruto.r_folha(*a)
+def r_morte(*a): return naruto.r_morte(*a)
+def r_vale(*a): return naruto.r_vale(*a)
+def r_chuva(*a): return naruto.r_chuva(*a)
+def r_myoboku(*a): return np.minimum(naruto.r_myoboku(*a), 128)
+def r_nevoa(*a): return np.clip(naruto.r_nevoa(*a), -26, 100)
+def oasis(X, Z):
+    i, k = cel(X, 420), cel(Z, 420); cx, cz = (i + .3 + .4 * h32(i, k, 1751)) * 420, (k + .3 + .4 * h32(i, k, 1752)) * 420; r = np.hypot(X - cx, (Z - cz) * 1.2)
+    return np.where((h32(i, k, 1750) > .62) | (r > 60) | (naruto.mesas(cx, cz) > .11), 999, r + 4 * onda(X, Z, 22, 2, 1710))
+def r_vento(X, Z, D, F): h = naruto.r_vento(X, Z, D, F); r = np.where(F > .9, oasis(X, Z), 999); return np.where(r < 12, -3 + np.clip(r - 8, 0, 4) * .8, np.where(r < 34, np.minimum(h, 1.5 + (h - 1.5) * suave(17, 34, r)), h))
+def r_templos(X, Z, D, F): h = np.clip(jujutsu.r_templos(X, Z, D, F), 2, 126); g = np.where(F > .5, lagos(X, Z, 300., .6, 2120, 30, 22), 9); return np.where(g < 1, h + (-1 - 4 * (1 - g) - h) * F, np.where(g < 1.25, h + (np.minimum(h, 3 + (g - 1) * 60) - h) * F, h))
+def r_kyoto(X, Z, D, F): h = jujutsu.r_kyoto(X, Z, D, F); g = np.where(F > .5, lagos(X, Z, 260., .7, 2220, 48, 36), 9); return np.where(g < 1, h + (-1 - 4.5 * (1 - g) - h) * F, np.where(g < 1.6, h + (np.minimum(h, 1.6 + np.maximum(g - 1.02, 0) * 26) - h) * F, h))
+def r_aldeia(*a): return jujutsu.r_aldeia(*a)
+def r_dagon(*a): return jujutsu.r_dagon(*a)
+def r_hanami(*a): return jujutsu.r_hanami(*a)
+def r_negra(*a): return jujutsu.r_negra(*a)
+def r_jogo(X, Z, D, F, A=0.):
+    """A: which way the column lies from the volcano's middle: its three tongues of fire, rim to foot."""
+    h = jujutsu.r_jogo(X, Z, D, F); a = D + 34 * onda(X, Z, 110, 4, 62) + 5 * onda(X, Z, 22, 2, 2501); l = np.full(X.shape, 99.)
+    for q, f in enumerate((.30, 1.35, 2.75)): l = np.minimum(l, np.abs((A - f - np.sin(D * .06 + q * 2.1) * .15 - .16 * onda(D, D * 0 + q * 50, 24, 2, 2503) + 3 * np.pi) % (2 * np.pi) - np.pi) * D - D / 46)
+    h = np.where((a > 60) & (a < 215), h - np.where(l < 1.6, 2, np.where(l < 3.4, 1, 0)), h); return np.where(h < 1, h + (1 - h) * F, h)
+def r_norte(X, Z, D, F):
+    h = np.clip(dragao.r_norte(X, Z, D, F), -9, 160); w, _ = dragao.geleira(X, Z); n2 = onda(X, Z, 22, 3, 902); g = (w < .062) & (h > 3) & (F > .5)
+    h = np.where(g & (np.abs(onda(X + 6 * n2, Z * .55, 30, 2, 3105)) < .035), np.maximum(h - 9, 1), h); return np.where(g & (np.abs(onda(X, Z + 5 * n2, 44, 2, 3106)) < .02), np.maximum(h - 5, 1), h)
 def r_picos(X, Z, D, F):
-    c = np.clip(crista(X, Z, 380, 5, 31), 0, 1); h = 16 + 120 * F * c ** 2.4 * (.35 + .65 * suave(-.4, .3, onda(X, Z, 520, 2, 32))); d = 11.; e = h / d; k = np.floor(e); return np.where(h > 26, (k + suave(.25, .75, e - k)) * d, h)     # broad steps, as the rocks of the anime
-def r_folha(X, Z, D, F): return 12 + 13 * onda(X, Z, 300, 3, 33) + 4 * onda(X, Z, 70, 2, 34) + 22 * F * suave(.34, .40, onda(X, Z, 420, 3, 35))
-def r_morte(X, Z, D, F): return 3.5 + 5 * onda(X, Z, 120, 3, 36) + 8 * F * suave(.1, .6, onda(X, Z, 420, 2, 37))
-def r_vento(X, Z, D, F):
-    n = onda(X, Z, 90, 2, 38); m = onda(X, Z, 260, 3, 39); du = 1 - np.abs(onda(X + n * 30, Z * .5, 150, 2, 40)) * 1.6; return 8 + 15 * F * np.clip(du, 0, 1) ** 1.6 + 40 * F * suave(.30, .33, m + .03 * n) + 16 * F * suave(.42, .45, m + .03 * n)
-def r_vale(X, Z, D, F): g = rios(X + 900, Z, 1000.) / 1100; alto = 24 + 26 * F * suave(-.3, .5, onda(X, Z, 480, 3, 42)) + 4 * onda(X, Z, 60, 2, 43); return alto * (1 - F) + F * (2 + (alto - 2) * suave(.035, .075, g) - 6 * (1 - suave(.012, .034, g)))
-def r_chuva(X, Z, D, F): return 2.5 + 10 * onda(X, Z, 210, 3, 44) - 5 * F * suave(.0, .4, onda(X, Z, 260, 2, 45)) + 20 * F * suave(.36, .5, onda(X, Z, 380, 3, 46))
-def r_myoboku(X, Z, D, F): n = onda(X, Z, 330, 3, 47) * 34 + 24; d = 9.; e = n / d; k = np.floor(e); return np.maximum((k + suave(.45, .8, e - k)) * d, 3) * F + 14 * (1 - F) + 1.5 * onda(X, Z, 40, 2, 48)
-def r_kyoto(X, Z, D, F): return 7 + 48 * F * suave(.0, .62, onda(X, Z, 460, 4, 49)) + 3 * onda(X, Z, 70, 2, 50)
-def r_templos(X, Z, D, F): c = np.clip(crista(X, Z, 420, 4, 51), 0, 1); return 14 + 72 * F * c ** 1.7 * (.45 + .55 * suave(-.4, .4, onda(X, Z, 600, 2, 52))) + 4 * onda(X, Z, 50, 2, 53)
-def r_negra(X, Z, D, F): return 9 + 9 * onda(X, Z, 180, 3, 54) + 24 * F * suave(.25, .6, onda(X, Z, 420, 3, 55)) + 1.5 * onda(X, Z, 26, 2, 56)
-def r_aldeia(X, Z, D, F): return 1.2 + 2.6 * onda(X, Z, 90, 3, 57) + 4 * F * suave(.3, .6, onda(X, Z, 300, 2, 58))
+    h = dragao.r_picos(X, Z, D, F); um = np.ones(X.shape); dentro = F > .5
+    for i, k in viz(X, Z, 66):                                         # the craters of the fight
+        cx, cz, r = i * 66 + h32(i, k, 3220) * 40, k * 66 + h32(i, k, 3221) * 40, 9 + 11 * h32(i, k, 3223); q = np.hypot(X - cx, Z - cz) / r; e = dentro & (h32(i, k, 3222) < .42) & (q <= 1.75)
+        if not e.any(): continue
+        q = q * (1 + .10 * np.sin(np.arctan2(Z - cz, X - cx) * 7 + cx)); y = dragao.r_picos(cx, cz, D, um); e &= (y > 7) & (y < 60) & (np.abs(h - y) < 9); h = np.where(e & (q < 1), y + 2.6 - (r * .42 + 2.6) * (1 - q * q), np.where(e & (q >= 1) & (q < 1.55), h + (2.6 + y - h) * (1 - suave(1, 1.55, q)), h))
+    i, k = cel(X, 460), cel(Z, 460); t = h32(i, k, 3231) * 6.28; u, v, a, b = np.cos(t), np.sin(t), X - (i + .5) * 460, Z - (k + .5) * 460; al, la = a * u + b * v, -a * v + b * u    # the furrow a blast ploughed
+    e = dentro & (h32(i, k, 3230) < .7) & (al > -96) & (al < 78) & (np.abs(la) < 20); q = np.abs(la + 2.5 * onda(X, Z, 8, 2, 903)) / (5.5 + 3.5 * suave(-90, 70, al)); h = np.where(e & (q < 1.6) & (h > 5), np.where(q < 1, h - 6.5 * (1 - q * q), h + 1.8 * (1 - suave(1, 1.6, q))), h); return np.clip(h, -5, 110)
+def r_sul(*a): return dragao.r_sul(*a)
 def r_colonia(X, Z, D, F): return 7 + 3 * onda(X, Z, 260, 2, 59) + 1.2 * onda(X, Z, 40, 2, 60)
 def r_shibuya(X, Z, D, F): return 5 + .8 * onda(X, Z, 200, 2, 61)
-def r_jogo(X, Z, D, F):
-    n = onda(X, Z, 110, 4, 62); a = D + 46 * n; cone = 112 * np.clip(1 - a / 430, 0, 1) ** 1.55; boca = np.clip(1 - a / 74, 0, 1); veia = np.abs(onda(X, Z, 240, 3, 63)); return 8 + 9 * onda(X, Z, 200, 3, 64) * F + np.where(a < 74, 112 * (1 - 74 / 430) ** 1.55 - 44 * suave(0, .7, boca), cone) - 5 * F * (1 - suave(.02, .05, veia)) * suave(120, 260, a)
-def r_hanami(X, Z, D, F): return 7 + 26 * F * suave(.1, .55, onda(X, Z, 340, 3, 65)) + 5 * onda(X, Z, 90, 3, 66)
-def ilhas(X, Z, F, tam, a, alt, s): m = onda(X, Z, tam, 4, s); return -(9 + 24 * F) + 4 * onda(X, Z, 90, 2, s + 1) + (33 + alt) * suave(a - .16, a + .2, m) * F
-def r_sul(X, Z, D, F): return ilhas(X, Z, F, 300, .40, 7, 67)
-def r_nevoa(X, Z, D, F): return ilhas(X, Z, F, 260, .36, 22, 69)
-def r_dagon(X, Z, D, F): return ilhas(X, Z, F, 280, .42, 6, 71)
+def relevo(b, X, Z, D, F, A=0.):
+    """The biome's relief; the modules that hold the new ones need this one, so they come in on the first call."""
+    global naruto, jujutsu, dragao
+    if 'naruto' not in globals(): import naruto, jujutsu, dragao
+    return r_jogo(X, Z, D, F, A) if RELEVO[b] is r_jogo else RELEVO[b](X, Z, D, F)
 RELEVO = [r_terras, r_norte, r_picos, r_deserto, r_sul, r_karin, r_paozu, r_folha, r_chuva, r_myoboku, r_nevoa, r_vento, r_morte, r_vale, r_shibuya, r_templos, r_kyoto, r_aldeia, r_dagon, r_jogo, r_hanami, r_colonia, r_negra]
 SECO = [ID[b] for b in ('deserto_vermelho', 'deserto_do_vento', 'shibuya', 'colonia_do_jogo_do_abate', 'terras_do_jogo', 'vale_do_fim', 'norte_gelado', 'picos_do_dragao')]   # no wandering river crosses these
 
@@ -105,9 +137,9 @@ def mundo_(X, Z, mundo=1):
         k = W[b] > 0
         if not k.any(): continue
         P = SM if b in MARES else W[b]                                 # between two seas there is no shore
-        if k.all(): h += W[b] * RELEVO[b](C, E, D[b], suave(.5, 1, P))
+        if k.all(): h += W[b] * relevo(b, C, E, D[b], suave(.5, 1, P), ANG[0])
         else:
-            i, j = np.nonzero(k); x0, x1, z0, z1 = i.min(), i.max() + 1, j.min(), j.max() + 1; q = np.s_[x0:x1, z0:z1]; h[q] += W[b][q] * RELEVO[b](C[q], E[q], D[b][q], suave(.5, 1, P[q]))
+            i, j = np.nonzero(k); x0, x1, z0, z1 = i.min(), i.max() + 1, j.min(), j.max() + 1; q = np.s_[x0:x1, z0:z1]; h[q] += W[b][q] * relevo(b, C[q], E[q], D[b][q], suave(.5, 1, P[q]), ANG[0][q])
     rio = rios(C, E) / 1500; seco = sum(W[b] for b in SECO) + sum(W[b] for b in MARES); f = suave(.6, .15, seco); vale = suave(.012, .10, rio)
     h = np.where(h > 0, h * (1 - f * (1 - vale)) + f * (1 - vale) * 1.5, h) - 6 * f * (1 - suave(.005, .015, rio)) * (h > -2)
     return W.argmax(0), h, W

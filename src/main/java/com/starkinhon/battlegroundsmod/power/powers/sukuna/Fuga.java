@@ -47,7 +47,6 @@ public final class Fuga {
     // drawn and ready at FIRE_TICK: from there it waits for the second press, HOLD_MAX at most.
     public static final int FIRE_TICK = 186;
     public static final int HOLD_MAX = 80;
-    public static final int LENGTH = 220;
     // The flight (v27): the preview's arrow covers 44 blocks in 28 game ticks along u^1.25; the same curve goes on to RANGE.
     private static final double FLY_BLOCKS = 44, FLY_TICKS = 28, FLY_POW = 1.25;
     private static final double RANGE = 96;
@@ -412,7 +411,7 @@ public final class Fuga {
         // clash (client/fx/ClashFx); erased by the clash, it ends with no burst of its own. Pulverized by a hakaizinho
         // (Stark 2026-12-03), the clients drop the arrow and its darkness fades.
         Destructible.Attack arrow = Destructible.trackClash(level, caster, tip, 0.9, () -> send(caster, ERASED, f.at, Vec3.ZERO))
-                .hakai().clash(Clash.DIVINA_TECNICA, 0xFF5A1E, 18f);
+                .hakai().clash(Clash.CARREGADO, 0xFF5A1E, 18f);
         java.util.Set<Long> dug = new HashSet<>();
         Tasks.add(tick -> {
             if (arrow.gone()) {
@@ -492,7 +491,7 @@ public final class Fuga {
         Destructible.Attack arrow = Destructible.trackClash(level, caster, tip, 3, () -> {
             send(caster, ERASED, f.at, Vec3.ZERO);
             GRANDES.remove(caster, palco);
-        }).hakai().clash(Clash.DIVINA_TECNICA, 0xFF5A1E, 18f);
+        }).hakai().clash(Clash.CARREGADO, 0xFF5A1E, 18f);
         double end = palco.radius - (palco.closed ? 2 : 6);
         java.util.Set<Long> dug = new HashSet<>();
         Tasks.add(tick -> {

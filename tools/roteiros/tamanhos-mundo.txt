@@ -1,0 +1,434 @@
+# Cada tela de dentro do mundo em oito tamanhos de janela e de interface (gerado, 31/12).
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=tamanhos-mundo
+espera 30
+devc chat off
+soul escolher strongest
+give @s diamond_sword
+gamemode survival
+dev combate
+espera 20
+devc janela 925 530
+espera 3
+devc interface 0
+espera 12
+devc print tam/f-hud-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 12
+devc print tam/f-hud-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 12
+devc print tam/f-hud-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 12
+devc print tam/f-hud-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 12
+devc print tam/f-hud-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 12
+devc print tam/f-hud-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 12
+devc print tam/f-hud-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 12
+devc print tam/f-hud-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc pausa
+espera 20
+devc janela 925 530
+espera 3
+devc interface 0
+espera 12
+devc print tam/g-pausa-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 12
+devc print tam/g-pausa-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 12
+devc print tam/g-pausa-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 12
+devc print tam/g-pausa-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 12
+devc print tam/g-pausa-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 12
+devc print tam/g-pausa-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 12
+devc print tam/g-pausa-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 12
+devc print tam/g-pausa-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc fechar
+devc tecla o
+espera 20
+devc janela 925 530
+espera 3
+devc interface 0
+espera 12
+devc print tam/h-exp-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 12
+devc print tam/h-exp-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 12
+devc print tam/h-exp-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 12
+devc print tam/h-exp-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 12
+devc print tam/h-exp-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 12
+devc print tam/h-exp-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 12
+devc print tam/h-exp-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 12
+devc print tam/h-exp-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc fechar
+devc tecla e
+espera 20
+devc janela 925 530
+espera 3
+devc interface 0
+espera 12
+devc print tam/i-bolsa-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 12
+devc print tam/i-bolsa-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 12
+devc print tam/i-bolsa-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 12
+devc print tam/i-bolsa-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 12
+devc print tam/i-bolsa-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 12
+devc print tam/i-bolsa-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 12
+devc print tam/i-bolsa-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 12
+devc print tam/i-bolsa-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc fechar
+devc dungeon cartas normal sukuna strongest
+espera 30
+devc janela 925 530
+espera 3
+devc interface 0
+espera 12
+devc print tam/j-dungeon-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 12
+devc print tam/j-dungeon-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 12
+devc print tam/j-dungeon-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 12
+devc print tam/j-dungeon-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 12
+devc print tam/j-dungeon-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 12
+devc print tam/j-dungeon-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 12
+devc print tam/j-dungeon-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 12
+devc print tam/j-dungeon-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc fechar
+devc makima roda 6 2
+espera 25
+devc janela 925 530
+espera 3
+devc interface 0
+espera 12
+devc print tam/k-makima-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 12
+devc print tam/k-makima-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 12
+devc print tam/k-makima-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 12
+devc print tam/k-makima-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 12
+devc print tam/k-makima-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 12
+devc print tam/k-makima-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 12
+devc print tam/k-makima-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 12
+devc print tam/k-makima-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc fechar
+devc makima ritual 3
+espera 25
+devc janela 925 530
+espera 3
+devc interface 0
+espera 12
+devc print tam/l-ritual-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 12
+devc print tam/l-ritual-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 12
+devc print tam/l-ritual-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 12
+devc print tam/l-ritual-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 12
+devc print tam/l-ritual-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 12
+devc print tam/l-ritual-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 12
+devc print tam/l-ritual-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 12
+devc print tam/l-ritual-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc fechar
+devc tecla u
+espera 90
+devc janela 925 530
+espera 3
+devc interface 0
+espera 12
+devc print tam/m-livro-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 12
+devc print tam/m-livro-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 12
+devc print tam/m-livro-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 12
+devc print tam/m-livro-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 12
+devc print tam/m-livro-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 12
+devc print tam/m-livro-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 12
+devc print tam/m-livro-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 12
+devc print tam/m-livro-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc tecla escape
+espera 40
+devc fechar
+item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
+devc tecla 1
+devc tecla usar
+espera 100
+devc janela 925 530
+espera 3
+devc interface 0
+espera 16
+devc print tam/n-desafios-0
+devc janela 854 480
+espera 3
+devc interface 0
+espera 16
+devc print tam/n-desafios-1
+devc janela 1100 620
+espera 3
+devc interface 1
+espera 16
+devc print tam/n-desafios-2
+devc janela 1366 705
+espera 3
+devc interface 0
+espera 16
+devc print tam/n-desafios-3
+devc janela 1536 801
+espera 3
+devc interface 4
+espera 16
+devc print tam/n-desafios-4
+devc janela 1024 768
+espera 3
+devc interface 2
+espera 16
+devc print tam/n-desafios-5
+devc janela 1920 1080
+espera 3
+devc interface 4
+espera 16
+devc print tam/n-desafios-6
+devc janela 2560 1080
+espera 3
+devc interface 2
+espera 16
+devc print tam/n-desafios-7
+devc janela 1280 720
+espera 3
+devc interface 0
+espera 4
+devc fechar
+sair

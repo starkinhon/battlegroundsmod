@@ -119,6 +119,16 @@ public final class DevComandos {
             c.getSource().sendSuccess(() -> Component.literal(linha), false);
             return 1;
         })));
+        // o próximo sorteio de 0 a 39 das SubAlmas dá n: a carga do mob na skill pedida na linha de baixo (Galick = 6 + n ticks)
+        root.then(Commands.literal("carga").then(Commands.argument("n", IntegerArgumentType.integer(0, 39)).executes(c -> {
+            int n = IntegerArgumentType.getInteger(c, "n");
+            long semente = 0;
+            while (net.minecraft.util.RandomSource.create(semente).nextInt(40) != n) {
+                semente++;
+            }
+            com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon.RANDOM.setSeed(semente);
+            return 1;
+        })));
         root.then(Commands.literal("skill")
                 .then(Commands.argument("tecla", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(TECLAS, b))
@@ -315,6 +325,39 @@ public final class DevComandos {
             return 1;
         })));
         root.then(Commands.literal("voo").executes(c -> voo(c.getSource())));
+        // /dev shibuya x y z yaw pitch: contado do meio do cruzamento da cidade mais perto (a altura, da rua), em qualquer seed
+        root.then(Commands.literal("shibuya").then(Commands.argument("onde", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(c -> {
+            var p = c.getSource().getPlayerOrException();
+            int[] o = com.starkinhon.battlegroundsmod.world.ShibuyaCity.origin(p.serverLevel(), p.getBlockX(), p.getBlockZ());
+            String[] v = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "onde").trim().split(" +");
+            if (o == null || v.length != 5) {
+                SoulsDev.log("shibuya: sem cidade perto, ou faltou numero");
+                return 0;
+            }
+            p.teleportTo(p.serverLevel(), o[0] + Double.parseDouble(v[0]), o[1] + Double.parseDouble(v[1]), o[2] + Double.parseDouble(v[2]),
+                    Float.parseFloat(v[3]), Float.parseFloat(v[4]));
+            SoulsDev.log("shibuya: meio em " + o[0] + " " + o[1] + " " + o[2]);
+            return 1;
+        })));
+        // /dev lugar folha x y z yaw pitch: contado do meio do lugar feito do zero mais perto do começo do mundo (world/Lugar)
+        root.then(Commands.literal("lugar").then(Commands.argument("onde", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(c -> {
+            var p = c.getSource().getPlayerOrException();
+            String[] v = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "onde").trim().split(" +");
+            var l = com.starkinhon.battlegroundsmod.world.Lugar.named(v[0]);
+            int[] o = l == null ? null : l.find(p.serverLevel(), 0, 0);
+            if (o == null || v.length != 6) {
+                SoulsDev.log("lugar: nao tem, ou faltou numero");
+                return 0;
+            }
+            // g5: cinco blocos acima do chão dali
+            int cx = (int) Math.floor(o[0] + Double.parseDouble(v[1])), cz = (int) Math.floor(o[2] + Double.parseDouble(v[3]));
+            double y = v[2].startsWith("g") ? p.serverLevel().getChunk(cx >> 4, cz >> 4).getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, cx & 15, cz & 15) + 1
+                    + Double.parseDouble(v[2].substring(1)) : o[1] + Double.parseDouble(v[2]);
+            p.teleportTo(p.serverLevel(), o[0] + Double.parseDouble(v[1]), y, o[2] + Double.parseDouble(v[3]),
+                    Float.parseFloat(v[4]), Float.parseFloat(v[5]));
+            SoulsDev.log("lugar " + v[0] + ": meio em " + o[0] + " " + o[1] + " " + o[2]);
+            return 1;
+        })));
         root.then(Commands.literal("irbioma")
                 .then(Commands.argument("bioma", net.minecraft.commands.arguments.ResourceLocationArgument.id())
                         .executes(c -> irBioma(c.getSource(), net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "bioma"), 0))

@@ -90,6 +90,10 @@ public final class ShibuyaFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int minY = level.getMinBuildHeight() + 1, maxY = level.getMaxBuildHeight() - 1;
         City city = new City(generator, random, worldKey, cityY);
+        SoulsLand land = SoulsWorld.land(generator, random);
+        if (land != null) {
+            return ShibuyaCity.place(level, generator, random, worldKey, chunk, ground, cityY, land, city::quart);
+        }
 
         int bx0 = x0 - M, bz0 = z0 - M, bx1 = x1 + M, bz1 = z1 + M;
         boolean any = false;
@@ -311,18 +315,6 @@ public final class ShibuyaFeature extends Feature<NoneFeatureConfiguration> {
             }
             cityQuarts.put(k, all);
             return all;
-        }
-
-        // The distance (in blocks, square) to the nearest city column, up to max (more is max + 1).
-        int distance(int x, int z, int max) {
-            for (int d = 1; d <= max; d++) {
-                for (int a = -d; a <= d; a++) {
-                    if (at(x + a, z - d) || at(x + a, z + d) || at(x - d, z + a) || at(x + d, z + a)) {
-                        return d;
-                    }
-                }
-            }
-            return max + 1;
         }
     }
 

@@ -31,6 +31,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
@@ -71,6 +72,7 @@ public final class ColoniaAirFx {
     private static final double DOME_R = 108;
     private static final float[][] LAYERS = {{0.35f, 0.40f}, {1.3f, 0.28f}, {2.8f, 0.15f}};
 
+    private static Frustum view;
     private static float strength, lastStrength;
     private static double gust, wx = 1, wz;
     private static float night;
@@ -729,6 +731,7 @@ public final class ColoniaAirFx {
         // "Partículas do ambiente" off (Experiência do jogador): the low smoke, ash, streaks and paper go; the burning
         // buildings' columns stay
         boolean amb = FxConfig.ambient();
+        view = event.getFrustum();
         if (amb) {
             renderVeils(out, last, camera, partial, fade);
         }
@@ -796,9 +799,9 @@ public final class ColoniaAirFx {
         BU[2] = rx * fy;
     }
 
-    // In front of the camera, give or take r (what is behind it isn't built at all).
+    // On the screen, give or take r (what is out of it isn't built at all).
     private static boolean seen(Vec3 cam, double x, double y, double z, double r) {
-        return (x - cam.x) * lookX + (y - cam.y) * lookY + (z - cam.z) * lookZ > -r;
+        return FxView.sees(view, x, y, z, r);
     }
 
     // The barrier (mode 0) and the sky behind everything (mode 1), through souls_colonia, relative to the camera.
@@ -959,7 +962,10 @@ public final class ColoniaAirFx {
                         continue;
                     }
                     double x0 = groundX + i * SIZE, x1 = x0 + SIZE, z0 = groundZ + j * SIZE, z1 = z0 + SIZE;
-                    if (!seen(cam, x0 + SIZE * 0.5, GROUND[i][j] + h, z0 + SIZE * 0.5, SIZE * 2)) {
+                    // the four corners follow the ground, and on the rubble one can be well above another
+                    float g0 = Math.min(Math.min(GROUND[i][j], GROUND[i + 1][j]), Math.min(GROUND[i][j + 1], GROUND[i + 1][j + 1]));
+                    float g1 = Math.max(Math.max(GROUND[i][j], GROUND[i + 1][j]), Math.max(GROUND[i][j + 1], GROUND[i + 1][j + 1]));
+                    if (!FxView.sees(view, x0, g0 + h, z0, x1, g1 + h, z1)) {
                         continue;
                     }
                     veilV(out, last, cam, x0, GROUND[i][j] + h, z0, base, WARM[i][j], al[i][j]);
@@ -976,8 +982,24 @@ public final class ColoniaAirFx {
         v(out, last, cam, x, y, z, base[0] + w * 0.45f, base[1] + w * 0.16f, base[2] + w * 0.02f, a);
     }
 
+    // the 9 directions of a cloud's outline, and where each one is in its breathing.
+    private static final double[] COS = new double[9], SIN = new double[9], COS_WAVE = new double[9], SIN_WAVE = new double[9], RIM = new double[27];
+
+    static {
+        for (int q = 0; q < 9; q++) {
+            COS[q] = Math.cos(q / 9.0 * Math.PI * 2);
+            SIN[q] = Math.sin(q / 9.0 * Math.PI * 2);
+            COS_WAVE[q] = Math.cos(q * 1.7);
+            SIN_WAVE[q] = Math.sin(q * 1.7);
+        }
+    }
+
+    private static void rim(VertexConsumer out, PoseStack.Pose last, Vec3 cam, int q, float r, float g, float b) {
+        v(out, last, cam, RIM[q * 3], RIM[q * 3 + 1], RIM[q * 3 + 2], r, g, b, 0);
+    }
+
     // A cloud: a fan of 9 rays with its own outline, solid in the middle and gone at the edge; it grows and lightens as it
-    // rises. Each wedge is a quad with its last corner doubled.
+    // rises.
     private static void renderSmoke(VertexConsumer out, PoseStack.Pose last, Vec3 cam, Vector3f left, Vector3f up, float partial, float fade) {
         DRAW.clear();
         for (Puff f : PUFFS) {
@@ -1013,22 +1035,22 @@ public final class ColoniaAirFx {
             float g = Mth.lerp(n, tn * 0.97f, tn * 0.6f) + fireLit * Mth.lerp(n, 0.07f, 0.24f);
             float b = Mth.lerp(n, tn * 1.02f, tn * 0.7f) + fireLit * 0.03f;
             face(cam, x, y, z);
-            double px = 0, py = 0, pz = 0;
-            for (int q = 0; q <= 9; q++) {
-                double ang = f.rot + (q % 9) / 9.0 * Math.PI * 2;
-                double rr = f.r[q % 9] * (1 + 0.12 * Math.sin(age * 0.9 + q * 1.7)) * s;
-                double ox = Math.cos(ang) * rr, oy = Math.sin(ang) * rr;
-                double tx = x + BR[0] * ox + BU[0] * oy, ty = y + BR[1] * ox + BU[1] * oy, tz = z + BR[2] * ox + BU[2] * oy;
-                if (q > 0) {
-                    quads++;
-                    v(out, last, cam, x, y, z, r, g, b, (float) a);
-                    v(out, last, cam, px, py, pz, r, g, b, 0);
-                    v(out, last, cam, tx, ty, tz, r, g, b, 0);
-                    v(out, last, cam, tx, ty, tz, r, g, b, 0);
-                }
-                px = tx;
-                py = ty;
-                pz = tz;
+            // the outline: 9 points, turned by rot, each one breathing at its own time
+            double cr = Math.cos(f.rot), sr = Math.sin(f.rot), cw = Math.cos(age * 0.9), sw = Math.sin(age * 0.9);
+            for (int q = 0; q < 9; q++) {
+                double rr = f.r[q] * (1 + 0.12 * (sw * COS_WAVE[q] + cw * SIN_WAVE[q])) * s;
+                double ox = (cr * COS[q] - sr * SIN[q]) * rr, oy = (sr * COS[q] + cr * SIN[q]) * rr;
+                RIM[q * 3] = x + BR[0] * ox + BU[0] * oy;
+                RIM[q * 3 + 1] = y + BR[1] * ox + BU[1] * oy;
+                RIM[q * 3 + 2] = z + BR[2] * ox + BU[2] * oy;
+            }
+            // two slices of the cloud in each quad (middle, edge, edge, edge); the last one goes alone
+            for (int q = 0; q < 9; q += 2) {
+                quads++;
+                v(out, last, cam, x, y, z, r, g, b, (float) a);
+                rim(out, last, cam, q, r, g, b);
+                rim(out, last, cam, (q + 1) % 9, r, g, b);
+                rim(out, last, cam, q == 8 ? 0 : q + 2, r, g, b);
             }
         }
     }

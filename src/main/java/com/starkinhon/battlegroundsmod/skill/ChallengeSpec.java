@@ -25,10 +25,6 @@ public record ChallengeSpec(int raio, int altura, int subAlmasParaChefes, double
     // universe to live in, the constellation and the "dominate the universe" achievements.
     public record Universe(String id, String nome, String cor, String descricao, List<String> mobs, List<String> piso, String pilar,
                            List<Challenge> desafios, Boolean mundo) {
-        public boolean world() {
-            return mundo == null || mundo;
-        }
-
         public int color() {
             try {
                 return Integer.parseInt(cor.replace("#", ""), 16);

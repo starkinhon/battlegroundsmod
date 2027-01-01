@@ -9,7 +9,6 @@ import com.starkinhon.battlegroundsmod.challenge.Torneio;
 import com.starkinhon.battlegroundsmod.challenge.X1;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -81,14 +80,6 @@ public final class TorneioClient {
 
     static void manda(int act) {
         manda(act, "", 0);
-    }
-
-    // Straight from the pause menu.
-    static void menu() {
-        if (passo == 0) {
-            clear();
-        }
-        Minecraft.getInstance().setScreen(new TorneioScreen(true));
     }
 
     // The tournament's slice in the choice of the mode: that screen's ink closes, and this one is under it.
@@ -232,9 +223,5 @@ public final class TorneioClient {
             tela.fecha();
             tela = null;
         }
-    }
-
-    static float desde(long at) {
-        return Util.getMillis() - at;
     }
 }

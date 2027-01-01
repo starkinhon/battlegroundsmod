@@ -87,10 +87,6 @@ public final class IceShell {
         BODIES.put(id, new Body(id, false, mode, Math.max(1, grow), height, offset, now));
     }
 
-    static void armor(int id) {
-        BODIES.put(id, new Body(id, true, 0, 1, 0, Vec3.ZERO, ScreenFx.now()));
-    }
-
     static void end(int id, int style) {
         Body b = BODIES.get(id);
         if (b == null || b.endAt >= 0) {

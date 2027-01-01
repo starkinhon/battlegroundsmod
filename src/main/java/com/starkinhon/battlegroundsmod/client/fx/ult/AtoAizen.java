@@ -57,14 +57,6 @@ abstract class AtoAizen extends UltAto {
             return matriz().invert().transformPosition(new Vector3f(p));
         }
 
-        Vector3f dir(Vector3f d) {
-            return matriz().transformDirection(new Vector3f(d)).normalize();
-        }
-
-        Vector3f dirDentro(Vector3f d) {
-            return matriz().invert().transformDirection(new Vector3f(d)).normalize();
-        }
-
         // Is the camera further than this from its zero (blocks)?
         boolean longe(float d) {
             float[] c = vista.all("uCam");
@@ -142,12 +134,6 @@ abstract class AtoAizen extends UltAto {
         }
         pecas.add(i, p);
         return p;
-    }
-
-    void tira(Peca p) {
-        if (p != null && pecas.remove(p) && !p.fica) {
-            p.m.free();
-        }
     }
 
     // The scene's light where a point of the page is, with the page's own reach.
@@ -229,12 +215,6 @@ abstract class AtoAizen extends UltAto {
     @Override
     boolean bolaCerta() {
         return true;
-    }
-
-    // Is the one looking this person, from inside their own eyes?
-    boolean primeiraPessoa() {
-        Minecraft mc = Minecraft.getInstance();
-        return mc.getCameraEntity() != null && mc.getCameraEntity().getId() == dono && mc.options.getCameraType().isFirstPerson();
     }
 
     Vec3 mundo(Vector3f p) {

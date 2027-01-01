@@ -14,6 +14,7 @@ import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.challenge.ArenaParty;
 import com.starkinhon.battlegroundsmod.challenge.ChallengeArenas;
 import com.starkinhon.battlegroundsmod.client.livro.Alma;
+import com.starkinhon.battlegroundsmod.client.livro.Janela;
 import com.starkinhon.battlegroundsmod.client.livro.Boneco;
 import com.starkinhon.battlegroundsmod.client.livro.Ceu;
 import com.starkinhon.battlegroundsmod.client.livro.Chefe;
@@ -171,7 +172,6 @@ public class ChallengeScreen extends Screen {
     // while the arena loads and opens straight onto it, instead of closing into the world with "Arena carregando".
     private int vsReady;
     private long vsStart, vsReadyFirst = -1;
-    private boolean vsWhite;
 
     public ChallengeScreen(String universe) {
         super(Component.translatable("screen.soulsbattlegrounds.challenges"));
@@ -246,6 +246,8 @@ public class ChallengeScreen extends Screen {
 
     // ---------------------------------------------------------------- setup
 
+    private Janela janela;
+
     @Override
     protected void init() {
         String l = minecraft.getLanguageManager().getSelected();
@@ -254,8 +256,8 @@ public class ChallengeScreen extends Screen {
             monta();
         }
         nomes.clear();
-        com.mojang.blaze3d.platform.Window w = minecraft.getWindow();
-        int s = Math.max(1, Math.min(w.getWidth() / 620, w.getHeight() / 336));
+        janela = Janela.pagina();
+        int s = janela.S();
         if (s != S || corpo == null) {
             S = s;
             p.S = S;
@@ -273,7 +275,7 @@ public class ChallengeScreen extends Screen {
             correntes = new Correntes(p, chefe);
             poses = new Poses(p);
         }
-        mede(Mth.ceil(w.getWidth() / (float) S), Mth.ceil(w.getHeight() / (float) S));
+        mede(Mth.ceil(janela.w() / (float) S), Mth.ceil(janela.h() / (float) S));
     }
 
     // The preview's 640 x 360, stretched or tightened to this window: pieces keep their size, the space between them changes.
@@ -800,7 +802,7 @@ public class ChallengeScreen extends Screen {
     }
 
     public static void status(boolean ok) {
-        ChallengeScreen screen = Minecraft.getInstance().screen instanceof ChallengeScreen open ? open : holding;
+        ChallengeScreen screen = Minecraft.getInstance().screen instanceof ChallengeScreen open ? open : null;
         if (screen != null && screen.vs != null) {
             if (ok) {
                 screen.vsReady = 1;
@@ -809,10 +811,6 @@ public class ChallengeScreen extends Screen {
             }
         }
     }
-
-    // Changing dimension opens the game's "loading terrain" screen over this one: the VS is drawn over it while it is up,
-    // and comes back after it if the arena is not ready yet.
-    private static ChallengeScreen holding;
 
     public static void register() {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Opening e) -> {
@@ -823,26 +821,6 @@ public class ChallengeScreen extends Screen {
                 e.setCanceled(true);
             }
         });
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Render.Post e) -> {
-            if (holding != null && e.getScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) {
-                holding.render(e.getGuiGraphics(), e.getMouseX(), e.getMouseY(), e.getPartialTick());
-            }
-        });
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Closing e) -> {
-            if (holding != null && e.getScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) {
-                ChallengeScreen h = holding;
-                holding = null;
-                h.vsWhite = false;
-                if (h.vs != null) {
-                    Minecraft mc = Minecraft.getInstance();
-                    mc.tell(() -> {
-                        if (mc.screen == null && h.vs != null) {
-                            mc.setScreen(h);
-                        }
-                    });
-                }
-            }
-        });
     }
 
     private void finishVS() {
@@ -850,9 +828,6 @@ public class ChallengeScreen extends Screen {
         luta = -1;
         if (Minecraft.getInstance().screen == this) {
             some();
-        } else if (holding == this) {
-            // the terrain screen is still up: stay white over it until it goes (no flash of the dirt screen)
-            vsWhite = true;
         }
     }
 
@@ -885,19 +860,14 @@ public class ChallengeScreen extends Screen {
         if (minecraft == null) {
             minecraft = Minecraft.getInstance();
         }
-        if (vsWhite) {
-            g.fill(0, 0, width, height, 0xFFFFFFFF);
-            return;
-        }
         if (todos.isEmpty() || corpo == null || minecraft.player == null) {
             return;
         }
         long agora = Util.getMillis();
         float d = antes < 0 ? 0 : Math.min(50, agora - antes);
         antes = agora;
-        com.mojang.blaze3d.platform.Window w = minecraft.getWindow();
-        mx = (float) (minecraft.mouseHandler.xpos() * w.getWidth() / w.getScreenWidth() / S);
-        my = (float) (minecraft.mouseHandler.ypos() * w.getHeight() / w.getScreenHeight() / S);
+        mx = janela.mouseX();
+        my = janela.mouseY();
         if (arrasta) {
             giro = arrG + (mx - arrX) * 2.2f;
         }
@@ -906,7 +876,7 @@ public class ChallengeScreen extends Screen {
             seg = 0;
         }
         passo(d);
-        if (minecraft.screen != this && holding != this) {
+        if (minecraft.screen != this) {
             return;
         }
         sons(d);
@@ -916,10 +886,10 @@ public class ChallengeScreen extends Screen {
         }
         areas.clear();
         depois.clear();
-        float k = (float) (S / w.getGuiScale());
+        float k = janela.k();
         g.pose().pushPose();
         g.pose().scale(k, k, 1);
-        p.comeca(g, S);
+        p.comeca(g, janela);
         try {
             quadro(g);
         } finally {
@@ -2118,7 +2088,7 @@ public class ChallengeScreen extends Screen {
             pulaCena();
             return true;
         }
-        float k = (float) (minecraft.getWindow().getGuiScale() / S);
+        float k = 1 / janela.k();
         mx = (float) mouseX * k;
         my = (float) mouseY * k;
         String a = hov = acha(mx, my);

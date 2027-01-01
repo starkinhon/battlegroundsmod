@@ -10,7 +10,6 @@ import java.util.UUID;
 
 import com.starkinhon.battlegroundsmod.ModItems;
 import com.starkinhon.battlegroundsmod.combat.Fx;
-import com.starkinhon.battlegroundsmod.item.DragonBallItem;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.Progression;
 import com.starkinhon.battlegroundsmod.universe.DragonBallWorld;
@@ -512,7 +511,7 @@ public final class ShenlongServer {
                     break;
                 }
             }
-            if (!near || !level.hasChunk(x >> 4, z >> 4)) {
+            if (!near || !com.starkinhon.battlegroundsmod.world.Loaded.at(level, x, z)) {
                 continue;
             }
             BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
@@ -536,35 +535,6 @@ public final class ShenlongServer {
         if (changed) {
             data.setDirty();
         }
-    }
-
-    // The nearest scattered ball still out there in this player's dimension (for the radar), or null.
-    public static int[] nearestScattered(ServerPlayer player) {
-        Data data = data(player.server);
-        String dim = player.level().dimension().location().toString();
-        int[] best = null;
-        double bestD = Double.MAX_VALUE;
-        for (CompoundTag ball : data.balls) {
-            if (!dim.equals(ball.getString("dim"))) {
-                continue;
-            }
-            double dx = ball.getInt("x") - player.getX(), dz = ball.getInt("z") - player.getZ();
-            double d = dx * dx + dz * dz;
-            if (d < bestD) {
-                bestD = d;
-                best = new int[] {ball.getInt("x"), ball.getInt("z"), ball.getInt("stars")};
-            }
-        }
-        // a ball already on the ground near the player (landed, not picked up yet)
-        for (ItemEntity e : player.serverLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(64),
-                e -> e.getItem().getItem() instanceof DragonBallItem)) {
-            double d = e.distanceToSqr(player);
-            if (d < bestD) {
-                bestD = d;
-                best = new int[] {e.getBlockX(), e.getBlockZ(), ((DragonBallItem) e.getItem().getItem()).stars()};
-            }
-        }
-        return best;
     }
 
     // ---------- the stars waiting out in the world (Radar remake, Stark 2026-11-20) ----------

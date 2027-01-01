@@ -28,6 +28,7 @@ import com.starkinhon.battlegroundsmod.client.fx.FxPost;
 import com.starkinhon.battlegroundsmod.client.fx.FxShaders;
 import com.starkinhon.battlegroundsmod.client.fx.ItadoriDomainScene;
 import com.starkinhon.battlegroundsmod.client.fx.OpmBlocks;
+import com.starkinhon.battlegroundsmod.client.fx.Mescla;
 import com.starkinhon.battlegroundsmod.client.fx.ScreenFx;
 import com.starkinhon.battlegroundsmod.client.fx.SpaceScene;
 import com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene;
@@ -80,10 +81,17 @@ public final class UltCena {
     private static final Map<Integer, TextureTarget> FUMACAS = new HashMap<>();
     // Attacks of two people in the same place (Stark 2026-12-30: "meio q sao como agua e oleo, nao se misturam"): the smoke
     // and fire of these volumes leave where they begin in nevoa, and the pieces drawn after them sink into it.
-    private static final java.util.Set<String> DEIXAM = java.util.Set.of("vol_esfera");
     private static final Map<Integer, TextureTarget> FUNDAS = new HashMap<>();
     private static TextureTarget nevoa, tras;
-    private static boolean temNevoa;
+    // whose smoke is in it, and whether there is anybody else's attack to sink into one
+    private static final java.util.Set<Float> NELA = new java.util.HashSet<>();
+    private static boolean varios;
+    private static float so = -1;
+    private static int parteBase = 2;
+    // nobody in particular: it sinks into everyone's
+    public static final int NINGUEM = -2;
+    // where the pieces are being drawn: the ults' own picture, or the game's when null
+    private static RenderTarget tela;
     // off only while testing, to photograph the same moment both ways (Souls Dev, /devc par)
     public static boolean mistura = true;
     private static final TextureTarget[] DESCE = new TextureTarget[NIVEIS], SOBE = new TextureTarget[NIVEIS];
@@ -446,6 +454,16 @@ public final class UltCena {
 
     static void novo(UltAto a) {
         poe(a);
+    }
+
+    // Two powers met (ClashFx). Null = the new look is off here.
+    public static AtoClash clash(com.starkinhon.battlegroundsmod.client.fx.ClashFx.Duel d) {
+        if (!freeza()) {
+            return null;
+        }
+        AtoClash a = new AtoClash(d, agora());
+        poe(a);
+        return a;
     }
 
     static boolean temByakuya(int id) {
@@ -960,7 +978,7 @@ public final class UltCena {
             }
             case "gaara" -> GaaraPecas.aquece();
             case "uchiha_ghost" -> Rocha.prepara();
-            case "toji", "toji_divino" -> TojiPecas.VIDRO.aquece();
+            case "toji" -> TojiPecas.VIDRO.aquece();
             default -> {
             }
         }
@@ -1000,6 +1018,9 @@ public final class UltCena {
         UltGl.reload();
         if (FxConfig.attackLight() && FxConfig.effectQuality() > 0 && !com.starkinhon.battlegroundsmod.client.compat.IrisCompat.packOn()) {
             UltGl.warm(true);
+        }
+        if (!FxShaders.flat()) {
+            com.starkinhon.battlegroundsmod.client.fx.jw.JwWarm.shaders();
         }
     }
 
@@ -2073,6 +2094,12 @@ public final class UltCena {
     }
 
     public static void onFov(ViewportEvent.ComputeFov event) {
+        float cena = event.usedConfiguredFov() ? com.starkinhon.battlegroundsmod.client.fx.ClashFx.fov() : 0;
+        if (cena > 0) {
+            // the clash's shots bring their own
+            event.setFOV(cena);
+            return;
+        }
         if (!event.usedConfiguredFov() || Minecraft.getInstance().options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
             return;
         }
@@ -2116,13 +2143,17 @@ public final class UltCena {
 
     // Inside FxWorld's pass, over the finished world and under every other effect.
     public static void quadro(RenderLevelStageEvent event) {
-        temNevoa = false;
+        NELA.clear();
+        Mescla.quadro(so);
+        so = -1;
+        lenteAgora = lente = event.getProjectionMatrix();
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         long nano = System.nanoTime();
         float dt = Mth.clamp((nano - ultimo) / 1.0e9f, 0, .1f);
         ultimo = nano;
         coberto = dentro();
+        Luzes.quadro(event.getCamera().getPosition(), event.getModelViewMatrix(), lente, kits() || MakimaPele.active());
         if (level == null || ATOS.isEmpty() && noiteG5 == null) {
             return;
         }
@@ -2524,6 +2555,10 @@ public final class UltCena {
             x.escuro = x.v.get("uDark");
             x.pico = Math.max(x.pico, x.escuro);
             comuns(x, event, level, camera, cam, now, dia, mc);
+            float[] p = x.v.all("uBola"), c = x.v.all("uCorL");
+            if (p != null && c != null && !coberto) {
+                Luzes.poe(x.ancora.add(p[0], p[1], p[2]), c, x.v.get("uLuz"), x.v.get("uAlc"), chave(x));
+            }
         }
         Vals v = a.v;
         if (noiteG5 != null) {
@@ -2656,22 +2691,34 @@ public final class UltCena {
             x.malhas();
             solidas |= x.solidas;
         }
-        for (UltAto x : ATOS) {
-            if (!x.naFila() && !(coberto && fica(x))) {
-                x.meio();
-            }
-        }
         // the volume at half size (a third on big screens), stopped by whatever is in front of it
         boolean medio = FxConfig.effectQuality() < 2;
-        int parte = (h > 1200 ? 3 : 2) + (medio ? 1 : 0);
-        for (UltAto x : ATOS) {
-            if (x.naFila() || x.centro().distanceTo(cam) > 420 || coberto && fica(x)) {
-                continue;
-            }
-            volumes(x, w, h, parte, medio);
-        }
+        int parte = parteBase = (h > 1200 ? 3 : 2) + (medio ? 1 : 0);
+        varios = varios();
+        tela = hdr;
+        // each person's attack is laid whole over the ones farther away than it; what of one goes into the smoke of another sinks in it
+        Map<Float, List<UltAto>> grupos = new java.util.LinkedHashMap<>();
         for (UltAto x : ATOS) {
             if (!x.naFila() && !(coberto && fica(x))) {
+                grupos.computeIfAbsent(varios ? chave(x) : 0f, k -> new ArrayList<>()).add(x);
+            }
+        }
+        List<List<UltAto>> ordem = new ArrayList<>(grupos.values());
+        if (ordem.size() > 1) {
+            ordem.sort(java.util.Comparator.comparingDouble(g -> -g.stream().mapToDouble(x -> x.centro().distanceToSqr(cam)).min().orElse(0)));
+        }
+        for (List<UltAto> grupo : ordem) {
+            for (UltAto x : grupo) {
+                afunda(chave(x));
+                x.meio();
+            }
+            for (UltAto x : grupo) {
+                if (x.centro().distanceTo(cam) <= 420) {
+                    volumes(x, w, h, parte, medio);
+                }
+            }
+            for (UltAto x : grupo) {
+                afunda(chave(x));
                 x.frente();
             }
         }
@@ -2679,12 +2726,16 @@ public final class UltCena {
         for (UltAto x : camadas) {
             if (x.centro().distanceTo(cam) < 420) {
                 x.solidas = false;
+                afunda(chave(x));
                 x.malhas();
                 solidas |= x.solidas;
                 volumes(x, w, h, parte, medio);
+                afunda(chave(x));
                 x.frente();
             }
         }
+        UltGl.solta();
+        tela = null;
         boolean brilha = FxConfig.get(FxConfig.BLOOM);
         boolean mundoFica = noiteG5 == null;
         for (UltAto x : ATOS) {
@@ -2742,7 +2793,7 @@ public final class UltCena {
             return;
         }
         int w = telaW / p, h = telaH / p;
-        boolean deixa = mistura() && DEIXAM.contains(shader) && LuaPele.active();
+        boolean deixa = varios && UltGl.temFundo(shader);
         Map<Integer, TextureTarget> onde2 = deixa ? FUNDAS : FUMACAS;
         TextureTarget fumaca = UltGl.fit(onde2.get(p), w, h, deixa);
         onde2.put(p, fumaca);
@@ -2753,9 +2804,16 @@ public final class UltCena {
         fumaca.bindWrite(true);
         recorta(onde, w, h, 1);
         UltGl.texture("uProf", hdr.getDepthTextureId());
+        if (deixa) {
+            float[] m = own.all("viewMatrix") == null ? x.v.all("viewMatrix") : own.all("viewMatrix");
+            own.set("uEsF", m == null ? 1 : (float) Math.sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]));
+        }
+        UltGl.solta();
         UltGl.screen(shader, x.v, own, false, deixa);
         if (deixa) {
-            anota(fumaca, x.dono);
+            anota(fumaca, chave(x), onde, telaW / parteBase, telaH / parteBase);
+            afunda(chave(x));
+            UltGl.texture("uProf", fumaca.getDepthTextureId());
         }
         hdr.bindWrite(true);
         recorta(onde, hdr.width, hdr.height, 4);
@@ -2764,21 +2822,67 @@ public final class UltCena {
         if (onde != null) {
             RenderSystem.disableScissor();
         }
+        if (deixa) {
+            UltGl.texture("uProf", hdr.getDepthTextureId());
+        }
     }
 
     // One more volume in nevoa: on each pixel the nearest one stays.
-    private static void anota(TextureTarget fumaca, int dono) {
+    private static void anota(TextureTarget fumaca, float dono, float[] onde, int w, int h) {
         RenderSystem.disableScissor();
-        nevoa = UltGl.fit(nevoa, fumaca.width, fumaca.height, true);
-        if (!temNevoa) {
+        nevoa = UltGl.fit(nevoa, w, h, true);
+        if (NELA.isEmpty()) {
             nevoa.setClearColor(0, 0, 0, 0);
             nevoa.clear(Minecraft.ON_OSX);
-            temNevoa = true;
         }
+        NELA.add(dono);
         nevoa.bindWrite(true);
+        recorta(onde, w, h, 1);
         UltGl.texture("uE", fumaca.getColorTextureId());
         UltGl.texture("uProf", fumaca.getDepthTextureId());
-        UltGl.screen("nevoa", new Vals(), new Vals().set("uDono", quem(dono)), false, true, org.lwjgl.opengl.GL11.GL_LEQUAL);
+        UltGl.screen("nevoa", new Vals(), new Vals().set("uDono", dono), false, true, org.lwjgl.opengl.GL11.GL_LEQUAL);
+        UltGl.texture("uBruma", nevoa.getColorTextureId());
+    }
+
+    // The same for fire and smoke from before the remakes (EpicFx): camada has its picture and the screen's depth with it.
+    public static void fumaca(RenderTarget camada, int dono) {
+        lente = lenteAgora;
+        TextureTarget antes = nevoa;
+        int w = antes != null && !NELA.isEmpty() ? antes.width : camada.width, h = antes != null && !NELA.isEmpty() ? antes.height : camada.height;
+        UltGl.begin();
+        nevoa = UltGl.fit(nevoa, w, h, true);
+        if (NELA.isEmpty()) {
+            nevoa.setClearColor(0, 0, 0, 0);
+            nevoa.clear(Minecraft.ON_OSX);
+        }
+        NELA.add(quem(dono));
+        nevoa.bindWrite(true);
+        UltGl.texture("uE", camada.getColorTextureId());
+        UltGl.texture("uProf", camada.getDepthTextureId());
+        UltGl.screen("nevoa_velha", new Vals().mat("uVolta", new Matrix4f(lente).invert()), new Vals().set("uDono", quem(dono)), false, true, org.lwjgl.opengl.GL11.GL_LEQUAL);
+        UltGl.texture("uBruma", nevoa.getColorTextureId());
+        UltGl.end();
+        Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+    }
+
+    private static Matrix4f lenteAgora = new Matrix4f();
+
+    // Is there anything up of somebody other than these?
+    public static boolean mistura(int[] donos) {
+        if (!mistura() || dentro() || !on()) {
+            return false;
+        }
+        for (UltAto x : ATOS) {
+            if (java.util.Arrays.stream(donos).noneMatch(d -> d == x.dono)) {
+                return true;
+            }
+        }
+        return kits();
+    }
+
+    private static boolean kits() {
+        return com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.active() || com.starkinhon.battlegroundsmod.client.fx.jw.JwFx.active()
+                || com.starkinhon.battlegroundsmod.client.fx.PnFx.active() || com.starkinhon.battlegroundsmod.client.fx.BnFx.active();
     }
 
     static boolean mistura() {
@@ -2786,27 +2890,129 @@ public final class UltCena {
     }
 
     // Whose it is, as a number a half float holds exactly.
-    static float quem(int dono) {
-        return dono < 0 ? 2047 : dono % 2000;
+    public static float quem(int dono) {
+        return dono == NINGUEM ? 2046 : dono < 0 ? 2047 : dono % 2000;
     }
 
-    // For pieces about to be drawn: is there smoke for them to sink into this frame? Leaves in c what they ask (UltGl.NEVOA).
-    static boolean nevoa(Vals c, boolean copia) {
-        c.set("uNev", 0, 0, 1, 0);
-        if (!temNevoa || coberto || !mistura()) {
+    // An act that came without saying whose it is belongs to whoever has another one of the same character up.
+    private static float chave(UltAto x) {
+        if (x.dono < 0) {
+            for (UltAto y : ATOS) {
+                if (y.dono >= 0 && (y.getClass() == x.getClass() || y.getClass().getSuperclass() == x.getClass().getSuperclass() && x.getClass().getSuperclass() != UltAto.class)) {
+                    return quem(y.dono);
+                }
+            }
+        }
+        return quem(x.dono);
+    }
+
+    // Who has one of these up now, for pieces that don't know whose they are.
+    @SafeVarargs
+    static int donoDe(Class<? extends UltAto>... tipos) {
+        for (UltAto x : ATOS) {
+            for (Class<?> c : tipos) {
+                if (c.isInstance(x)) {
+                    return x.dono;
+                }
+            }
+        }
+        return NINGUEM;
+    }
+
+    // The characters whose attacks still have pieces of the effects from before (Mescla).
+    public enum Quem {
+        SUBALMA(AtoGoku.class), MADARA(AtoMadara.class), BILLS(AtoDestruicao.class), AIZEN(AtoAizen.class), GOJO(AtoGojo.class, AtoRoxo.class), SAITAMA(AtoSaitama.class), LUA(AtoLua.class),
+        SUKUNA(AtoAberta.class, AtoFlecha.class, AtoFlechaDivina.class), HASHIRAMA(AtoHashirama.class), FREEZA(AtoFreeza.class), TOJI(AtoToji.class), LUFFY(AtoKaminari.class, AtoGigante.class, AtoLuaG5.class),
+        SHIGARAKI(AtoFim.class), GILGAMESH(AtoEnuma.class), CHEFES(AtoFreeza.class, AtoHashirama.class, AtoToji.class);
+
+        private final Class<? extends UltAto>[] atos;
+
+        @SafeVarargs
+        Quem(Class<? extends UltAto>... atos) {
+            this.atos = atos;
+        }
+    }
+
+    public static int donoDe(Quem quem) {
+        return donoDe(quem.atos);
+    }
+
+    public static boolean ataca(int id) {
+        for (UltAto x : ATOS) {
+            if (x.dono == id && id >= 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Whose smoke there is in this frame, and the way back from the screen to the world; how many they are.
+    public static int nevoas(float[] quais, float[] volta) {
+        java.util.Arrays.fill(quais, -9);
+        if (NELA.isEmpty() || coberto || !mistura()) {
+            return 0;
+        }
+        int n = 0;
+        for (float d : NELA) {
+            if (n < quais.length) {
+                quais[n++] = d;
+            }
+        }
+        new Matrix4f(lente).invert().get(volta);
+        return n;
+    }
+
+    public static int bruma() {
+        return nevoa == null ? 0 : nevoa.getColorTextureId();
+    }
+
+    public static int copia() {
+        return tras == null ? 0 : tras.getColorTextureId();
+    }
+
+    // The game's picture as it is now, for the solid ones to turn into.
+    public static void retrato() {
+        RenderTarget onde = Minecraft.getInstance().getMainRenderTarget();
+        tras = UltGl.fit(tras, onde.width, onde.height, false);
+        UltGl.copia(onde, tras);
+        onde.bindWrite(true);
+    }
+
+    // What this one draws from here on sinks into the smoke of the others (UltGl.afunda), when there is any.
+    static void afunda(int dono) {
+        afunda(quem(dono));
+    }
+
+    private static void afunda(float dono) {
+        UltGl.solta();
+        if (coberto || !mistura()) {
+            return;
+        }
+        boolean nevoa = !(NELA.isEmpty() || NELA.size() == 1 && NELA.contains(dono));
+        int luzes = Luzes.pra(dono);
+        if (!nevoa && luzes == 0) {
+            return;
+        }
+        RenderTarget onde = tela == null ? Minecraft.getInstance().getMainRenderTarget() : tela;
+        UltGl.afunda(dono, new Matrix4f(lente).invert(), onde.width, onde.height, () -> {
+            tras = UltGl.fit(tras, onde.width, onde.height, false);
+            UltGl.copia(onde, tras);
+            onde.bindWrite(true);
+            UltGl.texture("uBrmT", tras.getColorTextureId());
+        }, nevoa, luzes);
+    }
+
+    // Is more than one person's attack up? Only then the smoke has to say where it is.
+    private static boolean varios() {
+        if (!mistura() || coberto) {
             return false;
         }
-        c.set("uNev", 1, 0, 1, 0);
-        UltGl.texture("uNevoa", nevoa.getColorTextureId());
-        if (copia) {
-            RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
-            tras = UltGl.fit(tras, main.width, main.height, false);
-            UltGl.copia(main, tras);
-            main.bindWrite(true);
-            UltGl.texture("uTela", tras.getColorTextureId());
-            c.mat("uNevI", new Matrix4f().set(c.all("projectionMatrix")).invert());
+        java.util.Set<Float> quais = new java.util.HashSet<>();
+        for (UltAto x : ATOS) {
+            quais.add(chave(x));
         }
-        return true;
+        so = quais.size() == 1 ? quais.iterator().next() : -1;
+        return quais.size() > 1 || !ATOS.isEmpty() && (Mescla.usou() || LuaPele.active() || MakimaPele.active() || LuffyPele.active() || ShigPele.active() || G5Cena.active() || Tinta.active());
     }
 
     static void recorta(float[] onde, int w, int h, int folga) {

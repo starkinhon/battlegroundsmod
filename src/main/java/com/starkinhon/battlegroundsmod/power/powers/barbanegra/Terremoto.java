@@ -35,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
 // 16% in the middle down to 6% at the edge, stunned 30 ticks, a crater of 15. Not blockable; the wave can be jumped.
 // Cooldown 120 s.
 public final class Terremoto {
-    static final int CORE_ON = 4, DROP = 38, DARK_PUNCH = 44, LIGHT_PUNCH = 51, BURST = 60, WAVE = 88, DOME = 15;
+    static final int CORE_ON = 4, DROP = 38, DARK_PUNCH = 44, LIGHT_PUNCH = 51, BURST = 60, DOME = 15;
 
     private Terremoto() {
     }

@@ -4,10 +4,10 @@
   "downfall": 0.0,
   "effects": {
     "sky_color": 7325439,
-    "fog_color": 16773308,
-    "water_color": 2676479,
+    "fog_color": 10805482,
+    "water_color": 2676464,
     "water_fog_color": 1352884,
-    "grass_color": 11206496,
+    "grass_color": 9885788,
     "foliage_color": 5946950,
     "mood_sound": {
       "block_search_extent": 8,
@@ -127,10 +127,12 @@
       "minecraft:seagrass_warm",
       "minecraft:sea_pickle",
       "minecraft:kelp_warm",
-      "soulsbattlegrounds:palm_tree_beach"
+      "soulsbattlegrounds:palm_tree_beach",
+      "soulsbattlegrounds:souls_looks"
     ],
     [
-      "minecraft:freeze_top_layer"
+      "minecraft:freeze_top_layer",
+      "soulsbattlegrounds:lugar"
     ]
   ]
 }

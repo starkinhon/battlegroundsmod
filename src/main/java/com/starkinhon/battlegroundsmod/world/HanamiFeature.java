@@ -13,7 +13,6 @@ import com.mojang.serialization.Codec;
 import com.starkinhon.battlegroundsmod.JujutsuBlocks;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -60,6 +59,8 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
         long worldSeed = level.getSeed();
         int worldKey = (int) (worldSeed ^ (worldSeed >>> 32));
         int seed = worldKey ^ SALT;
+        SoulsLand land = SoulsWorld.land(level.getLevel()); // the worlds with the new land wear the biome's new look; null in an older one
+        boolean full = land != null;
         int sea = generator.getSeaLevel() - 1;
         ChunkPos chunk = new ChunkPos(context.origin());
         int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ(), x1 = chunk.getMaxBlockX(), z1 = chunk.getMaxBlockZ();
@@ -73,7 +74,7 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 int h = ground.applyAsInt(x, z);
-                if (level.getBiome(pos.set(x, h + 1, z)).is(ModWorldgen.FLORESTA_DE_HANAMI)) {
+                if (Looks.free(land, x, z) && level.getBiome(pos.set(x, h + 1, z)).is(ModWorldgen.FLORESTA_DE_HANAMI)) {
                     inBiome[((x - x0) << 4) | (z - z0)] = true;
                     any = true;
                 }
@@ -95,9 +96,12 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         // 1. The ground's top, in the box the ground objects can stand in (they look for the top after the trees).
-        int box = HanamiGen.OBJECT_REACH;
+        // (in the new look they stand on the land itself, clear of the trees' feet: only the chunk is drawn)
+        int box = full ? 0 : HanamiGen.OBJECT_REACH, ring = HanamiGen.OBJECT_REACH;
+        List<int[]> feet = new ArrayList<>();
         TemploGen.Vox w = new TemploGen.Vox(x0 - box, z0 - box, x1 + box, z1 + box);
-        for (int x = x0 - box; x <= x1 + box; x++) {
+        w.full = full;
+        for (int x = x0 - box; x <= x1 + box && !full; x++) {
             for (int z = z0 - box; z <= z1 + box; z++) {
                 int h = ground.applyAsInt(x, z);
                 if (h >= sea) {
@@ -108,29 +112,36 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
 
         // 2. The ancient trees.
         int tr = HanamiGen.TREE_REACH;
-        for (int gx = Math.floorDiv(x0 - box - tr - 10, 10) * 10; gx <= x1 + box + tr; gx += 10) {
-            for (int gz = Math.floorDiv(z0 - box - tr - 10, 10) * 10; gz <= z1 + box + tr; gz += 10) {
+        for (int gx = Math.floorDiv(x0 - ring - tr - 10, 10) * 10; gx <= x1 + ring + tr; gx += 10) {
+            for (int gz = Math.floorDiv(z0 - ring - tr - 10, 10) * 10; gz <= z1 + ring + tr; gz += 10) {
                 int[] s = HanamiGen.treeSpot(gx, gz, seed);
                 if (s == null || near(s[0], s[1], hearts, HanamiGen.HEART_KEEP)) {
                     continue;
                 }
                 int h = ground.applyAsInt(s[0], s[1]);
-                if (h < sea + 1 || h + 70 > maxY || !biomeAt(generator, random, s[0], h, s[1])) {
+                if (h < sea + 1 || h + 70 > maxY || !biomeAt(generator, random, s[0], h, s[1])
+                        || full && (Looks.slope(land, s[0], s[1]) > 5 || meadow(s[0], s[1]) && LandNoise.h32(s[0], s[1], 2650) >= .22)) {
                     continue;
+                }
+                if (full) {
+                    feet.add(s);
+                    if (s[0] < x0 - tr || s[0] > x1 + tr || s[1] < z0 - tr || s[1] > z1 + tr) {
+                        continue;
+                    }
                 }
                 HanamiGen.treeAt(w, s[0], s[1], h, seed);
             }
         }
 
         // 3. The ground objects, each on the top it finds.
-        for (int gx = Math.floorDiv(x0 - box - 24, 24) * 24; gx <= x1 + box; gx += 24) {
-            for (int gz = Math.floorDiv(z0 - box - 24, 24) * 24; gz <= z1 + box; gz += 24) {
+        for (int gx = Math.floorDiv(x0 - ring - 24, 24) * 24; gx <= x1 + ring; gx += 24) {
+            for (int gz = Math.floorDiv(z0 - ring - 24, 24) * 24; gz <= z1 + ring; gz += 24) {
                 int[] o = HanamiGen.objectSpot(gx, gz, seed);
-                if (o[2] < 0 || !w.in(o[0], o[1]) || near(o[0], o[1], hearts, HanamiGen.HEART_KEEP)) {
+                if (o[2] < 0 || o[0] < x0 - ring || o[0] > x1 + ring || o[1] < z0 - ring || o[1] > z1 + ring || near(o[0], o[1], hearts, HanamiGen.HEART_KEEP)) {
                     continue;
                 }
-                int h = HanamiGen.topOf(w, o[0], o[1], ground);
-                if (h < sea + 1 || w.get(o[0], h + 1, o[1]) != 0 || !biomeAt(generator, random, o[0], h, o[1])) {
+                int h = full ? ground.applyAsInt(o[0], o[1]) : HanamiGen.topOf(w, o[0], o[1], ground);
+                if (full && (Looks.slope(land, o[0], o[1]) > 3 || near(o[0], o[1], feet, 6)) || h < sea + 1 || !full && w.get(o[0], h + 1, o[1]) != 0 || !biomeAt(generator, random, o[0], h, o[1])) {
                     continue;
                 }
                 HanamiGen.objectAt(w, o, h, seed);
@@ -138,7 +149,7 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         // 4. The flowers, ferns and tall grass.
-        for (int x = x0; x <= x1; x++) {
+        for (int x = x0; x <= x1 && !full; x++) {
             for (int z = z0; z <= z1; z++) {
                 if (!inBiome[((x - x0) << 4) | (z - z0)] || ground.applyAsInt(x, z) < sea) {
                     continue;
@@ -154,7 +165,7 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
                 continue;
             }
             HanamiGen.heartTrim(w, s[0], s[1], ground, s[2], x0 - box, z0 - box, x1 + box, z1 + box);
-            Built b = heart(s, worldKey, ground);
+            Built b = heart(s, worldKey, ground, full);
             if (b == null) {
                 continue;
             }
@@ -195,7 +206,8 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
             if (soft(t) && !open) {
                 return; // leaves and plants only grow into the air, as the preview's set
             }
-            edges.set(level, pos, block(t, w.get(x, y - 1, z) == HanamiGen.FERN, w.get(x, y + 1, z) == HanamiGen.FERN), 2);
+            BlockState put = block(t, w.get(x, y - 1, z) == HanamiGen.FERN, w.get(x, y + 1, z) == HanamiGen.FERN);
+            edges.set(level, pos, full ? Looks.closed(put) : put, 2);
         });
         edges.apply(level, 2);
         return true;
@@ -211,8 +223,7 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean biomeAt(ChunkGenerator generator, RandomState random, int x, int y, int z) {
-        return generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
-                random.sampler()).is(ModWorldgen.FLORESTA_DE_HANAMI);
+        return Looks.wild(generator, random, x, y, z, ModWorldgen.FLORESTA_DE_HANAMI);
     }
 
     private static long key(int ci, int cj, int worldKey) {
@@ -226,6 +237,17 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
         try {
             return SITES.get(key(ci, cj, worldKey), () -> {
                 if (JjkGen.hash3(ci, 91, cj, seed) > 0.45) {
+                    return NONE;
+                }
+                SoulsLand land = SoulsWorld.land(generator, random);
+                for (int t = 0; land != null && t < 14; t++) {
+                    int x = ci * CELL + 90 + JjkGen.floor(JjkGen.hash3(ci, 212 + t, cj, seed) * (CELL - 180));
+                    int z = cj * CELL + 90 + JjkGen.floor(JjkGen.hash3(ci, 312 + t, cj, seed) * (CELL - 180));
+                    if (Looks.level(land, SoulsLand.HANAMI, x, z, HanamiGen.HEART_REACH, 9, 1, 40)) {
+                        return new int[] {x, z, JjkGen.hashInt(ci, cj, 91, seed)};
+                    }
+                }
+                if (land != null) {
                     return NONE;
                 }
                 int cx = ci * CELL + 110 + JjkGen.floor(JjkGen.hash3(ci, 92, cj, seed) * (CELL - 220));
@@ -250,10 +272,11 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
 
     // The clearing and the colossal tree, in the world's coordinates as the preview builds them (the canopy's trim is
     // done on each chunk's own trees).
-    private static Built heart(int[] s, int worldKey, IntBinaryOperator ground) {
+    private static Built heart(int[] s, int worldKey, IntBinaryOperator ground, boolean full) {
         try {
             return HEARTS.get(((long) s[0] << 32) ^ (s[1] & 0xFFFFFFFFL) ^ ((long) worldKey * 0x9E3779B97F4A7C15L), () -> {
                 TemploGen.Vox v = new TemploGen.Vox();
+                v.full = full;
                 HanamiGen.heartClearing(v, s[0], s[1], ground, s[2]);
                 HanamiGen.heartTree(v, s[0], s[1], ground, s[2]);
                 return new Built(v.pack());
@@ -272,10 +295,28 @@ public final class HanamiFeature extends Feature<NoneFeatureConfiguration> {
                 int[] s = site(ci, cj, p.worldKey(), p.worldKey() ^ SALT, p.generator().getSeaLevel() - 1, p.generator(), p.random(), spot,
                         p.maxY());
                 if (s != NONE) {
-                    heart(s, p.worldKey(), ground);
+                    heart(s, p.worldKey(), ground, SoulsWorld.land(p.generator(), p.random()) != null);
                 }
             }
         }
+    }
+
+    // The great places near a box, for what grows round them (SoulsLooksFeature): {x, z, how far to keep}.
+    static void sites(Ahead.Place p, int reach, List<int[]> out) {
+        for (int ci = Math.floorDiv(p.x0() - reach, CELL); ci <= Math.floorDiv(p.x1() + reach, CELL); ci++) {
+            for (int cj = Math.floorDiv(p.z0() - reach, CELL); cj <= Math.floorDiv(p.z1() + reach, CELL); cj++) {
+                int[] s = site(ci, cj, p.worldKey(), p.worldKey() ^ SALT, p.generator().getSeaLevel() - 1, p.generator(), p.random(),
+                        (x, z) -> p.spot(x, z) - 1, p.maxY());
+                if (s != NONE) {
+                    out.add(new int[] {s[0], s[1], 40});
+                }
+            }
+        }
+    }
+
+    // The meadows of the new land (tools/mundo/jujutsu.py, hanami): few trees, all flowers.
+    static boolean meadow(int x, int z) {
+        return LandNoise.wave(x, z, 78, 2, 2620) > .06;
     }
 
     private static boolean groundLike(int t) {

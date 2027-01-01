@@ -17,7 +17,6 @@ import com.mojang.serialization.Codec;
 import com.starkinhon.battlegroundsmod.ModBlocks;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -56,6 +55,9 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
     private static final Cache<Long, Boolean> AROUND = CacheBuilder.newBuilder().maximumSize(20000).build();
     private static final ValeGen.Kind[] FILLERS = {ValeGen.Kind.CRATER, ValeGen.Kind.CUT, ValeGen.Kind.OUTCROP,
             ValeGen.Kind.BOULDER, ValeGen.Kind.TREE};
+    // in the new land the fight left greater marks too
+    private static final ValeGen.Kind[] FULL_FILLERS = {ValeGen.Kind.GREAT_CRATER, ValeGen.Kind.GREAT_CUT, ValeGen.Kind.CRATER, ValeGen.Kind.CUT,
+            ValeGen.Kind.OUTCROP, ValeGen.Kind.BOULDER, ValeGen.Kind.TREE};
 
     public EndValleyFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
@@ -70,6 +72,8 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
         long worldSeed = level.getSeed();
         int worldKey = (int) (worldSeed ^ (worldSeed >>> 32));
         int seed = worldKey ^ SALT;
+        SoulsLand land = SoulsWorld.land(level.getLevel()); // the worlds with the new land wear the biome's new look; null in an older one
+        boolean full = land != null;
         int sea = generator.getSeaLevel();
         ChunkPos chunk = new ChunkPos(context.origin());
         int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ(), x1 = chunk.getMaxBlockX(), z1 = chunk.getMaxBlockZ();
@@ -176,11 +180,11 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
 
         // 4. The biome's pieces. The candidates come from a wider box than the chunk, so every piece that could make one
         // near the chunk give way is seen here too.
-        int wide = 34;
-        List<ValeGen.Obj> all = ValeGen.objectsNear(x0 - wide, z0 - wide, x1 + wide, z1 + wide, seed, FILLERS);
+        int wide = full ? 60 : 34;
+        List<ValeGen.Obj> all = ValeGen.objectsNear(x0 - wide, z0 - wide, x1 + wide, z1 + wide, seed, full ? FULL_FILLERS : FILLERS);
         List<ValeGen.Obj> cands = new ArrayList<>();
         for (ValeGen.Obj o : all) {
-            if (ok(o, frames, spot, generator, random, sea, seed)) {
+            if (ok(o, frames, spot, generator, random, sea, seed) && (!full || fits(land, o))) {
                 cands.add(o);
             }
         }
@@ -189,7 +193,18 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
             if (o.x() + o.reach() < x0 || o.x() - o.reach() > x1 || o.z() + o.reach() < z0 || o.z() - o.reach() > z1) {
                 continue;
             }
-            if (o.kind() == ValeGen.Kind.TREE) {
+            if (full) {
+                boolean skip = false;
+                for (ValeGen.Obj p : cands) {
+                    if (p != o && ValeGen.before(p, o) && Math.hypot(p.x() - o.x(), p.z() - o.z()) < (p.reach() + o.reach()) * .62) {
+                        skip = true;
+                        break;
+                    }
+                }
+                if (skip) {
+                    continue;
+                }
+            } else if (o.kind() == ValeGen.Kind.TREE) {
                 boolean skip = false;
                 for (ValeGen.Obj p : cands) {
                     if (p.kind() != ValeGen.Kind.TREE && sq(p.x() - o.x()) + sq(p.z() - o.z()) < sq(p.reach())) {
@@ -220,7 +235,7 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
                 .thenComparingInt(ValeGen.Obj::z));
         for (ValeGen.Obj o : mine) {
             int gy = ground.applyAsInt(o.x(), o.z());
-            int[] vox = piece(o, gy, ground);
+            int[] vox = piece(o, gy, ground, full);
             boolean tree = o.kind() == ValeGen.Kind.TREE;
             for (int i = 0; i < vox.length; i += 4) {
                 int x = vox[i], y = vox[i + 1], z = vox[i + 2], t = vox[i + 3];
@@ -238,7 +253,7 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
                         continue;
                     }
                 }
-                level.setBlock(pos, block(t), 2);
+                level.setBlock(pos, full ? fullBlock(t, x, y, z) : block(t), 2);
             }
         }
         edges.apply(level, 2);
@@ -261,8 +276,7 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
     // ---- where the valleys go -------------------------------------------------------------------------------------
 
     private static boolean biomeAt(ChunkGenerator generator, RandomState random, int x, int y, int z) {
-        return generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
-                random.sampler()).is(ModWorldgen.VALE_DO_FIM);
+        return Looks.wild(generator, random, x, y, z, ModWorldgen.VALE_DO_FIM);
     }
 
     // The valleys around a box of the running world (NarutoSites: the seals on the statues), the same frames the
@@ -411,7 +425,8 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
     private static ValeGen.Frame findFrame(int i, int j, int seed, int sea, ChunkGenerator generator, RandomState random,
             IntBinaryOperator natural) {
         ValeGen.Obj o = ValeGen.cellObject(ValeGen.Kind.VALE, i, j, seed);
-        if (o == null) {
+        // (the new land has its one valley with the two statues in the middle of the biome: Lugar)
+        if (o == null || SoulsWorld.land(generator, random) != null) {
             return null;
         }
         ValeGen.Kind k = ValeGen.Kind.VALE;
@@ -455,6 +470,16 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         return null;
+    }
+
+    // The valleys near a box, for what grows round them (SoulsLooksFeature): {x, z, how far to keep}.
+    static void sites(Ahead.Place p, int reach, List<int[]> out) {
+        for (ValeGen.Frame F : framesNear(p.x0() - reach, p.z0() - reach, p.x1() + reach, p.z1() + reach, p.worldKey() ^ SALT, p.generator().getSeaLevel(),
+                p.generator(), p.random(), (x, z) -> p.spot(x, z) - 1)) {
+            for (int u = ValeGen.UMIN; u <= ValeGen.UMAX; u += 40) {
+                out.add(new int[] {F.worldX(u, 0), F.worldZ(u, 0), 66 + ValeGen.MARGIN});
+            }
+        }
     }
 
     private static boolean biomeAll(double cx, double cz, double c, double s, int sea, ChunkGenerator generator, RandomState random) {
@@ -526,11 +551,40 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
         return true;
     }
 
-    private static int[] piece(ValeGen.Obj o, int gy, IntBinaryOperator ground) {
+    // The new look's rule for a piece's spot (tools/mundo/naruto.py, vale): the marks of the fight on the high land, away from its streams.
+    private static boolean fits(SoulsLand land, ValeGen.Obj o) {
+        if (Looks.drop(land, o.x(), o.z()) > 3 || land.ground(o.x(), o.z()) > SoulsLand.SEA + 30 && Math.abs(LandNoise.wave(o.x(), o.z(), 150, 2, 1310)) < .02) {
+            return false;
+        }
+        return switch (o.kind()) {
+            case CRATER -> Looks.fits(land, SoulsLand.VALLEY, o.x(), o.z(), 0, 14, 4, 30, 90);
+            case CUT -> Looks.fits(land, SoulsLand.VALLEY, o.x(), o.z(), 0, 16, 5, 30, 90);
+            case OUTCROP -> Looks.fits(land, SoulsLand.VALLEY, o.x(), o.z(), 0, 9, 5, 1, 90);
+            case BOULDER -> Looks.fits(land, SoulsLand.VALLEY, o.x(), o.z(), 0, 4, 3, 1, 90);
+            case TREE -> Looks.fits(land, SoulsLand.VALLEY, o.x(), o.z(), 0, 5, 3, 1, 90);
+            case GREAT_CRATER -> Looks.fits(land, SoulsLand.VALLEY, o.x(), o.z(), 0, 30, 9, 30, 90);
+            case GREAT_CUT -> Looks.fits(land, SoulsLand.VALLEY, o.x(), o.z(), 0, 34, 40, 4, 90);
+            default -> false;
+        };
+    }
+
+    // The new look's blocks: the leaves without holes, the rock in the slabs of the valley's walls.
+    private static BlockState fullBlock(int t, int x, int y, int z) {
+        return switch (t) {
+            case ValeGen.LEAVES -> SoulsGround.of("folhas_da_folha_cheia");
+            case ValeGen.PINE -> SoulsGround.of("folhas_de_pinheiro_cheia");
+            case ValeGen.LEAVES_DARK -> SoulsGround.of("folhas_da_folha_escura_cheia");
+            case ValeGen.LEAVES_LIGHT -> SoulsGround.of("folhas_da_folha_clara_cheia");
+            case ValeGen.STATUE -> SoulsGround.band(SoulsGround.SLABS, 1, 3.2, x, y, z);
+            default -> Looks.closed(block(t));
+        };
+    }
+
+    private static int[] piece(ValeGen.Obj o, int gy, IntBinaryOperator ground, boolean full) {
         long key = ((long) o.seed() << 20) ^ ((long) o.x() * 341873128712L) ^ ((long) o.z() * 132897987541L) ^ ((long) gy << 8)
-                ^ o.kind().ordinal();
+                ^ o.kind().ordinal() ^ (full ? 1L << 60 : 0);
         try {
-            return PIECES.get(key, () -> ValeGen.build(o, gy, ground).pack());
+            return PIECES.get(key, () -> ValeGen.build(o, gy, ground, full).pack());
         } catch (ExecutionException e) {
             return new int[0];
         }
@@ -611,6 +665,8 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
             case ValeGen.STATUE_MOSS -> ModBlocks.STATUE_STONE_MOSS.get().defaultBlockState();
             case ValeGen.STATUE_DARK -> ModBlocks.STATUE_STONE_SHADOW.get().defaultBlockState();
             case ValeGen.COARSE -> Blocks.COARSE_DIRT.defaultBlockState();
+            case ValeGen.LEAVES_LIGHT -> leaves(ModBlocks.FULL_LEAVES_LIGHT.get());
+            case ValeGen.SCORCH -> Blocks.BASALT.defaultBlockState();
             case ValeGen.LEAVES_DARK -> leaves(Blocks.DARK_OAK_LEAVES);
             case ValeGen.VINE -> Blocks.VINE.defaultBlockState().setValue(VineBlock.NORTH, true);
             default -> Blocks.STONE.defaultBlockState();

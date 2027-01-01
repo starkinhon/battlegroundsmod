@@ -184,6 +184,11 @@ public final class DevCliente {
                             tamanho(w, h);
                             return ok(c, "janela " + w + "x" + h);
                         }))));
+        // o tamanho da interface, como em Opções de vídeo (0 = automático)
+        root.then(Commands.literal("interface").then(Commands.argument("tamanho", IntegerArgumentType.integer(0, 12)).executes(c -> {
+            escala(IntegerArgumentType.getInteger(c, "tamanho"));
+            return ok(c, "interface " + Minecraft.getInstance().getWindow().getGuiScale());
+        })));
         root.then(Commands.literal("print")
                 .then(Commands.argument("nome", StringArgumentType.greedyString())
                         .executes(c -> ok(c, "print " + Gravador.print(StringArgumentType.getString(c, "nome"))))));
@@ -192,12 +197,22 @@ public final class DevCliente {
                 com.starkinhon.battlegroundsmod.client.fx.ult.AuraNova.antiga = !liga;
                 return ok(c, "aura " + (liga ? "nova" : "antiga"));
             })));
+            root.then(Commands.literal("luzes").then(Commands.literal(liga ? "liga" : "desliga").executes(c -> {
+                com.starkinhon.battlegroundsmod.client.fx.ult.Luzes.liga = liga;
+                return ok(c, "luz de um ataque no outro " + (liga ? "ligada" : "desligada"));
+            })));
             root.then(Commands.literal("mistura").then(Commands.literal(liga ? "liga" : "desliga").executes(c -> {
                 com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.mistura = liga;
                 return ok(c, "mistura dos efeitos " + (liga ? "ligada" : "desligada"));
             })));
         }
-        root.then(Commands.literal("par").executes(c -> ok(c, Gravador.par(true))).then(Commands.literal("parar").executes(c -> ok(c, Gravador.par(false)))));
+        root.then(Commands.literal("par").executes(c -> {
+            Gravador.parLuz = false;
+            return ok(c, Gravador.par(true));
+        }).then(Commands.literal("luz").executes(c -> {
+            Gravador.parLuz = true;
+            return ok(c, Gravador.par(true));
+        })).then(Commands.literal("parar").executes(c -> ok(c, Gravador.par(false)))));
         // nome com "/" (subpasta) precisa de texto livre: o último pedaço, se for número, é o "cada N quadros".
         root.then(Commands.literal("gravar")
                 .then(Commands.literal("parar").executes(c -> ok(c, Gravador.parar())))
@@ -527,6 +542,12 @@ public final class DevCliente {
             Minecraft.getInstance().gui.getChat().clearMessages(false);
         }
         return r;
+    }
+
+    static void escala(int n) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.options.guiScale().set(n);
+        mc.resizeDisplay();
     }
 
     static void tamanho(int w, int h) {

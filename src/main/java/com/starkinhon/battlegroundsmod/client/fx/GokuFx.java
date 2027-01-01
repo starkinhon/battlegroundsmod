@@ -21,6 +21,7 @@ import com.starkinhon.battlegroundsmod.client.fx.ult.LuaPele;
 import com.starkinhon.battlegroundsmod.client.fx.ult.LuffyPele;
 import com.starkinhon.battlegroundsmod.client.fx.ult.MakimaPele;
 import com.starkinhon.battlegroundsmod.client.fx.ult.ShigPele;
+import com.starkinhon.battlegroundsmod.client.fx.ult.Luzes;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.Db;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet;
@@ -572,6 +573,27 @@ public final class GokuFx {
         }
     }
 
+    // The same lights, all of them, for other people's effects (Luzes).
+    private static void luzes(float partial) {
+        if (!Luzes.quer()) {
+            return;
+        }
+        Luzes.pele();
+        for (Map.Entry<Integer, Charge> e : CHARGES.entrySet()) {
+            Charge ch = e.getValue();
+            if (ch.pos != null && !UltCena.guarda(SubNet.KI_BALL, e.getKey())) {
+                Luzes.poe(ch.pos, ch.red ? LIGHT_RED : LIGHT_BLUE, ch.ambPrev + (ch.amb - ch.ambPrev) * partial, 5, Mescla.quem(e.getKey()));
+            }
+        }
+        if (!UltCena.cobre("goku.genki")) {
+            for (Map.Entry<Integer, Genki> e : GENKIS.entrySet()) {
+                Genki g = e.getValue();
+                Luzes.poe(g.pos, GENKI_LIGHT, g.ambPrev + (g.amb - g.ambPrev) * partial, 5 + g.r * 2, Mescla.quem(e.getKey()));
+            }
+        }
+        CargaFx.luzes(partial);
+    }
+
     private static Light light(float partial) {
         Light best = null;
         for (Map.Entry<Integer, Charge> e : CHARGES.entrySet()) {
@@ -630,6 +652,9 @@ public final class GokuFx {
     // stage 0: the ground and the bodies near the ball take its color (before the effects are drawn); stage 1: the whole
     // screen leans to it (after them). Needs the scene's depth (FxPost.captureScene).
     static void lightPass(RenderLevelStageEvent event, Vec3 camera, float partial, int stage) {
+        if (stage == 0) {
+            luzes(partial);
+        }
         if (!lightOn() || (CHARGES.isEmpty() && GENKIS.isEmpty() && !CargaFx.active() && !LuaPele.active() && !LuffyPele.active() && !ShigPele.active() && MakimaPele.luz() == null
                 && com.starkinhon.battlegroundsmod.client.fx.ult.AuraNova.luz() == null) || stage == 0 && FxPost.sceneDepth() <= 0) {
             return;
@@ -673,14 +698,21 @@ public final class GokuFx {
     // outline pass over the frame. Its width follows the nearest one's size on screen (0.05 block, Stark 2026-11-29: the
     // same thin one at x3, x10 and x20).
     static void outlinePass(RenderLevelStageEvent event, Vec3 camera, float partial) {
-        kaiokenPass(event, camera, partial);
+        if (OUTLINES.size() > 1 && UltCena.nevoas(new float[8], new float[16]) > 0) {
+            // each one goes into the smoke by its own distance
+            for (Integer id : OUTLINES.keySet()) {
+                kaiokenPass(event, camera, partial, id);
+            }
+        } else {
+            kaiokenPass(event, camera, partial, null);
+        }
         // the other Dragon Ball charges' outline and body tint (Vegeta's yellow, the Galick's purple, the Saibaman's fuse)
         CargaFx.outlinePass(event, camera, partial);
         // Pain's Human Path warning and the Preta barrier's glow
         PnFx.outlinePass(event, camera, partial);
     }
 
-    private static void kaiokenPass(RenderLevelStageEvent event, Vec3 camera, float partial) {
+    private static void kaiokenPass(RenderLevelStageEvent event, Vec3 camera, float partial, Integer so) {
         Minecraft mc = Minecraft.getInstance();
         if (OUTLINES.isEmpty() || FxShaders.kaioOutline == null || FxShaders.aura == null || mc.level == null) {
             return;
@@ -688,11 +720,15 @@ public final class GokuFx {
         float amt = 0;
         double nearest = Double.MAX_VALUE;
         boolean any = false;
+        int de = -1;
         try {
             for (Map.Entry<Integer, Outline> e : OUTLINES.entrySet()) {
                 Outline o = e.getValue();
                 float a = o.amtPrev + (o.amt - o.amtPrev) * partial;
                 Entity entity = mc.level.getEntity(e.getKey());
+                if (so != null && !so.equals(e.getKey())) {
+                    continue;
+                }
                 if (a < 0.01f || !(entity instanceof LivingEntity living) || !living.isAlive() || living.isInvisible()
                         || FxAnchor.firstPersonSelf(living.getId()) || Vanish.isHidden(living.getId())) {
                     continue;
@@ -708,6 +744,9 @@ public final class GokuFx {
                 }
                 Aura.silhouette(living, rel, partial);
                 amt = Math.max(amt, a);
+                if (d < nearest) {
+                    de = e.getKey();
+                }
                 nearest = Math.min(nearest, Math.max(1, d));
             }
         } finally {
@@ -728,6 +767,6 @@ public final class GokuFx {
         sh.safeGetUniform("ColMid").set(1f, 0.3f, 0.2f);
         sh.safeGetUniform("ColCore").set(1f, 0.86f, 0.78f);
         sh.safeGetUniform("FillAmt").set(0f);
-        FxPost.kaioOutline(sh);
+        FxPost.kaioOutline(sh, de, nearest);
     }
 }

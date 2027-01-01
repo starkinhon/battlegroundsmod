@@ -6,7 +6,6 @@ import java.util.UUID;
 
 import com.starkinhon.battlegroundsmod.ModEntities;
 import com.starkinhon.battlegroundsmod.ModSounds;
-import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
@@ -101,10 +100,6 @@ public class TodoStone extends Entity {
     private Entity thrower(ServerLevel level) {
         Entity who = owner == null ? null : level.getEntity(owner);
         return who == null ? this : who;
-    }
-
-    public UUID owner() {
-        return owner;
     }
 
     // Launched (or kicked): off the ground and flying.
@@ -300,9 +295,5 @@ public class TodoStone extends Entity {
     // How far a living body is from a stone, for the aim helpers.
     static double hitDistance(TodoStone s, Vec3 from, Vec3 to) {
         return s.getBoundingBox().inflate(0.3).clip(from, to).map(p -> p.distanceTo(from)).orElse(Double.MAX_VALUE);
-    }
-
-    static Vec3 centerOf(Entity e) {
-        return e instanceof TodoStone s ? s.center() : Combat.center((LivingEntity) e);
     }
 }

@@ -46,6 +46,7 @@ public final class Gravador {
     // Gravando em vídeo: logo depois de cada quadro, o mesmo momento sem a mistura dos efeitos (a00000.png ao lado do v00000.png).
     private static boolean par;
     private static int doPar = -1;
+    private static Path foto, fotoSem;
 
     private Gravador() {
     }
@@ -62,13 +63,22 @@ public final class Gravador {
         return Minecraft.getInstance().gameDirectory.toPath().resolve("soulsdev_shots");
     }
 
+    // The second picture of a pair is of the very same moment: the game's clock waits for it (RelogioParMixin).
+    public static boolean parado() {
+        return doPar >= 0 || fotoSem != null;
+    }
+
     public static boolean gravando() {
         return pasta != null;
     }
 
     public static Path print(String nome) {
         Path arquivo = raiz().resolve(nome.endsWith(".png") ? nome : nome + ".png");
-        salvar(arquivo, true);
+        if (par) {
+            foto = arquivo;
+        } else {
+            salvar(arquivo, true);
+        }
         SoulsDev.log("print " + arquivo + " tick=" + tick + " fps=" + Minecraft.getInstance().getFps() + (Minecraft.getInstance().player == null ? "" : " olhar=" + (int) Minecraft.getInstance().player.getYRot() + " " + (int) Minecraft.getInstance().player.getXRot()));
         if (Minecraft.getInstance().level != null) {
             int n = 0;
@@ -103,6 +113,17 @@ public final class Gravador {
         return p;
     }
 
+    // só a luz de um no outro (etapa 4) sai e entra; sem isto, a mistura inteira
+    public static boolean parLuz;
+
+    private static void com_(boolean liga) {
+        if (parLuz) {
+            com.starkinhon.battlegroundsmod.client.fx.ult.Luzes.liga = liga;
+        } else {
+            UltCena.mistura = liga;
+        }
+    }
+
     public static String par(boolean liga) {
         par = liga;
         return liga ? "cada quadro sai duas vezes: v = com a mistura, a = sem" : "um quadro só";
@@ -110,7 +131,7 @@ public final class Gravador {
 
     public static String parar() {
         doPar = -1;
-        UltCena.mistura = true;
+        com_(true);
         if (pasta == null) {
             return "não estava gravando";
         }
@@ -150,13 +171,26 @@ public final class Gravador {
     // Depois do quadro inteiro (mundo + HUD) e antes de ir pra tela.
     @SubscribeEvent
     public static void quadro(RenderFrameEvent.Post event) {
+        if (fotoSem != null) {
+            salvar(fotoSem, true);
+            fotoSem = null;
+            com_(true);
+            return;
+        }
+        if (foto != null && doPar < 0) {
+            salvar(foto.resolveSibling("v" + foto.getFileName()), true);
+            fotoSem = foto.resolveSibling("a" + foto.getFileName());
+            foto = null;
+            com_(false);
+            return;
+        }
         if (pasta == null || Minecraft.getInstance().level == null) {
             return;
         }
         if (doPar >= 0) {
             salvar(pasta.resolve(String.format("a%05d.png", doPar)), true);
             doPar = -1;
-            UltCena.mistura = true;
+            com_(true);
             return;
         }
         if (passo > 0) {
@@ -176,7 +210,7 @@ public final class Gravador {
                 salvos++;
                 if (par) {
                     doPar = n;
-                    UltCena.mistura = false;
+                    com_(false);
                 }
             }
             return;

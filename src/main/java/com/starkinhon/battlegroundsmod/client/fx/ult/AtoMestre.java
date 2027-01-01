@@ -89,11 +89,6 @@ abstract class AtoMestre extends AtoGoku {
         return new Vector3f(-Mth.sin(yaw), 0, Mth.cos(yaw));
     }
 
-    static Vector3f chato(Vec3 d, Vector3f senao) {
-        double l = Math.hypot(d.x, d.z);
-        return l < 1.0e-3 ? senao : new Vector3f((float) (d.x / l), 0, (float) (d.z / l));
-    }
-
     Vector3f meio(Entity e) {
         return rel(e.getPosition(UltCena.parcial())).add(0, e.getBbHeight() * .5f, 0);
     }

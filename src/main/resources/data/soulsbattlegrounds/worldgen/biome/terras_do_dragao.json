@@ -104,7 +104,8 @@
       "soulsbattlegrounds:souls_woods"
     ],
     [
-      "minecraft:freeze_top_layer"
+      "minecraft:freeze_top_layer",
+      "soulsbattlegrounds:lugar"
     ]
   ]
 }

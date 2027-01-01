@@ -225,11 +225,6 @@ public final class Extracao {
         }
     }
 
-    // Whether there is a soul close enough to call.
-    static boolean any(LivingEntity caster) {
-        return SOULS.stream().anyMatch(s -> near(s, caster));
-    }
-
     private static boolean near(Soul s, LivingEntity caster) {
         return s.lord == caster && !s.busy && s.level == caster.level() && s.at.distanceTo(caster.position()) < REACH;
     }

@@ -19,6 +19,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.client.fx.Aura;
 import com.starkinhon.battlegroundsmod.client.fx.FxConfig;
+import com.starkinhon.battlegroundsmod.client.fx.Mescla;
 import com.starkinhon.battlegroundsmod.client.fx.ScreenFx;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltGl.Mesh;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltGl.Vals;
@@ -134,6 +135,7 @@ public final class AuraNova {
         Cor cor;
         Vec3 p;
         LivingEntity corpo;
+        int dono;
         boolean minha;
         // seconds since it was lit; size; 1 lit to 0 out; the heart's beat; 1 in the air; strength of the comet
         double s;
@@ -197,6 +199,7 @@ public final class AuraNova {
         c.s = s;
         c.g = g;
         c.minha = minha;
+        c.dono = e == null ? UltCena.NINGUEM : e.getId();
         c.corpo = e instanceof LivingEntity l && !l.isInvisible() ? l : null;
         return c;
     }
@@ -270,8 +273,13 @@ public final class AuraNova {
                     aberto = true;
                     abre(tudo);
                 }
+                Mescla.de(null);
+                Mescla.de(c.dono);
+                Mescla.marca();
+                UltCena.afunda(c.dono);
                 desenha(c, v, cam, t);
             }
+            UltGl.solta();
             if (aberto) {
                 fecha(v, tudo, vistas.get(vistas.size() - 1).cor == Cor.KAIO ? 1 : 0);
             }
@@ -409,7 +417,7 @@ public final class AuraNova {
         RenderSystem.clearColor(-9, 1, -9, 1);
         RenderSystem.clear(GL11.GL_COLOR_BUFFER_BIT, Minecraft.ON_OSX);
         RenderSystem.disableScissor();
-        UltGl.mesh(shader, CAIXA, 0, UltGl.FUNDO, v, null);
+        UltGl.semNevoa(() -> UltGl.mesh(shader, CAIXA, 0, UltGl.FUNDO, v, null));
         RenderSystem.clearColor(0, 0, 0, 0);
         tela.bindWrite(true);
         UltGl.texture("uE", guia.getColorTextureId());
@@ -482,6 +490,7 @@ public final class AuraNova {
                 sobe = 1;
             }
             double nota = f * c.g / (1 + c.longe * .05);
+            Luzes.aura(c.p.add(0, sobe, 0), c.cor.luz, (float) (f * c.g), (float) alc, c.dono);
             // high over the ground there is nothing for it to light
             if (nota <= melhor || c.longe > 64 || c.corpo == null || c.p.y - c.corpo.level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(c.p.x), Mth.floor(c.p.z)) > alc * 1.9) {
                 continue;

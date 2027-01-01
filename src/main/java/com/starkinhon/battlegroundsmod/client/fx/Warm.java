@@ -125,7 +125,7 @@ public final class Warm {
     // Whose ults have the scene of their own (client/fx/ult).
     private static final Set<String> ULTS = Set.of("uchiha_ghost", "strongest", "destruction_god", "pain", "shigaraki", "goku", "gilgamesh", "barbanegra",
             "manipulator", "one_punch", "rubber_boy", "jinwoo", "moon_demon", "sukuna", "makima",
-            "vegeta", "freeza", "piccolo", "kame", "kuririn", "toji", "toji_divino", "hashirama", "freeza_total", "freeza_divino");
+            "vegeta", "freeza", "piccolo", "kame", "kuririn", "toji", "hashirama", "freeza_total");
 
     private static void start(String power) {
         switch (power) {
@@ -217,6 +217,15 @@ public final class Warm {
                 }
             }
         });
+    }
+
+    // The loading screen waits for what is in line (Preparo).
+    static int faltam() {
+        return STEPS.size();
+    }
+
+    static void adianta(long budget) {
+        frame(budget);
     }
 
     // Once per frame, on the render thread.

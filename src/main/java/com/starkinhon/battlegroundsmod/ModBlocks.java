@@ -115,6 +115,12 @@ public final class ModBlocks {
                     .replaceable().forceSolidOff().strength(0.5f).sound(SoundType.SAND)
                     .isViewBlocking((state, level, pos) -> state.getValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS) >= 8)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    // The same in the gold of the new desert's own sand (Stark 2026-12-31).
+    public static final DeferredBlock<net.minecraft.world.level.block.SnowLayerBlock> GOLD_SAND_LAYER = BLOCKS.register("camada_de_areia_dourada",
+            () -> new net.minecraft.world.level.block.SnowLayerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SAND)
+                    .replaceable().forceSolidOff().strength(0.5f).sound(SoundType.SAND)
+                    .isViewBlocking((state, level, pos) -> state.getValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS) >= 8)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
     public static final DeferredBlock<com.starkinhon.battlegroundsmod.world.ThinPlantBlock> DRY_GRASS = BLOCKS.register("capim_seco",
             () -> new com.starkinhon.battlegroundsmod.world.ThinPlantBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SAND)
                     .replaceable().noCollission().noOcclusion().instabreak().sound(SoundType.GRASS).pushReaction(
@@ -243,6 +249,23 @@ public final class ModBlocks {
     public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> FULL_LEAVES = fullLeaves("folhas_da_folha_cheia");
     public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> FULL_LEAVES_LIGHT = fullLeaves("folhas_da_folha_clara_cheia");
     public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> NAMEK_LEAVES = fullLeaves("namek_leaves");
+    // The closed twins ("_cheia") of the leaves of the biomes made anew (Stark 2026-12-31; tools/blocks/full_leaves.py), by the name of the
+    // leaf each one closes.
+    public static final java.util.Map<String, DeferredBlock<net.minecraft.world.level.block.LeavesBlock>> CLOSED_LEAVES = new java.util.LinkedHashMap<>();
+
+    static {
+        for (String name : new String[] {"agulhas_de_pinheiro_japones", "copa_florida", "folhas_da_folha_escura", "folhas_da_morte",
+            "folhas_da_morte_clara", "folhas_da_morte_escura", "folhas_de_bambu", "folhas_de_bordo_carmim",
+            "folhas_de_bordo_douradas", "folhas_de_bordo_laranjas", "folhas_de_bordo_vermelhas", "folhas_de_cedro",
+            "folhas_de_cedro_clara", "folhas_de_cipreste", "folhas_de_cipreste_claras", "folhas_de_ginkgo",
+            "folhas_de_hanami", "folhas_de_hanami_claras", "folhas_de_hanami_vivas", "folhas_de_pinheiro",
+            "folhas_de_pinheiro_escura", "folhas_de_rua", "folhas_de_rua_escuras", "folhas_de_sakura_branca",
+            "folhas_de_sakura_clara", "folhas_de_sakura_escura", "folhas_de_sakura_rosa", "folhas_negras",
+            "folhas_negras_musgo", "folhas_violeta"}) {
+            CLOSED_LEAVES.put(name, fullLeaves(name + "_cheia"));
+        }
+    }
+
     // Namek's blue ground: its own block, so it never turns into the green of the biome next door.
     public static final DeferredBlock<Block> NAMEK_GRASS = BLOCKS.registerSimpleBlock("namek_grass",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.6f).sound(SoundType.GRASS));
@@ -265,6 +288,7 @@ public final class ModBlocks {
         BLOCK_ITEMS.registerSimpleBlockItem(METAL_CHAIR);
         BLOCK_ITEMS.registerSimpleBlockItem(FULL_LEAVES);
         BLOCK_ITEMS.registerSimpleBlockItem(FULL_LEAVES_LIGHT);
+        CLOSED_LEAVES.values().forEach(BLOCK_ITEMS::registerSimpleBlockItem);
         BLOCK_ITEMS.registerSimpleBlockItem(NAMEK_LEAVES);
         BLOCK_ITEMS.registerSimpleBlockItem(NAMEK_GRASS);
         BLOCK_ITEMS.registerSimpleBlockItem(FOUR_STAR_BALL);
@@ -294,6 +318,7 @@ public final class ModBlocks {
         BLOCK_ITEMS.registerSimpleBlockItem(BARE_ROOTS);
         BLOCK_ITEMS.registerSimpleBlockItem(GLOW_MUSHROOM);
         BLOCK_ITEMS.registerSimpleBlockItem(SAND_LAYER);
+        BLOCK_ITEMS.registerSimpleBlockItem(GOLD_SAND_LAYER);
         BLOCK_ITEMS.registerSimpleBlockItem(DRY_GRASS);
         BLOCK_ITEMS.registerSimpleBlockItem(PINE_LEAVES);
         BLOCK_ITEMS.registerSimpleBlockItem(PINE_LEAVES_DARK);
@@ -407,6 +432,7 @@ public final class ModBlocks {
 
     public static void register(IEventBus bus) {
         JujutsuBlocks.init();
+        CenaBlocks.init();
         BLOCKS.register(bus);
         BLOCK_ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);

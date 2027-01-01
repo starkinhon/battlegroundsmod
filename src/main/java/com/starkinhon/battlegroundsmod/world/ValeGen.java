@@ -26,7 +26,7 @@ import com.starkinhon.battlegroundsmod.world.LeafTreeGen.Rng;
 public final class ValeGen {
     public static final byte AIR = 0, STONE = 1, ANDESITE = 2, TUFF = 3, COBBLE = 4, MOSSY = 5, MOSS = 6, GRASS = 7, DIRT = 8,
             GRAVEL = 9, SAND = 10, WATER = 11, FALL = 12, LOG = 13, LEAVES = 14, PINE_LOG = 15, PINE = 16, STATUE = 17,
-            STATUE_ALT = 18, STATUE_MOSS = 19, STATUE_DARK = 20, COARSE = 21, CARVE = 22, LEAVES_DARK = 23, VINE = 24;
+            STATUE_ALT = 18, STATUE_MOSS = 19, STATUE_DARK = 20, COARSE = 21, CARVE = 22, LEAVES_DARK = 23, VINE = 24, LEAVES_LIGHT = 25, SCORCH = 26;
     public static final int NONE = -1_000_000_000;
 
     private ValeGen() {
@@ -132,7 +132,7 @@ public final class ValeGen {
     }
 
     // Distance and part (0 armour, 1 body/hair, 2 dark: the belt, the eyes and the mouth) of the local point.
-    private static final class Sdf {
+    static final class Sdf {
         double d = 1e9;
         int part;
 
@@ -644,6 +644,10 @@ public final class ValeGen {
     // A tree of the Land of Fire: broadleaf with a wide crown in three or four lumps, or a tall pine.
     public static void tree(Vox w, int ox, int oy, int oz, int seed) {
         Rng rng = new Rng(seed);
+        if (w.full) {
+            fullTree(w, ox, oy, oz, seed, rng);
+            return;
+        }
         if (rng.next() < 0.32) {
             int H = rng.nextInt(11, 17);
             for (int y = 0; y < H; y++) {
@@ -683,6 +687,55 @@ public final class ValeGen {
                         oz + (int) Math.round((ez - oz) * t), LOG);
             }
             leaf(w, ex, ey + 1, ez, rng.range(2.4, 3.4), dark, seed);
+        }
+    }
+
+    // The same two trees in the worlds with the new land: closed heads, a taller trunk with a foot, and one in four grown old.
+    private static void fullTree(Vox w, int ox, int oy, int oz, int seed, Rng rng) {
+        if (rng.next() < 0.34) {
+            int H = rng.nextInt(12, 21);
+            double r0 = H * 0.21;
+            for (int y = -1; y < H - 1; y++) {
+                w.force(ox, oy + y, oz, PINE_LOG);
+            }
+            for (int y = 3; y <= H; y++) {
+                double tier = ((H - y) % 4) / 4.0, r = r0 * (H - y) / (H - 3.0) * (0.62 + 0.6 * tier) + 0.5;
+                int R = (int) Math.ceil(r);
+                for (int x = -R; x <= R; x++) {
+                    for (int z = -R; z <= R; z++) {
+                        if (Math.hypot(x, z) + 0.9 * (hash3(ox + x, oy + y, oz + z, seed) - 0.5) <= r) {
+                            w.set(ox + x, oy + y, oz + z, PINE);
+                        }
+                    }
+                }
+            }
+            w.set(ox, oy + H + 1, oz, PINE);
+            return;
+        }
+        boolean old = rng.next() < 0.28;
+        int H = old ? rng.nextInt(11, 15) : rng.nextInt(6, 10);
+        double q = old ? 1.45 : 1;
+        for (int y = -1; y < H; y++) {
+            w.force(ox, oy + y, oz, LOG);
+            if (old || y < 1) {
+                w.force(ox + 1, oy + y, oz, LOG);
+                w.force(ox, oy + y, oz + 1, LOG);
+                w.force(ox + 1, oy + y, oz + 1, LOG);
+            }
+        }
+        int n = old ? 6 : rng.nextInt(3, 4);
+        double turn = rng.range(0, 6.28);
+        for (int k = 0; k <= n; k++) {
+            double a = turn + k * 2.4, r = k == n ? 0 : rng.range(2.6, 4.2) * q;
+            int up = k == n ? 2 : rng.nextInt(-2, 1);
+            int ex = ox + (int) Math.round(cos(a) * r), ez = oz + (int) Math.round(sin(a) * r), ey = oy + H + up;
+            int steps = (int) Math.ceil(r) + 1;
+            for (int i = 1; i <= steps && r > 0; i++) {
+                double t = i / (double) steps;
+                w.force(ox + (int) Math.round((ex - ox) * t), oy + H - 3 + (int) Math.round((ey - oy - H + 3) * t),
+                        oz + (int) Math.round((ez - oz) * t), LOG);
+            }
+            CrownGen.head(w::set, ex + 0.5, ey + 1, ez + 0.5, rng.range(3.0, 3.8) * q, rng.range(1.7, 2.2) * q, 0.1, seed + k, LEAVES_LIGHT, LEAVES, LEAVES_DARK);
         }
     }
 
@@ -801,13 +854,114 @@ public final class ValeGen {
         }
     }
 
+    // The great crater, where the two of them met (the worlds with the new land): a bowl in two steps, 40 to 60 blocks from rim
+    // to rim, slabs of broken ground standing tilted round it like petals and cracks running out from it over the grass.
+    public static void greatCrater(Vox w, int ox, int oz, int seed, IntBinaryOperator ground) {
+        Rng rng = new Rng(seed);
+        double R = rng.range(17, 24), D = R * 0.42, turn = rng.range(0, 6.28);
+        int E = 44, n = rng.nextInt(7, 9), oy = ground.applyAsInt(ox, oz);
+        for (int x = -E; x <= E; x++) {
+            for (int z = -E; z <= E; z++) {
+                double d = Math.hypot(x, z), a = Math.atan2(z, x);
+                double r = d * (1 + 0.16 * (valueNoise(ox + x, oz + z, seed, 7) - 0.5));
+                int g = ground.applyAsInt(ox + x, oz + z);
+                if (r < R) {
+                    double t = r / R, deep = t < 0.45 ? 1 - 0.12 * t : 0.62 * (1 - sq((t - 0.45) / 0.55)) + 0.02;
+                    int bot = Math.min(g, floor(oy - D * deep));
+                    for (int y = bot + 1; y <= g + 2; y++) {
+                        w.force(ox + x, y, oz + z, CARVE);
+                    }
+                    for (int y = bot - 2; y <= bot; y++) {
+                        double k = hash3(ox + x, y, oz + z, seed) + (t < 0.45 ? 0.3 : 0);
+                        w.force(ox + x, y, oz + z, k > 0.95 ? SCORCH : k > 0.7 ? TUFF : k > 0.4 ? COBBLE : k > 0.2 ? STONE : GRAVEL);
+                    }
+                    continue;
+                }
+                // cracks: jagged, thinning outward
+                double wob = (valueNoise(d, 0, seed + 5, 5) - 0.5) * 0.5, s = (a - turn - wob) / (Math.PI * 2) * n;
+                double off = Math.abs(s - Math.rint(s)) * Math.PI * 2 / n * d, reach = R * (1.35 + 0.65 * hash3(floor(s + 0.5) % n, 1, 2, seed));
+                double wide = 1.5 * (1 - (d - R) / Math.max(1, reach - R));
+                if (d < reach && off < wide) {
+                    int deep = 2 + floor(wide * 2.6);
+                    for (int y = g - deep + 1; y <= g + 2; y++) {
+                        w.force(ox + x, y, oz + z, CARVE);
+                    }
+                    w.force(ox + x, g - deep, oz + z, TUFF);
+                } else if (r < R * 1.22) {
+                    double lip = 1 - (r - R) / (R * 0.22);
+                    int hgt = floor(lip * 2.6 * (0.4 + valueNoise(ox + x, oz + z, seed + 1, 3)) + 0.3);
+                    for (int y = g; y <= g + hgt; y++) {
+                        double k = hash3(ox + x, y, oz + z, seed + 2);
+                        w.force(ox + x, y, oz + z, k < 0.4 ? COARSE : k < 0.6 ? COBBLE : k < 0.8 ? DIRT : STONE);
+                    }
+                }
+            }
+        }
+        // the standing slabs: a plate of ground on its edge, leaning away from the blow
+        for (int k = 0; k < n; k++) {
+            double a = turn + (k + 0.5 + rng.range(-0.18, 0.18)) * Math.PI * 2 / n, ca = cos(a), sa = sin(a), d = R * rng.range(1.02, 1.12);
+            double half = rng.range(3.2, 5.6), high = rng.range(6, 11), thick = rng.range(1.2, 1.9), lean = rng.range(0.35, 0.6);
+            for (int x = -E; x <= E; x++) {
+                for (int z = -E; z <= E; z++) {
+                    double u = x * ca + z * sa - d, v = -x * sa + z * ca;
+                    if (Math.abs(v) > half || u < -3 || u > 9) {
+                        continue;
+                    }
+                    int g = ground.applyAsInt(ox + x, oz + z);
+                    double edge = high * (1 - 0.45 * sq(v / half)) * (0.75 + 0.5 * valueNoise(ox + x, oz + z, seed + 30 + k, 2.4));
+                    for (int y = g - 3; y <= g + edge; y++) {
+                        double p = u - (y - g) * lean;
+                        if (Math.abs(p) < thick) {
+                            w.force(ox + x, y, oz + z, p < -thick + 1.1 ? (hash3(ox + x, y, oz + z, seed) < 0.75 ? MOSS : GRASS) : p < 0.2 ? DIRT : (y + k) % 4 < 2 ? STONE : ANDESITE);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // The great slash: one stroke of a blade as long as a street, straight through hill, bank and wall, V-shaped, its sides
+    // showing the beds of the rock, chips thrown to one side.
+    public static void greatCut(Vox w, int ox, int oz, int seed, IntBinaryOperator ground) {
+        Rng rng = new Rng(seed);
+        double a = rng.range(0, Math.PI), L = rng.range(66, 86), W = rng.range(2.4, 3.6), D = rng.range(11, 17), c = cos(a), s = sin(a);
+        int E = 45;
+        for (int x = -E; x <= E; x++) {
+            for (int z = -E; z <= E; z++) {
+                double along = x * c + z * s, across = -x * s + z * c, t = Math.abs(along) / (L / 2);
+                if (t >= 1) {
+                    continue;
+                }
+                double half = W * Math.pow(1 - t * t, 0.6), side = Math.abs(across);
+                int g = ground.applyAsInt(ox + x, oz + z);
+                if (side < half + 1.2) {
+                    int bot = side < half ? floor(g - D * Math.pow(1 - t * t, 0.6) * (1 - side / half * 0.75)) : g;
+                    for (int y = bot + 1; y <= g + 2; y++) {
+                        w.force(ox + x, y, oz + z, CARVE);
+                    }
+                    for (int y = bot - 5; y <= bot && side < half; y++) {
+                        int b = Math.floorMod(y, 7);
+                        w.force(ox + x, y, oz + z, side < 0.8 ? GRAVEL : b < 3 ? STONE : b < 5 ? ANDESITE : TUFF);
+                    }
+                    if (side >= half) {
+                        w.force(ox + x, g, oz + z, COARSE);
+                    }
+                } else if (across > 0 && side < half + 5 && hash3(ox + x, 0, oz + z, seed) < 0.16 * (1 - t)) {
+                    w.set(ox + x, g + 1, oz + z, hash3(ox + x, 1, oz + z, seed) < 0.5 ? COBBLE : STONE);
+                }
+            }
+        }
+    }
+
     // ---- cells ----------------------------------------------------------------------------------------------------
 
     // VALE: every 900-block cell tries a valley (Stark 2026-11-22, "ta rara pra um caralho": it is where the Hashirama
     // boss wakes); the cells that had one keep the same valley, the others now try too.
     public enum Kind {
         VALE(900, 1.0, 180, 200, 1601, -1), CRATER(70, 0.5, 16, 22, 1607, 0), CUT(80, 0.4, 26, 28, 1609, 1),
-        OUTCROP(46, 0.45, 8, 9, 1613, 2), BOULDER(16, 0.35, 4, 5, 1619, 3), TREE(9, 0.45, 2, 6, 1621, 4);
+        OUTCROP(46, 0.45, 8, 9, 1613, 2), BOULDER(16, 0.35, 4, 5, 1619, 3), TREE(9, 0.45, 2, 6, 1621, 4),
+        // only in the worlds with the new land
+        GREAT_CRATER(190, 0.7, 45, 44, 1627, -1), GREAT_CUT(130, 0.6, 30, 45, 1637, 0);
 
         public final int size, pad, reach, salt, order;
         public final double chance;
@@ -859,13 +1013,20 @@ public final class ValeGen {
 
     // The piece itself, at the ground height gy of its spot.
     public static Vox build(Obj o, int gy, IntBinaryOperator ground) {
+        return build(o, gy, ground, false);
+    }
+
+    public static Vox build(Obj o, int gy, IntBinaryOperator ground, boolean full) {
         Vox p = new Vox();
+        p.full = full;
         switch (o.kind) {
             case TREE -> tree(p, o.x, gy + 1, o.z, o.seed);
             case BOULDER -> boulder(p, o.x, gy + 1, o.z, new Rng(o.seed).range(1.4, 3.0), o.seed);
             case OUTCROP -> outcrop(p, o.x, gy, o.z, o.seed);
             case CRATER -> crater(p, o.x, gy, o.z, o.seed, ground);
             case CUT -> cut(p, o.x, gy, o.z, o.seed, ground);
+            case GREAT_CRATER -> greatCrater(p, o.x, o.z, o.seed, ground);
+            case GREAT_CUT -> greatCut(p, o.x, o.z, o.seed, ground);
             default -> {
             }
         }

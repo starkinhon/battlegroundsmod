@@ -20,6 +20,7 @@ import com.starkinhon.battlegroundsmod.power.Progression;
 import com.starkinhon.battlegroundsmod.power.Tiers;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.Db;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
+import com.starkinhon.battlegroundsmod.world.Loaded;
 import com.starkinhon.battlegroundsmod.world.NamekWorld;
 import com.starkinhon.battlegroundsmod.world.TimeChamber;
 import com.starkinhon.battlegroundsmod.world.WorldSites;
@@ -283,7 +284,7 @@ public final class DbActivities {
         for (int r = 0; r <= radius; r++) {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r || !level.hasChunkAt(new BlockPos(x + dx, 0, z + dz))) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r || !Loaded.at(level, x + dx, z + dz)) {
                         continue;
                     }
                     BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x + dx, 0, z + dz));
@@ -297,6 +298,38 @@ public final class DbActivities {
         return null;
     }
 
+    // Like dryGround, for a spot the player has to walk to: never on top of a roof, a parasol or a tree (Stark 2027-01-01: the
+    // milk's spot fell on the beach parasol, six blocks over him, and standing right under it did not count). y: the height
+    // of the ground around there.
+    public static BlockPos openGround(ServerLevel level, int x, int z, int y, int radius) {
+        for (int r = 0; r <= radius; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                        continue;
+                    }
+                    BlockPos top = dryGround(level, x + dx, z + dz, 0);
+                    if (top != null && Math.abs(top.getY() - y) <= 4 && !level.getBlockState(top.below()).is(net.minecraft.tags.BlockTags.LOGS)
+                            && !hollowUnder(level, top)) {
+                        return top;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    // Whether there is an open gap in the few blocks under a spot: it is a roof or a canopy, not the ground.
+    private static boolean hollowUnder(ServerLevel level, BlockPos top) {
+        for (int d = 2; d <= 8; d++) {
+            BlockPos p = top.below(d);
+            if (level.getBlockState(p).getCollisionShape(level, p).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // A standing spot near x, z at about the player's height (a few blocks up or down), nearest rings first, from where the
     // player can be seen: for enemies that come at a player inside a building (Babidi's ship), where dryGround's heightmap
     // top is the roof over them. Seen from there (Stark 2026-12-04, second audit): on a slope the first gap found could be
@@ -308,7 +341,7 @@ public final class DbActivities {
         for (int r = 0; r <= radius; r++) {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r || !level.hasChunkAt(new BlockPos(x + dx, 0, z + dz))) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r || !Loaded.at(level, x + dx, z + dz)) {
                         continue;
                     }
                     for (int d = 0; d <= 6; d++) {
@@ -558,7 +591,8 @@ public final class DbActivities {
         BlockPos spot = null;
         for (int tries = 0; tries < 8 && spot == null; tries++) {
             double a = player.getRandom().nextDouble() * Math.PI * 2;
-            spot = dryGround(level, island[0] + (int) Math.round(Math.cos(a) * 22), island[1] + (int) Math.round(Math.sin(a) * 22), 6);
+            spot = openGround(level, island[0] + (int) Math.round(Math.cos(a) * 22), island[1] + (int) Math.round(Math.sin(a) * 22),
+                    npc.getBlockY(), 6);
         }
         if (spot == null) {
             spot = npc.blockPosition().offset(12, 0, 0);
@@ -875,11 +909,6 @@ public final class DbActivities {
         }
         double dx = Math.abs(player.getX() - ring.x() - 0.5), dz = Math.abs(player.getZ() - ring.z() - 0.5);
         return ring.remade() ? Math.max(dx, dz) > 22 || player.getY() < ring.y() + 2.5 : Math.max(dx, dz) > 27 || player.getY() < ring.y() + 2.5;
-    }
-
-    // A wave fight going on for the player (StructureMissions keeps the mark's crouch out of it).
-    static boolean fighting(ServerPlayer player) {
-        return WAVES.containsKey(player.getUUID());
     }
 
     private static void end(ServerLevel level, Waves w) {

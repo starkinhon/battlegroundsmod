@@ -151,13 +151,6 @@ public final class Susanoo {
         return player.position().add(Combat.flatLook(player).scale(spec.agarrar().frente())).add(0, spec.agarrar().altura(), 0);
     }
 
-    // The arm comes out from behind the caster's right shoulder, as if a giant stood behind them.
-    public static Vec3 shoulder(LivingEntity player) {
-        Vec3 flat = Combat.flatLook(player);
-        Vec3 right = new Vec3(-flat.z, 0, flat.x);
-        return player.position().add(flat.scale(-0.8)).add(right.scale(1.2)).add(0, 2.6, 0);
-    }
-
     public static void clear() {
         READY.clear();
     }

@@ -17,6 +17,7 @@ import com.starkinhon.battlegroundsmod.power.Progression;
 import com.starkinhon.battlegroundsmod.power.Tiers;
 import com.starkinhon.battlegroundsmod.universe.DragonBallWorld;
 import com.starkinhon.battlegroundsmod.universe.UniverseBiomes;
+import com.starkinhon.battlegroundsmod.world.Loaded;
 
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -63,7 +64,6 @@ public final class FzShip {
         final List<BlockPos> placed = new ArrayList<>();
         final List<BlockState> states = new ArrayList<>();
         UUID freeza;
-        boolean leaving;
         // How long nobody has been near the ship or near Freeza, in ticks (counted every 20).
         int emptyFor;
     }
@@ -141,8 +141,8 @@ public final class FzShip {
         for (int i = 0; i < 24; i++) {
             double a = level.random.nextDouble() * Mth.TWO_PI, d = 45 + level.random.nextDouble() * 25;
             int x = Mth.floor(player.getX() + Math.cos(a) * d), z = Mth.floor(player.getZ() + Math.sin(a) * d);
-            if (!level.hasChunk(x >> 4, z >> 4) || !level.hasChunk((x + 18) >> 4, (z + 18) >> 4) || !level.hasChunk((x - 18) >> 4, (z - 18) >> 4)
-                    || !level.hasChunk((x + 18) >> 4, (z - 18) >> 4) || !level.hasChunk((x - 18) >> 4, (z + 18) >> 4)) {
+            if (!Loaded.at(level, x, z) || !Loaded.at(level, x + 18, z + 18) || !Loaded.at(level, x - 18, z - 18)
+                    || !Loaded.at(level, x + 18, z - 18) || !Loaded.at(level, x - 18, z + 18)) {
                 continue;
             }
             int g = Ruin.ground(level, x, z);

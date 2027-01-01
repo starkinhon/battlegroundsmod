@@ -15,7 +15,7 @@ import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 // The server's half of a recording (fx/jw/roteiros.bin, made by tools/jinwoo/port with the clips): who is where at each moment, when
 // each blow lands, who is thrown and how, and what opens in the ground.
 public final class Roteiro {
-    static final int HIT = 0, THROW = 1, CRATER = 2, CRACK = 3, DIG = 4;
+    static final int HIT = 0, THROW = 1, CRATER = 2, CRACK = 3;
 
     // f[0] is always the second it happens
     record Event(int kind, float[] f) {

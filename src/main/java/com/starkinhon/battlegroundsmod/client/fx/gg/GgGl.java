@@ -34,6 +34,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.client.fx.FxPost;
 import com.starkinhon.battlegroundsmod.client.fx.Warm;
+import com.starkinhon.battlegroundsmod.pacote.Pacote;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -130,14 +131,14 @@ public final class GgGl {
     static void register(RegisterShadersEvent event) {
         for (String name : SHADERS) {
             try {
-                event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "souls_gg_" + name),
+                event.registerShader(com.starkinhon.battlegroundsmod.client.fx.Mescla.nova(event.getResourceProvider(), "souls_gg_" + name,
                         DefaultVertexFormat.POSITION), s -> SHADER.put(name, s));
             } catch (Exception e) {
                 BattlegroundsMod.LOGGER.error("Could not load Gilgamesh's shader {}", name, e);
             }
         }
         try {
-            event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "souls_gg_lamps"),
+            event.registerShader(com.starkinhon.battlegroundsmod.client.fx.Mescla.nova(event.getResourceProvider(), "souls_gg_lamps",
                     DefaultVertexFormat.POSITION), s -> lamps = s);
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Could not load Gilgamesh's lamps shader", e);
@@ -194,7 +195,7 @@ public final class GgGl {
 
     private static boolean load() {
         try (InputStream in = Minecraft.getInstance().getResourceManager().open(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "fx/gg/malhas.bin"));
-                DataInputStream d = new DataInputStream(new java.io.BufferedInputStream(in, 1 << 16))) {
+                DataInputStream d = new DataInputStream(Pacote.stream(in))) {
             int n = d.readInt();
             for (int i = 0; i < n; i++) {
                 Mesh m = read(d);
@@ -331,10 +332,6 @@ public final class GgGl {
     private static float place(Mesh m, int i, int axis) {
         int n = m.verts;
         return m.lo[axis] + ((m.data[axis * 2 * n + i] & 255) | (m.data[(axis * 2 + 1) * n + i] & 255) << 8) / 65535f * m.size;
-    }
-
-    static Mesh mesh(String name) {
-        return MESHES.get(name);
     }
 
     static float length(String name) {

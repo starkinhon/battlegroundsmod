@@ -209,7 +209,7 @@ final class MakimaKit {
 
     // ---------- the bodies: where each bone is this frame ----------
 
-    static final int CABECA = 0, TRONCO = 1, BRACO_E = 2, BRACO_D = 3, PERNA_E = 4, PERNA_D = 5;
+    static final int CABECA = 0, TRONCO = 1, BRACO_E = 2, BRACO_D = 3, PERNA_E = 4;
 
     // The page's bones: pixels of the figure, x to its left, y up, z the way it faces.
     static final class Corpo {
@@ -995,7 +995,7 @@ final class MakimaKit {
     }
 
     private static final List<Casca> CASCAS = new ArrayList<>();
-    private static Lote ar, arLonge;
+    private static Lote ar;
     private static int cascas;
     static final Vec3 CIMA = new Vec3(0, 1, 0);
 
@@ -1073,7 +1073,8 @@ final class MakimaKit {
             Vector3f m = new Vector3f(lo).add(hi).mul(.5f);
             x.set("uJp", jp).set("uJd", jd).set("uJdur", (float) JATO).set("uCxA", lo.x, lo.y, lo.z).set("uCxB", hi.x, hi.y, hi.z).set("uVS", m.x, m.y, m.z, hi.distance(lo) / 2)
                     .set("uPiso", -40).set("uPassos", 26);
-            Tinta.volume("vol_makima", c, x, Tinta.luz(onde));
+            Tinta.volume("vol_makima", c, x, Tinta.luz(onde), UltCena.NINGUEM);
+            UltCena.afunda(UltCena.NINGUEM);
         }
     }
 
@@ -1392,6 +1393,7 @@ final class MakimaKit {
         pedacos();
         UltGl.begin();
         try {
+            UltCena.afunda(UltCena.NINGUEM);
             v = new Vals();
             Tinta.olho(v, anc, cam);
             float b = breu;

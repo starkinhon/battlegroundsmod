@@ -123,7 +123,7 @@ public final class FlightPose {
         }
         float boostTarget = local != null ? Math.max(FlightClient.boostAmount(), AirFightClient.dashing() != null ? 1 : 0)
                 : (state & Flight.BOOST) != 0 ? 1 : 0;
-        boolean combat = flying && AirFightClient.combat(player);
+        boolean combat = flying && (AirFightClient.combat(player) || AirDuelClient.posed(player));
         s.cw += ((combat ? 1 : 0) - s.cw) * damp(6, dt);
         s.guard += ((combat && SkillAnimations.guarding(player) ? 1 : 0) - s.guard) * damp(14, dt);
         float strafe = local != null ? FlightClient.strafe() : 0;

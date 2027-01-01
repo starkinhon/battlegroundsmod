@@ -30,6 +30,7 @@ Roteiro: um comando por linha (com ou sem `/`), `# comentário`, `espera <ticks>
 | `/dev soltar [alvos]` | tira tudo (sem alvos: o mundo todo) |
 | `/dev invocar <entidade> [dist] [solto]` | nasce na sua frente olhando pra você, já travado |
 | `/dev skill <z\|x\|c\|v\|b> [shift] [quem]` | solta a skill (jogador = igual à tecla; boss/mob = pelo poder dele) |
+| `/dev carga <n>` | o próximo sorteio de 0 a 39 dá n: fixa quanto o mob carrega na `/dev skill` da linha seguinte (Galick = 6 + n ticks), pra dois golpes se encontrarem |
 | `/dev mirar <alvo>` | vira você pro peito do alvo |
 | `/dev acertar <tecla> [shift] <alvo>` | mira e solta a skill na hora |
 | `/dev atordoar <alvos> [ticks]` | stun do mod (padrão 60) |
@@ -82,11 +83,17 @@ Peso de cada golpe: `/dev trecho goku.V` antes e `/dev trecho fim` depois escrev
 
 Peso dos biomas e das estruturas: `gradlew runServer -PnoDevMods -PsoDev -PservidorDir=<pasta> -Pgera=tudo -PgeraRaio=4
 -PgeraLugares=1` gera pedaços de cada bioma num mundo novo, escreve o tempo por chunk e o pior chunk em `soulsdev_gera.csv` e fecha
-(`-Pgera=shibuya,minecraft:forest` mede só esses). A pasta precisa de `eula.txt` e de um `server.properties` com o tipo de mundo
+(`-Pgera=shibuya,minecraft:forest` mede só esses). `inicio` na lista é o lugar onde o mundo começa. O log diz também que bichos nasceram com o chão. A pasta precisa de `eula.txt` e de um `server.properties` com o tipo de mundo
 (`level-type=soulsbattlegrounds\:souls` ou `minecraft\:normal`); apagar `world/` antes de cada vez. `-Pgera=prova` escreve no log a
 soma das alturas, das colunas inteiras e dos biomas: numa mudança só de velocidade têm que dar iguais antes e depois. A soma dos
 blocos de cada chunk (`soulsdev_gera_blocos.txt`) NÃO serve de prova: já varia sozinha, pela ordem em que os chunks são decorados.
 Outros mods pra testar junto vão em `<pasta>/mods`.
+
+Travadas do servidor voando por terreno novo: `gradlew runServer -PnoDevMods -PsoDev -PservidorDir=<pasta> -Pvoo=capsula,karin,folha
+-PvooVezes=1` (ou `-Pvoo=tudo`) passa um jogador de mentira por cima de cada lugar a 22 blocos/s, sem cliente, e escreve no log os
+piores ticks, onde o servidor ficou parado (`ESPERA CHUNK` = leu um pedaço que ainda estava sendo gerado), a que distância o prédio
+ficou pronto e quantos blocos saíram diferentes da planta. Pra comparar duas versões, rodar as duas AO MESMO TEMPO. `level.isLoaded` e
+`hasChunk` já respondem sim pra pedaço que só está a caminho: código que roda sozinho em volta do jogador pergunta a `world/Loaded`.
 
 Dois jogadores numa LAN, na mesma máquina: quem hospeda usa `/devc lan` no roteiro (abre na porta 25565 sem pedir conta) e o
 convidado é outro cliente. `/devc aparencia` liga a Aparência da Alma e `/devc skins` diz que skin aquele cliente desenha em cada um.
@@ -96,6 +103,10 @@ gradlew runClient -Pusuario=Anfitriao -Pmundo=LanTeste -Proteiro=lan-aparencia-a
 gradlew runClient -Pusuario=Convidado -PclienteDir=run-convidado -PservidorLocal -Proteiro=lan-aparencia-convidado
 ```
 (o segundo só depois do `lan aberta` no log do primeiro)
+
+Dois jogadores num servidor dedicado (clash entre eles, ult contra ult): um `runServer -PnoDevMods -PsoDev -PservidorDir=<pasta>` com os dois
+no `ops.json` e `online-mode=false`, e dois `runClient -PnoDevMods -PsoDev -PservidorLocal -Pusuario=<Dev|Rival> -PclienteDir=<pasta>` com
+`-Proteiro=clash-dois-a` e `clash-dois-b`. `espera gente 2 6000` segura os dois até o outro entrar.
 
 Montar vídeo dos quadros (na nuvem):
 `ffmpeg -framerate 30 -pattern_type glob -i 'f*.png' -pix_fmt yuv420p video.mp4`

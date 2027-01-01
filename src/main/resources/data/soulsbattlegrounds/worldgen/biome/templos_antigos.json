@@ -4,11 +4,11 @@
   "downfall": 0.7,
   "effects": {
     "sky_color": 8365782,
-    "fog_color": 15126470,
-    "water_color": 4022640,
+    "fog_color": 15325394,
+    "water_color": 6073018,
     "water_fog_color": 1979968,
-    "grass_color": 6126140,
-    "foliage_color": 4942382,
+    "grass_color": 7115846,
+    "foliage_color": 5536826,
     "mood_sound": {
       "block_search_extent": 8,
       "offset": 2.0,
@@ -107,8 +107,11 @@
     [
       "minecraft:glow_lichen",
       "soulsbattlegrounds:templos_antigos",
-      "minecraft:patch_grass_forest"
+      "soulsbattlegrounds:before/patch_grass_forest",
+      "soulsbattlegrounds:souls_looks"
     ],
-    []
+    [
+      "soulsbattlegrounds:lugar"
+    ]
   ]
 }

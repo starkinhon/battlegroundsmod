@@ -234,6 +234,7 @@ public final class FzFx {
         }
         float t = (float) now + partial;
         for (Fx f : SHOTS) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born) + partial;
             if (age < 0) {
                 continue;

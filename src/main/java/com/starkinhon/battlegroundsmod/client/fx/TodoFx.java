@@ -278,6 +278,7 @@ public final class TodoFx {
             SQUASH.values().removeIf(s -> now - s[0] > s[1] + 1);
         }
         for (Fx f : SHOTS) {
+            Mescla.de(f.id);
             float age = (float) (now - f.born) + partial;
             if (age < 0) {
                 continue;
@@ -306,6 +307,7 @@ public final class TodoFx {
             }
         }
         for (Fx f : MARKS.values()) {
+            Mescla.de(f.id);
             mark(f, (float) (now - f.born) + partial, partial);
         }
         squashShake(now);

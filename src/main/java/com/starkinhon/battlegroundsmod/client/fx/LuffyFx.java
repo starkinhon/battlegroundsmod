@@ -105,7 +105,7 @@ public final class LuffyFx {
     private static boolean SKIN_SLIM;
     // his body's yaw (radians, the way his torso faces, which lags his head): his real shoulders are on it
     private static double BYAW;
-    private static final int SKIN = 0xF0C09A, PINK = 0xF39A92, HAKI = 0x1C171C, WHITE = 0xF4F1EA, RIM = 0xFFE7CF, VEST = 0xC8262B, BAND = 0xC4202A;
+    private static final int SKIN = 0xF0C09A, PINK = 0xF39A92, HAKI = 0x1C171C, RIM = 0xFFE7CF, VEST = 0xC8262B, BAND = 0xC4202A;
     private static final int BOLT_N = 5;
 
     // ---------- state ----------
@@ -129,7 +129,7 @@ public final class LuffyFx {
         // and where his right hand hangs (the Kaminari's lightning is in it)
         Vec3 hand = Vec3.ZERO;
         double jointsAt = -100;
-        double flip = -1, spin, lift, balloon;
+        double flip = -1, lift, balloon;
         // the Fusen is LuffyPele's: his arms and legs open round the balloon
         boolean fusenNew;
         int lookLv;
@@ -161,10 +161,10 @@ public final class LuffyFx {
         final int id, key, gear, target;
         final double start;
         final Vec3 look, from0, fallback;
-        double prevU = -1, L, holeT = -1, blastT = -1;
-        boolean hit, fin, vanish, said1, said2;
+        double prevU = -1, L, holeT = -1;
+        boolean hit, fin, vanish, said2;
         int spawned;
-        Vec3 blastAt, lastC;
+        Vec3 lastC;
         final List<Gat> gats = new ArrayList<>();
 
         Move(int id, int key, int gear, int target, double start, Vec3 from0, Vec3 look, Vec3 fallback) {
@@ -474,10 +474,6 @@ public final class LuffyFx {
         drift *= GS;
         BURSTS.add(new Burst(pos, d, (float) size, (float) life, NOW + delay * 20, (float) arc, sp > 0 ? sp : 12 + (int) (rnd() * 9), (float) thin,
                 (float) (rnd() * 10), rgb(tint), (float) drift, LuffyMesh.near));
-    }
-
-    private static void burst(Vec3 pos, Vec3 dir, double size, double life) {
-        burst(pos, dir, size, life, 0, 0, 0, 0, 0xC8DEFA, 0);
     }
 
     // one G2 blow: the air bursts at the shoulder, half moons run along the way, a burst of points at the target, a thin ring

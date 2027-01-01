@@ -13,7 +13,6 @@ import com.starkinhon.battlegroundsmod.ModBlocks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
@@ -54,24 +53,33 @@ public final class LeafForestFeature extends Feature<NoneFeatureConfiguration> {
         IntBinaryOperator height = (x, z) -> height(generator, level, random, seed, x, z);
         IntBinaryOperator floorY = (x, z) -> height.applyAsInt(x, z) - 1;
 
-        List<LeafTreeGen.Obj> trees = LeafTreeGen.objectsNear(x0, z0, x1, z1, seed, o -> good(o, generator, random, height, seed));
+        SoulsLand land = SoulsWorld.land(level.getLevel());
+        boolean full = land != null;
+        List<LeafTreeGen.Obj> trees = LeafTreeGen.objectsNear(x0, z0, x1, z1, seed, full ? o -> fits(land, o) : o -> good(o, generator, random, height, seed));
+        if (full) {
+            // the new land's wood is closer: a second sowing between the first
+            trees.addAll(LeafTreeGen.objectsNear(x0, z0, x1, z1, seed + 100, o -> between(land, o, seed)));
+        }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (LeafTreeGen.Obj o : trees) {
             int foot = height.applyAsInt(o.x(), o.z());
-            int[] vox = voxels(o, foot, floorY);
+            int[] vox = voxels(o, foot, floorY, full);
             for (int i = 0; i < vox.length; i += 4) {
                 int x = vox[i], y = vox[i + 1], z = vox[i + 2];
                 if (x < x0 || x > x1 || z < z0 || z > z1 || y <= level.getMinBuildHeight() || y >= level.getMaxBuildHeight()) {
                     continue;
                 }
                 pos.set(x, y, z);
-                put(level, pos, vox[i + 3]);
+                put(level, pos, vox[i + 3], full);
             }
+        }
+        if (full) {
+            return true; // its ground is SoulsGround's, its small plants SoulsLooksFeature's
         }
         // The ground.
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
-                if (!inForest(level.getBiome(pos.set(x, height.applyAsInt(x, z), z)))) {
+                if (!Looks.free(land, x, z) || !inForest(level.getBiome(pos.set(x, height.applyAsInt(x, z), z)))) {
                     continue;
                 }
                 int y = height.applyAsInt(x, z);
@@ -106,12 +114,60 @@ public final class LeafForestFeature extends Feature<NoneFeatureConfiguration> {
         return true;
     }
 
-    private static int[] voxels(LeafTreeGen.Obj o, int foot, IntBinaryOperator floorY) {
-        long key = ((long) o.seed() << 20) ^ ((long) o.x() * 341873128712L) ^ ((long) o.z() * 132897987541L) ^ ((long) foot << 8) ^ o.kind().ordinal();
+    private static int[] voxels(LeafTreeGen.Obj o, int foot, IntBinaryOperator floorY, boolean full) {
+        long key = ((long) o.seed() << 20) ^ ((long) o.x() * 341873128712L) ^ ((long) o.z() * 132897987541L) ^ ((long) foot << 8) ^ o.kind().ordinal() ^ (full ? Long.MIN_VALUE : 0);
         try {
-            return TREES.get(key, () -> LeafTreeGen.build(o, foot, floorY).pack());
+            return TREES.get(key, () -> LeafTreeGen.build(o, foot, floorY, full).pack());
         } catch (ExecutionException e) {
             return new int[0];
+        }
+    }
+
+    // Where a tree of the new land stands (the preview's rules), and where one of the second sowing does: clear of the first's trunks.
+    private static boolean fits(SoulsLand land, LeafTreeGen.Obj o) {
+        boolean good = switch (o.kind()) {
+            case GIANT -> Looks.fits(land, SoulsLand.LEAF, o.x(), o.z(), 30, 16, 7, 1, 60);
+            case MEDIUM -> Looks.fits(land, SoulsLand.LEAF, o.x(), o.z(), 12, 10, 4, 1, 70);
+            case LOG -> Looks.fits(land, SoulsLand.LEAF, o.x(), o.z(), 20, 12, 2, 1, 70);
+            case BUSH -> Looks.fits(land, SoulsLand.LEAF, o.x(), o.z(), 0, 3, 3, 1, 70);
+        };
+        return good && Looks.drop(land, o.x(), o.z()) < 5 && Math.abs(LandNoise.wave(o.x(), o.z(), 190, 2, 1105)) >= .016;
+    }
+
+    // For SoulsLooksFeature: no trunk of a great tree within so many blocks of its own.
+    static boolean clear(SoulsLand land, long worldSeed, int x, int z, int r) {
+        int seed = (int) (worldSeed ^ (worldSeed >>> 32));
+        List<LeafTreeGen.Obj> trees = new java.util.ArrayList<>(LeafTreeGen.objectsNear(x - 8, z - 8, x + 8, z + 8, seed, o -> fits(land, o)));
+        trees.addAll(LeafTreeGen.objectsNear(x - 8, z - 8, x + 8, z + 8, seed + 100, o -> between(land, o, seed)));
+        for (LeafTreeGen.Obj o : trees) {
+            if (Math.hypot(o.x() - x, o.z() - z) < r + (o.kind() == LeafTreeGen.Kind.GIANT ? 9 : o.kind() == LeafTreeGen.Kind.BUSH ? 1 : 4)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static final Cache<Long, Boolean> BETWEEN = CacheBuilder.newBuilder().maximumSize(20000).build();
+
+    private static boolean between(SoulsLand land, LeafTreeGen.Obj o, int seed) {
+        if (o.kind() != LeafTreeGen.Kind.MEDIUM && o.kind() != LeafTreeGen.Kind.BUSH || LandNoise.wave(o.x(), o.z(), 74, 3, 1104) <= -.3) {
+            return false;
+        }
+        try {
+            return BETWEEN.get(((long) o.x() << 32 | o.z() & 0xffffffffL) ^ (long) seed * 0x9E3779B97F4A7C15L, () -> {
+                if (!fits(land, o)) {
+                    return false;
+                }
+                for (LeafTreeGen.Obj p : LeafTreeGen.objectsNear(o.x(), o.z(), o.x(), o.z(), seed, q -> fits(land, q))) {
+                    double far = p.kind() == LeafTreeGen.Kind.GIANT ? 12 : p.kind() == LeafTreeGen.Kind.MEDIUM ? 8 : 0;
+                    if (Math.hypot(p.x() - o.x(), p.z() - o.z()) < far) {
+                        return false;
+                    }
+                }
+                return true;
+            });
+        } catch (ExecutionException e) {
+            return false;
         }
     }
 
@@ -122,8 +178,7 @@ public final class LeafForestFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean biomeAt(ChunkGenerator generator, RandomState random, int x, int y, int z) {
-        return inForest(generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
-                random.sampler()));
+        return Looks.wild(generator, random, x, y, z, ModWorldgen.FLORESTA_DA_FOLHA);
     }
 
     private static boolean inForest(Holder<Biome> biome) {
@@ -167,7 +222,7 @@ public final class LeafForestFeature extends Feature<NoneFeatureConfiguration> {
 
     // A voxel into the world. Wood (and moss) goes through leaves, plants and the ground's dirt (the roots run into it);
     // leaves only into air and plants. Nothing else is touched.
-    private static void put(WorldGenLevel level, BlockPos pos, int type) {
+    private static void put(WorldGenLevel level, BlockPos pos, int type, boolean full) {
         BlockState there = level.getBlockState(pos);
         boolean wood = type == LeafTreeGen.BARK || type == LeafTreeGen.CORE || type == LeafTreeGen.MOSS;
         if (wood) {
@@ -185,7 +240,7 @@ public final class LeafForestFeature extends Feature<NoneFeatureConfiguration> {
             case LeafTreeGen.LEAF_DARK -> leaves(ModBlocks.LEAF_LEAVES_DARK.get().defaultBlockState());
             default -> leaves(ModBlocks.LEAF_LEAVES.get().defaultBlockState());
         };
-        level.setBlock(pos, state, 2);
+        level.setBlock(pos, full ? Looks.closed(state) : state, 2);
     }
 
     private static BlockState leaves(BlockState state) {

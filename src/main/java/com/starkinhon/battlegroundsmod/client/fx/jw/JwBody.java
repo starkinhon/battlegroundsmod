@@ -38,7 +38,6 @@ public final class JwBody {
         int state = JwNet.SMOKE;
         float v = 1; // how much of them is smoke
         float hot, grow = 1;
-        double seen;
         final JwFita.Live[] trail = {new JwFita.Live(false, .34f), new JwFita.Live(true, .34f)};
         double trailUntil;
         float reach = 1.9f;
@@ -445,7 +444,7 @@ public final class JwBody {
 
     private static JwGl.Mat ghostMat() {
         if (vulto == null) {
-            JwGl.Mat m = JwGl.piece("vulto").mat;
+            JwGl.Mat m = JwGl.mat("vulto");
             String vs = m.vs.replace("void main(){ vN = normal; vec3 p = position;",
                     "attribute float aJ; uniform mat4 uJ[6]; void main(){ mat4 J = uJ[int(aJ + .5)]; vN = mat3(J) * normal; vec3 p = (J * vec4(position, 1.)).xyz;")
                     .replace("vP = position;", "vP = p;");

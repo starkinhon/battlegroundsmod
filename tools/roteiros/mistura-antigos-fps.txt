@@ -1,0 +1,827 @@
+espera 40
+/devc fechar
+/devc janela 854 480
+/dev preparar
+/gamemode creative
+/gamerule soulsProgressao false
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+/devc chat off
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 0 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 0 0 0 3 false @s
+/soul escolher jinwoo
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura desliga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:madara ^ ^ ^24 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill z @e[tag=alvo]
+/devc camera tras 12 5
+espera 28
+espera 4
+/devc tecla x 3
+espera 1
+espera 26
+/devc fps sem0_jinwoo_madara
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 150 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 150 0 0 3 false @s
+/soul escolher jinwoo
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura liga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:madara ^ ^ ^24 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill z @e[tag=alvo]
+/devc camera tras 12 5
+espera 28
+espera 4
+/devc tecla x 3
+espera 1
+espera 26
+/devc fps com0_jinwoo_madara
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 300 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 300 0 0 3 false @s
+/soul escolher goku
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura desliga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:madara ^ ^ ^24 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill z @e[tag=alvo]
+/devc camera tras 12 5
+espera 24
+espera 4
+/devc tecla b 3
+espera 1
+espera 28
+/devc fps sem0_goku_madara
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 450 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 450 0 0 3 false @s
+/soul escolher goku
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura liga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:madara ^ ^ ^24 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill z @e[tag=alvo]
+/devc camera tras 12 5
+espera 24
+espera 4
+/devc tecla b 3
+espera 1
+espera 28
+/devc fps com0_goku_madara
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 600 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 600 0 0 3 false @s
+/soul escolher freeza_divino
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura desliga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:gilgamesh ^ ^ ^30 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill nada @e[tag=alvo]
+/devc camera tras 12 5
+espera 2
+espera 4
+/devc tecla shift 6
+espera 1
+/devc tecla b 3
+espera 14
+/dev skill z @e[tag=alvo]
+espera 1
+espera 22
+/devc fps sem0_freezad_gilga
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 750 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 750 0 0 3 false @s
+/soul escolher freeza_divino
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura liga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:gilgamesh ^ ^ ^30 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill nada @e[tag=alvo]
+/devc camera tras 12 5
+espera 2
+espera 4
+/devc tecla shift 6
+espera 1
+/devc tecla b 3
+espera 14
+/dev skill z @e[tag=alvo]
+espera 1
+espera 22
+/devc fps com0_freezad_gilga
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 900 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 900 0 0 3 false @s
+/soul escolher jinwoo
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura liga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:madara ^ ^ ^24 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill z @e[tag=alvo]
+/devc camera tras 12 5
+espera 28
+espera 4
+/devc tecla x 3
+espera 1
+espera 26
+/devc fps com1_jinwoo_madara
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 1050 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 1050 0 0 3 false @s
+/soul escolher jinwoo
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura desliga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:madara ^ ^ ^24 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill z @e[tag=alvo]
+/devc camera tras 12 5
+espera 28
+espera 4
+/devc tecla x 3
+espera 1
+espera 26
+/devc fps sem1_jinwoo_madara
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 1200 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 1200 0 0 3 false @s
+/soul escolher goku
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura liga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:madara ^ ^ ^24 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill z @e[tag=alvo]
+/devc camera tras 12 5
+espera 24
+espera 4
+/devc tecla b 3
+espera 1
+espera 28
+/devc fps com1_goku_madara
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 1350 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 1350 0 0 3 false @s
+/soul escolher goku
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura desliga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:madara ^ ^ ^24 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill z @e[tag=alvo]
+/devc camera tras 12 5
+espera 24
+espera 4
+/devc tecla b 3
+espera 1
+espera 28
+/devc fps sem1_goku_madara
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 1500 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 1500 0 0 3 false @s
+/soul escolher freeza_divino
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura liga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:gilgamesh ^ ^ ^30 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill nada @e[tag=alvo]
+/devc camera tras 12 5
+espera 2
+espera 4
+/devc tecla shift 6
+espera 1
+/devc tecla b 3
+espera 14
+/dev skill z @e[tag=alvo]
+espera 1
+espera 22
+/devc fps com1_freezad_gilga
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 1650 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 1650 0 0 3 false @s
+/soul escolher freeza_divino
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura desliga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:gilgamesh ^ ^ ^30 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill nada @e[tag=alvo]
+/devc camera tras 12 5
+espera 2
+espera 4
+/devc tecla shift 6
+espera 1
+/devc tecla b 3
+espera 14
+/dev skill z @e[tag=alvo]
+espera 1
+espera 22
+/devc fps sem1_freezad_gilga
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 1800 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 1800 0 0 3 false @s
+/soul escolher jinwoo
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura desliga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:madara ^ ^ ^24 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill z @e[tag=alvo]
+/devc camera tras 12 5
+espera 28
+espera 4
+/devc tecla x 3
+espera 1
+espera 26
+/devc fps sem2_jinwoo_madara
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 1950 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 1950 0 0 3 false @s
+/soul escolher jinwoo
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura liga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:madara ^ ^ ^24 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill z @e[tag=alvo]
+/devc camera tras 12 5
+espera 28
+espera 4
+/devc tecla x 3
+espera 1
+espera 26
+/devc fps com2_jinwoo_madara
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 2100 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 2100 0 0 3 false @s
+/soul escolher goku
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura desliga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:madara ^ ^ ^24 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill z @e[tag=alvo]
+/devc camera tras 12 5
+espera 24
+espera 4
+/devc tecla b 3
+espera 1
+espera 28
+/devc fps sem2_goku_madara
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 2250 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 2250 0 0 3 false @s
+/soul escolher goku
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura liga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:madara ^ ^ ^24 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill z @e[tag=alvo]
+/devc camera tras 12 5
+espera 24
+espera 4
+/devc tecla b 3
+espera 1
+espera 28
+/devc fps com2_goku_madara
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 2400 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 2400 0 0 3 false @s
+/soul escolher freeza_divino
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura desliga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:gilgamesh ^ ^ ^30 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill nada @e[tag=alvo]
+/devc camera tras 12 5
+espera 2
+espera 4
+/devc tecla shift 6
+espera 1
+/devc tecla b 3
+espera 14
+/dev skill z @e[tag=alvo]
+espera 1
+espera 22
+/devc fps sem2_freezad_gilga
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 2550 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 2550 0 0 3 false @s
+/soul escolher freeza_divino
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc mistura liga
+/devc fps livre
+/devc olhar 0 -6
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:gilgamesh ^ ^ ^30 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 5
+/gamerule soulsBlockDestruction false
+/dev imortal @s
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev travar @e[tag=alvo]
+espera 5
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/soul carregar
+/tick rate 20
+espera 3
+/execute as @e[tag=alvo] at @s run tp @s ~ ~ ~ 180 4
+/dev skill nada @e[tag=alvo]
+/devc camera tras 12 5
+espera 2
+espera 4
+/devc tecla shift 6
+espera 1
+/devc tecla b 3
+espera 14
+/dev skill z @e[tag=alvo]
+espera 1
+espera 22
+/devc fps com2_freezad_gilga
+espera 40
+/devc fps parar
+
+/tick rate 20
+espera 40
+/devc sair

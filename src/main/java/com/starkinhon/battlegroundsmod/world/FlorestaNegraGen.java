@@ -91,7 +91,9 @@ public final class FlorestaNegraGen {
             tube(w, from, mid, R * 0.55, R * 0.35, BARK);
             tube(w, mid, end, R * 0.35, 0.4, BARK);
             tips.add(end);
-            tips.add(mid);
+            if (!w.full) {
+                tips.add(mid);
+            }
         }
         tips.add(p3(top[0], top[1] + 1, top[2]));
         // the dead one keeps only its dry branches, a hole in the crown where a thread of light comes in
@@ -99,6 +101,22 @@ public final class FlorestaNegraGen {
             for (double[] tp : tips) {
                 double tx = tp[0], ty = tp[1], tz = tp[2];
                 double rx = rng.range(3.2, 5.0) * (size == 2 ? 1.2 : 1), ry = rng.range(1.6, 2.6);
+                if (w.full) {
+                    boolean violet = hash3(ox, 5, oz, seed) < 0.14;
+                    CrownGen.head(w::set, tx, ty, tz, rx * 1.12, ry * 0.9, 0.35, seed + 7, violet ? LEAF_VIOLET : LEAF2, violet ? LEAF_VIOLET : LEAF, LEAF);
+                    for (int i = 0; i < 2; i++) {
+                        double a = hash3(floor(tx), i, floor(tz), seed + 9) * 6.283, l = rx * (0.35 + 0.6 * hash3(floor(tx), i + 9, floor(tz), seed + 9));
+                        int vx = floor(tx + cos(a) * l), vz = floor(tz + sin(a) * l), vy = floor(ty);
+                        while (vy > ty - 6 && w.get(vx, vy, vz) != 0) {
+                            vy--;
+                        }
+                        int len = 2 + floor(hash3(vx, 4, vz, seed + 9) * 9);
+                        for (int k = 0; k < len && vy - k > oy + 2; k++) {
+                            w.set(vx, vy - k, vz, VINE);
+                        }
+                    }
+                    continue;
+                }
                 for (int dx = -6; dx <= 6; dx++) {
                     for (int dy = -3; dy <= 3; dy++) {
                         for (int dz = -6; dz <= 6; dz++) {
@@ -127,7 +145,7 @@ public final class FlorestaNegraGen {
             }
         }
         // eyes on the trunk: pairs side by side (sometimes three) 2 to 4 up, looking out
-        if (rng.next() < 0.16) {
+        if (rng.next() < (w.full ? 0.3 : 0.16)) {
             double a = rng.range(0, Math.PI * 2);
             int ey = oy + rng.nextInt(2, 4);
             int ex = floor(ox + 0.5 + cos(a) * (R + 0.6)), ez = floor(oz + 0.5 + sin(a) * (R + 0.6));
@@ -474,11 +492,6 @@ public final class FlorestaNegraGen {
 
     // ---------------------------------------------------------------- ground and woods
 
-    public static int heightAt(int x, int z, int seed) {
-        double big = valueNoise(x, z, seed, 80), mid = valueNoise(x, z, seed + 1, 28), sm = valueNoise(x, z, seed + 2, 9);
-        return floor(10 + (big - 0.5) * 22 + (mid - 0.5) * 10 + (sm - 0.5) * 3);
-    }
-
     // The ground's top: black soil, dead grass in patches, mud near the pools, small roots out of the soil; pools of
     // black water in the hollows, purple fungi. (The preview's pool also needs h below its own terrain + 1, always true.)
     public static byte groundTop(int x, int z, int seed) {
@@ -487,18 +500,6 @@ public final class FlorestaNegraGen {
             return BLACK_WATER;
         }
         return pool ? MUD : valueNoise(x, z, seed + 41, 6) > 0.58 ? DEAD_GRASS : hash3(x, 0, z, seed + 42) < 0.08 ? ROOT : SOIL;
-    }
-
-    public static void ground0(Vox w, int x, int z, int h, int seed) {
-        boolean pool = valueNoise(x, z, seed + 40, 14) > 0.7 && h < heightAt(x, z, seed) + 1;
-        byte top = pool ? MUD : valueNoise(x, z, seed + 41, 6) > 0.58 ? DEAD_GRASS : hash3(x, 0, z, seed + 42) < 0.08 ? ROOT : SOIL;
-        w.force(x, h, z, top);
-        for (int k = 1; k <= 3; k++) {
-            w.force(x, h - k, z, k <= 2 ? DIRT : STONE);
-        }
-        if (pool && valueNoise(x, z, seed + 40, 14) > 0.76) {
-            w.force(x, h, z, BLACK_WATER);
-        }
     }
 
     // A tree's spot on the grid of 6 (gx, gz on the grid): its column, or null.
@@ -550,54 +551,6 @@ public final class FlorestaNegraGen {
         } else if (lm[2] == 2) {
             for (int i = 0; i < 3; i++) {
                 statue(w, x + i * 2 - 2, ground.applyAsInt(x + i * 2 - 2, z) + 1, z, hashInt(x, i, z, seed + 35));
-            }
-        }
-    }
-
-    // The preview's forest (for the parity check): the ground, the trees on the grid of 6, the scatter, the landmarks.
-    public static void forest(Vox w, int half, int seed, IntBinaryOperator ground, java.util.function.BiPredicate<Integer, Integer> keepOut) {
-        for (int x = -half; x < half; x++) {
-            for (int z = -half; z < half; z++) {
-                ground0(w, x, z, ground.applyAsInt(x, z), seed);
-            }
-        }
-        for (int gx = -half; gx < half; gx += 6) {
-            for (int gz = -half; gz < half; gz += 6) {
-                int[] s = treeSpot(gx, gz, seed);
-                if (s == null || keepOut.test(s[0], s[1])) {
-                    continue;
-                }
-                int h = ground.applyAsInt(s[0], s[1]);
-                if (w.get(s[0], h, s[1]) == BLACK_WATER) {
-                    continue;
-                }
-                tree(w, s[0], h, s[1], seed);
-            }
-        }
-        for (int x = -half; x < half; x++) {
-            for (int z = -half; z < half; z++) {
-                if (keepOut.test(x, z)) {
-                    continue;
-                }
-                int h = ground.applyAsInt(x, z);
-                if (w.get(x, h + 1, z) != 0 || w.get(x, h, z) == BLACK_WATER) {
-                    continue;
-                }
-                int sc = scatterAt(x, z, seed);
-                if (sc == SCATTER_FUNGUS) {
-                    w.force(x, h + 1, z, FUNGUS);
-                } else if (sc == SCATTER_BONES) {
-                    bones(w, x, h + 1, z, hashInt(x, 1, z, seed + 31));
-                }
-            }
-        }
-        for (int gx = -half; gx < half; gx += 40) {
-            for (int gz = -half; gz < half; gz += 40) {
-                int[] lm = landmark(gx, gz, seed);
-                if (keepOut.test(lm[0], lm[1]) || Math.abs(lm[0]) > half - 6 || Math.abs(lm[1]) > half - 6) {
-                    continue;
-                }
-                placeLandmark(w, lm, ground, seed);
             }
         }
     }

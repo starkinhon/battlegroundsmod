@@ -86,6 +86,7 @@ public final class ShenlongScene {
         picked = s.picked();
         if (fresh) {
             lastT = -1;
+            ShenlongMesh.warm();
             ShenlongVivo.zera();
         } else if (agora) {
             ShenlongVivo.ruge();
@@ -114,10 +115,6 @@ public final class ShenlongScene {
         }
     }
 
-    public static boolean active() {
-        return summoner >= 0;
-    }
-
     // The local player called him: the cinema camera, the bars, the menu.
     public static boolean mine() {
         Minecraft mc = Minecraft.getInstance();
@@ -131,10 +128,6 @@ public final class ShenlongScene {
     // The storm over the sky now (the Mine's clouds hide under it: LevelRendererMixin).
     public static double stormNow() {
         return summoner < 0 ? 0 : Shen.storm(time(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)));
-    }
-
-    public static String wish() {
-        return wish;
     }
 
     // Seconds since he was called: this one never stops (ShenlongVivo).

@@ -61,8 +61,6 @@ public final class AirFight {
     private static final Map<LivingEntity, Long> EXCHANGE = new HashMap<>();
 
     public static final int MOVE_DASH = 0, MOVE_STOP = 1, MOVE_EXCHANGE = 2;
-    // another player already flies that soul's page (multiplayer): the client leaves it to them for a while
-    public static final int MOVE_DENY = 3;
 
     private AirFight() {
     }
@@ -167,9 +165,6 @@ public final class AirFight {
     }
 
     // ------------------------------------------------------------------ the page's fight on the client
-
-    private static final long SIM_HIT_EVERY = 3;
-    private static final long SIM_HIT_BURST = 2 * SIM_HIT_EVERY;
 
     public static void sim(ServerPlayer player, int id, Vec3 pos, float yaw, int flags) {
         // Server-authoritative AirCombat owns SoulBoss movement in multiplayer.

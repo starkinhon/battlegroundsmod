@@ -12,7 +12,6 @@ import com.mojang.serialization.Codec;
 import com.starkinhon.battlegroundsmod.ModBlocks;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
@@ -54,25 +53,34 @@ public final class DeathForestFeature extends Feature<NoneFeatureConfiguration> 
         IntBinaryOperator height = (x, z) -> LeafForestFeature.height(generator, level, random, worldKey, x, z);
         IntBinaryOperator floorY = (x, z) -> height.applyAsInt(x, z) - 1;
 
-        List<DeathTreeGen.Obj> objs = DeathTreeGen.objectsNear(x0, z0, x1, z1, seed, o -> good(o, generator, random, height, seed));
+        SoulsLand land = SoulsWorld.land(level.getLevel());
+        boolean full = land != null;
+        List<DeathTreeGen.Obj> objs = DeathTreeGen.objectsNear(x0, z0, x1, z1, seed, full ? o -> fits(land, o) : o -> good(o, generator, random, height, seed));
+        if (full) {
+            // the new land's wood is closed: a second sowing between the first
+            objs.addAll(DeathTreeGen.objectsNear(x0, z0, x1, z1, seed + 100, o -> between(land, o, seed)));
+        }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (DeathTreeGen.Obj o : objs) {
             int foot = height.applyAsInt(o.x(), o.z());
-            int[] vox = voxels(o, foot, floorY);
+            int[] vox = voxels(o, foot, floorY, full);
             for (int i = 0; i < vox.length; i += 4) {
                 int x = vox[i], y = vox[i + 1], z = vox[i + 2];
                 if (x < x0 || x > x1 || z < z0 || z > z1 || y <= level.getMinBuildHeight() || y >= level.getMaxBuildHeight()) {
                     continue;
                 }
                 pos.set(x, y, z);
-                put(level, pos, vox[i + 3]);
+                put(level, pos, vox[i + 3], full);
             }
+        }
+        if (full) {
+            return true; // its ground is SoulsGround's, its small plants SoulsLooksFeature's
         }
         // The ground.
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 int y = height.applyAsInt(x, z);
-                if (!level.getBiome(pos.set(x, y, z)).is(ModWorldgen.FLORESTA_DA_MORTE)) {
+                if (!Looks.free(land, x, z) || !level.getBiome(pos.set(x, y, z)).is(ModWorldgen.FLORESTA_DA_MORTE)) {
                     continue;
                 }
                 pos.set(x, y - 1, z);
@@ -124,19 +132,59 @@ public final class DeathForestFeature extends Feature<NoneFeatureConfiguration> 
                 && height.applyAsInt(x, z - 1) >= y;
     }
 
-    private static int[] voxels(DeathTreeGen.Obj o, int foot, IntBinaryOperator floorY) {
+    private static int[] voxels(DeathTreeGen.Obj o, int foot, IntBinaryOperator floorY, boolean full) {
         long key = ((long) o.seed() << 20) ^ ((long) o.x() * 341873128712L) ^ ((long) o.z() * 132897987541L) ^ ((long) foot << 8)
-                ^ o.kind().ordinal();
+                ^ o.kind().ordinal() ^ (full ? Long.MIN_VALUE : 0);
         try {
-            return TREES.get(key, () -> DeathTreeGen.build(o, foot, floorY).pack());
+            return TREES.get(key, () -> DeathTreeGen.build(o, foot, floorY, full).pack());
         } catch (ExecutionException e) {
             return new int[0];
         }
     }
 
+    // Where a thing of the new land stands (the preview's rules), and where one of the second sowing does: clear of the first's trunks.
+    private static boolean fits(SoulsLand land, DeathTreeGen.Obj o) {
+        return switch (o.kind()) {
+            case GIANT -> Looks.fits(land, SoulsLand.DEATH, o.x(), o.z(), 32, 16, 9, 0, 40);
+            case MEDIUM -> Looks.fits(land, SoulsLand.DEATH, o.x(), o.z(), 12, 10, 5, 1, 60);
+            case LOG -> Looks.fits(land, SoulsLand.DEATH, o.x(), o.z(), 20, 12, 3, 0, 60);
+            case MUSHROOM, FLOWER -> Looks.fits(land, SoulsLand.DEATH, o.x(), o.z(), 6, 6, 2, 1, 60);
+            case BUSH -> Looks.fits(land, SoulsLand.DEATH, o.x(), o.z(), 0, 3, 3, 1, 60);
+        };
+    }
+
+    private static final Cache<Long, Boolean> BETWEEN = CacheBuilder.newBuilder().maximumSize(20000).build();
+
+    private static boolean between(SoulsLand land, DeathTreeGen.Obj o, int seed) {
+        if (o.kind() == DeathTreeGen.Kind.GIANT || o.kind() == DeathTreeGen.Kind.LOG) {
+            return false;
+        }
+        long key = ((long) o.x() << 32 | o.z() & 0xffffffffL) * 5 + o.kind().ordinal() ^ (long) seed * 0x9E3779B97F4A7C15L;
+        try {
+            return BETWEEN.get(key, () -> fits(land, o) && clear(land, seed, o.x(), o.z(), 14, 8));
+        } catch (ExecutionException e) {
+            return false;
+        }
+    }
+
+    // Whether a spot is farther than that from the middle of every giant and of every crooked tree.
+    private static boolean clear(SoulsLand land, int seed, int x, int z, double giant, double medium) {
+        for (DeathTreeGen.Obj p : DeathTreeGen.objectsNear(x, z, x, z, seed, q -> fits(land, q))) {
+            double far = p.kind() == DeathTreeGen.Kind.GIANT ? giant : p.kind() == DeathTreeGen.Kind.MEDIUM ? medium : 0;
+            if (Math.hypot(p.x() - x, p.z() - z) < far) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // For SoulsLooksFeature's fallen giants: no standing one there.
+    static boolean clear(SoulsLand land, long worldSeed, int x, int z, double giant) {
+        return clear(land, (int) (worldSeed ^ (worldSeed >>> 32)) ^ 0x5EED0D1E, x, z, giant, 0);
+    }
+
     private static boolean biomeAt(ChunkGenerator generator, RandomState random, int x, int y, int z) {
-        return generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
-                random.sampler()).is(ModWorldgen.FLORESTA_DA_MORTE);
+        return Looks.wild(generator, random, x, y, z, ModWorldgen.FLORESTA_DA_MORTE);
     }
 
     // Is the spot good: dry land off the pools, in the biome (the biome all around as far as the thing reaches) and, for a
@@ -172,7 +220,7 @@ public final class DeathForestFeature extends Feature<NoneFeatureConfiguration> 
 
     // A voxel into the world. Wood, mushroom and flower go through leaves, plants and the ground's dirt (roots and the
     // flower's mouth go into it); lianas through leaves and plants; leaves and vines only into air and plants.
-    private static void put(WorldGenLevel level, BlockPos pos, int type) {
+    private static void put(WorldGenLevel level, BlockPos pos, int type, boolean full) {
         BlockState there = level.getBlockState(pos);
         boolean solid = type == DeathTreeGen.BARK || type == DeathTreeGen.CORE || type == DeathTreeGen.MOSS
                 || type == DeathTreeGen.STEM || type == DeathTreeGen.CAP || type == DeathTreeGen.SPOT || type == DeathTreeGen.GILL
@@ -210,7 +258,7 @@ public final class DeathForestFeature extends Feature<NoneFeatureConfiguration> 
             default -> null;
         };
         if (state != null) {
-            level.setBlock(pos, state, 2);
+            level.setBlock(pos, full ? Looks.closed(state) : state, 2);
         }
     }
 

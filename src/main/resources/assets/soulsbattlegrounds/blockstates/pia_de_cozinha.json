@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/pia_de_cozinha"}, "facing=east": {"model": "soulsbattlegrounds:block/pia_de_cozinha", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/pia_de_cozinha", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/pia_de_cozinha", "y": 270}}}

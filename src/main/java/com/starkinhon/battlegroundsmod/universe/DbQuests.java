@@ -13,7 +13,6 @@ import com.starkinhon.battlegroundsmod.power.Progression;
 import com.starkinhon.battlegroundsmod.power.Tiers;
 import com.starkinhon.battlegroundsmod.world.WorldSites;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
@@ -115,31 +114,6 @@ public final class DbQuests {
     // Where the missions are shown: the old Dragon Ball dimension, and the normal world.
     private static boolean shown(ServerPlayer player) {
         return inDragonBall(player) || player.level().dimension() == Level.OVERWORLD;
-    }
-
-    // The arrow's target for the current mission: in the normal world the nearest place of that kind, built or not yet
-    // (WorldSites.locate, looked up again every 15 s or when the mission changes); in the old dimension its fixed spot.
-    private record Way(String kind, BlockPos pos, long at) {
-    }
-
-    private static final java.util.Map<java.util.UUID, Way> WAYS = new java.util.HashMap<>();
-
-    private static BlockPos way(ServerPlayer player, Step step) {
-        if (step.kind() == null) {
-            return null;
-        }
-        if (player.level().dimension() != Level.OVERWORLD) {
-            int[] p = DbActivities.place(player, step.kind());
-            return p == null ? null : new BlockPos(p[0], 0, p[1]);
-        }
-        long now = player.serverLevel().getGameTime();
-        Way cached = WAYS.get(player.getUUID());
-        if (cached != null && cached.kind().equals(step.kind()) && now - cached.at() < 300) {
-            return cached.pos();
-        }
-        BlockPos pos = WorldSites.locate(player.serverLevel(), step.kind(), player.blockPosition(), 6);
-        WAYS.put(player.getUUID(), new Way(step.kind(), pos, now));
-        return pos;
     }
 
     private static Step current(ServerPlayer player) {

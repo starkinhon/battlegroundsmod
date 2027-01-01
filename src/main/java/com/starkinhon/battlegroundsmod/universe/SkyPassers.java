@@ -25,6 +25,7 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.Db;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
+import com.starkinhon.battlegroundsmod.world.Loaded;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -429,7 +430,7 @@ public final class SkyPassers {
     // The top of what stands at x, z: ground, treetops, roofs (without forcing an unloaded chunk to load/generate).
     private static double top(ServerLevel level, double x, double z, double fallback) {
         int bx = Mth.floor(x), bz = Mth.floor(z);
-        if (!level.hasChunk(bx >> 4, bz >> 4)) {
+        if (!Loaded.at(level, bx, bz)) {
             return fallback;
         }
         return level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz);

@@ -209,11 +209,6 @@ public final class FlightClient {
         }
     }
 
-    // Whether a skill of the player's own is moving them right now.
-    public static boolean driving() {
-        return driveTicks > 0;
-    }
-
     // ticks below zero: at least that many, on top of the throw it is already in (combat/Hurl's corrections).
     public static void knock(Vec3 velocity, int ticks, boolean slammed, float drag) {
         if (!active) {
@@ -492,21 +487,10 @@ public final class FlightClient {
         ScreenFx.radialBlur(player.getEyePosition().add(dir.scale(30)), 0.6f, 10);
     }
 
-    // The page's fight let go of the player: the flight goes on from its speed.
-    static void carry(Vec3 v) {
-        vx = v.x;
-        vy = v.y;
-        vz = v.z;
-    }
-
     static void dashEnd() {
         vx *= 0.3;
         vy *= 0.3;
         vz *= 0.3;
-    }
-
-    public static boolean dodging() {
-        return dodgeT > 0;
     }
 
     // Sets the speed for this tick around the locked target. Returns whether the Ctrl tap was used (the dodge).

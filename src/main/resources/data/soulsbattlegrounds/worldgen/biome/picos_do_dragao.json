@@ -4,10 +4,10 @@
   "downfall": 0.0,
   "effects": {
     "sky_color": 6077920,
-    "fog_color": 13627120,
-    "water_color": 5291756,
+    "fog_color": 14871769,
+    "water_color": 5297890,
     "water_fog_color": 1071210,
-    "grass_color": 9232462,
+    "grass_color": 9229902,
     "foliage_color": 5812794,
     "mood_sound": {
       "block_search_extent": 8,
@@ -105,10 +105,12 @@
       "soulsbattlegrounds:before/patch_grass_badlands",
       "soulsbattlegrounds:before/trees_savanna",
       "soulsbattlegrounds:before/patch_dead_bush_badlands",
-      "soulsbattlegrounds:souls_woods"
+      "soulsbattlegrounds:souls_woods",
+      "soulsbattlegrounds:souls_looks"
     ],
     [
-      "minecraft:freeze_top_layer"
+      "minecraft:freeze_top_layer",
+      "soulsbattlegrounds:lugar"
     ]
   ]
 }

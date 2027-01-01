@@ -60,24 +60,37 @@ public final class NamekWorld {
                 MapPlaces.EARTH));
         MapPlaces.add(MAP, new MapPlaces.Pad("voltar_terra_antiga", OLD_PAD, new BlockPos(0, OLD_PAD_Y, 0), null, null,
                 "message.soulsbattlegrounds.pad_terra", MapPlaces.EARTH));
-        structure("nave_freeza", NamekTerrain.SHIP, 0, 40, "dragonball/namek_ship");
-        structure("nave_capsula", NamekTerrain.CAPSULE, 0, 17, "dragonball/namek_goku_ship");
-        structure("vila", NamekTerrain.VILLAGE, 0, 44, "dragonball/namek_vila");
-        structure("guru", NamekTerrain.GURU, NamekTerrain.NEEDLE - 1, 14, "dragonball/namek_guru");
+        structure("nave_freeza", NamekTerrain.SHIP, 0, 40, "dragonball/namek_ship", 0);
+        structure("nave_capsula", NamekTerrain.CAPSULE, 0, 17, "dragonball/namek_goku_ship", 0);
+        structure("vila", NamekTerrain.VILLAGE, 0, 44, "dragonball/namek_vila", 54);
+        structure("guru", NamekTerrain.GURU, NamekTerrain.NEEDLE - 1, 14, "dragonball/namek_guru", 17);
     }
 
     // A building where the land was made level for it. Where the land is an old one, from before (its chunks were already there but
     // not the building), its own ground is poured under it and what stands in the way is cut.
-    private static void structure(String id, NamekTerrain.Flat flat, int above, double radius, String file) {
+    private static void structure(String id, NamekTerrain.Flat flat, int above, double radius, String file, int made) {
         int ground = NamekGenerator.groundOf(flat) + above;
         MapPlaces.add(MAP, new MapPlaces.Place(id + NOW, flat.x(), flat.z(), map -> {
             Build b = new Build(flat.x(), ground + 1, flat.z(), id.hashCode());
+            if (made != 0 && newLand(flat)) {
+                // it came with the land (Lugar): only what it is made of, for its chests and for who mends it
+                Lugar.NAMEK.copy(b, flat.x(), flat.level() + above + 1, flat.z(), made, 1, 30);
+                return b;
+            }
             if (oldLand(flat, ground)) {
                 b.clearUp(radius, 0, 40);
                 b.skirt(radius, 60, 0, ModBlocks.NAMEK_ROCK.get().defaultBlockState(), ModBlocks.NAMEK_ROCK.get().defaultBlockState());
             }
             return b.template(file, 0, 0, 0);
         }, null));
+    }
+
+    // Whether the land there was made with the village and the elder's house already on it. Made again for the loot and the repairs, the answer
+    // must be the same as the first time: the chunk itself remembers.
+    private static boolean newLand(NamekTerrain.Flat flat) {
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var level = server == null ? null : server.getLevel(LEVEL);
+        return level != null && Lugar.here(level, flat.x(), flat.z());
     }
 
     private static boolean oldLand(NamekTerrain.Flat flat, int ground) {

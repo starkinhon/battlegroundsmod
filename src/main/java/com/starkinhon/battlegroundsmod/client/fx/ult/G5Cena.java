@@ -442,12 +442,6 @@ public final class G5Cena {
         return true;
     }
 
-    // Is his real arm hidden, with the rubber one in its place?
-    public static boolean semBraco(int id, boolean esquerdo) {
-        G5Golpe g = CENAS.isEmpty() ? null : de(id);
-        return g != null && on() && !(esquerdo ? g.luffy.armL : g.luffy.armR).visible;
-    }
-
     // ---------- the pieces ----------
 
     // The blocks of the world the moves pull and lift, before the moon and the ults repaint it (UltCena). True = drew.
@@ -483,6 +477,7 @@ public final class G5Cena {
             UltGl.begin();
             for (G5Golpe g : CENAS) {
                 if (g.corta < 0 && g.pintado < 2 && g.ancora.distanceToSqr(cam) < g.longe() * g.longe()) {
+                    UltCena.afunda(g.dono);
                     g.P.desenha(comuns(g, event.getModelViewMatrix(), event.getProjectionMatrix()), FxShaders.flat(), g.pintado == 1 ? G5Pecas.LEVES : G5Pecas.TODAS);
                 }
                 // the same frame again (the game is paused): everything goes in again

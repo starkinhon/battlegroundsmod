@@ -47,6 +47,7 @@ public abstract class LevelRendererMixin {
             net.minecraft.world.level.block.state.BlockState oldState, net.minecraft.world.level.block.state.BlockState newState, int flags,
             CallbackInfo ci) {
         com.starkinhon.battlegroundsmod.client.fx.ShibuyaAirFx.blockChanged(pos);
+        com.starkinhon.battlegroundsmod.client.fx.cidade.CityClient.blockChanged(pos);
         // the blocks the Izanami puts back come flying in
         com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.bloco(pos, oldState, newState);
     }
@@ -66,7 +67,20 @@ public abstract class LevelRendererMixin {
         if (com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.stormNow() > 0.15 || com.starkinhon.battlegroundsmod.client.fx.ColoniaAirFx.hidesClouds()
                 || com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.noite() > .5f) {
             ci.cancel();
+            return;
         }
+        // the painted skies of the biomes have clouds of their own: the Mine's flat ones go out as they come in
+        float painted = com.starkinhon.battlegroundsmod.client.fx.LandSkies.painted();
+        if (painted > .9f) {
+            ci.cancel();
+        } else if (painted > 0) {
+            com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1, 1, 1, 1 - painted);
+        }
+    }
+
+    @Inject(method = "renderClouds", at = @At("RETURN"), require = 0)
+    private void soulsbattlegrounds$cloudsBack(CallbackInfo ci) {
+        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1, 1, 1, 1);
     }
 
     // Itadori's domain is up above the build height, where the light is 0: what reads the light from the world there

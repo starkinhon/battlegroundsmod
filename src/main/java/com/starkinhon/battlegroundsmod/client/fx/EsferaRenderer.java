@@ -43,11 +43,6 @@ public final class EsferaRenderer {
     private EsferaRenderer() {
     }
 
-    // A sun falling from start onto a target's head over ticks (the old Shift + C fall; kept for anything that sends one).
-    public static void fall(int targetId, Vec3 start, Vec3 lastHead, int ticks, float radius) {
-        FALLS.add(new Fall(targetId, start, lastHead, Math.max(1, ticks), radius, ScreenFx.now(), false));
-    }
-
     // A sun on top of the target, pushing it down for ticks (gone when it lands).
     public static void ride(int targetId, Vec3 lastHead, int ticks, float radius) {
         Fall fall = new Fall(targetId, lastHead, lastHead, Math.max(1, ticks), radius, ScreenFx.now(), true);

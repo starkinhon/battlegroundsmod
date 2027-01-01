@@ -101,12 +101,6 @@ public final class Meteoro {
         return true;
     }
 
-    // Where the meteor would fall from and to if cast now on target over fallTicks (bosses use it to aim their camera).
-    public static Fall plan(LivingEntity caster, Vec3 target, int fallTicks) {
-        MeteoroSpec spec = SkillSpecs.get(SKILL, MeteoroSpec.class, caster.getData(ModAttachments.POWER).awakened);
-        return fall(caster, ground(Combat.level(caster), target, caster), spec.meteoro(), Math.max(1, fallTicks), null);
-    }
-
     // The meteor itself: prep with the raised arm, then the fall over fallTicks, then the impact with its damage
     // multiplied by damageMult. Players get it from use(); bosses call it with their own timing and target.
     public static Fall launch(LivingEntity player, ServerLevel level, Vec3 aimed, int quedaTicks, float damageMult) {
@@ -149,7 +143,7 @@ public final class Meteoro {
                             () -> Destructible.sendErase(level, skill, attack[0].pos(), attack[0].radius()))
                             // Clash de poderes (Stark 2026-11-21, "segurar o meteoro"): a beam or a ball can hold it up;
                             // winning blows it up in the sky, losing brings it down on you.
-                            .clash(Clash.DIVINA_ULT, 0xFF5020, 30f).clashFalls();
+                            .clash(Clash.ULT, 0xFF5020, 30f).clashFalls();
                 }
                 attack[0].move(center);
             }

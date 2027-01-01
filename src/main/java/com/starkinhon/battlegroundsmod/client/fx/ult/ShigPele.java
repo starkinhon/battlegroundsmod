@@ -138,6 +138,15 @@ public final class ShigPele {
         v.set("uBola", (float) b.x, (float) b.y, (float) b.z).set("uCorL", m.cor).set("uBr", (float) m.br).set("uLuz", (float) m.luz).set("uAlc", (float) m.alc);
     }
 
+    static void luzes() {
+        int dono = UltCena.donoDe(AtoFim.class);
+        for (Cena c : CENAS) {
+            if (c.luz > .003) {
+                Luzes.poe(c.mundo(c.foco), c.cor, (float) c.luz, (float) c.alc, dono);
+            }
+        }
+    }
+
     public static LuaPele.Luz luz() {
         Cena m = null;
         for (Cena c : CENAS) {
@@ -307,6 +316,8 @@ public final class ShigPele {
         int luzes = RenderSystem.getShaderTexture(2);
         UltGl.begin();
         try {
+            // (the scenes don't keep whose they are: they sink into anybody's but the End of the World's own)
+            UltCena.afunda(UltCena.donoDe(AtoFim.class));
             UltGl.texture("uLuzes", luzes);
             UltGl.texture("uAtlas", mc.getTextureManager().getTexture(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getId());
             for (Cena c : CENAS) {
@@ -644,8 +655,9 @@ public final class ShigPele {
             v.set("uGr", (float) q).set("uSobe", (float) x.y, (float) y.y, (float) z.y).set("uPe", (float) altura).set("uVS", 0, 1.62f, l * .52f, l * .74f + 1.5f).set("uPiso", -90)
                     .set("uPassos", FxConfig.effectQuality() > 1 ? 44 : 26).set("uCinza", 0);
             FxPost.refreshDepth();
-            Tinta.volume("vol_grito", v, v, claro);
+            Tinta.volume("vol_grito", v, v, claro, UltCena.donoDe(AtoFim.class));
             UltGl.begin();
+            UltCena.afunda(UltCena.donoDe(AtoFim.class));
         }
     }
 
@@ -1088,7 +1100,6 @@ public final class ShigPele {
     private static final Map<Integer, Guardado> GUARDADOS = new HashMap<>();
     private static final Vals PODER = new Vals();
     private static Raios faisca;
-    private static long quadroFaisca = -1;
 
     public static void rouba(int id, Vec3 rumo, int a, float b, float c) {
         double t = Tinta.agora();

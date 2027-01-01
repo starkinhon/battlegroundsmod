@@ -8,30 +8,48 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
+import com.starkinhon.battlegroundsmod.combat.BlockRules;
+import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
 import com.starkinhon.battlegroundsmod.combat.Combat;
+import com.starkinhon.battlegroundsmod.combat.CustomDeath;
+import com.starkinhon.battlegroundsmod.combat.Defense;
 import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
+import com.starkinhon.battlegroundsmod.combat.Intangible;
 import com.starkinhon.battlegroundsmod.combat.Stun;
+import com.starkinhon.battlegroundsmod.power.Power;
+import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.PowerLogic;
+import com.starkinhon.battlegroundsmod.power.Powers;
+import com.starkinhon.battlegroundsmod.power.SkillSwap;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-// Clash de poderes (forja/clash-poderes, approved by Stark 2026-11-21): two LAUNCHABLE powers (beams and balls, a closed
-// list: only the moves that report here take part, the rest of the mod never knows this exists) meeting head on lock
-// into one point of light. Both owners are held in their pose; each one presses their skill keys as fast as they can
-// (players: any ability key, caught in ModPayloads before PowerLogic; bots press on their own) and the faster one,
-// times the power's weight, pushes the point towards the other. Shift spends all the energy on a 0.7 s shove (it comes
-// back in 9 s). Who the point reaches takes one blast made of both powers; when the 14 s run out it blows up in the middle
-// and throws both away.
+// Clash de poderes, the second one (forja/clash-v2, approved by Stark 2026-12-31: "aceito como novo clash de poder pra ser
+// portado no mod"): two LAUNCHABLE powers (beams and balls, a closed list: only the moves that report here take part, the
+// rest of the mod never knows this exists) meeting head on lock into one point of light in the middle. How strong each one
+// is comes from ONE sum (Forca); the tug of war is Disputa. Each side presses their skill keys as fast as they can (players:
+// any ability key, caught in ModPayloads before PowerLogic; holding it counts as a calm press); 15 presses fill the Shift,
+// the all or nothing.
+//
+// It goes: MEETING (the world stops, then the shock) > PUSHING (up to 7.5 s, three levels) > HOLDING (the breath before it
+// breaks) > RUNNING (the point runs over the loser) > [ERASING, with less than 25% of the life] > DRAGGING (the loser is
+// carried 32 blocks, digging a trench and going through whatever stands there) > BLAST > ENDING (the fallen, the winner).
+// Losing costs (Stark: "ao perder uma disputa dessa, parecia q nada rolava, ela n tem consequencia"): both powers' damage,
+// the drag, the broken ki (no powers, flight nor guard), half the ult bar and the move's cooldown twice over; the winner
+// gets a quarter of the ult bar.
 //
 // A beam reports every tick it lives (beam()) and draws/hurts up to the point it gets back; while locked() it must not end
 // by itself, and once done() it stops at once without its own blast (the clash made it). A ball is a Destructible.Attack
@@ -40,21 +58,33 @@ import net.minecraft.world.phys.Vec3;
 public final class Clash {
     // SubNet kinds 540-559 (the next free block after the end-game bosses' 520-539).
     public static final int FIRST = 540;
-    // The clash (stream): id = the clash, pos = the point, dir = axis from side A to side B (unit), a = radius,
-    // b = how far it leans (-1 B winning .. +1 A winning), c = 0 pushing, 1 running to the loser.
+    // The clash (stream): id = the clash, pos = the point, dir = axis from side A to side B (unit), a = Disputa.x, b = the
+    // phase, c = how far the drag went (0 to 1).
     public static final int POINT = 540;
     // Who clashes (sent at the start and every second): id, pos = A's origin, dir = B's origin, a = A's color (0xRRGGBB),
     // b = B's color, c = radius of a ball the clients fly on their own (0 none: see holdBall). The entity ids go in IDS.
     public static final int INFO = 541;
-    // The two owners: id, a = A's entity id, b = B's entity id.
+    // id, pos = (A's beam, B's beam, 0), dir = (A's ball radius, B's ball radius, 0), a = A's entity, b = B's entity
     public static final int IDS = 542;
-    // A press (a pulse in the beam and the ball): id, a = side (1 A, -1 B), b = 1 when it is the Shift shove.
+    // What happened in the tug of war: id, a = side (0 A, 1 B; the level for SUBIU), b = 0 a press or one of Disputa's.
     public static final int PRESS = 543;
-    // The end: id, pos = where it blows up, dir.x = the ground's height, a = size, b = color (0xRRGGBB), c = winner side (0 draw).
+    // The blast: id, pos = where, dir = (the ground's height, the drag's way x, z), a = its reach, b = the winner's color,
+    // c = winner side (1 A, -1 B, 0 draw).
     public static final int BOOM = 544;
-    // Only to the two players: id, pos = (lean, seconds left, own energy), dir = (other's energy, own side, 0), a = 1 shown, 0 gone.
+    // Every tick of the tug of war: id, pos = (x, seconds, A's all or nothing 0..1), dir = (B's, A's under way in s or -1,
+    // B's), a = A's strength, b = B's, c = who swallows whom (0 nobody, 1 A, 2 B).
     public static final int HUD = 545;
+    // A phase begins: id, pos = the point, dir = (who won, 1 when the loser is erased, 0), a = the phase, b = Disputa.x.
+    public static final int FASE = 546;
+    // The moves' names: id, pos = (A's power, its key, what the move is), dir = the same of B (see soul).
+    public static final int NOMES = 547;
+    // Someone's ki broke: id = the entity, a = ticks of it.
+    public static final int KI = 548;
+    // The body dragged went through something: id, pos = where.
+    public static final int PEDRA = 549;
     public static final int LAST = 559;
+
+    public static final int ENCONTRO = 0, DISPUTA = 1, SEGURA = 2, CORRE = 3, DESINT = 4, ARRASTA = 5, EXPLODE = 6, FIM = 7, NADA = 8;
 
     // /gamerule soulsclash false: no clash at all, the launchables pass through each other as before (Stark 2026-11-21).
     // true (default): the clash as approved.
@@ -62,38 +92,22 @@ public final class Clash {
             net.minecraft.world.level.GameRules.register("soulsclash", net.minecraft.world.level.GameRules.Category.PLAYER,
                     net.minecraft.world.level.GameRules.BooleanValue.create(true));
 
-    private static final int TIME = 14 * 20;
-    // the loser's stun when the blast reaches them (3 s, a real one: it cuts whatever they start)
-    private static final int LOSER_STUN = 60;
     private static final double DT = 0.05;
-    // How many blocks the point moves per unit of lean speed per second (the page's SPAN).
-    private static final double SPAN = 7.2;
-    // The Shift shove: while it lasts this side pushes as if it pressed this much harder (on top of its press curve, which
-    // tops out at 1), times its own power class, so a weaker move can hold for a moment but not turn the clash around.
-    private static final float SURGE_PUSH = 1.0f;
-    // How fast the point runs at full advantage (lean units per second, times SPAN blocks).
-    private static final double PUSH_SPEED = 1.4;
-
-    // Power classes (Stark 2026-12-03, thread "Rebalancear força dos golpes no clash"): the move's class decides the clash.
-    // A higher class always swallows a lower one, faster or slower depending on the presses (Galick Gun x Supernova: the
-    // Supernova eats it even when Vegeta mashes hard); the same class is decided by the presses (Final Flash x Supernova).
-    // A divine soul's ult against a final boss is the one hard-but-possible step (ratio 1.14, just under what the fastest
-    // presses give).
-    public static final float BASE = 1.0f;
-    public static final float ESPECIAL = 1.6f;
-    public static final float ULT = 2.6f;
-    public static final float DIVINA_TECNICA = 3.0f;
-    public static final float DIVINA_ULT = 4.2f;
-    public static final float BOSS = 4.8f;
-    // Kaioken on Goku's Kamehameha (a special, 1.6, without it): the rush's red one, x3, x10, x20 (x20 reaches an ult:
-    // it can hold the Supernova).
-    public static final float[] KAIOKEN = {1.8f, 2.0f, 2.3f, 2.6f};
-    // Tier: 2% per tier of difference, never more than 10% either way (it used to be 8% stacked: Tier 0 x Tier 8 was x1.85
-    // and a Galick Gun ate the Supernova in under 2 s).
-    private static final double TIER_STEP = 1.02;
-    private static final double TIER_CAP = 1.10;
-    private static final int SURGE_TICKS = 14;
     private static final double MIN_GAP = 1.6;
+    // how long each phase lasts (ticks; the page's seconds)
+    static final int T_ENCONTRO = 21, T_SEGURA = 12, T_CORRE = 12, T_DESINT = 74, T_ARRASTA = 24, T_EXPLODE = 42, T_CAIDO = 30, T_VENCEDOR = 30;
+    // how far the loser is carried (blocks)
+    public static final double ARRASTO = 32;
+    // under this much life the loser is erased
+    private static final double POUCA_VIDA = 0.25;
+    // the broken ki, after getting up
+    private static final int KI_QUEBRADO = 120;
+    private static final float ULT_DO_VENCEDOR = 0.25f;
+
+    // What a move is, for its strength (Forca).
+    public static final float RAPIDO = Forca.RAPIDO;
+    public static final float CARREGADO = Forca.CARREGADO;
+    public static final float ULT = Forca.ULT;
 
     // One launchable as it was this tick.
     private static final class Shot {
@@ -119,37 +133,40 @@ public final class Clash {
         final LivingEntity owner;
         final Shot beam;
         final Destructible.Attack ball;
-        final float weight;
-        // How hard this side pushes per press: the power's class and how charged it was (the tier edge is put on in Duel).
-        float strength;
+        // RAPIDO, CARREGADO or ULT
+        final float golpe;
         final int rgb;
         final float power;
+        // the key of the move (its cooldown doubles for the loser)
+        final int slot;
         Vec3 origin;
-        double rate;
+        // where the owner stood, and where the hold keeps them now
+        final Vec3 stood;
+        Vec3 at;
         int presses;
-        float energy = 1;
-        int surge;
+        int heldFor;
         boolean shiftWas;
-        double aiNext;
-        float aiRate;
+        Disputa.Rival rival;
         Runnable release;
+        Runnable shield;
+        // free of the clash already (the scene goes on without them)
+        boolean out;
 
-        Side(LivingEntity owner, Shot beam, Destructible.Attack ball, float weight, int rgb, float power, Vec3 origin) {
+        Side(LivingEntity owner, Shot beam, Destructible.Attack ball, float golpe, int rgb, float power, Vec3 origin) {
             this.owner = owner;
             this.beam = beam;
             this.ball = ball;
-            this.weight = weight;
-            this.strength = strength(owner, weight);
+            this.golpe = golpe;
             this.rgb = rgb;
             this.power = power;
             this.origin = origin;
-            // Bots press like a calm human; bosses like a fast one (Stark 2026-11-21: at 6.8/8.2 a Kaioken Kamehameha
-            // nearly lost to a bot's Big Bang).
-            this.aiRate = owner instanceof SoulBoss ? 6.0f : 4.6f;
+            this.stood = owner.position();
+            this.at = stood;
+            this.slot = owner.getData(ModAttachments.POWER).lastCastSlot;
         }
 
         boolean alive(long now) {
-            if (!owner.isAlive() || owner.isRemoved()) {
+            if (!there()) {
                 return false;
             }
             if (beam != null) {
@@ -157,35 +174,31 @@ public final class Clash {
             }
             return ball != null && !ball.gone();
         }
-    }
 
-    // The push mixes the power's class (BASE..BOSS, see above) and the charge (a beam let go at once pushes 60%, full 100%);
-    // the tier is applied between the two sides in Duel. A move that doesn't charge counts as full, and so does a bot (it
-    // used to count as 3/4, which made the classes lie). Whatever a final boss throws is at least BOSS.
-    private static float strength(LivingEntity owner, float weight) {
-        float charge = 1;
-        if (owner instanceof ServerPlayer) {
-            var data = owner.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER);
-            // charged in the last 5 s: this move's charge; otherwise a move without one (full)
-            boolean recent = owner.level().getGameTime() - data.chargeReportedAt <= 100;
-            charge = recent ? data.chargeProgress : 1;
+        boolean there() {
+            return owner.isAlive() && !owner.isRemoved();
         }
-        if (finalBoss(owner)) {
-            weight = Math.max(weight, BOSS);
+
+        // A ball falling from the sky: its owner is somewhere else, and nothing of the clash happens to them.
+        boolean falls() {
+            return ball != null && ball.falls();
         }
-        return weight * (0.6f + 0.4f * charge);
-    }
 
-    private static boolean finalBoss(LivingEntity owner) {
-        return owner instanceof com.starkinhon.battlegroundsmod.boss.FreezaTotalEntity
-                || owner instanceof com.starkinhon.battlegroundsmod.boss.HashiramaEntity
-                || owner instanceof com.starkinhon.battlegroundsmod.boss.TojiEntity;
-    }
+        void free() {
+            out = true;
+            if (release != null) {
+                release.run();
+                release = null;
+            }
+            unshield();
+        }
 
-    // How much a press rate counts: it gives less the faster it goes (4.6/s gives 0.68, 8/s 0.86, 12/s 0.95), so mashing
-    // decides between moves of the same class but can't carry a move over a higher one.
-    private static double pressCurve(double rate) {
-        return 1 - Math.exp(-rate / 4);
+        void unshield() {
+            if (shield != null) {
+                shield.run();
+                shield = null;
+            }
+        }
     }
 
     private static final class Duel {
@@ -193,41 +206,50 @@ public final class Clash {
         final ServerLevel level;
         final Side a;
         final Side b;
-        double d;
-        double len;
-        double vel;
+        final Disputa d;
+        // where they met; the point goes from there to the middle while the world is stopped
+        final Vec3 met;
+        final double len;
+        final Vec3 axis;
+        Vec3 point;
+        int fase = ENCONTRO;
+        int q;
         int age;
-        int timer = TIME;
-        int winner;
-        int state;
-        float radius = 1.4f;
+        // the trench under the point: how far it opened to each side
+        double aberta;
+        // how the point goes over the loser
+        Vec3 from;
+        boolean fraco;
+        // the drag: which way, how far (blocks), the wall it went through
+        Vec3 way;
+        double foi;
+        int bateu;
+        int parado;
+        boolean travou;
+        Vec3 boom;
 
-        Duel(ServerLevel level, Side a, Side b, Vec3 point) {
+        Duel(ServerLevel level, Side a, Side b, Vec3 met) {
             this.level = level;
             this.a = a;
             this.b = b;
-            this.len = Math.max(2 * MIN_GAP + 0.5, a.origin.distanceTo(b.origin));
-            Vec3 axis = axis();
-            this.d = Mth.clamp(point.subtract(a.origin).dot(axis), MIN_GAP, len - MIN_GAP);
-            // the tier edge, split between both sides (the higher tier gets up to +10% over the other)
-            int ta = com.starkinhon.battlegroundsmod.power.Tiers.of(a.owner);
-            int tb = com.starkinhon.battlegroundsmod.power.Tiers.of(b.owner);
-            double edge = Mth.clamp(Math.pow(TIER_STEP, tb - ta), 1 / TIER_CAP, TIER_CAP);
-            a.strength *= (float) Math.sqrt(edge);
-            b.strength /= (float) Math.sqrt(edge);
+            this.met = met;
+            this.point = met;
+            this.len = a.origin.distanceTo(b.origin);
+            this.axis = b.origin.subtract(a.origin).normalize();
+            this.d = new Disputa(Forca.soma(a.owner, a.golpe), Forca.soma(b.owner, b.golpe));
         }
 
-        Vec3 axis() {
-            Vec3 ab = b.origin.subtract(a.origin);
-            return ab.lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : ab.normalize();
+        Side winner() {
+            return d.quem > 0 ? a : d.quem < 0 ? b : null;
         }
 
-        Vec3 point() {
-            return a.origin.add(axis().scale(d));
+        Side loser() {
+            return d.quem > 0 ? b : d.quem < 0 ? a : null;
         }
 
-        double lean() {
-            return Mth.clamp((d / len) * 2 - 1, -1, 1);
+        // The middle between the two and how far from it the point is at x (the page: 11.6 of the 15 blocks).
+        Vec3 at(double x) {
+            return a.origin.add(axis.scale(len / 2 * (1 + 0.773 * x)));
         }
     }
 
@@ -242,7 +264,8 @@ public final class Clash {
     // ---------- what the powers call ----------
 
     // A beam, every tick it lives: from its hands to where it reaches now. Returns where it must end this tick (the
-    // clash point while it is in a clash, else `to`). weight: how hard it pushes; rgb: its color; power: what it adds to
+    // clash point while it is in a clash, else `to`). weight: what the move is (RAPIDO,
+    // CARREGADO, ULT); rgb: its color; power: what it adds to
     // the final blast's damage.
     public static Vec3 beam(LivingEntity owner, ServerLevel level, int id, Vec3 from, Vec3 to, double width, float weight, int rgb, float power) {
         Shot s = SHOTS.computeIfAbsent(id, k -> new Shot(id));
@@ -259,7 +282,7 @@ public final class Clash {
             tryBeam(s);
         }
         if (s.duel != null) {
-            return s.duel.point();
+            return s.duel.point;
         }
         return to;
     }
@@ -289,13 +312,19 @@ public final class Clash {
     }
 
     // A player pressed an ability key: inside a clash it is a press (and nothing else happens). True when it was taken.
+    // At the end of the scene it lets that player go.
     public static boolean mash(ServerPlayer player) {
         Duel duel = duelOf(player);
         if (duel == null) {
             return false;
         }
-        if (duel.state == 0) {
-            (duel.a.owner == player ? duel.a : duel.b).presses++;
+        Side s = duel.a.owner == player ? duel.a : duel.b;
+        if (duel.fase == DISPUTA) {
+            s.presses++;
+            s.heldFor = 0;
+        } else if (duel.fase == FIM && s == duel.winner() && duel.q > 10) {
+            s.free();
+            SubNet.sendTo(player, FASE, duel.id, duel.point, Vec3.ZERO, NADA, 0, 0);
         }
         return true;
     }
@@ -307,11 +336,28 @@ public final class Clash {
 
     private static Duel duelOf(LivingEntity entity) {
         for (Duel duel : DUELS) {
-            if (duel.a.owner == entity || duel.b.owner == entity) {
+            if (duel.a.owner == entity && !duel.a.out || duel.b.owner == entity && !duel.b.out) {
                 return duel;
             }
         }
         return null;
+    }
+
+    // ---------- the broken ki ----------
+
+    // Until when each one's ki is broken: no powers (PowerLogic.seal), no flight (BossFlightLock) and no guard (Defense).
+    private static final Map<LivingEntity, Long> KI_ATE = new java.util.WeakHashMap<>();
+
+    public static boolean kiQuebrado(net.minecraft.world.entity.Entity entity) {
+        Long until = entity instanceof LivingEntity ? KI_ATE.get(entity) : null;
+        return until != null && until > entity.level().getGameTime();
+    }
+
+    // A new round, a respawn: nothing of the last fight stays (combat/FreshStart).
+    public static void curaKi(LivingEntity entity) {
+        if (KI_ATE.remove(entity) != null && entity.level() instanceof ServerLevel level) {
+            SubNet.send(level, KI, entity.getId(), entity.position(), Vec3.ZERO, 0, 0, 0);
+        }
     }
 
     // ---------- finding a clash ----------
@@ -455,20 +501,22 @@ public final class Clash {
         }
         DUELS.add(duel);
         for (Side s : new Side[] {a, b}) {
-            s.release = Freeze.holdLookFree(s.owner, TIME + 60);
+            int l = s == a ? 0 : 1;
+            s.release = Freeze.holdLookFree(s.owner, 20 * 60, age -> s.at);
+            if (!s.falls()) {
+                Vec3 to = (l == 0 ? b : a).origin.subtract(s.origin);
+                Freeze.face(s.owner, (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90,
+                        (float) (-Mth.atan2(to.y, to.horizontalDistance()) * Mth.RAD_TO_DEG));
+            }
             holdBall(duel, s);
-            s.shiftWas = s.owner.isShiftKeyDown();
+            s.shiftWas = true;
+            if (!(s.owner instanceof ServerPlayer)) {
+                int nivel = !(s.owner instanceof SoulBoss boss) ? 0 : boss.isBoss() ? 2 : 1;
+                s.rival = new Disputa.Rival(duel.d, l, nivel, SubCommon.RANDOM);
+            }
         }
-        Vec3 at = duel.point();
         info(duel);
-        SubNet.send(level, POINT, duel.id, at, duel.axis(), duel.radius, (float) duel.lean(), 0);
-        DbCommon.screen(level, at, 45);
-        SubCommon.sound(level, at, SoundEvents.WARDEN_SONIC_BOOM, 2f, 0.6f);
-        SubCommon.sound(level, at, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.6f, 1.4f);
-        double ground = DbCommon.groundY(level, at);
-        if (at.y - ground < 4) {
-            JjCommon.crater(level, new Vec3(at.x, ground, at.z), 2.2, 1, 14);
-        }
+        fase(duel, ENCONTRO);
     }
 
     // A ball in the clash: held in the air (its own task paused). A streamed one sits on its side of the point, its
@@ -479,8 +527,16 @@ public final class Clash {
         }
         s.ball.hold(3);
         if (s.ball.clashStreamed()) {
-            Vec3 toOwner = duel.axis().scale(s == duel.a ? -1 : 1);
-            Vec3 at = duel.point().add(toOwner.scale(s.ball.radius() * 0.8));
+            double r = s.ball.radius();
+            Vec3 at = duel.point.add(duel.axis.scale((s == duel.a ? -1 : 1) * r * 0.97));
+            // a big one never sinks into the floor: it rides up over the point, still touching it. With no floor below
+            // (high up), groundY gives back at itself.
+            double ground = DbCommon.groundY(duel.level, at), floor = ground + r * 0.95;
+            if (r > 1 && ground != at.y && at.y < floor && floor - at.y < r) {
+                double up = floor - duel.point.y, side = Math.sqrt(Math.max(0, r * r * 0.94 - up * up));
+                Vec3 flat = new Vec3(at.x - duel.point.x, 0, at.z - duel.point.z).normalize().scale(side);
+                at = new Vec3(duel.point.x + flat.x, floor, duel.point.z + flat.z);
+            }
             s.ball.move(at);
             s.ball.clashDrawAt(at);
         }
@@ -498,9 +554,47 @@ public final class Clash {
         return r;
     }
 
+    // Which soul's move a side threw, as a number the clients turn back into its name (Powers.all, then Powers.innate).
+    private static Vec3 soul(Side s) {
+        SkillSwap.Ref ref = SkillSwap.ref(s.owner, s.slot);
+        String id = ref != null ? ref.power().id() : s.owner.getData(ModAttachments.POWER).power;
+        int i = 0;
+        for (Power p : Powers.all()) {
+            if (p.id().equals(id)) {
+                return new Vec3(i, ref != null ? ref.slot() : s.slot, s.golpe);
+            }
+            i++;
+        }
+        for (Power p : Powers.innate()) {
+            if (p.id().equals(id)) {
+                return new Vec3(i, s.slot, s.golpe);
+            }
+            i++;
+        }
+        return new Vec3(-1, s.slot, s.golpe);
+    }
+
     private static void info(Duel duel) {
-        SubNet.send(duel.level, IDS, duel.id, duel.point(), Vec3.ZERO, duel.a.owner.getId(), duel.b.owner.getId(), 0);
-        SubNet.send(duel.level, INFO, duel.id, duel.a.origin, duel.b.origin, duel.a.rgb, duel.b.rgb, flown(duel));
+        Side a = duel.a, b = duel.b;
+        conta(duel, IDS, new Vec3(a.beam != null ? a.beam.id : 0, b.beam != null ? b.beam.id : 0, 0),
+                new Vec3(a.ball != null ? a.ball.radius() : 0, b.ball != null ? b.ball.radius() : 0, 0), a.owner.getId(), b.owner.getId(), 0);
+        SubNet.send(duel.level, INFO, duel.id, a.origin, b.origin, a.rgb, b.rgb, flown(duel));
+        conta(duel, NOMES, soul(a), soul(b), 0, 0, 0);
+    }
+
+    // To whoever sees the clash. SubNet.send picks them by the first vector, which in these is not a place.
+    private static void conta(Duel duel, int kind, Vec3 um, Vec3 dois, float a, float b, float c) {
+        for (ServerPlayer p : duel.level.players()) {
+            if (p.distanceToSqr(duel.point) < SubNet.VIEW_DISTANCE * SubNet.VIEW_DISTANCE) {
+                SubNet.sendTo(p, kind, duel.id, um, dois, a, b, c);
+            }
+        }
+    }
+
+    private static void fase(Duel duel, int fase) {
+        duel.fase = fase;
+        duel.q = 0;
+        SubNet.send(duel.level, FASE, duel.id, duel.point, new Vec3(duel.d.quem, duel.fraco ? 1 : 0, 0), fase, (float) duel.d.x, 0);
     }
 
     // ---------- every server tick ----------
@@ -527,7 +621,12 @@ public final class Clash {
         while (dit.hasNext()) {
             Duel duel = dit.next();
             if (step(duel)) {
-                finish(duel);
+                duel.a.free();
+                duel.b.free();
+                for (Side s : new Side[] {duel.a, duel.b}) {
+                    drop(s);
+                }
+                fase(duel, NADA);
                 dit.remove();
             }
         }
@@ -535,212 +634,413 @@ public final class Clash {
 
     // One tick of a clash; true when it is over.
     private static boolean step(Duel duel) {
-        ServerLevel level = duel.level;
-        long now = level.getGameTime();
         duel.age++;
-        boolean aOk = duel.a.alive(now);
-        boolean bOk = duel.b.alive(now);
-        if (duel.state == 0 && (!aOk || !bOk)) {
-            // one side fell out (died, was knocked out of the move): the other wins
+        duel.q++;
+        long now = duel.level.getGameTime();
+        if (duel.fase <= DISPUTA && !duel.d.fim) {
+            boolean aOk = duel.a.alive(now);
+            boolean bOk = duel.b.alive(now);
             if (!aOk && !bOk) {
                 return true;
             }
-            win(duel, aOk ? 1 : -1);
-        }
-        for (Side s : new Side[] {duel.a, duel.b}) {
-            holdBall(duel, s);
-            if (s.owner.isAlive()) {
-                SubCommon.busy(s.owner, 3);
+            if (!aOk || !bOk) {
+                // one side fell out (died, was knocked out of the move): the other wins
+                duel.d.acaba(aOk ? 1 : -1);
+                rompe(duel);
             }
         }
-        Vec3 at = duel.point();
-        if (duel.state == 0) {
-            duel.timer--;
-            press(duel, duel.a, 1, now);
-            press(duel, duel.b, -1, now);
-            // Each side's push is its class times its press curve; the point runs by the share of the push (so two big
-            // powers move it as fast as two small ones, only the ratio matters).
-            double fa = duel.a.strength * (pressCurve(duel.a.rate) + (duel.a.surge > 0 ? SURGE_PUSH : 0));
-            double fb = duel.b.strength * (pressCurve(duel.b.rate) + (duel.b.surge > 0 ? SURGE_PUSH : 0));
-            double share = fa + fb > 1.0E-4 ? (fa - fb) / (fa + fb) : 0;
-            duel.vel += (share * PUSH_SPEED - duel.vel) * (1 - Math.exp(-DT / 0.25));
-            duel.d = Mth.clamp(duel.d + duel.vel * SPAN * DT, 0, duel.len);
-            float k = 1 - duel.timer / (float) TIME;
-            duel.radius = 1.4f + 0.7f * k * k * (3 - 2 * k);
-            if (duel.d >= duel.len - MIN_GAP) {
-                win(duel, 1);
-            } else if (duel.d <= MIN_GAP) {
-                win(duel, -1);
-            } else if (duel.timer <= 0) {
-                duel.winner = 0;
-                return true;
-            }
-            // the ground under the point: a trench that follows it
-            if (duel.age % 3 == 0) {
-                double ground = DbCommon.groundY(level, at);
-                if (at.y - ground < 4) {
-                    JjCommon.crater(level, new Vec3(at.x, ground, at.z), 1.1 + 0.4 * duel.radius, 0.6 + 0.3 * duel.radius, 2);
+        switch (duel.fase) {
+            case ENCONTRO -> {
+                // the world is stopped, then slow: the point settles in the middle
+                duel.point = duel.met.lerp(duel.at(0), SubCommon.smooth((duel.q - 3) / 9f));
+                if (duel.q == 12) {
+                    vala(duel, 3);
+                }
+                if (duel.q >= T_ENCONTRO) {
+                    fase(duel, DISPUTA);
                 }
             }
-            if (duel.age % 10 == 0) {
-                SubCommon.sound(level, at, SoundEvents.FIREWORK_ROCKET_BLAST, 1.6f, 0.5f + 0.1f * SubCommon.RANDOM.nextFloat());
+            case DISPUTA -> disputa(duel);
+            case SEGURA -> {
+                if (duel.q >= T_SEGURA) {
+                    duel.from = duel.point;
+                    fase(duel, CORRE);
+                }
             }
-            if (duel.age % 20 == 0) {
-                info(duel);
+            case CORRE -> {
+                Side lost = duel.loser();
+                if (lost != null) {
+                    double k = Math.pow(Math.min(1, duel.q / (double) T_CORRE), 1.7);
+                    Vec3 to = lost.origin.add(duel.axis.scale(duel.d.quem > 0 ? -0.6 : 0.6));
+                    duel.point = duel.from.lerp(to, k);
+                }
+                if (duel.q >= T_CORRE) {
+                    if (lost == null || lost.falls() || !lost.there()) {
+                        explode(duel);
+                    } else if (duel.fraco) {
+                        drop(lost);
+                        fase(duel, DESINT);
+                    } else {
+                        pega(duel);
+                    }
+                }
             }
-            hud(duel, true);
-        } else {
-            // running to the loser, swallowed by the winning side
-            Vec3 loser = duel.winner > 0 ? duel.b.origin : duel.a.origin;
-            double target = duel.winner > 0 ? duel.len - 0.6 : 0.6;
-            duel.d += Mth.clamp(target - duel.d, -2.2, 2.2);
-            duel.radius = Math.max(0.7f, duel.radius - 0.08f);
-            if (Math.abs(duel.d - target) < 0.3 || duel.age > duel.state + 14) {
-                return true;
+            case DESINT -> {
+                Side lost = duel.loser();
+                duel.point = lost.origin.add(duel.axis.scale((duel.d.quem > 0 ? -1 : 1) * Math.min(chega(duel), duel.len - 2)));
+                if (duel.q >= T_DESINT || !lost.there()) {
+                    pega(duel);
+                }
             }
-            at = duel.point();
-            if (at.distanceTo(loser) < 0.8) {
-                return true;
+            case ARRASTA -> {
+                if (arrasta(duel)) {
+                    explode(duel);
+                }
+            }
+            case EXPLODE -> {
+                if (duel.q >= T_EXPLODE) {
+                    if (duel.d.quem == 0) {
+                        return true;
+                    }
+                    fase(duel, FIM);
+                }
+            }
+            case FIM -> {
+                boolean caido = !duel.fraco && !duel.loser().falls();
+                if (duel.q == (caido ? T_CAIDO : 1)) {
+                    duel.loser().free();
+                }
+                if (duel.q >= (caido ? T_CAIDO : 0) + T_VENCEDOR) {
+                    return true;
+                }
+            }
+            default -> {
             }
         }
-        SubNet.send(level, POINT, duel.id, duel.point(), duel.axis(), duel.radius, (float) duel.lean(), duel.state == 0 ? 0 : 1);
+        for (Side s : new Side[] {duel.a, duel.b}) {
+            if (duel.fase < EXPLODE) {
+                holdBall(duel, s);
+                if (s.there()) {
+                    SubCommon.busy(s.owner, 3);
+                }
+            }
+        }
+        if (duel.age % 20 == 0 && duel.fase < EXPLODE) {
+            info(duel);
+        }
+        SubNet.send(duel.level, POINT, duel.id, duel.point, duel.axis, (float) duel.d.x, duel.fase, (float) (duel.foi / ARRASTO));
         return false;
     }
 
-    private static void win(Duel duel, int side) {
-        duel.winner = side;
-        duel.state = Math.max(1, duel.age);
-        hud(duel, false);
+    // How far the light is from who it is about to erase: it comes slowly, then stands over them (a ball steps back, or it would
+    // swallow the whole scene).
+    private static double chega(Duel duel) {
+        double q = duel.q * DT, cena = 1.15;
+        boolean bola = duel.winner().ball != null;
+        if (q < cena) {
+            return Mth.lerp(q / cena, bola ? 12 : 14, 5);
+        }
+        double k = 1 - Math.min(1, (q - cena) / 0.9);
+        return bola ? 3.4 + 12 * SubCommon.smooth((float) ((q - cena - 0.3) / 1.1)) : Mth.lerp(1 - k * k, 4, 1.1);
     }
 
-    // Presses, Shift and the bots for one side.
-    private static void press(Duel duel, Side s, int sign, long now) {
-        int presses = s.presses;
-        s.presses = 0;
-        boolean shove = false;
+    private static void disputa(Duel duel) {
+        Disputa d = duel.d;
+        press(duel, duel.a, 0);
+        press(duel, duel.b, 1);
+        d.passo(DT);
+        for (Disputa.Aviso v : d.avisos) {
+            SubNet.send(duel.level, PRESS, duel.id, duel.point, Vec3.ZERO, v.side(), v.what(), 0);
+        }
+        d.avisos.clear();
+        duel.point = duel.at(d.x);
+        // the feet slide back under the other's push
+        recua(duel, duel.a, -1, Math.max(0, -d.x));
+        recua(duel, duel.b, 1, Math.max(0, d.x));
+        vala(duel, 4.5 + 14 * SubCommon.smooth((float) ((d.t - 0.4) / 4.2)));
+        conta(duel, HUD, new Vec3(d.x, d.t, d.energia[0]), new Vec3(d.energia[1], d.soltando(0), d.soltando(1)),
+                d.forcas[0], d.forcas[1], d.forte + 1);
+        if (d.fim) {
+            rompe(duel);
+        }
+    }
+
+    private static void press(Duel duel, Side s, int l) {
+        Disputa d = duel.d;
+        int antes = d.apertos[l];
         if (s.owner instanceof ServerPlayer player) {
+            for (; s.presses > 0; s.presses--) {
+                d.aperta(l);
+            }
+            // the key held down counts as a calm press (0.29 s each)
+            s.heldFor = player.getData(ModAttachments.POWER).abilityHeld ? s.heldFor + 1 : 0;
+            if (s.heldFor >= 6) {
+                s.heldFor = 0;
+                d.aperta(l);
+            }
             boolean shift = player.isShiftKeyDown();
-            shove = shift && !s.shiftWas;
+            if (shift && !s.shiftWas) {
+                d.solta(l);
+            }
             s.shiftWas = shift;
-        } else {
-            s.aiNext -= DT;
-            double noise = 1 + 0.3 * Math.sin(duel.age * 0.11 + s.owner.getId());
-            if (s.aiNext <= 0) {
-                presses++;
-                s.aiNext = (0.7 + 0.6 * SubCommon.RANDOM.nextDouble()) / (s.aiRate * noise);
-            }
-            // a bot losing badly throws its all-or-nothing
-            double lean = duel.lean() * sign;
-            // (only when nearly lost, and not at once: it kept turning every clash around)
-            shove = lean < -0.65 && SubCommon.RANDOM.nextFloat() < 0.03f;
+        } else if (s.rival != null) {
+            s.rival.passo(DT);
         }
-        s.rate = s.rate * Math.exp(-DT / 0.6) + presses / 0.6;
-        if (presses > 0) {
-            SubNet.send(duel.level, PRESS, duel.id, duel.point(), Vec3.ZERO, sign, 0, 0);
+        if (d.apertos[l] > antes) {
+            SubNet.send(duel.level, PRESS, duel.id, duel.point, Vec3.ZERO, l, 0, 0);
         }
-        if (shove && s.energy >= 0.5f && s.surge <= 0) {
-            s.surge = SURGE_TICKS;
-            s.energy = 0;
-            SubNet.send(duel.level, PRESS, duel.id, duel.point(), Vec3.ZERO, sign, 1, 0);
-            SubCommon.sound(duel.level, s.origin, SoundEvents.WARDEN_SONIC_BOOM, 1.4f, 1.2f);
-        }
-        s.surge = Math.max(0, s.surge - 1);
-        s.energy = Math.min(1, s.energy + (float) (DT / 9));
     }
 
-    private static void hud(Duel duel, boolean shown) {
+    // The owner's feet slide back, up to 1.7 blocks, if there is room behind them.
+    private static void recua(Duel duel, Side s, int sign, double k) {
+        if (s.falls() || Math.abs(duel.axis.y) > 0.6) {
+            return;
+        }
+        Vec3 back = SubCommon.flat(duel.axis).scale(sign * (0.18 + 1.5 * SubCommon.smooth((float) k)));
+        Vec3 to = s.stood.add(back);
+        if (duel.level.noCollision(s.owner, s.owner.getBoundingBox().move(to.subtract(s.owner.position())).deflate(0.05))) {
+            s.at = to;
+        }
+    }
+
+    // The trench the clash opens under the two powers, from the middle to the two sides, up to ate blocks.
+    private static void vala(Duel duel, double ate) {
+        if (!BlockRules.canBreak(duel.level) || Math.abs(duel.axis.y) > 0.6) {
+            return;
+        }
+        ate = Math.min(ate, duel.len / 2 - 2.5);
+        for (; duel.aberta < ate; duel.aberta += 1) {
+            double c = Math.exp(-Math.pow(duel.aberta / 4.6, 2));
+            for (int s = duel.aberta < 0.5 ? 1 : -1; s <= 1; s += 2) {
+                Vec3 at = duel.at(0).add(duel.axis.scale(s * duel.aberta));
+                double ground = DbCommon.groundY(duel.level, at);
+                if (at.y - ground < 5) {
+                    JjCommon.crater(duel.level, new Vec3(at.x, ground, at.z), (0.9 + 3.4 * c) * (0.72 + 0.56 * SubCommon.RANDOM.nextDouble()),
+                            2 + 2 * c, duel.aberta < 6 ? 2 : 1);
+                }
+            }
+        }
+    }
+
+    // The tug of war is decided: the breath before it breaks. From here on nobody from outside touches the two.
+    private static void rompe(Duel duel) {
+        Side lost = duel.loser();
+        duel.fraco = lost != null && lost.there() && !lost.falls() && lost.owner.getHealth() < lost.owner.getMaxHealth() * POUCA_VIDA;
         for (Side s : new Side[] {duel.a, duel.b}) {
-            if (s.owner instanceof ServerPlayer player) {
-                int sign = s == duel.a ? 1 : -1;
-                Side o = s == duel.a ? duel.b : duel.a;
-                SubNet.sendTo(player, HUD, duel.id, new Vec3(duel.lean(), duel.timer / 20.0, s.energy), new Vec3(o.energy, sign, 0),
-                        shown ? 1 : 0, 0, 0);
+            if (s.there() && !s.falls()) {
+                s.shield = Intangible.shield(s.owner, 20 * 20);
             }
+        }
+        fase(duel, SEGURA);
+    }
+
+    // The power of a side is over: its beam stops at once, its ball goes.
+    private static void drop(Side s) {
+        if (s.beam != null && s.beam.duel != null) {
+            s.beam.done = true;
+            s.beam.duel = null;
+        }
+        if (s.ball != null) {
+            s.ball.erase();
         }
     }
 
-    // The blast: on the loser with both powers summed, or in the middle (a draw) throwing both away.
-    private static void finish(Duel duel) {
+    // ---------- the drag ----------
+
+    private static void pega(Duel duel) {
+        Side lost = duel.loser();
+        drop(lost);
+        Vec3 way = duel.axis.scale(duel.d.quem);
+        boolean chao = SubCommon.aboveGround(duel.level, lost.owner.position(), 4) < 3;
+        Vec3 flat = SubCommon.flat(way);
+        // on the ground it goes along it; in the air, the way the power goes
+        duel.way = chao || way.y > 0.75 ? flat.lengthSqr() < 0.01 ? way : flat.normalize() : way;
+        if (Math.abs(way.y) > 0.8) {
+            // from right above or below there is nowhere to be dragged to
+            duel.travou = true;
+        }
+        fase(duel, ARRASTA);
+    }
+
+    private static boolean solid(ServerLevel level, BlockPos pos) {
+        BlockState s = level.getBlockState(pos);
+        return !s.getCollisionShape(level, pos).isEmpty();
+    }
+
+    // The body goes, a tick of it; true when it got to the end (or to something that doesn't break).
+    private static boolean arrasta(Duel duel) {
+        Side lost = duel.loser();
         ServerLevel level = duel.level;
-        Vec3 at = duel.winner > 0 ? duel.b.origin : duel.winner < 0 ? duel.a.origin : duel.point();
-        Side win = duel.winner > 0 ? duel.a : duel.winner < 0 ? duel.b : null;
-        float sum = duel.a.power + duel.b.power;
-        float size = Mth.clamp(4.5f + sum * 0.06f, 4.5f, 9);
+        if (duel.travou || !lost.there()) {
+            return true;
+        }
+        if (duel.parado > 0) {
+            // the hitstop of the wall
+            duel.parado--;
+            return false;
+        }
+        boolean quebra = BlockRules.canBreak(level);
+        Vec3 at = lost.at;
+        double left = ARRASTO / T_ARRASTA;
+        while (left > 0) {
+            double s = Math.min(0.5, left);
+            left -= s;
+            Vec3 next = at.add(duel.way.scale(s));
+            // along the ground: read ahead of what the body itself is digging
+            double y = DbCommon.groundY(level, next.add(duel.way.scale(quebra ? 4 : 0.3)).add(0, 1.2, 0));
+            if (Math.abs(duel.way.y) < 1.0E-3 && y - next.y < 2.2) {
+                next = new Vec3(next.x, next.y + Mth.clamp(y + 0.3 - next.y, -0.5, 0.6), next.z);
+            } else if (duel.way.y < 0 && y > next.y - 0.3) {
+                // it came down on the ground: from here on along it
+                duel.way = SubCommon.flat(duel.way).normalize();
+                next = new Vec3(next.x, y + 0.3, next.z);
+            }
+            BlockPos body = BlockPos.containing(next.x, next.y + 1.1, next.z);
+            if (!level.isLoaded(body) || !level.getWorldBorder().isWithinBounds(body)) {
+                return true;
+            }
+            if (solid(level, body) || solid(level, body.above())) {
+                BlockState wall = level.getBlockState(solid(level, body) ? body : body.above());
+                if (!quebra || wall.getDestroySpeed(level, body) < 0 || BlockRules.keeps(wall)) {
+                    duel.travou = true;
+                    return true;
+                }
+                if (duel.bateu == 0) {
+                    duel.bateu = duel.q;
+                    duel.parado = 2;
+                    left = 0;
+                    Vec3 hit = next.add(0, 1, 0);
+                    SubNet.send(level, PEDRA, duel.id, hit, duel.way, 0, 0, 0);
+                    BlocosVoando.crater(level, hit, 3.4, 0.7, 26);
+                    JjCommon.carve(level, hit.add(0, 1, 0), 3.6, hit.subtract(duel.way.scale(3)));
+                } else {
+                    JjCommon.carve(level, next.add(0, 1, 0), 2.4, next.subtract(duel.way.scale(3)));
+                }
+            }
+            at = next;
+            duel.foi += s;
+        }
+        double k = duel.foi / ARRASTO;
+        double ground = DbCommon.groundY(level, at.add(0, 1, 0));
+        if (at.y - ground < 2.5) {
+            JjCommon.crater(level, new Vec3(at.x, ground, at.z), (1.7 + 1.5 * k) * (0.75 + 0.5 * SubCommon.RANDOM.nextDouble()), k > 0.5 ? 3 : 2, 3);
+        }
+        lost.at = at;
+        lost.origin = at.add(0, 1, 0);
+        duel.point = lost.origin.subtract(duel.way.scale(1.5));
+        return duel.foi >= ARRASTO;
+    }
+
+    // ---------- the blast ----------
+
+    private static void explode(Duel duel) {
+        ServerLevel level = duel.level;
+        Side win = duel.winner(), lost = duel.loser();
+        Vec3 at = lost != null ? lost.origin : duel.point;
         double ground = DbCommon.groundY(level, at);
-        int color = win != null ? win.rgb : 0xE6DAFF;
-        SubNet.send(level, BOOM, duel.id, at, new Vec3(ground, 0, 0), size, color, duel.winner);
-        // the blast itself: the Dragon Ball kits' approved ki blast, in the winner's color (white for a draw)
-        DbCommon.boom(level, at, size, win != null ? palette(win.rgb) : 10, 7);
-        SubNet.send(level, POINT, duel.id, at, duel.axis(), 0, (float) duel.lean(), 2);
-        hud(duel, false);
-        SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.6f);
-        SubCommon.sound(level, at, SoundEvents.LIGHTNING_BOLT_IMPACT, 2f, 0.7f);
-        DbCommon.screen(level, at, 45);
+        float maior = Math.max(duel.a.golpe, duel.b.golpe), menor = Math.min(duel.a.golpe, duel.b.golpe);
+        // two charged moves 8.5, an ult in it 10 or 11, two quick ones less
+        float size = maior >= ULT ? menor >= ULT ? 11 : 10 : maior >= CARREGADO ? 8.5f : 7;
+        float sum = duel.a.power + duel.b.power;
+        duel.boom = at;
+        duel.point = at;
+        Vec3 way = duel.way != null ? duel.way : duel.axis.scale(duel.d.quem);
         for (Side s : new Side[] {duel.a, duel.b}) {
-            if (s.release != null) {
-                s.release.run();
-            }
-            if (s.beam != null) {
-                s.beam.done = true;
-                s.beam.duel = null;
-            }
-            if (s.ball != null) {
-                s.ball.erase();
-            }
+            drop(s);
+            s.unshield();
         }
+        SubNet.send(level, BOOM, duel.id, at, new Vec3(ground, way.x, way.z), size, win != null ? win.rgb : 0xE6DAFF, duel.d.quem);
+        fase(duel, EXPLODE);
         if (at.y - ground < 5) {
-            DbCommon.bigCrater(level, new Vec3(at.x, ground, at.z), size * 0.9, size * 0.45, 8);
+            double rb = size * 1.05 * (win == null ? 1.15 : 1);
+            DbCommon.bigCrater(level, new Vec3(at.x, ground, at.z), rb, rb * 0.46, 6);
         }
-        if (win != null) {
-            DbCommon.hurtRadius(win.owner, level, at, size, sum, 1.6, 0.6);
-            // Losing a power clash leaves you wide open (Stark 2026-12-02: Vegeta lost it and came right back hitting him)
-            LivingEntity lost = (win == duel.a ? duel.b : duel.a).owner;
-            if (lost.isAlive()) {
-                Stun.apply(lost, LOSER_STUN, true);
-            }
-        } else {
+        if (win == null) {
             // a draw: each side's half hits the other (and anyone near), both thrown away from the middle
             DbCommon.hurtRadius(duel.a.owner, level, at, size + 2, sum * 0.3f, 1.8, 0.6);
             DbCommon.hurtRadius(duel.b.owner, level, at, size + 2, sum * 0.3f, 1.8, 0.6);
             for (Side s : new Side[] {duel.a, duel.b}) {
-                if (s.owner.isAlive()) {
+                if (s.there() && !s.falls()) {
+                    if (s.release != null) {
+                        s.release.run();
+                        s.release = null;
+                    }
                     Combat.pushFrom(s.owner, at, 1.8, 0.7);
                 }
             }
+            return;
+        }
+        // everyone else near it
+        for (LivingEntity t : Combat.inRadius(level, at, size, win.owner)) {
+            if (t != lost.owner) {
+                double k = 1 - 0.5 * Math.min(1, Combat.center(t).distanceTo(at) / size);
+                Combat.hurtMagic(win.owner, t, (float) (sum * k));
+                Combat.pushFrom(t, at, 1.6 * k, 0.6);
+            }
+        }
+        if (win.there() && !win.falls()) {
+            // out of their own blast's reach, held until the scene is over
+            win.shield = Intangible.shield(win.owner, T_EXPLODE + T_CAIDO + T_VENCEDOR + 5);
+            PowerData data = win.owner.getData(ModAttachments.POWER);
+            if (data.hasPower()) {
+                data.ult = Math.min(PowerData.MAX_ULT, data.ult + PowerData.MAX_ULT * ULT_DO_VENCEDOR);
+            }
+        }
+        if (lost.there()) {
+            perde(duel, win, lost, sum, way, at);
         }
     }
 
-    // DbFx's ki colors (SubNet.KI_BOOM b): the one nearest to rgb.
-    private static final int[] PALETTE = {0x5AB8FF, 0xE8F8FF, 0xFFD84A, 0xFFF6C8, 0xFF3A2A, 0xFFD0C8, 0xC050FF, 0xFF60D0, 0xFFE0F6, 0x70FF80,
-            0xFFFFFF, 0xFF8A2A, 0x60B0FF, 0x2F7DFF};
-
-    private static int palette(int rgb) {
-        int best = 10;
-        long bestD = Long.MAX_VALUE;
-        for (int i = 0; i < PALETTE.length; i++) {
-            int p = PALETTE[i];
-            long dr = ((p >> 16) & 255) - ((rgb >> 16) & 255);
-            long dg = ((p >> 8) & 255) - ((rgb >> 8) & 255);
-            long db = (p & 255) - (rgb & 255);
-            long d = dr * dr + dg * dg + db * db;
-            if (d < bestD) {
-                bestD = d;
-                best = i;
-            }
+    // What losing costs.
+    private static void perde(Duel duel, Side win, Side lost, float sum, Vec3 way, Vec3 at) {
+        LivingEntity e = lost.owner;
+        PowerData data = e.getData(ModAttachments.POWER);
+        data.ult *= 0.5f;
+        if (lost.slot >= 0 && lost.slot < data.cooldowns.length && data.cooldowns[lost.slot] > 0 && data.cooldowns[lost.slot] < PowerData.SPENT / 2) {
+            data.cooldowns[lost.slot] *= 2;
         }
-        return best;
+        int deitado = lost.falls() ? 0 : T_EXPLODE + T_CAIDO;
+        KI_ATE.put(e, e.level().getGameTime() + deitado + KI_QUEBRADO);
+        Defense.stop(e);
+        PowerLogic.seal(e, deitado + KI_QUEBRADO);
+        SubNet.send(duel.level, KI, e.getId(), at, Vec3.ZERO, deitado + KI_QUEBRADO, KI_QUEBRADO, 0);
+        if (lost.falls()) {
+            return;
+        }
+        if (lost.release != null) {
+            // it falls into the crater on its own
+            lost.release.run();
+            lost.release = null;
+        }
+        if (duel.fraco) {
+            CustomDeath.mark(e);
+            Combat.hurtMagic(win.owner, e, e.getMaxHealth() * 50);
+            if (!e.isAlive()) {
+                return;
+            }
+            // it did not die (a totem, a boss held at its line): the clients give it its body back
+            duel.fraco = false;
+        } else {
+            // the weaker one that held on takes less
+            boolean fraca = duel.d.forte >= 0 && duel.d.forte != (lost == duel.a ? 0 : 1);
+            Combat.hurtMagic(win.owner, e, (float) (sum * (fraca ? duel.d.dano() : 1)));
+        }
+        if (e.isAlive()) {
+            Stun.apply(e, deitado, true);
+            // after the stun, which cuts whatever pose there was
+            SubCommon.pose(e, "clash.caido");
+            Combat.push(e, way, 0.35, 0.5);
+        }
     }
 
     public static void clear() {
         for (Duel duel : DUELS) {
-            for (Side s : new Side[] {duel.a, duel.b}) {
-                if (s.release != null) {
-                    s.release.run();
-                }
-            }
+            duel.a.free();
+            duel.b.free();
         }
         DUELS.clear();
         SHOTS.clear();
         PREV.clear();
+        KI_ATE.clear();
     }
 }

@@ -157,6 +157,14 @@ public final class LuffyPele {
         return m == null ? null : new LuaPele.Luz(m.fora(m.luzEm), m.cor, (float) Math.min(1, m.luz), (float) m.alcance * 1.9f);
     }
 
+    static void luzes() {
+        for (LfGolpe g : GOLPES) {
+            if (!g.ceu && g.luzEm != null && g.luz > .03) {
+                Luzes.poe(g.fora(g.luzEm), g.cor, (float) g.luz, (float) g.alcance, g.dono);
+            }
+        }
+    }
+
     public static void render(Vec3 cam) {
         if (GOLPES.isEmpty()) {
             return;
@@ -185,6 +193,7 @@ public final class LuffyPele {
         try {
             UltGl.texture("uLuzes", claro);
             for (LfGolpe g : GOLPES) {
+                UltCena.afunda(g.dono);
                 g.P.comumChao = comuns(g, g.chao(), cam, vista, lente, t);
                 Matrix4d ar = g.ar();
                 V3 c = g.dentro(ar, cam);

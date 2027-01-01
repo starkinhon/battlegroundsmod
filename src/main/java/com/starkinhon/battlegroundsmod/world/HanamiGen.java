@@ -65,6 +65,25 @@ public final class HanamiGen {
     // Crown: a flattened fluffy mass, three greens; some trees in bloom (white and pink crown mixed).
     public static void crown(Vox w, int cx, int cy, int cz, double rx, double ry, int seed, boolean bloom) {
         int ri = (int) Math.ceil(rx), rj = (int) Math.ceil(ry);
+        if (w.full) {
+            CrownGen.head(w::set, cx, cy, cz, rx * 1.08, ry * 0.95, 0.3, seed, bloom ? BLOSSOM : LEAF3, bloom ? LEAF3 : LEAF2, LEAF);
+            for (int a = -ri; a <= ri; a++) {
+                for (int c = -ri; c <= ri; c++) {
+                    if (hash3(cx + a, 0, cz + c, seed + 2) > 0.03 || w.get(cx + a, cy, cz + c) == 0) {
+                        continue;
+                    }
+                    int y = cy;
+                    while (y > cy - 9 && w.get(cx + a, y, cz + c) != 0) {
+                        y--;
+                    }
+                    int len = 3 + floor(hash3(cx + a, 1, cz + c, seed + 2) * 9);
+                    for (int k = 0; k < len; k++) {
+                        w.set(cx + a, y - k, cz + c, VINE);
+                    }
+                }
+            }
+            return;
+        }
         for (int a = -ri; a <= ri; a++) {
             for (int b = -rj; b <= rj; b++) {
                 for (int c = -ri; c <= ri; c++) {
@@ -97,6 +116,10 @@ public final class HanamiGen {
         boolean big = rng.next() < 0.3;
         int H = big ? rng.nextInt(26, 36) : rng.nextInt(14, 22);
         double R = big ? rng.range(2.2, 3.2) : rng.range(1.0, 1.6);
+        if (w.full && big) {
+            H += 5;
+            R += 0.5;
+        }
         TypeAt bark = barkAt(seed + 5, y);
         double lean = rng.range(0, Math.PI * 2), lk = rng.range(0.5, 2.5);
         double[] top = {x + 0.5 + cos(lean) * lk, y + H, z + 0.5 + sin(lean) * lk};
@@ -155,6 +178,10 @@ public final class HanamiGen {
         Rng rng = new Rng(seed);
         int H = rng.nextInt(5, 9);
         byte pet = new byte[] {PETAL_W, PETAL_P, PETAL_Y, PETAL_R}[rng.nextInt(0, 3)];
+        if (w.full) {
+            openFlower(w, x, y, z, rng, H + rng.nextInt(1, 7), pet);
+            return;
+        }
         for (int k = 0; k < H; k++) {
             w.force(x, y + k, z, STEM);
         }
@@ -171,10 +198,66 @@ public final class HanamiGen {
         }
     }
 
+    // The giant flower of the new land: the stalk bows, two leaves like boats on it, seven petals that rise and fall open
+    // round a domed heart.
+    private static void openFlower(Vox w, int x, int y, int z, Rng rng, int H, byte pet) {
+        double a = rng.range(0, Math.PI * 2), lean = H * 0.22;
+        double[] foot = {x + 0.5, y - 1, z + 0.5}, mid = {foot[0] - cos(a) * 0.8, y + H * 0.55, foot[2] - sin(a) * 0.8},
+                top = {foot[0] + cos(a) * lean, y + H, foot[2] + sin(a) * lean};
+        tube(w, foot, mid, 0.85, 0.6, STEM);
+        tube(w, mid, top, 0.6, 0.5, STEM);
+        for (int i = 0; i < 2; i++) {
+            double b = a + 1.4 + i * 3.0, l = rng.range(3.5, 5.5);
+            for (double s = 0; s <= 1; s += 0.1) {
+                double half = 1.3 * sin(Math.PI * s);
+                for (double v = -half; v <= half; v += 0.5) {
+                    w.set(floor(x + 0.5 + cos(b) * s * l - sin(b) * v), floor(y + H * 0.28 + sin(s * 2.4) * 2), floor(z + 0.5 + sin(b) * s * l + cos(b) * v), LEAF2);
+                }
+            }
+        }
+        double L = rng.range(3.6, 5.4);
+        int n = rng.nextInt(6, 8);
+        for (int i = 0; i < n; i++) {
+            double b = a + i * Math.PI * 2 / n;
+            for (double s = 0.1; s <= 1; s += 0.06) {
+                double half = 1.55 * Math.pow(sin(Math.PI * Math.min(1, s * 0.86 + 0.08)), 0.7), up = sin(s * 2.6) * 1.9 - s * s * 1.2;
+                for (double v = -half; v <= half; v += 0.45) {
+                    double r = s * L;
+                    w.set(floor(top[0] + cos(b) * r - sin(b) * v), floor(top[1] + up), floor(top[2] + sin(b) * r + cos(b) * v), pet);
+                }
+            }
+        }
+        for (int p = -1; p <= 1; p++) {
+            for (int q = -1; q <= 1; q++) {
+                w.force(floor(top[0]) + p, floor(top[1]) + 1, floor(top[2]) + q, POLLEN);
+            }
+        }
+        w.force(floor(top[0]), floor(top[1]) + 2, floor(top[2]), POLLEN);
+    }
+
     // Giant mushroom: a pale stalk and a red cap with white dots.
     public static void mushroom(Vox w, int x, int y, int z, int seed) {
         Rng rng = new Rng(seed);
         int H = rng.nextInt(4, 7), r = rng.nextInt(2, 3);
+        if (w.full) { // a family of three, domed caps
+            for (int i = 0; i < 3; i++) {
+                double b = rng.range(0, Math.PI * 2), d = i == 0 ? 0 : rng.range(3, 5), q = i == 0 ? r + 1.6 : r * 0.8;
+                int mx = round(x + cos(b) * d), mz = round(z + sin(b) * d), h = i == 0 ? H + 3 : Math.max(2, H - 2 - i);
+                tube(w, new double[] {mx + 0.5, y - 2, mz + 0.5}, new double[] {mx + 0.5, y + h, mz + 0.5}, i == 0 ? 0.9 : 0.4, i == 0 ? 0.7 : 0.4, STALK);
+                int e = (int) Math.ceil(q);
+                for (int a = -e; a <= e; a++) {
+                    for (int c = -e; c <= e; c++) {
+                        for (int k = 0; k <= e; k++) {
+                            double o = hypot(a / q, k / (q * 0.75), c / q);
+                            if (o <= 1.02 && (k > 0 || o > 0.55)) {
+                                w.force(mx + a, y + h + k, mz + c, CrownGen.lump(mx + a, y + h + k, mz + c, seed, 1.6) > 0.68 ? CAP_DOT : CAP);
+                            }
+                        }
+                    }
+                }
+            }
+            return;
+        }
         for (int k = 0; k < H; k++) {
             w.force(x, y + k, z, STALK);
         }
@@ -219,11 +302,6 @@ public final class HanamiGen {
         double r = rng.range(0.9, 1.4);
         tube(w, new double[] {x, y + r - 0.5, z}, new double[] {x + cos(a) * L, y + r - 0.5, z + sin(a) * L}, r, r * 0.9,
                 (xx, yy, zz) -> yy >= y + r - 0.3 || hash3(xx, yy, zz, seed) < 0.3 ? MOSS : BARK);
-    }
-
-    public static int heightAt(int x, int z, int seed) {
-        double big = valueNoise(x, z, seed, 90), mid = valueNoise(x, z, seed + 1, 30), sm = valueNoise(x, z, seed + 2, 9);
-        return floor(12 + (big - 0.5) * 18 + (mid - 0.5) * 8 + (sm - 0.5) * 2);
     }
 
     // The ground: living grass with patches of moss.
@@ -395,12 +473,6 @@ public final class HanamiGen {
             bud(w, x, gy + rng.nextInt(1, 8), z);
         }
         return new Heart(cx, cz, gy, R, fx, fz, ey);
-    }
-
-    public static Heart heart(Vox w, int cx, int cz, IntBinaryOperator ground, int seed) {
-        heartClearing(w, cx, cz, ground, seed);
-        heartTrim(w, cx, cz, ground, seed, Integer.MIN_VALUE / 2, Integer.MIN_VALUE / 2, Integer.MAX_VALUE / 2, Integer.MAX_VALUE / 2);
-        return heartTree(w, cx, cz, ground, seed);
     }
 
     public static int topOf(Vox w, int x, int z, IntBinaryOperator ground) {

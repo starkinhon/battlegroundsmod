@@ -49,10 +49,6 @@ public final class Traco {
         }
     }
 
-    static boolean temKanji(String id) {
-        return X1Arte.letra(id) >= 0;
-    }
-
     // Whether the soul's kanji is on the cell (x, y) of a square of this side.
     private static boolean tinta(int letra, int x, int y, int lado) {
         if (letra < 0 || x < 0 || y < 0 || x >= lado || y >= lado) {

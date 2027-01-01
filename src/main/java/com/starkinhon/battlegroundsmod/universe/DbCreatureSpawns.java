@@ -6,6 +6,7 @@ import com.starkinhon.battlegroundsmod.ModEntities;
 import com.starkinhon.battlegroundsmod.animal.db.Androide8;
 import com.starkinhon.battlegroundsmod.animal.db.Bora;
 import com.starkinhon.battlegroundsmod.animal.dbmob.DbMob;
+import com.starkinhon.battlegroundsmod.world.Loaded;
 import com.starkinhon.battlegroundsmod.world.ModWorldgen;
 import com.starkinhon.battlegroundsmod.world.WorldSites;
 
@@ -57,7 +58,7 @@ final class DbCreatureSpawns {
         for (int attempt = 0; attempt < 4; attempt++) {
             int[] xz = around(player, random, 20, 48);
             BlockPos column = new BlockPos(xz[0], level.getSeaLevel(), xz[1]);
-            if (!level.hasChunkAt(column)) {
+            if (!Loaded.at(level, column)) {
                 continue;
             }
             // the Mar do Sul, and the rivers and lakes of Paozu (mobs-db 2026-11-12), shallower there

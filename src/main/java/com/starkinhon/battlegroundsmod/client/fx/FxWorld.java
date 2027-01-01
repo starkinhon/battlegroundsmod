@@ -11,6 +11,7 @@ import org.joml.Vector3f;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.Quem;
 import com.starkinhon.battlegroundsmod.skill.VfxSpec.Efeito;
 
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
@@ -192,6 +193,8 @@ public final class FxWorld {
             // the big ults' sky, light and smoke go under everything else
             com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.quadro(event);
             com.starkinhon.battlegroundsmod.client.fx.ult.G5Cena.quadro(event);
+            // the old fire and smoke, when it has somebody else's effects to hide
+            fumacas(event);
             // A charging attack's light on the ground and bodies round it (Goku), before the effects go on top.
             GokuFx.lightPass(event, event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false), 0);
             // Gilgamesh's light: at night everything of his lights the world like a yellow lantern.
@@ -227,6 +230,22 @@ public final class FxWorld {
         }
     }
 
+    private static void fumacas(RenderLevelStageEvent event) {
+        Matrix4fStack modelView = RenderSystem.getModelViewStack();
+        modelView.pushMatrix();
+        modelView.set(event.getModelViewMatrix());
+        RenderSystem.applyModelViewMatrix();
+        RenderSystem.backupProjectionMatrix();
+        RenderSystem.setProjectionMatrix(event.getProjectionMatrix(), VertexSorting.DISTANCE_TO_ORIGIN);
+        try {
+            com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx.fumacas(event.getCamera().getPosition());
+        } finally {
+            RenderSystem.restoreProjectionMatrix();
+            modelView.popMatrix();
+            RenderSystem.applyModelViewMatrix();
+        }
+    }
+
     private static void draw(RenderLevelStageEvent event, boolean flat) {
         Matrix4fStack modelView = RenderSystem.getModelViewStack();
         modelView.pushMatrix();
@@ -236,6 +255,7 @@ public final class FxWorld {
         RenderSystem.setProjectionMatrix(event.getProjectionMatrix(), VertexSorting.DISTANCE_TO_ORIGIN);
 
         MultiBufferSource.BufferSource source = buffers();
+        Mescla.abre();
         FxDraw.begin(source, event.getCamera(), flat);
         Vec3 camera = event.getCamera().getPosition();
         FxWorld.camera = camera;
@@ -257,6 +277,7 @@ public final class FxWorld {
                 Vec3 look = FxAnchor.look(piece.follow(), piece.e().seguir(), partial);
                 float opacity = FxAnchor.firstPersonSelf(piece.follow()) ? (float) d(piece.e().primeiraPessoa(), 1) : 1;
                 if (opacity > 0) {
+                    Mescla.de(piece.owner() >= 0 ? piece.owner() : piece.follow());
                     render(piece, (at == null ? piece.pos() : at).subtract(camera).toVector3f(), (look == null ? piece.dir() : look).toVector3f(),
                             (float) age, (float) (age / piece.life()), opacity);
                 }
@@ -265,42 +286,59 @@ public final class FxWorld {
         if (space) {
             SpaceScene.render(camera, now, partial);
         } else {
+            Mescla.de(Quem.MADARA);
             MeteorRenderer.emitTrails(camera, now, partial);
             KatonBallRenderer.render(camera, now, partial);
+            Mescla.de(null);
             Aura.render(event.getCamera(), now, partial);
             FlightFx.render(camera, now, partial);
             AshDeath.sparks(camera, now, partial);
             SoulCeremonyFx.render(camera, now, partial);
+            Mescla.de(Quem.BILLS);
             EsferaRenderer.render(camera, now, partial);
             HakaiRenderer.render(camera, now, partial);
             EnergyRenderer.render(camera, now, partial);
+            Mescla.de(Quem.AIZEN);
             BlackBoxRenderer.render(camera, now, partial);
+            Mescla.de(Quem.GOJO);
             AzulRenderer.render(camera, now, partial);
             VermelhoRenderer.render(camera, now, partial);
+            Mescla.de(null);
             BlackFlashRenderer.render(camera, now, partial);
+            Mescla.de(Quem.GOJO);
             RoxoRenderer.render(camera, now, partial);
+            Mescla.de(Quem.AIZEN);
             AizenFx.render(camera, now, partial);
             AizenKit.render(camera, now, partial);
+            Mescla.de(null);
             SwordFx.render(camera, now, partial);
+            Mescla.de(Quem.LUA);
             MoonSlashRenderer.render(source, camera, now, partial);
             MoonFormsRenderer.render(source, camera, now, partial);
+            Mescla.de(null);
             PunchFxRenderer.render(camera, now, partial);
+            Mescla.de(Quem.SUBALMA);
             SubFx.render(camera, now, partial);
+            Mescla.de(null);
             MakimaFx.render(source, camera, now, partial);
             // The Marca Majin: the aura when it's given, the M flying away at the death (universe/MajinMark).
             MajinFx.render(source, camera, now, partial);
             // The Sincronia's moments: crystals, crowns of crystal, motes (power/SoulSync.MOMENT_*).
             DespertarFx.render(source, camera, now, partial);
             SphereRenderer.render(camera, now, partial);
+            Mescla.de(Quem.MADARA);
             SusanooArm.render(source, flat, camera, now, partial);
+            Mescla.de(null);
             DomainScene.render(camera, now, partial);
             // Itadori's domain breaking like glass (the cracks, then the pieces).
             ItadoriDomainScene.glass(camera);
             // Sukuna's Santuário breaking like glass when it closes.
             SukunaDomainScene.glass(camera);
             // Saitama: the ground's real blocks, the slab, the afterimages; his pieces queued for the passes below.
+            Mescla.de(Quem.SAITAMA);
             OpmFx.render(camera, now, partial);
         }
+        Mescla.de(null);
         if (flat) {
             source.endBatch(FxRenderTypes.SOLID);
             source.endBatch(FxRenderTypes.SUS_FLAT);
@@ -321,39 +359,61 @@ public final class FxWorld {
             BleachMesh.flush(false);
             AizenMesh.flush(false);
         } else {
+            Mescla.de(Quem.MADARA);
             // The Susanoo arm's depth goes in first, so its color only lands on the front surface.
             source.endBatch(FxRenderTypes.SUS_DEPTH);
             source.endBatch(FxRenderTypes.SUS_COLOR);
+            Mescla.de(null);
             source.endBatch(FxRenderTypes.SOLID);
             source.endBatch(FxRenderTypes.VFX_ALPHA);
+            Mescla.de(Quem.LUA);
             source.endBatch(MoonSlashRenderer.Types.BODY);
             source.endBatch(MoonFormsRenderer.Types.BODY);
+            Mescla.de(null);
             endDecals(source);
             KiMesh.flush(false);
+            Mescla.de(Quem.SAITAMA);
             OpmMesh.flush(false);
+            Mescla.de(Quem.LUFFY);
             LuffyMesh.flush(false);
+            Mescla.de(Quem.SUKUNA);
             MalevolentShrineRenderer.flush(camera);
+            Mescla.de(null);
             EscModel.flush(false, false);
+            Mescla.de(Quem.SUBALMA);
             KakashiSusanoo.flush(camera, now, false);
             GaaraSand.flush(camera, now, false);
+            Mescla.de(Quem.HASHIRAMA);
             com.starkinhon.battlegroundsmod.client.fx.hs.HsFx.render(camera);
             com.starkinhon.battlegroundsmod.client.fx.hs.HsWood.flush(false);
+            Mescla.de(Quem.SUBALMA);
             BleachMesh.flush(false);
+            Mescla.de(Quem.AIZEN);
             AizenMesh.flush(false);
+            Mescla.de(null);
             boolean outline = !space && Aura.drawMask(event, camera, partial);
             FxPost.beginGlow();
             if (outline) {
                 Aura.outline(now);
             }
+            Mescla.de(Quem.MADARA);
             source.endBatch(FxRenderTypes.SUS_GLOW);
             source.endBatch(FxRenderTypes.VFX_ADD);
+            Mescla.de(Quem.LUA);
             source.endBatch(MoonSlashRenderer.Types.GLOW);
+            Mescla.de(null);
             KiMesh.flush(true);
+            Mescla.de(Quem.SAITAMA);
             OpmMesh.flush(true);
+            Mescla.de(Quem.LUFFY);
             LuffyMesh.flush(true);
+            Mescla.de(null);
             EscModel.flush(true, true);
+            Mescla.de(Quem.SUBALMA);
             KakashiSusanoo.flush(camera, now, true);
+            Mescla.de(Quem.AIZEN);
             AizenMesh.flush(true);
+            Mescla.de(null);
             if (!space) {
                 BlackFlashRenderer.drawGlow();
                 SukunaCutsRenderer.renderGlow(camera);
@@ -361,13 +421,16 @@ public final class FxWorld {
             FxPost.endGlow(FxConfig.on(FxConfig.BLOOM));
             // Bleach: its own layer, only the halo added (as on the approved pages); with bloom off, no halo at all.
             if (BleachMesh.pending() && FxConfig.on(FxConfig.BLOOM) && FxPost.beginBleachGlow()) {
+                Mescla.de(Quem.SUBALMA);
                 BleachMesh.flush(true);
                 FxPost.endBleachGlow();
             }
         }
+        Mescla.de(null);
         // Makima's rats' vision: the red ghosts of whoever is near, over everything.
         MakimaFx.ghosts(event, camera, partial);
         // Piccolo's stretched arm with its owner's skin.
+        Mescla.de(Quem.SUBALMA);
         DbFx.drawArms();
         if (!space) {
             // The Mafuba jar's 魔封波 seal, written in the kanji font after the effects.
@@ -378,6 +441,7 @@ public final class FxWorld {
         if (!space && HakaiRenderer.active()) {
             // Dark lines on top of the glow, so the light doesn't wash them out.
             FxDraw.begin(source, event.getCamera(), flat);
+            Mescla.de(Quem.BILLS);
             HakaiRenderer.overlay(camera, now, partial);
             source.endBatch(flat ? FxRenderTypes.FLAT_ALPHA : FxRenderTypes.VFX_ALPHA);
         }
@@ -385,6 +449,7 @@ public final class FxWorld {
             // The Black Box's black walls and lances over the glow (the light of the edges behind it stays hidden), and
             // the thin hot lines on top of them.
             FxDraw.begin(source, event.getCamera(), flat);
+            Mescla.de(Quem.AIZEN);
             BlackBoxRenderer.overlay(camera, now, partial);
             source.endBatch(flat ? FxRenderTypes.FLAT_ALPHA : FxRenderTypes.VFX_ALPHA);
             source.endBatch(flat ? FxRenderTypes.FLAT_ADD : FxRenderTypes.VFX_ADD);
@@ -392,17 +457,20 @@ public final class FxWorld {
         if (!space && VermelhoRenderer.active()) {
             // The Red's orb over the glow (its root covers the tails' roots), and the light on top of it.
             FxDraw.begin(source, event.getCamera(), flat);
+            Mescla.de(Quem.GOJO);
             VermelhoRenderer.overlay();
             source.endBatch(flat ? FxRenderTypes.FLAT_ALPHA : FxRenderTypes.VFX_ALPHA);
             source.endBatch(flat ? FxRenderTypes.FLAT_ADD : FxRenderTypes.VFX_ADD);
         }
         if (!space && BlackFlashRenderer.active()) {
             // The Black Flash's cracks and black bolts over its own red glow.
+            Mescla.de(null);
             BlackFlashRenderer.overlay(flat);
         }
         if (!space && RoxoRenderer.active()) {
             // The Purple's body over the glow (its light already went to the bloom under it).
             FxDraw.begin(source, event.getCamera(), flat);
+            Mescla.de(Quem.GOJO);
             RoxoRenderer.overlay();
             source.endBatch(flat ? FxRenderTypes.FLAT_ALPHA : FxRenderTypes.VFX_ALPHA);
             source.endBatch(flat ? FxRenderTypes.FLAT_ADD : FxRenderTypes.VFX_ADD);
@@ -410,6 +478,7 @@ public final class FxWorld {
         if (!space && AizenFx.active()) {
             // Aizen's dark parts (black flames, wings, the slits of the cuts, cocoon and shards) over the glow.
             FxDraw.begin(source, event.getCamera(), flat);
+            Mescla.de(Quem.AIZEN);
             AizenFx.overlay(camera, now, partial);
             source.endBatch(flat ? FxRenderTypes.FLAT_ALPHA : FxRenderTypes.VFX_ALPHA);
             source.endBatch(flat ? FxRenderTypes.FLAT_ADD : FxRenderTypes.VFX_ADD);
@@ -417,6 +486,7 @@ public final class FxWorld {
         if (!space && SubFx.active()) {
             // The SubAlmas' dark parts (Sukuna's slits, the Kuroi Getsuga, the shrine, the ice shells) over the glow.
             FxDraw.begin(source, event.getCamera(), flat);
+            Mescla.de(Quem.SUBALMA);
             SubFx.overlay(camera, now, partial);
             source.endBatch(flat ? FxRenderTypes.FLAT_ALPHA : FxRenderTypes.VFX_ALPHA);
             source.endBatch(flat ? FxRenderTypes.FLAT_ADD : FxRenderTypes.VFX_ADD);
@@ -424,6 +494,7 @@ public final class FxWorld {
         if (!space && DomainScene.active()) {
             // The black hole and the ink falling into it, over the glow.
             FxDraw.begin(source, event.getCamera(), flat);
+            Mescla.de(null);
             DomainScene.overlay(camera, now, partial);
             source.endBatch(flat ? FxRenderTypes.FLAT_ALPHA : FxRenderTypes.VFX_ALPHA);
             endDecals(source);
@@ -438,6 +509,7 @@ public final class FxWorld {
         }
         if (!space) {
             // Sukuna's thrown Dismantle (the combo's cuts).
+            Mescla.de(Quem.SUKUNA);
             DismantleRenderer.render(camera);
             // Sukuna's technique cuts (the Z, the chant, the World Cutting Slash, the Shift+Z lines).
             SukunaCutsRenderer.render(camera);
@@ -455,38 +527,50 @@ public final class FxWorld {
             // The auras AuraFx lit this frame (client/fx/ult/AuraNova).
             com.starkinhon.battlegroundsmod.client.fx.ult.AuraNova.render(camera);
             // Shigaraki's kit: the Decadência, the hands, the scream, the power, the dust (client/fx/shig).
+            Mescla.de(Quem.SHIGARAKI);
             com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.render(camera, partial);
             // Barba Negra's kit: the Reticula, the pools, the light bubbles, the cracked plates, the wave (client/fx/BnFx).
+            Mescla.de(null);
             BnFx.render(camera, partial);
             // Gilgamesh's kit: the portals, the neon weapons, the chains, Ea, the Vimana (client/fx/gg/GgFx).
+            Mescla.de(Quem.GILGAMESH);
             com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.render(event, camera, partial);
+            Mescla.de(null);
             com.starkinhon.battlegroundsmod.client.fx.jw.JwFx.render(event, camera, partial);
             // Pain's kit: the shells, the moon, the dome, the rods, the Asura arms (client/fx/PnFx).
             PnFx.render(camera, partial);
         }
         if (!space) {
             // Sukuna's Fuga, over everything else: its fire is its own light in the dark.
+            Mescla.de(Quem.SUKUNA);
             FugaRenderer.render(camera, partial);
             // Freeza's Supernova: the fire dome (DbFx said where this frame).
+            Mescla.de(Quem.SUBALMA);
             NovaRenderer.render(camera);
             // The end-game bosses' destruction: flying blocks, the ground's tremors, the fire and dust volumes.
+            Mescla.de(Quem.CHEFES);
             com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx.render(camera);
             // Freeza Poder Total: the torn-out island's blocks, flying.
             FzFx.renderBlocks(camera);
             // The Final Flash's rocks rising round Vegeta (CargaFx).
+            Mescla.de(Quem.SUBALMA);
             CargaFx.renderBlocks(camera);
             // Toji: the chain turning like a fan, the spear at its end, the buildings toppling, the shattered expansion.
+            Mescla.de(Quem.TOJI);
             TjFx.renderWorld(camera);
             // Sukuna's Expansão de Domínio: the shrine, its cuts and its light, then what it does to the screen.
+            Mescla.de(Quem.SUKUNA);
             SukunaDomainScene.render(camera, partial);
             ShrineOpenScene.render(camera);
             SukunaDomainScene.screen();
             // Itadori's domain from outside: the dome closing, standing, breaking.
+            Mescla.de(null);
             ItadoriDomainScene.render(camera, partial);
             // The Duelo de Expansões: the split sky (or the tie's cracks) and the Santuário rising in Gojo's tunnel.
             DuelScene.render(camera, partial);
         }
 
+        Mescla.fecha();
         KiMesh.endFrame();
         OpmMesh.endFrame();
         LuffyMesh.endFrame();

@@ -44,7 +44,7 @@ public final class FzNet {
     // The phase that says the move was cut short.
     public static final int CORTOU = 9;
     // What goes in the id of the effects the new look takes the place of: with it on the client leaves them out, with it off
-    // (low effects, shader packs) it draws them as before. The Freeza Divino and the soul use the same ones without it.
+    // (low effects, shader packs) it draws them as before. The soul uses the same ones without it.
     public static final int SELO = -7467;
     private static final double VIEW = 320;
     public static final int LAST = 479;

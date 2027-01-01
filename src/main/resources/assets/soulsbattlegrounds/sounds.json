@@ -11,36 +11,6 @@
       "soulsbattlegrounds:sharingan"
     ]
   },
-  "hakai_voz": {
-    "subtitle": "subtitles.soulsbattlegrounds.hakai_voz",
-    "sounds": [
-      "soulsbattlegrounds:hakai_voz"
-    ]
-  },
-  "hakai_pulverizar": {
-    "subtitle": "subtitles.soulsbattlegrounds.hakai_pulverizar",
-    "sounds": [
-      "soulsbattlegrounds:hakai_pulverizar"
-    ]
-  },
-  "hakai_bola": {
-    "subtitle": "subtitles.soulsbattlegrounds.hakai_bola",
-    "sounds": [
-      "soulsbattlegrounds:hakai_bola"
-    ]
-  },
-  "hakaizinho": {
-    "subtitle": "subtitles.soulsbattlegrounds.hakaizinho",
-    "sounds": [
-      "soulsbattlegrounds:hakaizinho"
-    ]
-  },
-  "hakaizinho_pulverizar": {
-    "subtitle": "subtitles.soulsbattlegrounds.hakaizinho_pulverizar",
-    "sounds": [
-      "soulsbattlegrounds:hakaizinho_pulverizar"
-    ]
-  },
   "colonia_fogo": {
     "subtitle": "subtitles.soulsbattlegrounds.colonia_fogo",
     "sounds": [
@@ -428,12 +398,6 @@
     "subtitle": "subtitles.soulsbattlegrounds.tec_bills_hakai_bola_uso",
     "sounds": [
       "soulsbattlegrounds:tecnicas/bills_hakai_bola_uso"
-    ]
-  },
-  "tec_bills_esfera_carga": {
-    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_esfera_carga",
-    "sounds": [
-      "soulsbattlegrounds:tecnicas/bills_esfera_carga"
     ]
   },
   "tec_bills_esfera_tp": {
@@ -2934,15 +2898,6 @@
       {
         "name": "soulsbattlegrounds:sukuna/fuga_explode",
         "attenuation_distance": 480
-      }
-    ]
-  },
-  "sukuna_fuga_tornado": {
-    "subtitle": "subtitles.soulsbattlegrounds.sukuna_fuga_tornado",
-    "sounds": [
-      {
-        "name": "soulsbattlegrounds:sukuna/fuga_tornado",
-        "attenuation_distance": 160
       }
     ]
   },
@@ -8983,15 +8938,6 @@
       }
     ]
   },
-  "naruto_selo": {
-    "subtitle": "subtitles.soulsbattlegrounds.naruto_selo",
-    "sounds": [
-      {
-        "name": "soulsbattlegrounds:naruto/selo",
-        "attenuation_distance": 32
-      }
-    ]
-  },
   "naruto_clones": {
     "subtitle": "subtitles.soulsbattlegrounds.naruto_clones",
     "sounds": [
@@ -12940,6 +12886,81 @@
   "desafios_universo": {
     "sounds": [
       "soulsbattlegrounds:desafios/universo"
+    ]
+  },
+  "clash_choque": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/choque", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_abre": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/abre", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_nivel1": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/nivel1", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_nivel2": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/nivel2", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_puxa": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/puxa", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_empurra": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/empurra", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_suga": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/suga", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_cala": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/cala", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_some": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/some", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_pega": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/pega", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_pedra": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/pedra", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_rasga": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/rasga", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_estouro": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/estouro", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_ronco": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/ronco", "attenuation_distance": 72 }
+    ]
+  },
+  "clash_ronco_alto": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:clash/ronco_alto", "attenuation_distance": 72 }
     ]
   }
 }

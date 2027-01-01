@@ -30,7 +30,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 final class ShibuyaScan {
     // block codes
     static final int SIGN = 1, GLYPH = 9, SHOP = 10, LAMP = 11, AVIATION = 12, TRAFFIC_R = 13, TRAFFIC_G = 14, CROWN = 15,
-            MANHOLE = 16, RAIL = 17, STEP = 18, CURSE = 19, ROOF = 20, SIGNAL = 21;
+            MANHOLE = 16, RAIL = 17, STEP = 18, CURSE = 19, SIGNAL = 21;
     static final int R = 96;
     static final int FS = 2;
     static final int FN = R * 2 / FS;

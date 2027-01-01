@@ -77,7 +77,6 @@ public final class Itadori {
     public static final String ESCAMA = "jj_itadori_escama";
     public static final String SOUL_MARK = "jj_itadori_soul";
     private static final int SOUL_TICKS = 160;
-    private static final int B = 4;
 
     // The Divergent mode of each Itadori.
     private static final class Mode {

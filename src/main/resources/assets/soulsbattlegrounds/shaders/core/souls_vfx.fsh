@@ -109,6 +109,7 @@ uniform float GameTime;
 in vec2 uv;
 in vec4 color;
 flat in int shape;
+flat in int brmS;
 in float param;
 in float viewDist;
 

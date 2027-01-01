@@ -30,6 +30,7 @@ public final class StatusBars {
     // Vanilla draws the action bar message's text from guiHeight - 72 down 9 pixels.
     private static final int OVERLAY_MESSAGE_TOP = 72;
     private static boolean overlayLifted;
+    private static boolean effectsMoved;
 
     private StatusBars() {
     }
@@ -52,6 +53,13 @@ public final class StatusBars {
                 graphics.pose().translate(0, -lift, 0);
                 overlayLifted = true;
             }
+            return;
+        }
+        if (name.equals(VanillaGuiLayers.EFFECTS) && LutaArte.topo() > 0) {
+            // a small window: the soul's name takes the corner, the effects stand beside it
+            event.getGuiGraphics().pose().pushPose();
+            event.getGuiGraphics().pose().translate(-Math.round(LutaArte.topo()), 0, 0);
+            effectsMoved = true;
             return;
         }
         if (name.equals(VanillaGuiLayers.CROSSHAIR) && AirFightClient.active() && !AirDuelClient.aiming()) {
@@ -100,6 +108,10 @@ public final class StatusBars {
     public static void onRenderLayerPost(RenderGuiLayerEvent.Post event) {
         if (overlayLifted && event.getName().equals(VanillaGuiLayers.OVERLAY_MESSAGE)) {
             overlayLifted = false;
+            event.getGuiGraphics().pose().popPose();
+        }
+        if (effectsMoved && event.getName().equals(VanillaGuiLayers.EFFECTS)) {
+            effectsMoved = false;
             event.getGuiGraphics().pose().popPose();
         }
     }

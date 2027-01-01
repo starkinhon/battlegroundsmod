@@ -105,7 +105,6 @@ public final class MakimaFx {
         int rank;
         float yaw;
         Vec3 away = Vec3.ZERO;
-        float scale = 1;
     }
 
     private record Sink(boolean rise, double born, float ticks) {

@@ -155,7 +155,7 @@ final class AtoMasenko extends AtoPiccolo {
             return;
         }
         rumo.set(d.div(l));
-        grosso = (.60f + .05f * sin(q * 9)) * su(q / .06f + .3f) * (1 + .15f * exp(-q * 9)) * (olhos ? .6f : 1);
+        grosso = (.60f + .05f * sin(q * 9)) * su(q / .06f + .3f) * (1 + .15f * exp(-q * 9)) * (olhos ? .6f : 1) * com.starkinhon.battlegroundsmod.client.fx.ClashFx.grossura(feixe);
         // it stopped before it had to: it is pressing on something
         encosta = l < Math.min(23.4f, q * 32 - 1.4f) || f > 0 ? 1 : 0;
         luz(new Vector3f(rumo).mul(l * .7f).add(a), .3f, 6, .62f + .10f * sin(q * 40));

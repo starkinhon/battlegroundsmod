@@ -16,7 +16,7 @@ import org.joml.Vector3f;
 // comes down. The wood is HsMata's (it can be climbed and broken); here are the light inside it, the dust and what flies.
 // The page's zero is the middle of the tower.
 final class AtoPrisao extends AtoHashirama {
-    private static final float FECHA = INICIO + .9f, H = 8, HT = 24, AP = 33, VEL = 55;
+    private static final float FECHA = INICIO + .9f, H = 8, AP = 33, VEL = 55;
     private static final int[][] LADOS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
     private final Sorte r = new Sorte(733);
     private final Lascas terra, casca;
