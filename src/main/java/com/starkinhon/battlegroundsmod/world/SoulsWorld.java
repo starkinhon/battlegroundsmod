@@ -2,6 +2,7 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.world;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.mojang.datafixers.util.Pair;
@@ -12,9 +13,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.MiscOverworldFeatures;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -149,15 +152,32 @@ public final class SoulsWorld {
         if (event.getMobCategory() != MobCategory.CREATURE || !is(event.getLevel())) {
             return;
         }
-        Holder<Biome> biome = event.getLevel().getBiome(event.getPos());
-        if (!biome.is(ModWorldgen.DRAGONBALL_BIOMES) && !biome.is(ModWorldgen.NARUTO_BIOMES) && !biome.is(ModWorldgen.JUJUTSU_BIOMES)) {
-            return;
+        if (grazing(event.getLevel().getBiome(event.getPos()))) {
+            ANIMALS.forEach(event::addSpawnerData);
         }
-        if (biome.is(ModWorldgen.MAR_DO_SUL) || biome.is(ModWorldgen.MAR_DA_NEVOA)) {
-            return;
+    }
+
+    // The animals a new chunk is born with (SoulsAnimalsMixin): the biome's own (rabbits, foxes, frogs) and the farm ones, so a place
+    // just discovered is not empty (Stark 2027-01-01: wool for a bed from the start). The list above only brings back, slowly, what
+    // was eaten.
+    public static WeightedRandomList<MobSpawnSettings.SpawnerData> withAnimals(WeightedRandomList<MobSpawnSettings.SpawnerData> own,
+            ServerLevelAccessor level, Holder<Biome> biome) {
+        // not in the middle of the two cities' streets
+        if (!is(level.getLevel()) || !grazing(biome) || biome.is(ModWorldgen.SHIBUYA) || biome.is(ModWorldgen.COLONIA_DO_JOGO_DO_ABATE)) {
+            return own;
         }
-        for (MobSpawnSettings.SpawnerData animal : ANIMALS) {
-            event.addSpawnerData(animal);
-        }
+        List<MobSpawnSettings.SpawnerData> all = new ArrayList<>(own.unwrap());
+        all.addAll(ANIMALS);
+        return WeightedRandomList.create(all);
+    }
+
+    static boolean farm(EntityType<?> type) {
+        return ANIMALS.stream().anyMatch(a -> a.type == type);
+    }
+
+    // The universes' lands, not their seas.
+    private static boolean grazing(Holder<Biome> biome) {
+        return (biome.is(ModWorldgen.DRAGONBALL_BIOMES) || biome.is(ModWorldgen.NARUTO_BIOMES) || biome.is(ModWorldgen.JUJUTSU_BIOMES))
+                && !biome.is(ModWorldgen.MAR_DO_SUL) && !biome.is(ModWorldgen.MAR_DA_NEVOA);
     }
 }

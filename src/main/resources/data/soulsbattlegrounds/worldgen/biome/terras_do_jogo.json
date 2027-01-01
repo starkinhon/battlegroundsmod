@@ -89,6 +89,8 @@
       "soulsbattlegrounds:terras_do_jogo",
       "soulsbattlegrounds:souls_looks"
     ],
-    []
+    [
+      "soulsbattlegrounds:lugar"
+    ]
   ]
 }

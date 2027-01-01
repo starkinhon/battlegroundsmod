@@ -21,16 +21,39 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 // (client/pedestre), so nobody changes when a person of the crowd becomes a body to be hit. All the skins in one picture.
 final class CityFolk {
     private static final int SIDE = 512, SMALL = 448;
-    static final CityMesh[] MESH = new CityMesh[CityLife.LOOKS];
+    static CityMesh[] MESH = {};
     static DynamicTexture skins;
     private static NativeImage picture;
     private static int made;
+    private static CityLife life;
 
     // width, height, depth, middle x and y (pixels, y up from the feet), the skin's corner, the bone
     private static final int[][] PARTS = {{8, 8, 8, 0, 28, 0, 0, 0}, {8, 12, 4, 0, 18, 16, 16, 0}, {4, 12, 4, -6, 18, 40, 16, 1}, {4, 12, 4, 6, 18, 32, 48, 2},
             {4, 12, 4, -2, 6, 0, 16, 3}, {4, 12, 4, 2, 6, 16, 48, 4}};
 
     private CityFolk() {
+    }
+
+    // The people of another place: the ones before go.
+    static void use(CityLife next) {
+        if (life == next) {
+            return;
+        }
+        life = next;
+        for (CityMesh m : MESH) {
+            if (m != null) {
+                m.close();
+            }
+        }
+        if (skins != null) {
+            skins.close();
+        } else if (picture != null) {
+            picture.close();
+        }
+        skins = null;
+        picture = null;
+        made = 0;
+        MESH = new CityMesh[next.looks];
     }
 
     // A few looks a tick, so that coming into the city never stops the game; true once all are there.
@@ -40,13 +63,18 @@ final class CityFolk {
         }
         if (picture == null) {
             picture = new NativeImage(SIDE, SIDE, true);
+            if (life.place != null) {
+                copy(PedestreSkins.sheet(life.place.biome), 0, 0);
+            }
             for (int k = 0; k < 3; k++) {
                 copy(PedestreRenderer.paint(k), k * 16, SMALL);
             }
         }
         if (made < MESH.length) {
-            int look = CityLife.lookOf(made);
-            copy(PedestreSkins.paint(PedestreLook.of(look)), made % 8 * 64, made / 8 * 64);
+            int look = life.lookOf(made);
+            if (life.place == null) {
+                copy(PedestreSkins.paint(PedestreLook.of(look)), made % 8 * 64, made / 8 * 64);
+            }
             MESH[made] = mesh(level, look, made % 8 * 64, made / 8 * 64);
             made++;
             return false;
@@ -142,8 +170,11 @@ final class CityFolk {
 
     private static CityMesh mesh(ClientLevel level, int look, int sx, int sy) {
         Taker t = new Taker();
-        for (int[] p : PARTS) {
-            float w = p[0], h = p[1], d = p[2], u = sx + p[5], v = sy + p[6];
+        for (int i = 0; i < (PedestreLook.isPlace(look) ? 7 : 6); i++) {
+            // the seventh: the head's outer layer, a little wider than the head
+            int[] p = PARTS[i % 6];
+            wide = i == 6 ? 1.09f : 1;
+            float w = p[0], h = p[1], d = p[2], u = sx + p[5] + (i == 6 ? 32 : 0), v = sy + p[6];
             side(t, p, 1, 0, 0, u + d + w, v + d, d, h);
             side(t, p, -1, 0, 0, u, v + d, d, h);
             side(t, p, 0, 1, 0, u + d, v, w, d);
@@ -161,10 +192,12 @@ final class CityFolk {
                 new String[] {"iO", "iM"}, new int[] {4, 4}, true);
     }
 
+    private static float wide;
+
     private static void side(Taker t, int[] p, int nx, int ny, int nz, float u, float v, float du, float dv) {
         int rx = ny != 0 ? 1 : nz, rz = ny != 0 ? 0 : -nx, ty = ny != 0 ? 0 : 1, tz = ny != 0 ? -ny : 0;
         for (int[] c : new int[][] {{-1, -1}, {1, -1}, {1, 1}, {-1, -1}, {1, 1}, {-1, 1}}) {
-            float x = p[3] + (nx + rx * c[0]) * p[0] / 2f, y = p[4] + (ny + ty * c[1]) * p[1] / 2f, z = (nz + rz * c[0] + tz * c[1]) * p[2] / 2f;
+            float x = p[3] + (nx + rx * c[0]) * p[0] / 2f * wide, y = p[4] + (ny + ty * c[1]) * p[1] / 2f * wide, z = (nz + rz * c[0] + tz * c[1]) * p[2] / 2f * wide;
             t.put(x / 16, y / 16, z / 16, nx, ny, nz, (u + (c[0] + 1) / 2f * du) / SIDE, (v + (1 - c[1]) / 2f * dv) / SIDE, 1, 1, 1, p[7]);
         }
     }

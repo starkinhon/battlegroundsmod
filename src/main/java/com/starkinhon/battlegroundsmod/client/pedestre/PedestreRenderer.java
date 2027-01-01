@@ -59,6 +59,8 @@ public class PedestreRenderer extends HumanoidMobRenderer<Pedestre, PlayerModel<
         public void setupAnim(Pedestre p, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
             super.setupAnim(p, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
             hat.visible = jacket.visible = leftSleeve.visible = rightSleeve.visible = leftPants.visible = rightPants.visible = false;
+            // the people of the other places wear hoods and headbands painted on the head's outer layer
+            hat.visible = PedestreLook.isPlace(p.look());
             PedestreLook S = PedestreLook.of(p.look());
             boolean flee = p.fleeing();
             if (p.deathTime > 0) {
@@ -177,7 +179,7 @@ public class PedestreRenderer extends HumanoidMobRenderer<Pedestre, PlayerModel<
         @Override
         public void render(PoseStack pose, MultiBufferSource buffers, int light, Pedestre p, float limbSwing, float limbSwingAmount,
                 float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-            if (p.isInvisible()) {
+            if (p.isInvisible() || PedestreLook.isPlace(p.look())) {
                 return;
             }
             if (GRAIN == null) {

@@ -14,7 +14,6 @@ import com.starkinhon.battlegroundsmod.JujutsuBlocks;
 import com.starkinhon.battlegroundsmod.ModBlocks;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -72,7 +71,7 @@ public final class KyotoFeature extends Feature<NoneFeatureConfiguration> {
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 int h = ground.applyAsInt(x, z);
-                if (level.getBiome(pos.set(x, h + 1, z)).is(ModWorldgen.OUTONO_DE_KYOTO)) {
+                if (Looks.free(land, x, z) && level.getBiome(pos.set(x, h + 1, z)).is(ModWorldgen.OUTONO_DE_KYOTO)) {
                     inBiome[((x - x0) << 4) | (z - z0)] = true;
                     any = true;
                 }
@@ -216,8 +215,7 @@ public final class KyotoFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean biomeAt(ChunkGenerator generator, RandomState random, int x, int y, int z) {
-        return generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
-                random.sampler()).is(ModWorldgen.OUTONO_DE_KYOTO);
+        return Looks.wild(generator, random, x, y, z, ModWorldgen.OUTONO_DE_KYOTO);
     }
 
     private static long key(int ci, int cj, int worldKey) {

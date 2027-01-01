@@ -22,20 +22,22 @@ import com.starkinhon.battlegroundsmod.npc.PedestreLook;
 // draws the whole crowd at once from the clock alone, and the server makes a real one (npc/CityCrowd) exactly where that person already was.
 // - The walkers go round closed ways, everybody on a way at one pace: nobody walks through anybody.
 // - The scramble: everybody waits at the corners in rows; when the lights open for those on foot, places are traded between corners.
+// The other places made from zero (world/Lugar) have theirs in the same way, each with its own people (24 skins painted for the place by
+// tools/mundo/lugar/roupas.py); their ways go up and down stairs and bridges.
 // All in the city's own blocks: x east, y 1 the street's top, z south, from the scramble's middle.
 public final class CityLife {
-    private static final String FILE = "/assets/soulsbattlegrounds/cidade/shibuya.json";
+    public static final String SHIBUYA = "shibuya";
     // the lights: north and south, then east and west, then everybody on foot (seconds)
     public static final double CYCLE = 46, FEET = 31, FEET_END = 44;
     public static final int LOOKS = 48;
     private static final int CROSSERS = 380, TURNS = 16;
-    private static volatile CityLife life;
+    private static final java.util.Map<String, CityLife> ALL = new java.util.concurrent.ConcurrentHashMap<>();
 
     // One closed way: people first..first+n-1 of the crowd are on it.
     public static final class Loop {
         public final int first, n;
-        public final double y, speed, length, x0, z0, x1, z1;
-        final double[] px, pz, at, start;
+        public final double y, y1, speed, length, x0, z0, x1, z1;
+        final double[] px, py, pz, at, start;
 
         Loop(JsonObject o, int first) {
             this.first = first;
@@ -43,7 +45,10 @@ public final class CityLife {
             speed = o.get("v").getAsDouble();
             double[] p = doubles(o.getAsJsonArray("p"));
             int k = p.length / 2;
+            y1 = y;
             px = new double[k + 1];
+            py = new double[k + 1];
+            java.util.Arrays.fill(py, y);
             pz = new double[k + 1];
             at = new double[k + 1];
             double a = 1e9, b = 1e9, c = -1e9, d = -1e9;
@@ -66,6 +71,44 @@ public final class CityLife {
             start = doubles(o.getAsJsonArray("s"));
             n = start.length;
         }
+
+        // A place's way: how far apart the people are, then x, y, z of each corner.
+        Loop(double[] q, int first, Random r) {
+            this.first = first;
+            int k = q.length / 3;
+            px = new double[k + 1];
+            py = new double[k + 1];
+            pz = new double[k + 1];
+            at = new double[k + 1];
+            double a = 1e9, b = 1e9, c = -1e9, d = -1e9, e = 1e9, f = -1e9;
+            for (int i = 0; i <= k; i++) {
+                px[i] = q[i % k * 3 + 1];
+                py[i] = q[i % k * 3 + 2];
+                pz[i] = q[i % k * 3 + 3];
+                if (i > 0) {
+                    at[i] = at[i - 1] + Math.max(1e-3, Math.hypot(px[i] - px[i - 1], pz[i] - pz[i - 1]));
+                }
+                a = Math.min(a, px[i]);
+                b = Math.min(b, pz[i]);
+                c = Math.max(c, px[i]);
+                d = Math.max(d, pz[i]);
+                e = Math.min(e, py[i]);
+                f = Math.max(f, py[i]);
+            }
+            x0 = a;
+            z0 = b;
+            x1 = c;
+            z1 = d;
+            y = e;
+            y1 = f;
+            length = at[k];
+            speed = 1.2 + r.nextDouble() * 0.5;
+            n = Math.max(1, (int) (length / q[0]));
+            start = new double[n];
+            for (int i = 0; i < n; i++) {
+                start[i] = length / n * (i + r.nextDouble() * 0.6);
+            }
+        }
     }
 
     // Where somebody is now. yaw: the way they face, atan2(dx, dz). speed 0: standing. stride: the walk's own phase, radians.
@@ -81,9 +124,36 @@ public final class CityLife {
     // who stands where at the start of each of the 16 turns of the lights (the trades of the first 8 undone by the last 8)
     private final int[][] turn = new int[TURNS + 1][];
 
-    private CityLife() throws IOException {
-        try (Reader r = new InputStreamReader(CityLife.class.getResourceAsStream(FILE), StandardCharsets.UTF_8)) {
+    public final String name;
+    // null: the new Shibuya
+    public final Lugar place;
+    public final int looks;
+
+    private CityLife(String name) throws IOException {
+        this.name = name;
+        place = name.equals(SHIBUYA) ? null : Lugar.named(name);
+        looks = place == null ? LOOKS : PedestreLook.PLACE_LOOKS;
+        try (Reader r = new InputStreamReader(CityLife.class.getResourceAsStream("/assets/soulsbattlegrounds/" + (place == null ? "cidade/" : "lugares/") + name + ".json"),
+                StandardCharsets.UTF_8)) {
             json = new Gson().fromJson(r, JsonObject.class);
+        }
+        if (place != null) {
+            Random r = new Random(name.hashCode());
+            int n = 0;
+            for (JsonElement e : json.getAsJsonArray("voltas")) {
+                Loop l = new Loop(doubles(e.getAsJsonArray()), n, r);
+                loops.add(l);
+                n += l.n;
+            }
+            walkers = n;
+            JsonArray s = json.getAsJsonArray("parados");
+            still = new double[s.size()][];
+            for (int i = 0; i < still.length; i++) {
+                still[i] = doubles(s.get(i).getAsJsonArray());
+            }
+            slotX = slotZ = new double[0];
+            count = walkers + still.length;
+            return;
         }
         JsonObject g = json.getAsJsonObject("gente");
         int n = 0;
@@ -159,35 +229,31 @@ public final class CityLife {
         return d;
     }
 
-    public static CityLife get() {
-        CityLife c = life;
-        if (c == null) {
-            synchronized (CityLife.class) {
-                c = life;
-                if (c == null) {
-                    try {
-                        life = c = new CityLife();
-                    } catch (IOException e) {
-                        throw new UncheckedIOException(e);
-                    }
-                }
+    public static CityLife of(String name) {
+        return ALL.computeIfAbsent(name, k -> {
+            try {
+                return new CityLife(k);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
             }
-        }
-        return c;
+        });
     }
 
     // The crowd is made of these many looks (each drawn all at once), every kind of person among them.
-    public static int look(int person) {
-        return lookOf(Math.floorMod(person * 0x9E3779B1 >>> 7, LOOKS));
+    public int look(int person) {
+        return lookOf(lookIndex(person));
     }
 
-    public static int lookOf(int k) {
+    public int lookOf(int k) {
+        if (place != null) {
+            return PedestreLook.ofPlace(place.biome, k);
+        }
         Random r = new Random(k * 7919L + 5);
         return PedestreLook.make(k < PedestreLook.TYPES ? k : PedestreLook.pickType(r, k % 2 == 0), r.nextInt() & 0xFFFFFF);
     }
 
-    public static int lookIndex(int person) {
-        return Math.floorMod(person * 0x9E3779B1 >>> 7, LOOKS);
+    public int lookIndex(int person) {
+        return Math.floorMod(person * 0x9E3779B1 >>> 7, looks);
     }
 
     // Everybody at a time in seconds of the world's clock.
@@ -223,7 +289,9 @@ public final class CityLife {
         }
         double len = l.at[i] - l.at[i - 1], k = (s - l.at[i - 1]) / len, dx = (l.px[i] - l.px[i - 1]) / len, dz = (l.pz[i] - l.pz[i - 1]) / len;
         o.x = l.px[i - 1] + (l.px[i] - l.px[i - 1]) * k;
-        o.y = l.y;
+        double up = l.py[i] - l.py[i - 1];
+        // a step is taken in the middle of the block
+        o.y = l.py[i - 1] + up * (Math.abs(up) > 0.3 ? Math.max(0, Math.min(1, (k - 0.3) / 0.4)) : k);
         o.z = l.pz[i - 1] + (l.pz[i] - l.pz[i - 1]) * k;
         // the body turns over the last bit before a corner, not at once
         double left = l.at[i] - s;

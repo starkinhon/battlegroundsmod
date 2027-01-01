@@ -14,7 +14,6 @@ import com.mojang.serialization.Codec;
 import com.starkinhon.battlegroundsmod.ModBlocks;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -69,7 +68,7 @@ public final class MyobokuFeature extends Feature<NoneFeatureConfiguration> {
         for (int x = x0; x <= x1 && !full; x++) {
             for (int z = z0; z <= z1; z++) {
                 int g = ground.applyAsInt(x, z);
-                if (!level.getBiome(pos.set(x, g + 1, z)).is(ModWorldgen.MONTE_MYOBOKU)) {
+                if (!Looks.free(land, x, z) || !level.getBiome(pos.set(x, g + 1, z)).is(ModWorldgen.MONTE_MYOBOKU)) {
                     continue;
                 }
                 if (!level.getBlockState(pos.set(x, g + 1, z)).getFluidState().isEmpty()) {
@@ -161,8 +160,7 @@ public final class MyobokuFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean biomeAt(ChunkGenerator generator, RandomState random, int x, int y, int z) {
-        return generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
-                random.sampler()).is(ModWorldgen.MONTE_MYOBOKU);
+        return Looks.wild(generator, random, x, y, z, ModWorldgen.MONTE_MYOBOKU);
     }
 
     // The game's filter (the preview has the whole square): dry land, the biome all around as far as the piece reaches,
