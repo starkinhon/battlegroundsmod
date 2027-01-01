@@ -1019,6 +1019,9 @@ public final class UltCena {
         if (FxConfig.attackLight() && FxConfig.effectQuality() > 0 && !com.starkinhon.battlegroundsmod.client.compat.IrisCompat.packOn()) {
             UltGl.warm(true);
         }
+        if (!FxShaders.flat()) {
+            com.starkinhon.battlegroundsmod.client.fx.jw.JwWarm.shaders();
+        }
     }
 
     public static void clear() {
