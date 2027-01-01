@@ -219,6 +219,15 @@ public final class Warm {
         });
     }
 
+    // The loading screen waits for what is in line (Preparo).
+    static int faltam() {
+        return STEPS.size();
+    }
+
+    static void adianta(long budget) {
+        frame(budget);
+    }
+
     // Once per frame, on the render thread.
     public static void frame() {
         // (behind the X1's VS screen there is time to spare: less is left for the first seconds of the fight)

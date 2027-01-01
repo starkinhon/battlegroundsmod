@@ -1,0 +1,16 @@
+const L={titulo:'Floresta de Hanami do zero',busca:'Prévia 3D em blocos da Floresta de Hanami nova do mod Souls: a campina de flores da luta, a árvore do coração com um salão verde dentro, a cachoeira, o lago de folhas gigantes, o bosque de cogumelos e o campo de estacas. A pessoa escolhe a câmera e a hora do dia.',
+horas:{dia:{n:'Dia vivo',luz:[1.06,1.06,.94],fog:[.70,.88,.82],a:[.12,.46,.80],b:[.70,.92,.90],c:[1,1,.98],s:[.66,.80,.80],est:0,noite:.12,fr:[110,520],m1:[.38,.64,.54],m2:[.24,.50,.38],chao:[.26,.50,.30]},manha:{n:'Manhã dourada',luz:[1.06,.94,.70],fog:[.94,.84,.58],a:[.44,.60,.66],b:[1.0,.88,.60],c:[1.0,.95,.80],s:[.80,.70,.52],est:0,noite:.3,nuvens:.4,fr:[50,360],m1:[.68,.62,.42],m2:[.52,.50,.32],chao:[.50,.50,.30]},tarde:{n:'Fim de tarde',luz:[1.0,.74,.62],fog:[.86,.56,.52],a:[.28,.24,.48],b:[1.0,.60,.44],c:[1.0,.72,.62],s:[.56,.34,.42],est:.1,noite:.5,fr:[100,480],m1:[.42,.32,.38],m2:[.26,.26,.28],chao:[.28,.30,.24]},noite:{n:'Noite das flores',luz:[.24,.34,.44],fog:[.06,.13,.17],a:[.01,.04,.10],b:[.07,.18,.24],c:[.18,.30,.36],s:[.06,.12,.17],est:1,noite:1,fr:[90,420],m1:[.04,.11,.12],m2:[.02,.08,.08],chao:[.03,.08,.06]}},
+nuvens:.5,grama:[.46,.90,.30],folha:[.42,.84,.28],agua:[.80,1.02,.94],clima:[{n:520,cor:[1,.92,.58],vel:[.35,.16,.25],tam:.05,danca:1.6,alfa:.9,redondo:1}],
+horizonte:'a1=.05+.05*abs(sin(an*3.+.6))+.022*abs(sin(an*29.))*abs(sin(an*7.));a2=.03+.035*abs(sin(an*5.+2.))+.02*abs(sin(an*43.))*abs(sin(an*9.));',
+cams:[['Campina da luta',[7,6,34],[0,28,-66],'Chão plano de 30 blocos de raio, aberto pro céu, coberto de flor.'],
+['Do alto',[104,88,112],[-4,8,-34],'A floresta inteira com a árvore do coração no meio.'],
+['Árvore do coração',[-12,4,-16],[2,30,-74],'A entrada é a fenda do tronco.',1],
+['Salão verde',[1,4,-58],[-1,7,-80],'Dentro da árvore, com a fonte dourada no meio.',1],
+['Cachoeira',[-88,3,-44],[-124,15,-74],'Desce do platô e vira o rio que atravessa a floresta.',1],
+['Lago das folhas gigantes',[66,6,46],[104,-2,66],'Dá pra andar por cima das folhas.'],
+['Bosque de cogumelos',[-80,8,84],[-104,10,60],'Alguns têm mais de 15 blocos.',1],
+['Campo de estacas',[78,10,-36],[104,10,-80],'As raízes saíram do chão como no golpe da Hanami.',1],
+['Trilha da entrada',[7,8,152],[2,8,120],'As raízes fazem arco por cima do caminho.',1]],
+monta(){this.q=(D.cai||[]).flatMap((c,i)=>[0,1,2].map(k=>[c[0],c[1],c[2],R()*6,R()]));},
+move(T){for(const [x,y,z,a,b] of this.q){const k=(T*.25*(.6+b)+a)%1,s=(.4+k*1.7)*Math.min(1,k*6)*Math.min(1,(1-k)*3);peca(x+k*5*Math.cos(a),y+k*4,z+k*5*Math.abs(Math.sin(a)),a*3,[[s,s*.5,s,0,0,0,[.95,.98,1,0]]]);}
+for(let b=0;b<6;b++){const a=T*.13+b*1.1,r=40+b*10;peca(Math.cos(a)*r,46+b*4+Math.sin(T*.5+b)*3,-20+Math.sin(a)*r,-a,passaro(Math.sin(T*6+b)));}}};
