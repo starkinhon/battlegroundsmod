@@ -28,6 +28,7 @@
     "NightSightScaleMixin",
     "LocalPlayerMixin",
     "MinecraftAttackMixin",
+    "MinecraftPreparoMixin",
     "PlayerModelMixin",
     "TitleScreenMixin",
     "ToroHealthMixin",
