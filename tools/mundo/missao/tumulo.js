@@ -1,0 +1,11 @@
+const L={titulo:'Túmulo do Espadachim',busca:'x',
+horas:{dia:{n:'Manhã de névoa',luz:[.92,.97,1.0],fog:[.76,.82,.86],a:[.50,.62,.72],b:[.76,.82,.86],c:[.90,.94,.96],s:[.62,.70,.76],est:0,noite:.12,fr:[40,210],m1:[.68,.75,.80],m2:[.60,.68,.74],chao:[.62,.71,.77]},tarde:{n:'Fim de tarde',luz:[.98,.76,.60],fog:[.92,.70,.54],a:[.50,.46,.58],b:[.98,.74,.52],c:[1,.86,.70],s:[.72,.56,.54],est:0,noite:.5,fr:[46,240],m1:[.76,.58,.52],m2:[.62,.48,.48],chao:[.66,.52,.48]},noite:{n:'Noite',luz:[.24,.29,.42],fog:[.12,.16,.24],a:[.03,.05,.11],b:[.12,.16,.25],c:[.20,.25,.36],s:[.07,.09,.16],est:.35,noite:1,fr:[45,230],m1:[.10,.13,.20],m2:[.08,.10,.17],chao:[.07,.10,.16]}},
+nuvens:.45,grama:[.62,.82,.58],folha:[.52,.72,.52],agua:[1.15,.66,.50],clima:[{n:260,cor:[.90,.94,.97],vel:[1.6,.02,.5],tam:3.6,danca:1.2,alfa:.05,redondo:1,caixa:[90,18,90]},{n:420,cor:[1,1,1],vel:[.5,-1.1,.3],tam:.07,danca:1.4,alfa:.9}],
+horizonte:'a1=.02+.05*pow(max(0.,sin(an*3.+1.)),2.)+.03*smoothstep(.72,.8,sin(an*19.));a2=.008+.05*pow(max(0.,sin(an*5.+3.)),3.)+.03*smoothstep(.8,.88,sin(an*27.+1.));',
+cams:[['Do alto',[46,36,42],[-2,0,-8],'Uma ilha no meio da névoa, com o túmulo no alto.'],
+['As duas cruzes',[3,6.2,-12.5],[-.3,6.6,-23],'As cruzes do Zabuza e do Haku, com a espada fincada no meio.',1],
+['Espada',[1.6,5.3,-18.6],[0,5.1,-22.5],'Pegar a espada chama o caçador, igual a hoje.',1],
+['Gramado',[2,2.8,20],[-2,9,-24],'O chão aberto pra luta fica na frente.',1],
+['Cais',[9,-4,74],[1,0,30],'Dá pra chegar de barco e subir a escada.'],
+['Do mar',[-58,8,-64],[-6,10,-30],'O pinheiro velho por cima das cruzes.']],
+monta(){},move(T){peca(10.5,-9.05+.08*Math.sin(T),62,.1+.04*Math.sin(T*.5),BARCO(0x6b4a2e));peca(-52+20*Math.sin(T*.04),-9.05,38,1.57,BARCO(0xe8e0cc));}};

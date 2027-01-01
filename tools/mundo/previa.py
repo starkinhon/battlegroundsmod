@@ -23,14 +23,20 @@ def _bau():
     lados = ('west', 'north', 'east', 'south')
     return tex, [_el([1, 0, 1], [15, 10, 15], **{d: ('c' + d, 14, 10) for d in lados}), _el([1, 10, 1], [15, 14, 15], up=('cima', 14, 14), **{d: ('t' + d, 14, 4) for d in lados}), _el([7, 7, 15], [9, 11, 16], **{d: ('fecho', 2, 4) for d in ('south', 'up', 'east', 'west')})], True
 
+@lru_cache(None)
+def _sino():
+    p = lambda *a: 'minecraft:entity/bell/bell_body@' + ','.join(map(str, a)); tex = dict(topo=p(6, 0, 6, 6, 'v'), lado=p(6, 6, 6, 7, 'n'), baixo=p(8, 13, 8, 8, 'v'), aba=p(8, 21, 8, 2, 'n'), haste='minecraft:block/dark_oak_planks', particle=p(6, 0, 6, 6, 'v')); L = ('west', 'north', 'east', 'south')
+    return tex, [_el([5, 6, 5], [11, 13, 11], up=('topo', 6, 6), **{d: ('lado', 6, 7) for d in L}), _el([4, 4, 4], [12, 6, 12], up=('baixo', 8, 8), down=('baixo', 8, 8), **{d: ('aba', 8, 2) for d in L}), _el([7, 13, 3], [9, 15, 16], **{d: ('haste', 2, 2) for d in (*L, 'up', 'down')})], True
+
 def _liga():
     vs, mo = mesher.variants, mesher.model; giro = dict(north=0, east=90, south=180, west=270)
     def variants(s):
         n, p = mesher.split_state(s)
         if n.endswith('_bed'): return [('cama:%s:%s' % (n[:-4], p['part']), 0, giro[p['facing']], False)]
         if n == 'chest': return [('bau:', 0, (giro[p['facing']] + 180) % 360, False)]
+        if n == 'bell': return [('sino:', 0, (giro[p['facing']] + 180) % 360, False)]
         return vs(s)
-    def model(r): return _cama(r.split(':')[1], r.endswith('foot')) if r.startswith('cama:') else _bau() if r == 'bau:' else mo(r)
+    def model(r): return _sino() if r == 'sino:' else _cama(r.split(':')[1], r.endswith('foot')) if r.startswith('cama:') else _bau() if r == 'bau:' else mo(r)
     mesher.variants, mesher.model = variants, model
 _liga()
 

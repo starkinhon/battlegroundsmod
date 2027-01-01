@@ -5,6 +5,6 @@ devc fechar
 dev preparar
 gamemode survival @s
 espera 60
-dev jjprova detencao escola yasohachi zenin portas tumbas
+dev jjprova yasohachi zenin portas tumbas detencao escola
 espera 40000
 sair

@@ -272,7 +272,7 @@ public final class RainVillageFx {
                     double dx = x - camera.x, dy = y - camera.y, dz = z - camera.z, ex = x - mx, ez = z - mz;
                     double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
                     double near = Mth.clamp((d - 2) / 10, 0, 1), far = Mth.clamp((half - Math.sqrt(ex * ex + ez * ez)) / (half * 0.35), 0, 1);
-                    alpha[i][j] = (float) (HAZE[layer][1] * k * near * far) * fade;
+                    alpha[i][j] = (float) (HAZE[layer][1] * k * near * far) * fade * Even.at(GROUND, i, j);
                     ys[i][j] = (float) (y - camera.y);
                 }
             }

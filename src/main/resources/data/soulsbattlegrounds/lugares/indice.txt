@@ -6,7 +6,7 @@
 5 karin 185 65 -12 245
 6 paozu 185 65 -12 117
 7 folha 225 64 -12 105
-8 chuva 180 65 -14 173
+8 chuva 180 65 -30 189
 10 nevoa 180 72 -33 126
 11 vento 225 66 -6 99
 12 morte 192 65 -14 107
@@ -26,3 +26,9 @@
 22 yasohachi 92 105 -52 107 1
 14 detencao 76 64 -32 75 1
 17 escola 76 64 -6 53 1
+7 treino 92 64 -14 89 solto
+12 covil 92 65 -18 97 solto
+11 oficina 96 71 -12 79 solto
+10 tumulo 92 72 -30 81 solto
+9 fonte 92 65 -12 91 solto
+9 pico 80 73 -8 101 solto

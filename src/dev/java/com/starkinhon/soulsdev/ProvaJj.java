@@ -159,6 +159,11 @@ final class ProvaJj {
                 }
             }
         }
+        // sem mais nada pra fazer: vai atrás do inimigo mais perto
+        if (aim == null && !luta && v != null) {
+            Entity e = v.foes().stream().filter(x -> x instanceof LivingEntity).min(java.util.Comparator.comparingDouble(x -> x.distanceToSqr(p))).orElse(null);
+            aim = e == null ? null : tempo % 60 != 0 && trilha != null && alvo != null && alvo.distSqr(e.blockPosition()) < 36 ? alvo : JjTrilha.stand(level, e.blockPosition());
+        }
         if (aim == null || luta && v.aim() == null) {
             return;
         }

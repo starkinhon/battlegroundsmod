@@ -1,0 +1,13 @@
+const L={titulo:'Pico do Sábio',busca:'x',
+horas:{dia:{n:'Dia',luz:[1.04,1.03,.96],fog:[.74,.86,.86],a:[.16,.46,.80],b:[.72,.90,.94],c:[1,1,1],s:[.70,.82,.88],est:0,noite:0,fr:[90,420],m1:[.52,.68,.64],m2:[.38,.56,.50],chao:[.36,.52,.34]},tarde:{n:'Fim de tarde',luz:[1.02,.80,.56],fog:[.92,.68,.44],a:[.36,.38,.54],b:[1.0,.74,.42],c:[1,.86,.62],s:[.70,.50,.42],est:0,noite:.35,fr:[80,400],m1:[.58,.46,.34],m2:[.42,.34,.24],chao:[.36,.32,.20]},noite:{n:'Noite',luz:[.24,.30,.44],fog:[.06,.11,.17],a:[.01,.03,.09],b:[.07,.13,.24],c:[.16,.22,.34],s:[.06,.09,.16],est:1,noite:1,fr:[70,340],m1:[.05,.09,.13],m2:[.03,.06,.08],chao:[.03,.06,.06]}},
+nuvens:.6,grama:[.56,.94,.38],folha:[.46,.86,.32],agua:[2.9,.82,.22],clima:[{n:80,cor:[.95,1,.9],vel:[.9,.05,.3],tam:.06,danca:1.4,alfa:.8}],
+horizonte:'a1=.05+.16*smoothstep(.86,.95,sin(an*11.))+.12*smoothstep(.88,.96,sin(an*17.+2.));a2=.02+.12*smoothstep(.84,.94,sin(an*23.+1.))+.01*abs(sin(an*40.));',
+cams:[['De longe',[46,46,84],[0,34,0],'O pico do meio tem uma escada cortada na pedra até o topo.'],
+['Topo',[11,69,15],[0,60,-2],'O círculo de invocação. O sapo gigante aparece aqui, com 14 blocos de raio livres.'],
+['No círculo',[1,62.7,10],[0,62,-14],'O chão da luta, aberto pro céu.',1],
+['Começo da subida',[3,3.4,38],[-6,16,0],'O caminho chega no pé do pico.',1],
+['Escada',[-27,34,-16],[-10,36,4],'A escada tem 4 blocos de largura, com lanternas.'],
+['Agulhas',[24,70,30],[-20,40,-34],'As agulhas do treino, com uma laje equilibrada na ponta de cada uma.'],
+['Do alto',[4,124,40],[0,40,0],'O pico visto de cima.']],
+monta(){this.q=[...Array(9).keys()].map(()=>[R()*6.28,26+R()*26,40+R()*40]);},
+move(T){for(const [a,r,y] of this.q){const w=T*.18+a;peca(Math.cos(w)*r,y+Math.sin(T*.5+a)*2,Math.sin(w)*r,-w,passaro(Math.sin(T*6+a)));}}};

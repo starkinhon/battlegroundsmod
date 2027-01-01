@@ -1,5 +1,5 @@
 """python3 exporta.py <work dir> [place ...]: bakes the places of the 3D previews into the mod, out of the generators' own file (<work dir>/<place>/sb/vox.bin, .alt,
-.json, gente.png, placas.*: monta.py leaves them there). Preview and game are the same blocks. Writes data/soulsbattlegrounds/lugares/<place>.bin (read by world/Lugar.java)
+.json, gente.png, placas.*: monta.py leaves them there; morte, chuva and vale are made from missao/Torre, Anjo and Selos, with SO_PASTA). Preview and game are the same blocks. Writes data/soulsbattlegrounds/lugares/<place>.bin (read by world/Lugar.java)
 and assets/soulsbattlegrounds/lugares/<place>.json + textures/lugares/<place>_gente.png, _placas.png (client/fx/cidade), and the list of all of them, indice.txt."""
 import gzip, json, os, struct, sys, zlib
 import numpy as np
@@ -13,6 +13,10 @@ LUGARES = dict(terras=(0, 64), norte=(1, 66), picos=(2, 67), deserto=(3, 66), su
 # the ones that stand aside from the great one, near the end of the biome (Lugar.side): the structures of Jujutsu with a mission (Shibuya is biome 14, whose great place is ShibuyaCity).
 # The Yasohachi's gorge is cut into a hill, so that its river is at the sea's level
 AO_LADO = dict(tumbas=(15, 64), portas=(15, 64), zenin=(16, 63), yasohachi=(22, 105), detencao=(14, 64), escola=(17, 64)); LUGARES.update(AO_LADO)
+# the nine mission places of Naruto (tools/mundo/missao): three are whole places with the mission's own added, baked from there ...
+DE = dict(morte='torre', chuva='anjo', vale='selos')
+# ... and the rest stand alone in a biome (Lugar.LOOSE): the same pair. Where the ground's own water meets the rim, its level is the sea's
+SOLTOS = dict(treino=(7, 64), covil=(12, 65), oficina=(11, 71), tumulo=(10, 72), fonte=(9, 65), pico=(9, 73))
 nome = lambda s: s.split('[')[0]; VIZ = ((0, -1), (1, 0), (0, 1), (-1, 0)); BRILHA = ('sea_lantern', 'froglight', 'lantern', 'letreiro', 'lanterna', 'maquina_', 'luz_de_teto', 'luminaria', 'globo_de_rua', 'pendente', 'fliperama', 'campfire', 'torch', 'glowstone', 'lava', 'shroomlight', 'end_rod', 'tocha', 'candle', 'vidro_aceso')
 NOVOS = {NS + ':' + n: b['tipo'] for n, b in faz_blocos.C.items()}
 def jogo(s):
@@ -54,7 +58,7 @@ def camas(k, v, pal):
             if v[x + dx, z + dz, y] != id_[o]: v[x + dx, z + dz, y] = id_[o]; v[x + dx, z + dz, y + 1:y + 3] = 0; feito += 1
     if feito: print('  camas', k, 'inteiras de novo', feito)
 def faz(k, sb):
-    b, base = LUGARES.get(k, (-1, 200)); f = open(sb + '/vox.bin', 'rb'); R, Y0, Y1, n = struct.unpack('>4i', f.read(16)); pal = [f.read(struct.unpack('>H', f.read(2))[0]).decode() for _ in range(n)]; N, H = 2 * R + 1, Y1 - Y0 + 1
+    b, base = {**LUGARES, **SOLTOS}.get(k, (-1, 200)); f = open(sb + '/vox.bin', 'rb'); R, Y0, Y1, n = struct.unpack('>4i', f.read(16)); pal = [f.read(struct.unpack('>H', f.read(2))[0]).decode() for _ in range(n)]; N, H = 2 * R + 1, Y1 - Y0 + 1
     v = np.frombuffer(f.read(N * N * H * 2), '>u2').astype(np.uint16).reshape(N, N, H).copy(); nl, = struct.unpack('>i', f.read(4)); luzes = np.frombuffer(f.read(nl * 24), '>i4').reshape(-1, 6); alt = np.frombuffer(open(sb + '/vox.bin.alt', 'rb').read(), '>f4').reshape(N, N)
     id_ = {s: i for i, s in enumerate(pal)}
     def novo(s):
@@ -99,10 +103,12 @@ def faz(k, sb):
     if k == 'estampas': # the loose trees, rocks and little buildings (Estampas.java, world/Stamps.java): blocks and which is where
         open(D + '.txt', 'w').write(open(sb + '/vox.bin.estampas').read()); print(k, len(nomes), 'estados', len(z) >> 10, 'KB'); return
     open(D + '.chao', 'wb').write(za); json.dump([R, base, Y0, H], open(sb + '/medida.json', 'w'))
-    if k != 'namek': vida(k, sb, R, base)
+    J = json.load(open(sb + '/vox.bin.json')); m = {n[2:]: l for n, l in J.items() if n.startswith('m_')}
+    if m: open(D + '.marcas', 'w').write(''.join('%s %s\n' % (n, ' '.join(str(int(c)) for v in l for c in v)) for n, l in m.items()))
+    if k != 'namek' and k not in SOLTOS: vida(k, sb, R, base)
     print(k, 'R', R, 'base', base, len(nomes), 'estados', feitas, 'luzes', 'alt', len(za) >> 10, 'KB, blocos', len(z) >> 10, 'KB', flush=True)
 def vida(k, sb, R, base):
-    J = json.load(open(sb + '/vox.bin.json')); J['raio'] = R; J['voltas'] = [v if len(v) % 3 == 1 and k != 'terras' else [v[0], *(w for i in range(1, len(v), 2) for w in (v[i], 1, v[i + 1]))] for v in J['voltas']]; J['placas'] = [list(map(int, l.split()[1:3] + l.split()[7:9])) for l in open(sb + '/placas.txt')] if os.path.exists(sb + '/placas.txt') else []
+    J = json.load(open(sb + '/vox.bin.json')); J = {n: l for n, l in J.items() if not n.startswith('m_')}; J['raio'] = R; J['voltas'] = [v if len(v) % 3 == 1 and k != 'terras' else [v[0], *(w for i in range(1, len(v), 2) for w in (v[i], 1, v[i + 1]))] for v in J['voltas']]; J['placas'] = [list(map(int, l.split()[1:3] + l.split()[7:9])) for l in open(sb + '/placas.txt')] if os.path.exists(sb + '/placas.txt') else []
     D = RES + 'assets/%s/' % NS; os.makedirs(D + 'lugares', exist_ok=True); os.makedirs(D + 'textures/lugares', exist_ok=True); json.dump(J, open(D + 'lugares/%s.json' % k, 'w'), separators=(',', ':'))
     if J['paineis']: Image.open(sb + '/placas.png').save(D + 'textures/lugares/%s_placas.png' % k, optimize=True)
     g = Image.open(sb + '/gente.png').convert('RGBA'); o = Image.new('RGBA', (512, 64 * (GENTE // 8)))
@@ -110,10 +116,10 @@ def vida(k, sb, R, base):
     o.save(D + 'textures/lugares/%s_gente.png' % k, optimize=True)
 def indice(w):
     f = RES + 'data/%s/lugares/indice.txt' % NS; l = {q.split()[1]: q for q in open(f).read().splitlines()} if os.path.exists(f) else {}
-    for k, (b, _) in LUGARES.items():
-        m = '%s/%s/sb/medida.json' % (w, k)
-        if os.path.exists(m): l[k] = '%d %s %d %d %d %d' % (b, k, *json.load(open(m))) + (' 1' if k in AO_LADO else '')
-    open(f, 'w').write('\n'.join(l[k] for k in LUGARES if k in l) + '\n')
+    for k, (b, _) in {**LUGARES, **SOLTOS}.items():
+        m = '%s/%s/sb/medida.json' % (w, DE.get(k, k))
+        if os.path.exists(m): l[k] = '%d %s %d %d %d %d' % (b, k, *json.load(open(m))) + (' solto' if k in SOLTOS else ' 1' if k in AO_LADO else '')
+    open(f, 'w').write('\n'.join(l[k] for k in {**LUGARES, **SOLTOS} if k in l) + '\n')
 if __name__ == '__main__':
-    for k in sys.argv[2:]: faz(k, '%s/%s/sb' % (sys.argv[1], k))
+    for k in sys.argv[2:]: faz(k, '%s/%s/sb' % (sys.argv[1], DE.get(k, k)))
     indice(sys.argv[1])

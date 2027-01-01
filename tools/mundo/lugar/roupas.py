@@ -80,4 +80,4 @@ L = dict(
     namek=lambda: do_mod('entity/namekiano_*.png', 'namekiano_*.png')[:64] or povo(64, aldeia),
     colonia=lambda: [b.copy() for b in B[:36]] + povo(28, sorte(lambda a: uniforme(a, (32, 34, 52), (214, 180, 90)), lambda a: trabalho(a, t(), (44, 46, 56)))),
     atual=lambda: [b.copy() for b in B])
-S = L.get(lugar, L['folha'])(); S = (S * 64)[:64]; o = Image.new('RGBA', (512, 512)); [o.paste(Image.fromarray(a), (i % 8 * 64, i // 8 * 64)) for i, a in enumerate(S)]; o.save(out + '/gente.png', optimize=True)
+S = L.get(dict(torre='morte', anjo='chuva', oficina='deserto', tumulo='nevoa').get(lugar, lugar), L['folha'])(); S = (S * 64)[:64]; o = Image.new('RGBA', (512, 512)); [o.paste(Image.fromarray(a), (i % 8 * 64, i // 8 * 64)) for i, a in enumerate(S)]; o.save(out + '/gente.png', optimize=True)

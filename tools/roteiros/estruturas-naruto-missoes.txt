@@ -1,0 +1,137 @@
+# As missões das nove estruturas de Naruto num Mundo Souls novo, mexendo nos blocos como o jogador (runClient -PmundoTipo=soulsbattlegrounds:souls). O resultado sai no log: "missao <tipo>".
+espera 40
+soul intro pular
+devc fechar
+gamerule doDaylightCycle false
+gamerule keepInventory true
+gamerule doImmediateRespawn true
+time set 6000
+gamemode creative @s
+dev imortal @s
+effect give @s minecraft:resistance infinite 4 true
+soul estrutura folha
+espera 300
+soul estrutura folha center
+espera 40
+dev missao folha
+gamemode survival @s
+dev missao folha usa bell 0
+espera 40
+dev missao folha usa bell 1
+espera 20
+dev missao folha
+devc print folha
+kill @e[type=!player,distance=..80]
+espera 60
+gamemode creative @s
+soul estrutura morte
+espera 300
+soul estrutura morte altar
+espera 40
+give @s soulsbattlegrounds:pergaminho_ceu
+give @s soulsbattlegrounds:pergaminho_terra
+gamemode survival @s
+dev missao morte
+dev missao morte quebra wall 0
+dev missao morte usa altar 0
+espera 40
+dev missao morte
+devc print morte
+kill @e[type=!player,distance=..80]
+espera 60
+gamemode creative @s
+soul estrutura covil
+espera 300
+soul estrutura covil nest
+gamemode survival @s
+espera 90
+dev missao covil
+devc print covil
+kill @e[type=!player,distance=..80]
+gamemode creative @s
+soul estrutura deserto
+espera 300
+soul estrutura deserto center
+espera 40
+dev missao deserto
+gamemode survival @s
+dev missao deserto quebra boulder 3
+dev missao deserto quebra seal 0
+dev missao deserto quebra seal 1
+dev missao deserto quebra seal 2
+dev missao deserto quebra seal 3
+dev missao deserto quebra seal 4
+espera 40
+dev missao deserto
+devc print deserto
+kill @e[type=!player,distance=..80]
+espera 60
+gamemode creative @s
+soul estrutura nevoa
+espera 300
+soul estrutura nevoa grave
+espera 40
+gamemode survival @s
+dev missao nevoa usa blade 0
+espera 40
+dev missao nevoa
+devc print nevoa
+kill @e[type=!player,distance=..80]
+espera 60
+dev missao nevoa
+kill @e[type=!player,distance=..80]
+espera 60
+dev missao nevoa
+gamemode creative @s
+soul estrutura chuva
+espera 300
+soul estrutura chuva flower
+espera 40
+gamemode survival @s
+dev missao chuva usa flower 0
+espera 40
+dev missao chuva
+devc print chuva
+kill @e[type=!player,distance=..80]
+espera 60
+soul estrutura chuva pit
+espera 100
+dev missao chuva
+devc print chuva_fosso
+kill @e[type=!player,distance=..80]
+gamemode creative @s
+soul estrutura vale
+espera 300
+soul estrutura vale uchiha
+time set 12000
+espera 40
+gamemode survival @s
+dev missao vale usa uchiha 0
+espera 40
+dev missao vale
+devc print vale
+kill @e[type=!player,distance=..80]
+espera 40
+time set 16000
+soul estrutura vale roots
+espera 600
+dev missao vale
+devc print vale_raizes
+time set 6000
+gamemode creative @s
+soul estrutura myoboku
+espera 300
+soul estrutura myoboku stone
+gamemode survival @s
+espera 60
+dev missao myoboku
+devc print myoboku
+gamemode creative @s
+soul estrutura pico
+espera 300
+soul estrutura pico top
+gamemode survival @s
+espera 90
+dev missao pico
+devc print pico
+sair
