@@ -588,6 +588,9 @@ public final class Incursoes {
                 return false;
             }
         }
+        if (Conserto.falta(level, palco.o, cap.raio())) {
+            return false;
+        }
         Sessao s = new Sessao(cap, level, palco);
         List<ServerPlayer> turma = new ArrayList<>(List.of(player));
         for (ServerPlayer mate : ArenaParty.others(player)) {

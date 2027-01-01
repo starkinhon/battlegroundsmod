@@ -175,6 +175,19 @@ public final class DoisReis extends Capitulo {
                 }
             }
         }
+        // who falls off the island comes back up to it, burnt
+        for (ServerPlayer p : s.dePe()) {
+            if (p.getY() > s.palco.o.getY() - 7.5) {
+                s.conta.remove("poco" + p.getId());
+            } else if (s.conta.merge("poco" + p.getId(), 1.0, Double::sum) > 24) {
+                s.conta.remove("poco" + p.getId());
+                Vec3 at = s.palco.pe(s.level, .5, 8.5);
+                p.teleportTo(at.x, at.y + .1, at.z);
+                p.fallDistance = 0;
+                p.clearFire();
+                p.hurt(s.level.damageSources().lava(), p.getMaxHealth() * .08f);
+            }
+        }
         if (s.conta.getOrDefault("solta", 1e18) <= now) {
             s.conta.remove("solta");
             s.volta(s.l("gilgamesh"));

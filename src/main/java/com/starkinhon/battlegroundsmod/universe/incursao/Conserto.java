@@ -74,6 +74,16 @@ public final class Conserto {
         return !dados(level).velhos.isEmpty();
     }
 
+    // Some of the last fight's ground around here is still to be put back: another one waits for it.
+    static boolean falta(ServerLevel level, BlockPos o, int r) {
+        for (long k : dados(level).velhos.keySet()) {
+            if (Math.abs(BlockPos.getX(k) - o.getX()) <= r && Math.abs(BlockPos.getZ(k) - o.getZ()) <= r && Loaded.at(level, BlockPos.of(k))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Puts back as much as this tick allows, leaving alone what a fight is using now (what is in chunks that are not there waits too).
     // True when a pass is over.
     static boolean passo(ServerLevel level) {
