@@ -290,7 +290,8 @@ public final class PowerEvents {
             com.starkinhon.battlegroundsmod.combat.DamageDebug.blocked("mesmo grupo (party)");
             return;
         }
-        if (com.starkinhon.battlegroundsmod.universe.namek.Incursao.poupa(event.getSource().getEntity(), event.getEntity())) {
+        if (com.starkinhon.battlegroundsmod.universe.namek.Incursao.poupa(event.getSource().getEntity(), event.getEntity())
+                || com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.poupa(event.getSource().getEntity(), event.getEntity())) {
             event.setCanceled(true);
             com.starkinhon.battlegroundsmod.combat.DamageDebug.blocked("aliado ou fora da incursao");
             return;
@@ -409,6 +410,7 @@ public final class PowerEvents {
     private static void onProjectileImpact(ProjectileImpactEvent event) {
         if (event.getRayTraceResult() instanceof EntityHitResult hit && (Intangible.untouchable(hit.getEntity())
                 || com.starkinhon.battlegroundsmod.universe.namek.Incursao.poupa(event.getProjectile(), hit.getEntity())
+                || com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.poupa(event.getProjectile(), hit.getEntity())
                 || com.starkinhon.battlegroundsmod.challenge.ArenaParty.friendly(event.getProjectile(), hit.getEntity()))) {
             // a mate's shot flies through his friends
             event.setCanceled(true);

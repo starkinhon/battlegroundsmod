@@ -543,7 +543,7 @@ public final class SkillAnimations {
             return;
         }
         // the cutscene of the incursion in Namek poses its own bodies
-        if (com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene.posa(entity, model)) {
+        if (com.starkinhon.battlegroundsmod.client.fx.nk.NkArte.posa(entity, model)) {
             SHIFTED.add(model);
             return;
         }

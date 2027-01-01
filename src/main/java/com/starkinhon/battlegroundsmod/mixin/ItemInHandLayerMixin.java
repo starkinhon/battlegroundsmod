@@ -33,7 +33,7 @@ public abstract class ItemInHandLayerMixin {
             ci.cancel();
             return;
         }
-        if (com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene.maosVazias(entity)) {
+        if (com.starkinhon.battlegroundsmod.client.fx.nk.NkArte.maosVazias(entity)) {
             ci.cancel();
             return;
         }

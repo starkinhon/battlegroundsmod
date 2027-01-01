@@ -102,6 +102,24 @@
       "values": [
         0.0
       ]
+    },
+    {
+      "name": "uTom",
+      "type": "float",
+      "count": 3,
+      "values": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "uR",
+      "type": "float",
+      "count": 1,
+      "values": [
+        1.0
+      ]
     }
   ]
 }

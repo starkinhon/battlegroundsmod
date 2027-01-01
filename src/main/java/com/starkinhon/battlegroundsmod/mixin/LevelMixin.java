@@ -32,6 +32,7 @@ public abstract class LevelMixin {
         }
         ChallengeArenas.beforeSetBlock((Level) (Object) this, pos, state);
         com.starkinhon.battlegroundsmod.universe.namek.Reparo.antes((Level) (Object) this, pos, state);
+        com.starkinhon.battlegroundsmod.universe.incursao.Conserto.antes((Level) (Object) this, pos, state);
         Izanami.beforeSetBlock((Level) (Object) this, pos);
     }
 }

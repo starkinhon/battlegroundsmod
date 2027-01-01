@@ -374,6 +374,7 @@ public final class Incursao {
             if (Reparo.pendente(level)) {
                 if ((!level.players().isEmpty() && (now % 40 == 0 || consertando))) {
                     consertando = !Reparo.passo(level);
+                    com.starkinhon.battlegroundsmod.universe.incursao.Conserto.livra(level);
                     desenterra(level);
                 }
                 return;
@@ -938,7 +939,7 @@ public final class Incursao {
 
     // /soul incursao [passo|segura|trai|freeza|fim|parar] (ops), to test: from anywhere, whatever the step.
     public static LiteralArgumentBuilder<CommandSourceStack> command() {
-        return Commands.literal("incursao").requires(s -> s.hasPermission(2))
+        LiteralArgumentBuilder<CommandSourceStack> base = Commands.literal("incursao").requires(s -> s.hasPermission(2))
                 .executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     ServerLevel namek = p.server.getLevel(NamekWorld.LEVEL);
@@ -957,6 +958,8 @@ public final class Incursao {
                 .then(Commands.literal("fim").executes(c -> luta == null || luta.fase != Fase.FREEZA ? 0
                         : pulaTeste(() -> luta.freeza.hurt(luta.level.damageSources().playerAttack(todos(luta).get(0)), 1e6f))))
                 .then(Commands.literal("parar").executes(c -> luta == null ? 0 : pulaTeste(() -> acaba(luta, false))));
+        com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.comandos(base);
+        return base;
     }
 
     private static int pulaTeste(Runnable r) {

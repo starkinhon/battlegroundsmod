@@ -41,7 +41,7 @@ public final class Combat {
                 && !com.starkinhon.battlegroundsmod.power.powers.makima.Puppets.ours(com.starkinhon.battlegroundsmod.challenge.ArenaParty.controller(owner), entity)
                 // a mate of the group is never caught by his friends' moves (ArenaParty.friendly)
                 // the ally of a story mission, and its enemies for whoever is not in it (universe/namek/Incursao)
-                && !com.starkinhon.battlegroundsmod.universe.namek.Incursao.poupa(owner, entity)
+                && !com.starkinhon.battlegroundsmod.universe.namek.Incursao.poupa(owner, entity) && !com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.poupa(owner, entity)
                 && (allies > 0 || !com.starkinhon.battlegroundsmod.challenge.ArenaParty.friendly(owner, entity));
     }
 

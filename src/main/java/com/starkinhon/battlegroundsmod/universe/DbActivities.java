@@ -748,6 +748,14 @@ public final class DbActivities {
     private static void waves(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         Waves w = WAVES.get(player.getUUID());
+        if (com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.dentro(player)) {
+            // the story's own fight is going on there: these come another time, as if they had not come yet
+            if (w != null) {
+                end(level, w);
+                WAVES.remove(player.getUUID());
+            }
+            return;
+        }
         if (w == null) {
             if (nearPlace(player, WorldSites.CELL_RING, 0, 0, 5) && dailyFree(player, "souls_cell_dia")) {
                 // the Cell Games (mobs-db 2026-11-12): seven Cell Jr. at once around the ring

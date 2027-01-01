@@ -221,6 +221,7 @@ public final class DbQuests {
     // of the structure the player is in, then the chain's step.
     public static void sync(ServerPlayer player) {
         GuidedPath.Hud namek = com.starkinhon.battlegroundsmod.universe.namek.Incursao.hud(player);
+        namek = namek != null ? namek : com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.hud(player);
         if (namek != null) {
             send(player, namek.id(), namek.count(), namek.goal(), namek.x(), namek.z(), namek.way());
             return;
