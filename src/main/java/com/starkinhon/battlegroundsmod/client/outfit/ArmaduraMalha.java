@@ -14,6 +14,7 @@ import org.joml.Vector3f;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.client.compat.IrisCompat;
+import com.starkinhon.battlegroundsmod.pacote.Pacote;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -45,7 +46,7 @@ final class ArmaduraMalha {
     private static List<Piece> load() {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "models/mesh/gilgamesh_armadura.bin");
         try (InputStream raw = Minecraft.getInstance().getResourceManager().open(id);
-                DataInputStream in = new DataInputStream(new java.io.ByteArrayInputStream(raw.readAllBytes()))) {
+                DataInputStream in = new DataInputStream(Pacote.stream(raw))) {
             List<Piece> list = new ArrayList<>();
             for (int k = in.readInt(); k > 0; k--) {
                 int bone = in.readByte(), falls = in.readByte(), n = in.readInt();

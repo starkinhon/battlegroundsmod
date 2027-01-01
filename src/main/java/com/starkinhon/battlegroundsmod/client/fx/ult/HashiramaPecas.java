@@ -26,7 +26,7 @@ import static com.starkinhon.battlegroundsmod.client.fx.ult.SaitamaPecas.poe;
 // The skin of Hashirama's kit (forja/hashirama-remake/site/golpes/madeira.js, approved 2026-12-30): living wood that really grows,
 // loose leaves, chips and the earth it throws up.
 final class HashiramaPecas {
-    static final int CASCA = 0, LIMPA = 1, RAIZ = 2;
+    static final int RAIZ = 2;
     static final float[][] LENHA = {{.62f, .46f, .28f}, {.44f, .31f, .19f}, {.78f, .62f, .40f}, {.30f, .25f, .17f}, {.36f, .38f, .20f}},
             TERRA = {{.47f, .33f, .22f}, {.40f, .28f, .19f}, {.55f, .40f, .27f}, {.50f, .50f, .51f}, {.36f, .55f, .22f}},
             FOLHA = {{.36f, .55f, .18f}, {.45f, .62f, .22f}, {.27f, .44f, .15f}, {.60f, .64f, .24f}, {.52f, .44f, .18f}},
@@ -81,11 +81,6 @@ final class HashiramaPecas {
 
         Galho passo(float g) {
             passo = g;
-            return this;
-        }
-
-        Galho treme(float g) {
-            treme = g;
             return this;
         }
 

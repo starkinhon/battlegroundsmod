@@ -54,7 +54,6 @@ public final class VazioRelampago {
     public static final double RADIUS = 40;
     // The tick the void snaps open (the hand sign before it), and how long the X takes to close after.
     public static final int SNAP = 7;
-    public static final int LENGTH = 50;
     // Brain Damage: base for bosses and mobs, base for players, and how much each tier below Gojo adds.
     public static final int BRAIN_MOBS = 60;
     public static final int BRAIN_PLAYERS = 100;

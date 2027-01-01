@@ -56,12 +56,10 @@ public final class OpmFx {
         double start;
         Frame f;
         boolean breaks;
-        double prevT = -1, ghostT, armT;
-        int target = -1, hopI = -1, levTick = -1;
-        boolean landSnap, cut;
+        double prevT = -1, ghostT;
+        int target = -1, hopI = -1;
         // the scene of the ults draws its air, its light and its dust (ult/AtoSaitama)
         boolean nova;
-        double[][] hops;
         double fPrev;
         Vec3 hitAt, hitDir;
         // the playable kit: a normal move's raw direction; the Omni's start, the target's place in the air, the rocks,
@@ -209,28 +207,6 @@ public final class OpmFx {
                     }
                 }
             }
-            case SubNet.OPM_SALTOS -> {
-                int seed = (int) a;
-                Move m = find(kind, id, seed);
-                if (c >= 1.5f) {
-                    if (m != null) {
-                        drop(m);
-                        MOVES.remove(m);
-                    }
-                    return;
-                }
-                Frame f = Frame.of(pos, dir);
-                m = new Move(kind, id, seed, now, f);
-                m.target = (int) b;
-                m.breaks = c > 0.5f;
-                Entity caster = mc.level.getEntity(id);
-                double[] s = f.local(caster != null ? caster.position() : f.world(0, 0, -4));
-                m.hops = OpmShape.hops(s[0], s[2], seed);
-                // the dents, the ring sunk to 20 and the crater of 25 round the target
-                OpmBlocks.remember(f, -22, 22, -22, 22, (x, z) -> x * x + z * z < 22 * 22);
-                MOVES.add(m);
-                EYES.put(id, now);
-            }
             case SubNet.OPM_MESA -> {
                 int seed = (int) a;
                 Move m = find(kind, id, seed);
@@ -296,7 +272,6 @@ public final class OpmFx {
             }
             case SubNet.OPM_SAY -> say(id, (int) a);
             case SubNet.OPM_TREE -> OpmTrees.receive(net.minecraft.core.BlockPos.containing(pos.x, pos.y + 0.01, pos.z), dir, a > 0.5f, b, (int) c);
-            case SubNet.OPM_DENT -> dent(pos, b);
             case SubNet.OPM_SHRUG -> shrug(id, now);
             case SubNet.OPM_NORMAL -> normal(id, pos, dir, (int) a, (int) b, now);
             case SubNet.OPM_OMNI -> omni(id, pos, dir, (int) a, (int) b, (int) c, now);
@@ -455,14 +430,6 @@ public final class OpmFx {
         lines(now);
     }
 
-    // Pedra Viva: a heavy blow and his feet dig in (k 0..1 how heavy).
-    private static void dent(Vec3 at, float k) {
-        double now = ScreenFx.now();
-        RINGS.add(new Ring(at, (float) (2.5 + 3 * k), 0.6f, now, (float) (rnd() * 10)));
-        puff(at, (int) (10 + 22 * k), 0.7 + 0.6 * k);
-        shake(at, 0.3 + 0.8 * k);
-    }
-
     // ---------- for Luffy (LuffyFx): the same little pieces and the same screen ----------
 
     static void flash(Vec3 p, float size) {
@@ -527,7 +494,6 @@ public final class OpmFx {
             double t = (now - m.start) / 20;
             double end = switch (m.kind) {
                 case SubNet.OPM_SOCO -> 16;
-                case SubNet.OPM_SALTOS -> 9;
                 case SubNet.OPM_MESA -> 11;
                 case SubNet.OPM_ESPIRRO -> 12;
                 case SubNet.OPM_NORMAL -> normalEnd(m.seed);
@@ -549,14 +515,12 @@ public final class OpmFx {
             m.prevT = t;
             stop |= switch (m.kind) {
                 case SubNet.OPM_SOCO -> t >= OpmShape.T_P && t < OpmShape.T_P + OpmShape.HSTOP;
-                case SubNet.OPM_SALTOS -> t >= OpmShape.SLF && t < OpmShape.SLF + OpmShape.SL_STOP;
                 case SubNet.OPM_MESA -> t >= OpmShape.MC && t < OpmShape.MC + 0.2;
                 case SubNet.OPM_ESPIRRO -> t >= OpmShape.EX && t < OpmShape.EX + 0.2;
                 default -> false;
             };
             switch (m.kind) {
                 case SubNet.OPM_SOCO -> soco(m, t, prev, dt, now, time, cam);
-                case SubNet.OPM_SALTOS -> saltos(m, t, prev, dt, now, time, cam);
                 case SubNet.OPM_MESA -> mesa(m, t, prev, dt, now, time, cam);
                 case SubNet.OPM_ESPIRRO -> espirro(m, t, prev, dt, now, time, cam);
                 case SubNet.OPM_SOCOS -> socos(m, t, prev, dt, now, time, cam);
@@ -828,165 +792,6 @@ public final class OpmFx {
                 OpmMesh.mask(holeModel(h, y + 0.2, cam), p, event.getModelViewMatrix(), event.getProjectionMatrix());
                 OpmMesh.mask(holeModel(h, y + 4.2, cam), p, event.getModelViewMatrix(), event.getProjectionMatrix());
             }
-        }
-    }
-
-    // ---------- X: Saltos Laterais Serios ----------
-
-    private static void saltos(Move m, double t, double prev, double dt, double now, double time, Vec3 cam) {
-        Minecraft mc = Minecraft.getInstance();
-        Frame f = m.f;
-        Vec3 c = f.origin();
-        Entity target = mc.level.getEntity(m.target);
-        Entity caster = mc.level.getEntity(m.id);
-        silence(m, t, OpmShape.SL0, 1.05, "マジ反復横跳び", "caption.soulsbattlegrounds.opm.saltos");
-        boolean close = near(c, 96);
-        if (t < OpmShape.SL0 && close) {
-            focus = Math.max(focus, (float) (0.4 * smooth((t - 0.6) / 0.4)));
-        }
-        if (t >= OpmShape.SL0 && t < OpmShape.SLF) {
-            double[] p = OpmShape.hopAt(m.hops, t);
-            int i = (int) p[4];
-            if (i != m.hopI) {
-                if (m.hopI >= 0) {
-                    // the landing digs the ground and throws a little of it
-                    double[] a = m.hops[i];
-                    double w = OpmShape.dentW(m.hopI);
-                    shake(c, 0.35 + w * 0.3);
-                    Vec3 at = f.world(a[0], 0, a[1]);
-                    // the dent's ground thrown up (bigger dents than before, 5 to 6 across)
-                    for (int j = 0; j < 18; j++) {
-                        double g = rnd() * 6.28, rr = rnd() * (1.1 + 1.2 * w);
-                        OpmBlocks.torn(OpmBlocks.stateAt(at.x + Math.cos(g) * rr, at.z + Math.sin(g) * rr, rnd() < 0.3),
-                                at.add(Math.cos(g) * rr, 0.1, Math.sin(g) * rr),
-                                new Vec3(Math.cos(g) * (2 + rnd() * 6), 4 + rnd() * 9, Math.sin(g) * (2 + rnd() * 6)), 0.12 + Math.pow(rnd(), 2) * 0.45, false, 0);
-                    }
-                    RINGS.add(new Ring(at, (float) (2.5 + 1.5 * w), 0.5f, now, (float) (rnd() * 10)));
-                    // every 5th: the whole ring round the target sinks (the server's sink), its rim breaks loose
-                    if (i % 5 == 0) {
-                        double[] rd = OpmShape.sink(i / (double) OpmShape.SLN);
-                        shake(c, 1.4);
-                        RINGS.add(new Ring(c, (float) (rd[0] * 1.15), 0.9f, now, (float) (rnd() * 10)));
-                        for (int j = 0; j < 140; j++) {
-                            double g = rnd() * 6.28, rr = rd[0] * (0.35 + 0.65 * Math.sqrt(rnd()));
-                            Vec3 q = new Vec3(c.x + Math.cos(g) * rr, c.y - rnd() * rd[1], c.z + Math.sin(g) * rr);
-                            OpmBlocks.torn(OpmBlocks.stateAt(q.x, q.z, rnd() < 0.4), q,
-                                    new Vec3(Math.cos(g) * (1 + rnd() * 3), 3 + rnd() * 8, Math.sin(g) * (1 + rnd() * 3)), 0.2 + Math.pow(rnd(), 2) * 0.6, false, 0.2);
-                        }
-                    }
-                }
-                m.hopI = i;
-            }
-            // afterimages: one held on each landing, fainter ones in the air
-            boolean landed = p[3] > 0.5;
-            if (landed && !m.landSnap) {
-                OpmGhosts.want(m.id, 0.85f, 1.2f);
-                m.landSnap = true;
-            }
-            if (!landed) {
-                m.landSnap = false;
-                m.ghostT += dt;
-                if (m.ghostT > 0.03) {
-                    m.ghostT = 0;
-                    OpmGhosts.want(m.id, 0.45f, 0.5f);
-                }
-            }
-            // the torn ground floats up and turns round the target (the same spots the server took out)
-            double kf = i / (double) OpmShape.SLN;
-            int tick = (int) Math.floor(t * 20);
-            for (int k = Math.max(m.levTick + 1, (int) Math.ceil(OpmShape.SL0 * 20)); k <= tick; k++) {
-                for (double[] s : OpmShape.levSpawns(m.seed, k, kf)) {
-                    Vec3 w = f.world(s[0], -0.4, s[1]);
-                    OpmBlocks.Deb d = OpmBlocks.spawn(OpmBlocks.stateAt(w.x, w.z, s[4] > 0.5), w, new Vec3(0, s[3], 0), s[2], true, 0);
-                    if (d != null) {
-                        d.orbit = true;
-                        d.ox = c.x;
-                        d.oz = c.z;
-                        d.ow = s[5];
-                        d.of = s[6];
-                        d.oph = s[7];
-                        d.wx *= 0.6f;
-                        d.wy *= 0.6f;
-                        d.wz *= 0.6f;
-                        m.lev.add(d);
-                    }
-                }
-            }
-            m.levTick = Math.max(m.levTick, tick);
-            if (rnd() < dt * 10) {
-                shake(c, 0.08 + 0.25 * kf);
-            }
-            if (close) {
-                vig = Math.max(vig, (float) (0.35 * kf));
-                focus = Math.max(focus, 0.5f);
-            }
-        }
-        if (prev < OpmShape.SLF && t >= OpmShape.SLF) {
-            impact(c, 7);
-            shake(c, 4);
-        }
-        double hit = OpmShape.SLF + OpmShape.SL_STOP;
-        if (prev < hit && t >= hit) {
-            Vec3 h = target != null ? target.position() : c;
-            Vec3 from = caster != null ? caster.position() : f.world(0, 0, -1.6);
-            Vec3 dir = new Vec3(h.x - from.x, 0, h.z - from.z);
-            dir = dir.lengthSqr() < 1.0E-4 ? f.forward() : dir.normalize();
-            m.hitAt = h;
-            m.hitDir = dir;
-            shock(h.add(0, 1.2, 0), 5, 0xE6F3FF, 1.0f);
-            lines(now);
-            whiteCut(h, now);
-            shake(h, 3.5);
-            // the floating blocks burst outward
-            for (OpmBlocks.Deb d : m.lev) {
-                Vec3 o = new Vec3(d.px - h.x, 0, d.pz - h.z);
-                double r = Math.max(o.length(), 0.5);
-                o = o.scale(1 / r);
-                OpmBlocks.release(d, new Vec3(o.x * (24 + rnd() * 30) + dir.x * 18, 4 + rnd() * 12, o.z * (24 + rnd() * 30) + dir.z * 18), 0.22, 4);
-            }
-            m.lev.clear();
-            EYES.put(m.id, now);
-            // the crater of 25: its ground thrown out and up
-            for (int j = 0; j < 560; j++) {
-                double g = rnd() * 6.28, pw = 0.4 + rnd() * rnd() * 1.6, rr = Math.sqrt(rnd()) * 10;
-                Vec3 p = new Vec3(h.x + Math.cos(g) * rr, h.y - rnd() * OpmShape.CRATER_D * (1 - rr / 12.5), h.z + Math.sin(g) * rr);
-                OpmBlocks.torn(OpmBlocks.stateAt(p.x, p.z, rr < 6), p,
-                        new Vec3(Math.cos(g) * 14 * pw + dir.x * 34 * pw, (10 + rnd() * 20) * pw, Math.sin(g) * 14 * pw + dir.z * 34 * pw),
-                        0.2 + Math.pow(rnd(), 2) * 1.1, false, 0.3);
-            }
-        }
-        if (m.hitAt != null) {
-            double b = t - hit;
-            Vec3 h = m.hitAt, dir = m.hitDir;
-            dustRing(h, b, 34, 2.2, m.seedDust, cam);
-            // the dome of air: 62 out in 0.9 s (the trees it reaches fall away from it, OpmTrees)
-            dustRing(h, b, OpmShape.DOME_R + 2, 2.0, m.seedCore, cam);
-            if (b < OpmShape.DOME_T + 0.5) {
-                KiMesh.P dp = KiMesh.p(KiMesh.BLAST);
-                dp.life = (float) clamp(b / (OpmShape.DOME_T + 0.5), 0, 1);
-                dp.seed = m.seedDust;
-                dp.time = (float) time;
-                dp.flat = 0.55f;
-                dp.alpha = 0.35f;
-                dp.color = new float[] {0.86f, 0.93f, 1f};
-                KiMesh.queue(KiMesh.Mesh.BLAST, KiMesh.sphere(h.subtract(cam).toVector3f(), (float) Math.max(1, OpmShape.domeAt(b))), dp, KiMesh.BOTH, 13);
-            }
-            if (prev < hit + 0.05 && t >= hit + 0.05) {
-                shock(h.add(0, 2, 0), 9, 0xE6F3FF, 1.2f);
-            }
-            // the blast at the fist and the steam cone along the blow
-            Vector3f bc = h.add(0, 1.0, 0).add(dir.scale(1.2)).subtract(cam).toVector3f();
-            KiMesh.P p = KiMesh.p(KiMesh.BLAST);
-            p.life = (float) clamp(b / 1.1, 0, 1);
-            p.seed = m.seedTube;
-            p.time = (float) time;
-            p.flat = 0.3f;
-            p.color = new float[] {0.749f, 0.878f, 1f};
-            if (p.life < 1) {
-                KiMesh.queue(KiMesh.Mesh.BLAST, KiMesh.sphere(bc, (float) (1 + 10 * (1 - Math.pow(1 - clamp(b / 0.35, 0, 1), 3)))), p, KiMesh.BOTH, 14);
-            }
-            Matrix4f M = frame(Frame.of(h, dir), cam);
-            cone(M, new Vector3f(0, 1.2f, 0), b, 0.55, 1, 8, 2, 7, 1.5, 3, m.seedCore);
         }
     }
 

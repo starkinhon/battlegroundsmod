@@ -2,9 +2,6 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.client.fx.hs;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.joml.Vector3d;
 
 // The approved Hashirama page's geometry library (forja/hashirama-boss/hashirama.js), line by line so the same seeds give
@@ -28,10 +25,6 @@ public final class WoodGeo {
         public double next() {
             s = (s * 1664525L + 1013904223L) & 0xFFFFFFFFL;
             return s / 4294967296.0;
-        }
-
-        public void seed(double seed) {
-            s = toUint32(seed);
         }
     }
 
@@ -129,76 +122,6 @@ public final class WoodGeo {
             }
             d = new float[nv * 3];
             idx = new int[ni];
-        }
-
-        public Geo copy() {
-            Geo g = new Geo(nv, idx.length, c != null);
-            System.arraycopy(p, 0, g.p, 0, p.length);
-            System.arraycopy(n, 0, g.n, 0, n.length);
-            System.arraycopy(d, 0, g.d, 0, d.length);
-            System.arraycopy(idx, 0, g.idx, 0, idx.length);
-            if (c != null) {
-                System.arraycopy(c, 0, g.c, 0, c.length);
-                System.arraycopy(b, 0, g.b, 0, b.length);
-                System.arraycopy(u, 0, g.u, 0, u.length);
-            }
-            if (ao != null) {
-                g.ao = ao.clone();
-            }
-            g.rings = rings;
-            g.seg = seg;
-            g.circ = circ;
-            g.fl = fl;
-            g.side = side;
-            g.surf = surf;
-            return g;
-        }
-
-        public void changed() {
-            dirty = true;
-        }
-
-        // three's Mesh.scale baked into the vertices (and the centers), normals fixed for the squash.
-        public Geo scale(double sx, double sy, double sz) {
-            for (int i = 0; i < nv; i++) {
-                p[i * 3] *= sx;
-                p[i * 3 + 1] *= sy;
-                p[i * 3 + 2] *= sz;
-                if (c != null) {
-                    c[i * 3] *= sx;
-                    c[i * 3 + 1] *= sy;
-                    c[i * 3 + 2] *= sz;
-                }
-                double nx = n[i * 3] / sx, ny = n[i * 3 + 1] / sy, nz = n[i * 3 + 2] / sz, l = Math.sqrt(nx * nx + ny * ny + nz * nz);
-                if (l > 1e-9) {
-                    n[i * 3] = (float) (nx / l);
-                    n[i * 3 + 1] = (float) (ny / l);
-                    n[i * 3 + 2] = (float) (nz / l);
-                }
-            }
-            dirty = true;
-            return this;
-        }
-
-        // A group's transform (rotation q as a 3x3 row-major matrix m, then translation t, with uniform scale s) baked in.
-        public Geo transform(double[] m, double s, double tx, double ty, double tz) {
-            for (int i = 0; i < nv; i++) {
-                xf(p, i, m, s, tx, ty, tz);
-                if (c != null) {
-                    xf(c, i, m, s, tx, ty, tz);
-                }
-                xf(n, i, m, 1, 0, 0, 0);
-                xf(d, i, m, 1, 0, 0, 0);
-            }
-            dirty = true;
-            return this;
-        }
-
-        private static void xf(float[] a, int i, double[] m, double s, double tx, double ty, double tz) {
-            double x = a[i * 3], y = a[i * 3 + 1], z = a[i * 3 + 2];
-            a[i * 3] = (float) ((m[0] * x + m[1] * y + m[2] * z) * s + tx);
-            a[i * 3 + 1] = (float) ((m[3] * x + m[4] * y + m[5] * z) * s + ty);
-            a[i * 3 + 2] = (float) ((m[6] * x + m[7] * y + m[8] * z) * s + tz);
         }
     }
 
@@ -349,10 +272,6 @@ public final class WoodGeo {
         return r;
     }
 
-    public static double[] taper(int n, double r0, double r1) {
-        return taper(n, r0, r1, 1);
-    }
-
     // ---------- three's CatmullRomCurve3 ('catmullrom', tension 0.5), arc-length spaced points ----------
 
     public static final class Catmull {
@@ -434,50 +353,6 @@ public final class WoodGeo {
             }
             return out;
         }
-    }
-
-    // ---------- merging (fan.js mergeGeos) ----------
-
-    public static Geo merge(List<Geo> list) {
-        int V = 0, I = 0;
-        boolean tube = true;
-        for (Geo g : list) {
-            V += g.nv;
-            I += g.idx.length;
-            tube &= g.c != null;
-        }
-        Geo out = new Geo(V, I, tube);
-        boolean anyAo = list.stream().anyMatch(g -> g.ao != null);
-        if (anyAo) {
-            out.ao = new float[V];
-        }
-        int v0 = 0, i0 = 0;
-        for (Geo g : list) {
-            System.arraycopy(g.p, 0, out.p, v0 * 3, g.nv * 3);
-            System.arraycopy(g.n, 0, out.n, v0 * 3, g.nv * 3);
-            System.arraycopy(g.d, 0, out.d, v0 * 3, g.nv * 3);
-            if (tube) {
-                System.arraycopy(g.c, 0, out.c, v0 * 3, g.nv * 3);
-                System.arraycopy(g.b, 0, out.b, v0 * 2, g.nv * 2);
-                System.arraycopy(g.u, 0, out.u, v0, g.nv);
-            }
-            if (anyAo) {
-                for (int k = 0; k < g.nv; k++) {
-                    out.ao[v0 + k] = g.ao != null ? g.ao[k] : 1;
-                }
-            }
-            for (int k = 0; k < g.idx.length; k++) {
-                out.idx[i0 + k] = g.idx[k] + v0;
-            }
-            v0 += g.nv;
-            i0 += g.idx.length;
-        }
-        return out;
-    }
-
-    public static Geo merge(Geo... list) {
-        List<Geo> l = new ArrayList<>(List.of(list));
-        return merge(l);
     }
 
     // ---------- colors (THREE.Color hex, offsetHSL) ----------

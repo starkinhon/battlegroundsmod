@@ -55,10 +55,6 @@ public final class KakashiSusanoo {
     private KakashiSusanoo() {
     }
 
-    private static float[] rgb(int c) {
-        return new float[] {((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f};
-    }
-
     // ---------- from the server ----------
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c, double now) {

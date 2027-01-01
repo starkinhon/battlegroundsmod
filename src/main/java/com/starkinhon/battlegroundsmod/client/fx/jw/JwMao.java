@@ -88,9 +88,6 @@ public final class JwMao {
         h.at = JwFx.clock();
     }
 
-    static void army(int id, Vec3 pos, float[] f) {
-    }
-
     // The arm that leads it: his own follows where the hand is.
     static void pose(LivingEntity e, PlayerModel<?> model, float partial) {
         Hand h = HANDS.get(e.getId());

@@ -60,6 +60,8 @@ public final class DagonFeature extends Feature<NoneFeatureConfiguration> {
         long worldSeed = level.getSeed();
         int worldKey = (int) (worldSeed ^ (worldSeed >>> 32));
         int seed = worldKey ^ SALT;
+        SoulsLand land = SoulsWorld.land(level.getLevel()); // the worlds with the new land wear the biome's new look; null in an older one
+        boolean full = land != null;
         int sea = generator.getSeaLevel() - 1;
         ChunkPos chunk = new ChunkPos(context.origin());
         int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ(), x1 = chunk.getMaxBlockX(), z1 = chunk.getMaxBlockZ();
@@ -98,7 +100,7 @@ public final class DagonFeature extends Feature<NoneFeatureConfiguration> {
             int g = real.applyAsInt(x, z);
             for (int[] s : nests) {
                 double d = JjkGen.hypot(x - s[0], z - s[1]);
-                if (d < RING) {
+                if (d < RING && !full) {
                     g += JjkGen.round(Math.max(0, 1 - Math.abs(d - 66) / 18) * 4);
                 }
             }
@@ -109,9 +111,14 @@ public final class DagonFeature extends Feature<NoneFeatureConfiguration> {
         // 1. The ground, in a box a little wider than the chunk (a rock spreads 1, a coral 3, and they look at the water).
         int box = DagonGen.CORAL_REACH + 1;
         TemploGen.Vox w = new TemploGen.Vox(x0 - box, z0 - box, x1 + box, z1 + box);
+        w.full = full;
         for (int x = x0 - box; x <= x1 + box; x++) {
             for (int z = z0 - box; z <= z1 + box; z++) {
-                if (kept.applyAsInt(x, z) == 0) {
+                if (full) {
+                    for (int y = Math.max(sea - 12, ground.applyAsInt(x, z) + 1); y <= sea; y++) {
+                        w.force(x, y, z, DagonGen.WATER); // what grows looks for the water; the ground is the land's own
+                    }
+                } else if (kept.applyAsInt(x, z) == 0) {
                     DagonGen.ground0(w, x, z, ground.applyAsInt(x, z), seed, sea);
                 }
             }
@@ -120,7 +127,13 @@ public final class DagonFeature extends Feature<NoneFeatureConfiguration> {
         int cr = DagonGen.CORAL_REACH;
         for (int x = x0 - cr; x <= x1 + cr; x++) {
             for (int z = z0 - cr; z <= z1 + cr; z++) {
-                if (kept.applyAsInt(x, z) == 0) {
+                int y = full ? ground.applyAsInt(x, z) : 0;
+                if (full && land.biome(x, z) != SoulsLand.DAGON) {
+                    continue;
+                }
+                if (full && kept.applyAsInt(x, z) == 0 && y < sea - 7 && y > sea - 13 && JjkGen.hash3(x, 7, z, seed + 10) < .012) {
+                    DagonGen.coral(w, x, y, z, JjkGen.hashInt(x, y, z, seed + 12), sea);
+                } else if (kept.applyAsInt(x, z) == 0) {
                     DagonGen.life(w, x, z, ground.applyAsInt(x, z), seed, sea);
                 }
             }
@@ -134,7 +147,8 @@ public final class DagonFeature extends Feature<NoneFeatureConfiguration> {
                     continue;
                 }
                 int h = ground.applyAsInt(s[0], s[1]);
-                if (!DagonGen.palmHere(s[0], s[1], h, seed, sea) || h + 20 > maxY || !biomeAt(generator, random, s[0], h, s[1])) {
+                if (!DagonGen.palmHere(s[0], s[1], h, seed, sea) || h + 20 > maxY || !biomeAt(generator, random, s[0], h, s[1])
+                        || full && Looks.slope(land, s[0], s[1]) > 3) {
                     continue;
                 }
                 DagonGen.palmAt(w, s[0], s[1], h, seed);
@@ -149,10 +163,21 @@ public final class DagonFeature extends Feature<NoneFeatureConfiguration> {
                     continue;
                 }
                 int h = ground.applyAsInt(s[0], s[1]);
-                if (h < sea || h > sea + 1 || !biomeAt(generator, random, s[0], h, s[1])) {
+                if (h < (full ? sea + 1 : sea) || h > sea + (full ? 4 : 1) || !biomeAt(generator, random, s[0], h, s[1])) {
                     continue;
                 }
                 DagonGen.fishAt(w, s[0], s[1], h, seed);
+            }
+        }
+        // The arms that come out of the sea on their own.
+        int ar = DagonGen.ARM_REACH;
+        for (int gx = Math.floorDiv(x0 - ar - 90, 90) * 90; full && gx <= x1 + ar; gx += 90) {
+            for (int gz = Math.floorDiv(z0 - ar - 90, 90) * 90; gz <= z1 + ar; gz += 90) {
+                int[] s = DagonGen.armSpot(gx, gz, seed);
+                if (s == null || near(s[0], s[1], nests, 70) || !Looks.fits(land, SoulsLand.DAGON, s[0], s[1], ar, 1, 30, -27, -6)) {
+                    continue;
+                }
+                DagonGen.armAt(w, s[0], s[1], ground.applyAsInt(s[0], s[1]), seed, sea);
             }
         }
         // 5. The Nests over it all.
@@ -161,7 +186,7 @@ public final class DagonFeature extends Feature<NoneFeatureConfiguration> {
                     > DagonGen.NEST_REACH) {
                 continue;
             }
-            Built b = nest(s, worldKey, sea, ground);
+            Built b = nest(s, worldKey, sea, ground, full);
             if (b == null) {
                 continue;
             }
@@ -222,7 +247,10 @@ public final class DagonFeature extends Feature<NoneFeatureConfiguration> {
             if (soft(t) && !open) {
                 return; // fronds and things lying on the sand only go into the air, as the preview's set
             }
-            edges.set(level, pos, block(t), 2);
+            if (full && t == DagonGen.WATER && there.getFluidState().isSource()) {
+                return;
+            }
+            edges.set(level, pos, full ? Looks.closed(block(t)) : block(t), 2);
         });
         edges.apply(level, 2);
         return true;
@@ -310,15 +338,29 @@ public final class DagonFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     // A Nest built in the world's coordinates, as the preview builds it.
-    private static Built nest(int[] s, int worldKey, int sea, IntBinaryOperator ground) {
+    private static Built nest(int[] s, int worldKey, int sea, IntBinaryOperator ground, boolean full) {
         try {
             return NESTS.get(((long) s[0] << 32) ^ (s[1] & 0xFFFFFFFFL) ^ ((long) worldKey * 0x9E3779B97F4A7C15L), () -> {
                 TemploGen.Vox v = new TemploGen.Vox();
+                v.full = full;
                 DagonGen.nest(v, s[0], s[1], s[2], ground, sea);
                 return new Built(v.pack());
             });
         } catch (ExecutionException e) {
             return null;
+        }
+    }
+
+    // The great places near a box, for what grows round them (SoulsLooksFeature): {x, z, how far to keep}.
+    static void sites(Ahead.Place p, int reach, List<int[]> out) {
+        for (int ci = Math.floorDiv(p.x0() - reach, CELL); ci <= Math.floorDiv(p.x1() + reach, CELL); ci++) {
+            for (int cj = Math.floorDiv(p.z0() - reach, CELL); cj <= Math.floorDiv(p.z1() + reach, CELL); cj++) {
+                int[] s = site(ci, cj, p.worldKey(), p.worldKey() ^ SALT, p.generator().getSeaLevel() - 1, p.generator(), p.random(),
+                        (x, z) -> p.spot(x, z) - 1);
+                if (s != NONE) {
+                    out.add(new int[] {s[0], s[1], 62});
+                }
+            }
         }
     }
 

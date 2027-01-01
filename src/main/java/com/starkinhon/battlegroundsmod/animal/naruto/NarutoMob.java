@@ -515,10 +515,6 @@ public class NarutoMob extends DbCreature {
         }
     }
 
-    public boolean reaches(LivingEntity target, double reach) {
-        return inReach(target, reach);
-    }
-
     public int blowTick() {
         return attackTimer;
     }
@@ -528,11 +524,6 @@ public class NarutoMob extends DbCreature {
         if (attackTimer > 0) {
             attackTimer = attackLength;
         }
-    }
-
-    // the yaw the blow started facing (travel and teleports are relative to it)
-    public float blowYaw() {
-        return travelYaw;
     }
 
     // turns the blow under way (a ridden dragon breathes where its rider looks)
@@ -902,9 +893,5 @@ public class NarutoMob extends DbCreature {
                 getLookControl().setLookAt(t, 30f, 30f);
             }
         }
-    }
-
-    public static List<LivingEntity> around(NarutoMob mob, Vec3 at, double r) {
-        return com.starkinhon.battlegroundsmod.combat.Combat.inRadius((ServerLevel) mob.level(), at, r, mob);
     }
 }

@@ -112,6 +112,10 @@ public final class SeaGen {
         double rx = rng.range(2.6, 3.8), ry = rng.range(0.9, 1.3);
         pads.add(new Pad(p.x, p.y + 0.3, p.z, rx, ry));
         for (Pad c : pads) {
+            if (w.full) {
+                CrownGen.head(w::set, c.x, c.y, c.z, c.rx * 1.12, c.ry * 1.05, 0, seed, PINE, PINE, PINE_DARK);
+                continue;
+            }
             int nx = (int) Math.ceil(c.rx), ny = (int) Math.ceil(c.ry) + 1;
             for (int dx = -nx; dx <= nx; dx++) {
                 for (int dy = -ny; dy <= ny; dy++) {
@@ -402,10 +406,6 @@ public final class SeaGen {
             this.reach = reach;
             this.salt = salt;
         }
-
-        public boolean rock() {
-            return this == PILLAR || this == ISLET || this == STACKS;
-        }
     }
 
     private static final Kind[] CELLS = {Kind.PILLAR, Kind.ISLET, Kind.STACKS, Kind.PIER};
@@ -510,7 +510,12 @@ public final class SeaGen {
     }
 
     public static Vox build(Obj o, int floor, int sea) {
+        return build(o, floor, sea, false);
+    }
+
+    public static Vox build(Obj o, int floor, int sea, boolean full) {
         Vox w = new Vox();
+        w.full = full;
         switch (o.kind) {
             case PILLAR -> pillar(w, o.x, floor, o.z, o.seed, sea);
             case ISLET -> islet(w, o.x, floor, o.z, o.seed, sea);

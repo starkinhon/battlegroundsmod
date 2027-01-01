@@ -157,12 +157,6 @@ public final class JwFx {
             case JwNet.SWAP -> JwTroca.receive(level, id, pos, f);
             case JwNet.DOMAIN -> JwDominio.receive(id, pos, f);
             case JwNet.DECREE -> JwDominio.decree(id, pos, f);
-            case JwNet.GHOST -> {
-                Entity e = level.getEntity(id);
-                if (e != null) {
-                    JwBody.ghost(e, null, 0, f[0], new Vec3(f[1], f[2], f[3]));
-                }
-            }
             case JwNet.BOOM -> {
                 // id: whose shadow it comes from, if from one
                 JwLamps.boom(pos, f[0], f[1], f[2] > .5f ? JwLamps.RED : JwDominio.light(id));
@@ -181,7 +175,6 @@ public final class JwFx {
             }
             case JwNet.RING -> ring(pos, f[0], f[1], f[2], (int) f[3]);
             case JwNet.CALM -> com.starkinhon.battlegroundsmod.client.ScreenShake.calm((int) f[0]);
-            case JwNet.HANDS -> JwMao.army(id, pos, f);
             default -> JwSombras.receive(kind, id, pos, f);
         }
     }

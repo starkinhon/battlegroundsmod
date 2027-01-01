@@ -174,6 +174,9 @@ public final class DevGera {
         com.starkinhon.battlegroundsmod.world.SoulsLandCheck.write(level, r, 40000, s);
         try {
             Files.writeString(pasta.resolve("soulsdev_terra.txt"), s);
+            StringBuilder l = new StringBuilder();
+            com.starkinhon.battlegroundsmod.world.SoulsLandCheck.places(level, Integer.getInteger("soulsdev.geraRaio", 5000), l);
+            Files.writeString(pasta.resolve("soulsdev_lugares.txt"), l);
         } catch (IOException e) {
             throw new java.io.UncheckedIOException(e);
         }

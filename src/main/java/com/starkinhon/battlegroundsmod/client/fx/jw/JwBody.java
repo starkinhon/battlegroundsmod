@@ -38,7 +38,6 @@ public final class JwBody {
         int state = JwNet.SMOKE;
         float v = 1; // how much of them is smoke
         float hot, grow = 1;
-        double seen;
         final JwFita.Live[] trail = {new JwFita.Live(false, .34f), new JwFita.Live(true, .34f)};
         double trailUntil;
         float reach = 1.9f;

@@ -42,7 +42,6 @@ public final class VermelhoRenderer {
     private static final int TAILS = 7;
     private static final int THREADS = 5;
     private static final float SPIN = 0.24f;
-    private static final float FORM = 50;
     private static final int SEGMENTS = 24;
     private static final float LENGTH_MIN = 5;
     private static final float LENGTH_MAX = 12;

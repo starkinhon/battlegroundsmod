@@ -44,7 +44,6 @@ abstract class AtoMiwa extends AtoGoku {
     // the scabbard's light, the window's, and the blade's (how lit, how far along)
     float bainha, janela, lamina, ate = .9f;
     private float forte;
-    private Vector3f fraco = new Vector3f();
 
     AtoMiwa(int golpe, int dono, Vec3 pos, Vec3 dir, int sem, double agora) {
         super(golpe, dono, pos, dir, agora);
@@ -111,10 +110,6 @@ abstract class AtoMiwa extends AtoGoku {
                 Tinta.dobra(mundo(o.p), o.raio, o.forca * (1 - q / o.dura), 2, eo(q / o.dura, 2) * .95f);
             }
         }
-    }
-
-    float brilho() {
-        return forte;
     }
 
     // The cut this one carries, closed or not.

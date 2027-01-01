@@ -58,15 +58,6 @@ public final class Chave {
         return new Chave(todos);
     }
 
-    public static boolean conhece(String alma) {
-        return FORCA.containsKey(alma);
-    }
-
-    // The chance of a against b, from 0 to 1.
-    public static float chance(String a, String b) {
-        return chance(FORCA.getOrDefault(a, MEIO), FORCA.getOrDefault(b, MEIO));
-    }
-
     private static float chance(int fa, int fb) {
         float zebra = zebra(Math.min(fa, fb), Math.abs(fa - fb));
         return fa < fb ? zebra : 1 - zebra;

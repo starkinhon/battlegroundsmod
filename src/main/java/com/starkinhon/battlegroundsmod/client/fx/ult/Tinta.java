@@ -108,7 +108,7 @@ public final class Tinta {
         // the grid: this line's own offset from the grid's middle, the grid's middle over the hand, the distance it grows in
         Vec3 desvio, centro;
         double cresce;
-        final Vals v = new Vals(), casca = new Vals();
+        final Vals v = new Vals();
 
         Lamina(double t0, Vec3 o, Vec3 d, Vec3 a, double S, double vel, double alc, float sem, Jeito j, boolean mundo) {
             this.t0 = t0;
@@ -138,7 +138,6 @@ public final class Tinta {
 
     private static final List<Lamina> LAMINAS = new ArrayList<>();
     private static final Map<String, Mesh> FORMAS = new HashMap<>();
-    private static int conta;
 
     // A thrown blade: o where it leaves, d the way it flies, a the way its tips point; S its unit (the tips are 1.077 of it
     // from the middle); vel blocks a second; alc how far it goes before it falls apart.
@@ -354,7 +353,6 @@ public final class Tinta {
         double epoca;
         boolean sujo;
         final Vals v = new Vals();
-        final Vals borda = new Vals();
 
         Riscos(int ns, int nc) {
             this.ns = ns;

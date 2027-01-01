@@ -463,95 +463,6 @@ public final class OpmSerious {
 
     // ---------- X: Saltos Laterais Serios ----------
 
-    private static final int SL_START = at(OpmShape.SL0), SL_FINAL = at(OpmShape.SLF), SL_HIT = at(OpmShape.SLF + OpmShape.SL_STOP);
-
-    static boolean saltos(LivingEntity caster, ServerLevel level) {
-        LivingEntity target = SubCommon.aimed(caster, 32);
-        if (target == null) {
-            target = OpmNormal.front(caster, 16);
-        }
-        if (target == null) {
-            SubCommon.warn(caster, "opm.sem_alvo");
-            return false;
-        }
-        LivingEntity t = target;
-        Firm guard = new Firm(caster);
-        begin(caster, level, "opm.saltos", SL_HIT + 10, SL_HIT + 2);
-        int seed = seed();
-        Vec3 c = t.position();
-        Frame f = Frame.of(c, c.subtract(caster.position()));
-        double[] start = f.local(caster.position());
-        double[][] hops = OpmShape.hops(start[0], start[2], seed);
-        SubNet.send(level, SubNet.OPM_SALTOS, caster.getId(), c, f.forward(), seed, t.getId(), BlockRules.canBreak(level) ? 1 : 0);
-        // the trees the dome will reach, found while he hops
-        Scan trees = BlockRules.canBreak(level) ? new Scan(level, disc(c, OpmShape.DOME_R)) : null;
-        // It looks for him and can't find him: held where it stands until the punch.
-        Runnable holdTarget = Freeze.hold(t, SL_HIT + 1);
-        Runnable holdSelf = Freeze.hold(caster, SL_HIT + 4, age -> {
-            double[] p = OpmShape.hopAt(hops, Math.min(age, SL_HIT) / 20.0);
-            Vec3 w = f.world(p[0], 0, p[1]);
-            return SubCommon.ground(level, new Vec3(w.x, c.y + 1, w.z)).add(0, p[2], 0);
-        });
-        Set<LivingEntity> pushed = new HashSet<>();
-        int[] landed = {-1};
-        Tasks.add(age -> {
-            if (guard.broken() || !t.isAlive()) {
-                holdTarget.run();
-                holdSelf.run();
-                if (!t.isAlive() && !guard.broken()) {
-                    SubNet.send(level, SubNet.OPM_SALTOS, caster.getId(), c, Vec3.ZERO, seed, t.getId(), 2);
-                }
-                return true;
-            }
-            double sec = age / 20.0;
-            double[] p = OpmShape.hopAt(hops, Math.min(sec, OpmShape.SLF));
-            Vec3 to = t.position().subtract(caster.position());
-            Freeze.face(caster, (float) (Mth.atan2(-to.x, to.z) * Mth.RAD_TO_DEG), 0);
-            int i = (int) p[4];
-            if (age >= SL_START && age < SL_FINAL) {
-                if (i != landed[0] && i >= 1) {
-                    // Each landing digs a little crater (they get deeper as he goes).
-                    double[] a = hops[i];
-                    double w = OpmShape.dentW(i - 1);
-                    dent(level, f.world(a[0], 0, a[1]), 1.1 + 1.2 * w, 0.9 * w);
-                    // and every 5th the whole ground round the target sinks a little more (the ring and its cracks)
-                    if (i % 5 == 0) {
-                        sink(level, c, OpmShape.sink(i / (double) OpmShape.SLN));
-                    }
-                    SubCommon.sound(level, f.world(a[0], 0, a[1]), SoundEvents.GENERIC_EXPLODE.value(), 0.5f, 1.4f + 0.02f * i);
-                }
-                landed[0] = i;
-                // The torn ground floats round the target: the same spots the client lifts (same seed and tick).
-                levitate(level, f, seed, age, i / (double) OpmShape.SLN);
-                // Whoever else is that close is thrown out of it.
-                for (LivingEntity e : Combat.inRadius(level, c, 4.4, caster)) {
-                    if (e != t && pushed.add(e)) {
-                        Vec3 out = SubCommon.flat(e.position().subtract(c));
-                        hit(caster, e, 25f, 30, out.scale(0.8).add(0, 0.45, 0), level);
-                    }
-                }
-            }
-            if (age == SL_FINAL) {
-                SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_STRONG, 2f, 0.5f);
-            }
-            if (age >= SL_HIT) {
-                holdTarget.run();
-                Vec3 dir = SubCommon.flat(t.position().subtract(caster.position()));
-                Vec3 h = t.position();
-                hit(caster, t, 280f, 60, dir.scale(6).add(0, 0.5, 0), level);
-                crater(level, h);
-                SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.6f);
-                SubCommon.sound(level, c, SoundEvents.WARDEN_SONIC_BOOM, 2f, 1.2f);
-                SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.4f);
-                Tasks.later(4, holdSelf);
-                dome(level, caster, new Vec3(h.x, c.y, h.z), trees, t);
-                return true;
-            }
-            return false;
-        });
-        return true;
-    }
-
     // The ring round the target sunk to {radius, depth}: the top of each column taken down that far (the cracks deeper).
     static void sink(ServerLevel level, Vec3 c, double[] rd) {
         sink(level, c, rd, true);
@@ -578,11 +489,6 @@ public final class OpmSerious {
             }
         }
         dig.close();
-    }
-
-    // The final punch's crater: 25 across, 7 deep at the middle.
-    private static void crater(ServerLevel level, Vec3 h) {
-        bowl(level, h, OpmShape.CRATER_R, OpmShape.CRATER_D);
     }
 
     // A crater R wide (radius) and D deep at the middle, dug a share a tick.
@@ -675,29 +581,6 @@ public final class OpmSerious {
                             BlockRules.air(level, pos);
                         }
                     }
-                }
-            }
-        }
-    }
-
-    // The blocks the hops tear up this tick (the client lifts the very same ones): the top of each spot's column goes.
-    private static void levitate(ServerLevel level, Frame f, int seed, int age, double kf) {
-        if (!BlockRules.canBreak(level)) {
-            return;
-        }
-        for (double[] s : OpmShape.levSpawns(seed, age, kf)) {
-            Vec3 w = f.world(s[0], 0, s[1]);
-            int x = Mth.floor(w.x), z = Mth.floor(w.z);
-            BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
-            if (Math.abs(top.getY() - f.origin().y) > 4) {
-                continue;
-            }
-            int n = s[2] > 1.4 ? 2 : 1;
-            for (int d = 0; d < n; d++) {
-                BlockPos p = top.below(d);
-                BlockState st = level.getBlockState(p);
-                if (breakable(level, p, st)) {
-                    BlockRules.air(level, p);
                 }
             }
         }

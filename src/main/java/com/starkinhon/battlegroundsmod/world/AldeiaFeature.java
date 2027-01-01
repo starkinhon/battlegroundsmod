@@ -64,6 +64,8 @@ public final class AldeiaFeature extends Feature<NoneFeatureConfiguration> {
         long worldSeed = level.getSeed();
         int worldKey = (int) (worldSeed ^ (worldSeed >>> 32));
         int seed = worldKey ^ SALT;
+        SoulsLand land = SoulsWorld.land(level.getLevel()); // the worlds with the new land wear the biome's new look; null in an older one
+        boolean full = land != null;
         int sea = generator.getSeaLevel() - 1;
         ChunkPos chunk = new ChunkPos(context.origin());
         int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ(), x1 = chunk.getMaxBlockX(), z1 = chunk.getMaxBlockZ();
@@ -107,9 +109,21 @@ public final class AldeiaFeature extends Feature<NoneFeatureConfiguration> {
 
         // 1. The swamp's ground, in the box around the chunk.
         TemploGen.Vox w = new TemploGen.Vox(x0 - BOX, z0 - BOX, x1 + BOX, z1 + BOX);
+        w.full = full;
         for (int x = x0 - BOX; x <= x1 + BOX; x++) {
             for (int z = z0 - BOX; z <= z1 + BOX; z++) {
                 int g = ground.applyAsInt(x, z);
+                if (full) {
+                    // the new land lays its own ground: here only the water, and the mud island under a village
+                    int real0 = real.applyAsInt(x, z);
+                    for (int y = real0 + 1; y <= g; y++) {
+                        w.force(x, y, z, y == g && g >= sea ? AldeiaGen.GRASS_WET : AldeiaGen.MUD);
+                    }
+                    for (int y = Math.max(g, real0) + 1; y <= sea; y++) {
+                        w.force(x, y, z, AldeiaGen.WATER);
+                    }
+                    continue;
+                }
                 AldeiaGen.ground0(w, x, z, g, seed, sea);
                 // where the island lifted the ground, earth under it down to the real one
                 for (int y = real.applyAsInt(x, z) + 1; y <= g - 4; y++) {
@@ -127,7 +141,7 @@ public final class AldeiaFeature extends Feature<NoneFeatureConfiguration> {
                     continue;
                 }
                 int g = ground.applyAsInt(s[0], s[1]);
-                if (g < sea - 3 || g + 40 > maxY || !biomeAt(generator, random, s[0], g, s[1])) {
+                if (g < sea - (full ? 5 : 3) || g + 40 > maxY || !biomeAt(generator, random, s[0], g, s[1])) {
                     continue;
                 }
                 AldeiaGen.tree(w, s[0], g, s[1], seed, sea);
@@ -140,7 +154,7 @@ public final class AldeiaFeature extends Feature<NoneFeatureConfiguration> {
                     > AldeiaGen.VILLAGE_REACH + 2) {
                 continue;
             }
-            Built b = village(s, worldKey, seed, sea, real);
+            Built b = village(s, worldKey, seed, sea, real, full);
             if (b == null) {
                 continue;
             }
@@ -175,7 +189,10 @@ public final class AldeiaFeature extends Feature<NoneFeatureConfiguration> {
             if (soft(t) && !open) {
                 return; // leaves and plants only grow into the air, as the preview's set
             }
-            edges.set(level, pos, block(t), 2);
+            if (full && t == AldeiaGen.WATER && there.getFluidState().isSource()) {
+                return;
+            }
+            edges.set(level, pos, full ? Looks.closed(block(t)) : block(t), 2);
         });
         edges.apply(level, 2);
         return true;
@@ -242,14 +259,16 @@ public final class AldeiaFeature extends Feature<NoneFeatureConfiguration> {
 
     // The village built as the preview builds it around (0, 0), on its island and the swamp's ground there (in the
     // world's columns, so it joins the swamp around); kept with the spot's offset taken out.
-    private static Built village(int[] s, int worldKey, int seed, int sea, IntBinaryOperator real) {
+    private static Built village(int[] s, int worldKey, int seed, int sea, IntBinaryOperator real,
+            boolean full) {
         int cx = s[0], cz = s[1];
         try {
             return VILLAGES.get(((long) cx << 32) ^ (cz & 0xFFFFFFFFL) ^ ((long) worldKey * 0x9E3779B97F4A7C15L), () -> {
                 IntBinaryOperator ground = (x, z) -> Math.max(real.applyAsInt(x + cx, z + cz), isle(x + cx, z + cz, cx, cz, seed, sea));
                 TemploGen.Vox v = new TemploGen.Vox();
+                v.full = full;
                 int r = AldeiaGen.VILLAGE_REACH;
-                for (int x = -r; x <= r; x++) {
+                for (int x = -r; x <= r && !full; x++) {
                     for (int z = -r; z <= r; z++) {
                         if (JjkGen.hypot(x, z) > r) {
                             continue;
@@ -264,6 +283,19 @@ public final class AldeiaFeature extends Feature<NoneFeatureConfiguration> {
             });
         } catch (ExecutionException e) {
             return null;
+        }
+    }
+
+    // The great places near a box, for what grows round them (SoulsLooksFeature): {x, z, how far to keep}.
+    static void sites(Ahead.Place p, int reach, List<int[]> out) {
+        for (int ci = Math.floorDiv(p.x0() - reach, CELL); ci <= Math.floorDiv(p.x1() + reach, CELL); ci++) {
+            for (int cj = Math.floorDiv(p.z0() - reach, CELL); cj <= Math.floorDiv(p.z1() + reach, CELL); cj++) {
+                int[] s = site(ci, cj, p.worldKey(), p.worldKey() ^ SALT, p.generator().getSeaLevel() - 1, p.generator(), p.random(),
+                        (x, z) -> p.spot(x, z) - 1);
+                if (s != NONE) {
+                    out.add(new int[] {s[0], s[1], ISLE_FADE});
+                }
+            }
         }
     }
 

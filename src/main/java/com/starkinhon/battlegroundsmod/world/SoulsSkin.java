@@ -15,23 +15,21 @@ import net.minecraft.world.level.levelgen.RandomState;
 // The ground of the Dragon Ball lands in the Souls world made anew, as in the pieces of the preview Stark approved (tools/mundo:
 // terras.py, paozu.py, karin.py, deserto.py, fronteira.py): the tan rocks with green heads, the grey needles, the red desert in bands.
 // The game has laid its own ground by then (the surface rules of the biomes); this goes over it, column by column. At a border the two
-// grounds enter one another in tongues and spots (SoulsLand.Tile.skin). The lands of Naruto and Jujutsu keep the ground their own
-// features make.
+// grounds enter one another in tongues and spots (SoulsLand.Tile.skin). The other
+// biomes' ground is SoulsGround's; the two cities make their own.
 public final class SoulsSkin {
     // The bands of the desert's rock and of the peaks'.
     static final Block[] RED = {Blocks.RED_SANDSTONE, Blocks.RED_SANDSTONE, Blocks.TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.ORANGE_TERRACOTTA,
             Blocks.SMOOTH_RED_SANDSTONE, Blocks.RED_TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.WHITE_TERRACOTTA, Blocks.ORANGE_TERRACOTTA,
             Blocks.TERRACOTTA, Blocks.RED_TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.YELLOW_TERRACOTTA,
             Blocks.SMOOTH_RED_SANDSTONE};
-    private static final Block[] TAN = {Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.PACKED_MUD, Blocks.SANDSTONE,
-            Blocks.GRANITE, Blocks.SMOOTH_SANDSTONE};
 
     private SoulsSkin() {
     }
 
-    // The lands of Dragon Ball come first in SoulsLand.BIOMES.
+    // The two cities make their own ground.
     private static boolean own(int b) {
-        return b <= SoulsLand.PAOZU;
+        return b != SoulsLand.SHIBUYA && b != SoulsLand.COLONY;
     }
 
     public static void lay(ChunkGenerator generator, RandomState random, ChunkAccess chunk) {
@@ -43,7 +41,11 @@ public final class SoulsSkin {
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         for (int i = 0; i < 256; i++) {
             int b = t.biome[i], k = t.skin[i];
-            if (!own(b) && !own(k) || b == k && (k == SoulsLand.NORTH || k == SoulsLand.SOUTH_SEA)) {
+            if (!own(b) && !own(k)) {
+                continue;
+            }
+            if (SoulsGround.has(k)) {
+                made(land, t, chunk, x0 + (i >> 4), z0 + (i & 15), i, k);
                 continue;
             }
             column(land, t, chunk, x0 + (i >> 4), z0 + (i & 15), i, k);
@@ -116,11 +118,6 @@ public final class SoulsSkin {
                     head = n3 > .1 ? Blocks.PACKED_MUD : Blocks.COARSE_DIRT;
                 }
             }
-            case SoulsLand.PEAKS -> {
-                bands = TAN;
-                shift = (int) Math.rint(n2 * 2.2);
-                head = shore ? Blocks.SAND : drop > 1 ? Blocks.SMOOTH_SANDSTONE : n2 > .34 ? Blocks.PACKED_MUD : Blocks.GRASS_BLOCK;
-            }
             case SoulsLand.DESERT -> {
                 bands = RED;
                 shift = (int) Math.rint(n2 * 2.2);
@@ -138,15 +135,6 @@ public final class SoulsSkin {
                 }
             }
             case SoulsLand.KARIN -> head = wet ? Blocks.SAND : mixed && n2 > .3 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK;
-            case SoulsLand.NORTH -> {
-                head = Blocks.SNOW_BLOCK;
-                bed = Blocks.STONE;
-            }
-            case SoulsLand.SOUTH_SEA, SoulsLand.MIST_SEA, SoulsLand.DAGON, SoulsLand.WIND -> {
-                head = Blocks.SAND;
-                bed = Blocks.SANDSTONE;
-                soil = false;
-            }
             default -> head = wet ? Blocks.GRAVEL : Blocks.GRASS_BLOCK;
         }
         int foot = top - drop, low = Math.max(chunk.getMinBuildHeight() + 6, Math.min(top - 7, foot - 3));
@@ -166,15 +154,41 @@ public final class SoulsSkin {
                 block = head == Blocks.RED_SANDSTONE ? RED[Math.floorMod(y + shift, RED.length)] : head;
             } else if (soil && y > top - 4 && y <= foot) {
                 // earth under the grass, where no cliff shows it
-                block = head == Blocks.SNOW_BLOCK ? Blocks.SNOW_BLOCK : head == Blocks.SAND || head == Blocks.GRAVEL ? head : Blocks.DIRT;
-            } else if (!soil && head == Blocks.SAND && y > top - 4) {
-                block = head;
+                block = head == Blocks.SAND || head == Blocks.GRAVEL ? head : Blocks.DIRT;
             } else if (bands != null) {
-                block = bands == TAN ? TAN[Math.floorMod(Math.floorDiv(y + shift, 2), TAN.length)] : RED[Math.floorMod(y + shift, RED.length)];
+                block = RED[Math.floorMod(y + shift, RED.length)];
             } else {
                 block = bed;
             }
             section.setBlockState(lx, y & 15, lz, block.defaultBlockState(), false);
+        }
+    }
+
+    // A column of the biomes made anew, as SoulsGround says.
+    private static void made(SoulsLand land, SoulsLand.Tile t, ChunkAccess chunk, int x, int z, int i, int k) {
+        int top = t.top[i], drop = drop(land, t, x, z), foot = top - drop, low = Math.max(chunk.getMinBuildHeight() + 6, Math.min(top - 7, foot - 3));
+        SoulsGround.Column c = SoulsGround.column(land, t, x, z, i, k, top, drop);
+        LevelChunkSection section = null;
+        int at = Integer.MIN_VALUE, lx = x & 15, lz = z & 15;
+        for (int y = top; y >= low; y--) {
+            if (y >> 4 != at) {
+                at = y >> 4;
+                section = chunk.getSection(chunk.getSectionIndex(y));
+            }
+            BlockState there = section.getBlockState(lx, y & 15, lz);
+            if (there.isAir() || !there.getFluidState().isEmpty()) {
+                continue;
+            }
+            BlockState block = y == top ? c.head : c.soil != null && y > top - 4 && y <= foot ? c.soil : c.bed;
+            section.setBlockState(lx, y & 15, lz, c.at(x, y, z, block), false);
+        }
+        if (c.lid != null) {
+            section = chunk.getSection(chunk.getSectionIndex(SoulsLand.SEA - 1));
+            section.setBlockState(lx, SoulsLand.SEA - 1 & 15, lz, c.lid, false);
+        }
+        for (int y = top + 1; y <= c.up; y++) {
+            section = chunk.getSection(chunk.getSectionIndex(y));
+            section.setBlockState(lx, y & 15, lz, c.head, false);
         }
     }
 }

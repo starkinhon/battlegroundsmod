@@ -945,17 +945,6 @@ public final class Dungeon {
 
     private static final String[] KEY_NAMES = {"Z", "X", "C"};
 
-    // How many of Z, X, C hold a stolen/kit skill (B and the Shifts in member.stolen don't count for the Roleta's card).
-    private static int stolenZxc(Member member) {
-        int n = 0;
-        for (int k = 0; k < SkillSwap.KEYS; k++) {
-            if (member.stolen.contains(k)) {
-                n++;
-            }
-        }
-        return n;
-    }
-
     // "Z", "B", "V", "Shift+X"... for a TARGETS key.
     public static String keyLabel(int slot) {
         int base = PowerData.baseSlot(slot);

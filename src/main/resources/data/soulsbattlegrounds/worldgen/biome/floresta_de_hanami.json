@@ -4,11 +4,11 @@
   "downfall": 0.9,
   "effects": {
     "sky_color": 5937880,
-    "fog_color": 13624006,
-    "water_color": 3832458,
+    "fog_color": 13823172,
+    "water_color": 5687502,
     "water_fog_color": 1718848,
-    "grass_color": 5147188,
-    "foliage_color": 3571502,
+    "grass_color": 6995526,
+    "foliage_color": 5021754,
     "mood_sound": {
       "block_search_extent": 8,
       "offset": 2.0,
@@ -106,7 +106,8 @@
     ],
     [
       "minecraft:glow_lichen",
-      "soulsbattlegrounds:floresta_de_hanami"
+      "soulsbattlegrounds:floresta_de_hanami",
+      "soulsbattlegrounds:souls_looks"
     ],
     []
   ]

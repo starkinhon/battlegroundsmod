@@ -84,10 +84,6 @@ public class BlockyModel<T extends DbCreature> extends HierarchicalModel<T> {
         return root;
     }
 
-    public boolean has(String name) {
-        return parts.containsKey(name);
-    }
-
     public ModelPart part(String name) {
         return parts.get(name);
     }

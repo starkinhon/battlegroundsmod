@@ -710,20 +710,5 @@ public final class MapPlaces {
             tag.put("pending", pending);
             return tag;
         }
-
-        void forget(String id) {
-            if (built.remove(id) | looted.remove(id)) {
-                setDirty();
-            }
-        }
-    }
-
-    public static List<String> ids(ServerLevel level) {
-        String map = mapOf(level);
-        List<String> ids = new ArrayList<>();
-        for (Place place : PLACES.getOrDefault(map == null ? "" : map, List.of())) {
-            ids.add(place.id());
-        }
-        return ids;
     }
 }

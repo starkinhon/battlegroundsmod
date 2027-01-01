@@ -22,10 +22,6 @@ public class ChallengeBookItem extends Item {
         this.universe = universe;
     }
 
-    public String universe() {
-        return universe;
-    }
-
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide) {

@@ -14,11 +14,11 @@ Marcas dos clipes: `soltar` = espera ali até o servidor mandar soltar (`SubComm
 `segura` = fica na última pose até esse tick; `pernas` = as pernas andam por baixo do golpe (`pernasLivres` no JSON).
 Golpe cortado no meio: `SubCommon.cutPose`. Os dois só mexem na animação com aquele nome.
 
-As poses `db.*` antigas continuam em uso por Freeza Divino, Freeza Poder Total e outros: não apagar.
-As `nr.*` também: Hashirama, Toji e Toji Divino usam.
+As poses `db.*` antigas continuam em uso pelo Freeza Poder Total e outros: não apagar.
+As `nr.*` também: Hashirama e Toji usam.
 
-Das `jj.*` sobraram `dash_charge`, `dash_run` e `slam_leap` (Toji e Toji Divino), `dominio` e `nanami_chao`: não apagar.
-Das `sub.*`, o Toji e o Toji Divino usam `cravar` e `estocada`: não apagar.
+Das `jj.*` sobraram `dash_charge`, `dash_run` e `slam_leap` (Toji), `dominio` e `nanami_chao`: não apagar.
+Das `sub.*`, o Toji usa `cravar` e `estocada`: não apagar.
 
 Arma na mão: `armado(ang)` dá o parado e o fim já com a arma, `pega(p, lag)` segura a arma do jeito natural (lag > 0 = a ponta fica pra trás,
 no recuo), `E(y)` e `D(y)` são o fio de corte deitado. No clipe vai `espada: <graus>`, o ângulo em que a arma descansa na mão no jogo:

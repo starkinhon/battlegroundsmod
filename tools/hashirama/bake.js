@@ -60,7 +60,7 @@ const out = process.argv[2];
         d += 1.0 + rnd() * 0.9; }
       const parts = []; list.forEach((pl, ti) => { const tr = H.makeTree(pl.seed, pl.base, pl.H, pl.R, pl.lean); const root = new THREE.Group(); root.add(tr.g);
         tr.parts.forEach(pp => { parts.push(part(pp.m, new THREE.Matrix4(), { tree: ti, at: pp.at, dur: pp.dur, t0: pl.t0, bx: pl.base.x, bz: pl.base.z, R: pl.R, d: pl.d, H: pl.H })); }); });
-      F.forest = pack(parts); }
+      } // a floresta não vai mais pro jogo: o Z novo (HsEpic) não usa
 
     // ---- prisão (C = origin)
     { const C = V3(0, 0, 0), HALF = 1.9, beams = []; H.seed(777);

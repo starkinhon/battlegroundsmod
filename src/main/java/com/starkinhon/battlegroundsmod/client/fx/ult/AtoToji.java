@@ -106,11 +106,6 @@ abstract class AtoToji extends UltAto {
 
     abstract void fase(int fase, Vec3 pos, Vec3 dir, float b, double agora);
 
-    // The tick of the move, on the page's clock.
-    float tk(float tick) {
-        return ini + tick / 20;
-    }
-
     // The server is there now: a small slip is made up little by little, a big one at once. ate: its next moment.
     void marco(double agora, float quando, float ate) {
         tempo(agora);

@@ -109,24 +109,6 @@ public final class ModEntities {
                     .clientTrackingRange(16)
                     .build("freeza_total"));
 
-    // Freeza, entity of a divine soul (the villains' tournament, 2026-12-05): the boss's body with the divine kit.
-    public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.boss.FreezaDivinoEntity>> FREEZA_DIVINO = ENTITY_TYPES.register("freeza_divino",
-            () -> EntityType.Builder.of(com.starkinhon.battlegroundsmod.boss.FreezaDivinoEntity::new, MobCategory.MONSTER)
-                    .sized(0.6f, 1.8f)
-                    .eyeHeight(1.62f)
-                    .fireImmune()
-                    .clientTrackingRange(16)
-                    .build("freeza_divino"));
-
-    // Toji, entity of a divine soul (the villains' tournament, 2026-12-06): the boss's body with the divine kit.
-    public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.boss.TojiDivinoEntity>> TOJI_DIVINO = ENTITY_TYPES.register("toji_divino",
-            () -> EntityType.Builder.of(com.starkinhon.battlegroundsmod.boss.TojiDivinoEntity::new, MobCategory.MONSTER)
-                    .sized(0.6f, 1.9f)
-                    .eyeHeight(1.72f)
-                    .fireImmune()
-                    .clientTrackingRange(16)
-                    .build("toji_divino"));
-
     // Toji Fushiguro boss (2026-11-22, end game, Shibuya): player sized (drawn a little bigger).
     public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.boss.TojiEntity>> TOJI = ENTITY_TYPES.register("toji",
             () -> EntityType.Builder.of(com.starkinhon.battlegroundsmod.boss.TojiEntity::new, MobCategory.MONSTER)
@@ -399,8 +381,6 @@ public final class ModEntities {
         return NARUTO_MOBS.get(id).get();
     }
 
-    public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.animal.naruto.NarutoMob>> NINJA_RENEGADO = NARUTO_MOBS.get("ninja_renegado");
-    public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.animal.naruto.NarutoMob>> NINJA_SOM = NARUTO_MOBS.get("ninja_som");
     public static final Supplier<EntityType<SoulMob>> ANBU_RAIZ = mob("anbu_raiz");
 
     // The Jujutsu biomes' curses (Stark 2026-11-14, preview tools/mobs/jjmobs approved: "porta"): one entity type per kind
@@ -510,9 +490,7 @@ public final class ModEntities {
         event.put(PAIN.get(), SoulBoss.createAttributes().build());
         event.put(HASHIRAMA.get(), SoulBoss.createAttributes().build());
         event.put(FREEZA_TOTAL.get(), SoulBoss.createAttributes().build());
-        event.put(FREEZA_DIVINO.get(), SoulBoss.createAttributes().build());
         event.put(TOJI.get(), SoulBoss.createAttributes().build());
-        event.put(TOJI_DIVINO.get(), SoulBoss.createAttributes().build());
         event.put(MAKIMA.get(), SoulBoss.createAttributes().build());
         event.put(AIZEN.get(), SoulBoss.createAttributes().build());
         event.put(DUMMY.get(), TrainingDummy.createAttributes().build());

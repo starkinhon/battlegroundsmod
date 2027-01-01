@@ -83,18 +83,4 @@ public final class MoonTime {
         double f = x - i;
         return form[i] + (form[i + 1] - form[i]) * f;
     }
-
-    // The first real second at which the form reaches t.
-    public double real(double t) {
-        int lo = 0, hi = form.length - 1;
-        while (lo < hi) {
-            int m = (lo + hi) >>> 1;
-            if (form[m] < t - 1e-9) {
-                lo = m + 1;
-            } else {
-                hi = m;
-            }
-        }
-        return lo * STEP;
-    }
 }

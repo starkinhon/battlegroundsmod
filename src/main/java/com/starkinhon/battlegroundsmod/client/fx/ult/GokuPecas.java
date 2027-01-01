@@ -618,10 +618,6 @@ final class GokuPecas {
             }
         }
 
-        float yaw() {
-            return yaw;
-        }
-
         void livra() {
             if (m != null) {
                 m.free();

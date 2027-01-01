@@ -207,10 +207,6 @@ final class JwPlay {
         return s.world(a.get(0, f), y, warp(a.get(2, f), f));
     }
 
-    JwGl.Scene root(String who) {
-        return roots.get(who);
-    }
-
     // The scene of the shadow that acts: its bones are written from where it stands.
     private void roots(ClientLevel level, float f) {
         if (level.getEntity(owner) instanceof com.starkinhon.battlegroundsmod.power.powers.jinwoo.SombraEntity e) {
@@ -537,10 +533,5 @@ final class JwPlay {
             d.live = new float[geo.attrs.length][];
         }
         d.live[at] = v;
-    }
-
-    static Matrix4f model(Vec3 p) {
-        JwGl.Scene o = JwGl.WORLD;
-        return new Matrix4f().translation((float) (p.x - o.x), (float) (p.y - o.y), (float) (p.z - o.z));
     }
 }

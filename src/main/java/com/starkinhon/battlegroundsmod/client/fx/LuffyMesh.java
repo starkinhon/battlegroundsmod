@@ -41,7 +41,7 @@ public final class LuffyMesh {
     // position and normal (the game has no such format of its own)
     public static final VertexFormat FORMAT = VertexFormat.builder().add("Position", VertexFormatElement.POSITION).add("Normal", VertexFormatElement.NORMAL).build();
 
-    public static final int ARM = 0, BURST = 1, STEAM = 2, COLLAR = 3, FIRE = 4, BLAST = 5, BOLT = 6, SOLID = 7, HAKI = 8, CLOUD = 9, HAO = 10, SCORCH = 11, RING = 12,
+    public static final int ARM = 0, BURST = 1, STEAM = 2, COLLAR = 3, BOLT = 6, SOLID = 7, HAKI = 8, CLOUD = 9, HAO = 10, SCORCH = 11, RING = 12,
             SHELL = 13;
     public static final int FRONT = 1, BACK = 2, BOTH = 3;
 

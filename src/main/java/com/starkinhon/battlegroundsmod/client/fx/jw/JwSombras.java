@@ -54,8 +54,8 @@ final class JwSombras {
         final JwPlay.Blend blend = new JwPlay.Blend();
         JwPlay act;
         String loop = "";
-        float f, lead;
-        Vec3 off = Vec3.ZERO, at = Vec3.ZERO, last;
+        float f;
+        Vec3 off = Vec3.ZERO, at = Vec3.ZERO;
         float speed, yaw;
         // how much of the run is in its step, and what is left of the pool it came out of
         float gait, pool;
@@ -214,10 +214,6 @@ final class JwSombras {
             t.n = (int) Mth.clamp(pos.distanceTo(t.b) / .62, 2, 60);
             TRAILS.add(t);
         }
-    }
-
-    static boolean hidden(int id) {
-        return JwVeste.hidden(id);
     }
 
     // A shadow starts one of its recorded moves.

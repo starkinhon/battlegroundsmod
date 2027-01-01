@@ -347,7 +347,7 @@ for (const k in S) S[k].keys = S[k].keys.map(fix);
 
 // ===================== SUBALMAS DE JUJUTSU =====================
 // Quase tudo daqui foi refeito em subalmas/ (27/12/2026). Ficou o que ainda é usado: a investida e o salto
-// (Toji, Toji Divino), o domínio do Itadori e o soco no chão do Nanami.
+// (Toji), o domínio do Itadori e o soco no chão do Nanami.
 // Each one follows the character: Itadori all body and energy, Choso calm and exact, Nanami formal (no wasted motion),
 // Nobara cocky with the hammer, Todo huge and brash, Inumaki one hand always at the collar, Miwa the iaido stance.
 // jj.dash_charge: W3 E14 back4. Down like a sprinter in the blocks, one hand nearly on the ground.

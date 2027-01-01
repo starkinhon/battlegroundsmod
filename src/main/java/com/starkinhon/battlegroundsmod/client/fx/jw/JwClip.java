@@ -138,7 +138,6 @@ final class JwClip {
         float order;
         Group[] groups;
         boolean still; // its model matrix never says where it is
-        float bx = Float.NaN, bz; // where it is born, in the scene
     }
 
     static final class Ribbon {
@@ -195,7 +194,7 @@ final class JwClip {
         boolean blood;
     }
 
-    static final int SHAKE = 0, STOP = 1, IMPACT = 2, GHOST = 3, HIT = 4;
+    static final int SHAKE = 0, IMPACT = 2, GHOST = 3, HIT = 4;
 
     String name, shadow;
     boolean loose; // recorded round the shadow itself: standing or running, a loop
@@ -269,10 +268,7 @@ final class JwClip {
     private static JwClip read(String name, byte[] all) {
         JwClip c = new JwClip();
         c.name = name;
-        if (java.nio.ByteBuffer.wrap(all).getInt() != 0x4a574333) {
-            throw new IllegalStateException("not a clip");
-        }
-        JwCod d = new JwCod(all, 4);
+        JwCod d = JwCod.clip(all);
         c.shadow = d.s(NAME);
         c.loose = d.u(NUM) != 0;
         c.body = d.f();

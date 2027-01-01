@@ -2,6 +2,10 @@
   "feature": "soulsbattlegrounds:palm_tree",
   "placement": [
     {
+      "type": "soulsbattlegrounds:souls_land",
+      "is": false
+    },
+    {
       "type": "minecraft:count",
       "count": {
         "type": "minecraft:weighted_list",

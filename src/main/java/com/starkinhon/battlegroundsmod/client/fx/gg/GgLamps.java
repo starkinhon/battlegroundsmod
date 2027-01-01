@@ -19,6 +19,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
+import com.starkinhon.battlegroundsmod.client.fx.ult.Luzes;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
+
 // At night everything of his that is light lights the world like a yellow lantern (Stark 2026-12-23; preview src/47luz.js):
 // one pass over the scene's depth with up to 28 lamps, before the effects are drawn. What stands still close together
 // becomes one lamp. By day it does nothing.
@@ -57,7 +60,8 @@ final class GgLamps {
             return;
         }
         float amount = Math.max(night(), GgUlt.dark() * .6f);
-        if (amount < .02f) {
+        boolean outros = Luzes.quer();
+        if (amount < .02f && !outros) {
             return;
         }
         List<Lamp> all = new ArrayList<>();
@@ -93,7 +97,14 @@ final class GgLamps {
         for (Sum q : cells.values()) {
             all.add(new Lamp(new Vec3(q.x / q.w, q.y / q.w, q.z / q.w), 1.15f * (float) Math.pow(q.w, .62), 1.35f * q.r * (1 + .10f * (float) Math.min(4, q.w)), R, G, B));
         }
-        if (all.isEmpty()) {
+        if (outros) {
+            // other people's effects take their gold by day too
+            int dono = UltCena.donoDe(UltCena.Quem.GILGAMESH);
+            for (Lamp l : all) {
+                Luzes.poe(l.p, new float[] {l.cr, l.cg, l.cb}, l.w * .7f, l.r * .4f, dono);
+            }
+        }
+        if (all.isEmpty() || amount < .02f) {
             return;
         }
         Vec3 cam = event.getCamera().getPosition();

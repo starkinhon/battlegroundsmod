@@ -498,17 +498,6 @@ public final class Melee {
         return true;
     }
 
-    public static void barrage(LivingEntity player, int ticks, double range, float hitDamage, float finisherDamage, int fistColor) {
-        barrage(player, ticks, ticks, range, hitDamage, finisherDamage, fistColor);
-    }
-
-    // Rapid punches in a cone in front of the player, ending with a finisher that launches whoever is in front.
-    // Lasts ticks, or up to maxTicks while the base attack key is held. Also used by powers whose own moves are bigger
-    // barrages. Drawn as wind and speed lines along the punches.
-    public static void barrage(LivingEntity player, int ticks, int maxTicks, double range, float hitDamage, float finisherDamage, int fistColor) {
-        barrage(player, ticks, maxTicks, range, hitDamage, finisherDamage, fistColor, false);
-    }
-
     // poses: plays the base move's own punches (soco.barragem, then soco.barragem_final); the powers' barrages keep
     // their own poses.
     private static void barrage(LivingEntity player, int ticks, int maxTicks, double baseRange, float hitDamage, float finisherDamage, int fistColor, boolean poses) {

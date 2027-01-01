@@ -87,7 +87,6 @@ public final class FreezaTotal {
         return new BossOrder.Order(false, 0, SUPERNOVA, false);
     }
     static final RandomSource RNG = RandomSource.createThreadSafe();
-    private static final int QUIET = 2 | 16;
     private static final Vec3 UP = new Vec3(0, 1, 0);
 
     private FreezaTotal() {

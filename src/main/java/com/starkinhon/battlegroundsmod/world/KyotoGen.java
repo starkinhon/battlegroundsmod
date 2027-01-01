@@ -60,6 +60,9 @@ public final class KyotoGen {
         for (int k = -1; k < T; k++) {
             w.force(x, y + k, z, BARK);
         }
+        if (w.full) {
+            tube(w, new double[] {x + 0.5, y - 1, z + 0.5}, new double[] {x + 0.5, y + T, z + 0.5}, 1.2, 0.8, BARK);
+        }
         int n = rng.nextInt(3, 5);
         List<double[]> tips = new ArrayList<>();
         for (int i = 0; i < n; i++) {
@@ -74,6 +77,10 @@ public final class KyotoGen {
         for (double[] tp : tips) {
             double tx = tp[0], ty = tp[1], tz = tp[2];
             double rx = rng.range(3, 4.5), ry = rng.range(2, 2.8);
+            if (w.full) {
+                CrownGen.head(w::set, tx, ty, tz, rx * 1.05, ry * 0.85, 0.25, seed, tone[2], tone[0], tone[0] == MAPLE_R2 ? MAPLE_R2 : tone[1]);
+                continue;
+            }
             for (int a = -5; a <= 5; a++) {
                 for (int b = -3; b <= 3; b++) {
                     for (int c = -5; c <= 5; c++) {
@@ -124,6 +131,13 @@ public final class KyotoGen {
                     if (!w.in(x + a, z + c)) {
                         continue;
                     }
+                    if (w.full) { // a closed flame, narrow at its foot, in soft lumps
+                        double n = CrownGen.lump(x + a, y + k, z + c, seed, 2.8) - 0.5, q = r * 0.98 * Math.min(1, 0.45 + (k - 3) * 0.16);
+                        if (hypot(a, c) + n * 2.2 <= q) {
+                            w.set(x + a, y + k, z + c, n < -0.12 ? MAPLE_Y : GINKGO);
+                        }
+                        continue;
+                    }
                     double d = hypot(a, c) + (hash3(x + a, y + k, z + c, seed) - 0.5) * 1.1;
                     if (d > r || (a == 0 && c == 0 && k < H)) {
                         continue;
@@ -165,6 +179,10 @@ public final class KyotoGen {
         for (double[] p : pads) {
             double px = p[0], py = p[1], pz = p[2];
             double r = rng.range(2, 3.2);
+            if (w.full) {
+                CrownGen.head(w::set, px, py + 0.6, pz, r * 1.12, 0.95, 0.15, seed, PINE, PINE, PINE);
+                continue;
+            }
             for (int da = -4; da <= 4; da++) {
                 for (int dc = -4; dc <= 4; dc++) {
                     for (int db = 0; db <= 1; db++) {
@@ -188,6 +206,13 @@ public final class KyotoGen {
         int H = 12 + (hashInt(x, y, z, seed) % 9);
         for (int k = 0; k < H; k++) {
             w.force(x, y + k, z, BAMBOO);
+        }
+        if (w.full) { // two closed tufts, the top one the biggest
+            for (int i = 0; i < 2; i++) {
+                double a = hash3(x, i, z, seed) * 6.28, r = i == 0 ? 1.45 : 1.0;
+                CrownGen.head(w::set, x + cos(a) * 0.7, y + H - i * 4, z + sin(a) * 0.7, r, 1.0, 0.5, seed, BAMBOO_LEAF, BAMBOO_LEAF, BAMBOO_LEAF);
+            }
+            return;
         }
         for (int k = floor(H * 0.6); k <= H; k++) {
             for (int[] s : SIDES) {
@@ -462,11 +487,6 @@ public final class KyotoGen {
 
     // ---------------------------------------------------------------- terrain and the hills, piece by piece
 
-    public static int heightAt(int x, int z, int seed) {
-        double big = valueNoise(x, z, seed, 70), mid = valueNoise(x, z, seed + 1, 24), sm = valueNoise(x, z, seed + 2, 8);
-        return floor(16 + (big - 0.5) * 26 + (mid - 0.5) * 9 + (sm - 0.5) * 2);
-    }
-
     public static void ground0(Vox w, int x, int z, int h, int seed) {
         w.force(x, h, z, valueNoise(x, z, seed + 40, 6) > 0.64 ? MOSS : GRASS);
         for (int k = 1; k <= 3; k++) {
@@ -525,46 +545,6 @@ public final class KyotoGen {
         w.force(x, h - 2, z, GRAVEL);
         if (hash3(x, 6, z, seed) < 0.06) {
             w.force(x, h - 1, z, ROCK_MOSS);
-        }
-    }
-
-    // The preview's hills (for the parity check).
-    public static void hills(Vox w, int half, int seed, IntBinaryOperator ground, BiPredicate<Integer, Integer> keepOut) {
-        for (int x = -half; x < half; x++) {
-            for (int z = -half; z < half; z++) {
-                if (!keepOut.test(x, z)) {
-                    ground0(w, x, z, ground.applyAsInt(x, z), seed);
-                }
-            }
-        }
-        for (int gx = -half; gx < half; gx += 8) {
-            for (int gz = -half; gz < half; gz += 8) {
-                int x = gx + floor(hash3(gx, 1, gz, seed + 20) * 8), z = gz + floor(hash3(gx, 2, gz, seed + 20) * 8);
-                if (keepOut.test(x, z) || Math.abs(x) > half - 6 || Math.abs(z) > half - 6) {
-                    continue;
-                }
-                int[] s = treeSpot(gx, gz, seed);
-                if (s == null) {
-                    continue;
-                }
-                treeAt(w, s, ground.applyAsInt(x, z), seed, ground);
-            }
-        }
-        for (int x = -half; x < half; x++) {
-            for (int z = -half; z < half; z++) {
-                if (keepOut.test(x, z) || !grove(x, z, seed)) {
-                    continue;
-                }
-                groveAt(w, x, z, ground.applyAsInt(x, z), seed);
-            }
-        }
-        for (int x = -half; x < half; x++) {
-            for (int z = -half; z < half; z++) {
-                if (keepOut.test(x, z) || !stream(x, z, seed)) {
-                    continue;
-                }
-                streamAt(w, x, z, ground.applyAsInt(x, z), seed);
-            }
         }
     }
 }

@@ -66,7 +66,7 @@ public final class DragonWind {
     // 1 in the Montanhas Paozu.
     private static float hills;
     private static float lastHills;
-    // 1 in the Terras do Dragão and the Picos beside them.
+    // 1 in the Terras do Dragão.
     private static float lands;
     private static float lastLands;
     // 1 in the Terra Sagrada de Karin.
@@ -113,7 +113,7 @@ public final class DragonWind {
         sea = Mth.clamp(sea + (inside && BiomeAura.in("mar_do_sul", b -> b.is(ModWorldgen.MAR_DO_SUL)) ? 0.012f : -0.015f), 0, 1);
         cold = Mth.clamp(cold + (inside && BiomeAura.in("norte_gelado", b -> b.is(ModWorldgen.NORTE_GELADO)) ? 0.01f : -0.015f), 0, 1);
         hills = Mth.clamp(hills + (inside && BiomeAura.in("montanhas_paozu", b -> b.is(ModWorldgen.MONTANHAS_PAOZU)) ? 0.01f : -0.015f), 0, 1);
-        lands = Mth.clamp(lands + (inside && BiomeAura.in("terras_do_dragao", b -> b.is(ModWorldgen.TERRAS_DO_DRAGAO) || b.is(ModWorldgen.PICOS_DO_DRAGAO)) ? 0.01f : -0.015f), 0, 1);
+        lands = Mth.clamp(lands + (inside && BiomeAura.in("terras_do_dragao", b -> b.is(ModWorldgen.TERRAS_DO_DRAGAO)) ? 0.01f : -0.015f), 0, 1);
         forest = Mth.clamp(forest + (inside && BiomeAura.in("terra_sagrada", b -> b.is(ModWorldgen.TERRA_SAGRADA)) ? 0.01f : -0.015f), 0, 1);
         strength = Mth.clamp(strength + (inside ? 0.012f : -0.02f), 0, 1);
         boolean sky = mc.level.canSeeSky(net.minecraft.core.BlockPos.containing(mc.player.getEyePosition()).above());
@@ -297,14 +297,23 @@ public final class DragonWind {
         if (mc.level == null || mc.level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
             return;
         }
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false), out = Mth.lerp(partial, lastStrength, strength);
-        float day = Mth.clamp((float) sunDir(mc, partial).y * 2.5f - 0.1f, 0, 1) * (1 - mc.level.getRainLevel(partial)) * out;
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false), day = day(mc, partial);
         float ticks = event.getRenderTick() + partial;
         ArenaSky.over("kame", ticks, event.getModelViewMatrix(), event.getProjectionMatrix(), day * Mth.lerp(partial, lastSea, sea));
         ArenaSky.over("paozu", ticks, event.getModelViewMatrix(), event.getProjectionMatrix(), day * Mth.lerp(partial, lastHills, hills));
         ArenaSky.over("terras", ticks, event.getModelViewMatrix(), event.getProjectionMatrix(), day * Mth.lerp(partial, lastLands, lands));
         ArenaSky.over("karin", ticks, event.getModelViewMatrix(), event.getProjectionMatrix(), day * Mth.lerp(partial, lastForest, forest));
         ArenaSky.over("deserto", ticks, event.getModelViewMatrix(), event.getProjectionMatrix(), day * Mth.lerp(partial, lastDesert, desert));
+    }
+
+    private static float day(Minecraft mc, float partial) {
+        return Mth.clamp((float) sunDir(mc, partial).y * 2.5f - 0.1f, 0, 1) * (1 - mc.level.getRainLevel(partial)) * Mth.lerp(partial, lastStrength, strength);
+    }
+
+    // How much of the sky is one of those.
+    static float painted(Minecraft mc, float partial) {
+        return day(mc, partial) * (Mth.lerp(partial, lastSea, sea) + Mth.lerp(partial, lastHills, hills) + Mth.lerp(partial, lastLands, lands)
+                + Mth.lerp(partial, lastForest, forest) + Mth.lerp(partial, lastDesert, desert));
     }
 
     // Where the sun is: straight up at noon, rising in the east (+x), setting in the west (as the sky draws it).

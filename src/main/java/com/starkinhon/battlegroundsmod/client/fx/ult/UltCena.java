@@ -978,7 +978,7 @@ public final class UltCena {
             }
             case "gaara" -> GaaraPecas.aquece();
             case "uchiha_ghost" -> Rocha.prepara();
-            case "toji", "toji_divino" -> TojiPecas.VIDRO.aquece();
+            case "toji" -> TojiPecas.VIDRO.aquece();
             default -> {
             }
         }
@@ -2150,6 +2150,7 @@ public final class UltCena {
         float dt = Mth.clamp((nano - ultimo) / 1.0e9f, 0, .1f);
         ultimo = nano;
         coberto = dentro();
+        Luzes.quadro(event.getCamera().getPosition(), event.getModelViewMatrix(), lente, kits() || MakimaPele.active());
         if (level == null || ATOS.isEmpty() && noiteG5 == null) {
             return;
         }
@@ -2551,6 +2552,10 @@ public final class UltCena {
             x.escuro = x.v.get("uDark");
             x.pico = Math.max(x.pico, x.escuro);
             comuns(x, event, level, camera, cam, now, dia, mc);
+            float[] p = x.v.all("uBola"), c = x.v.all("uCorL");
+            if (p != null && c != null && !coberto) {
+                Luzes.poe(x.ancora.add(p[0], p[1], p[2]), c, x.v.get("uLuz"), x.v.get("uAlc"), chave(x));
+            }
         }
         Vals v = a.v;
         if (noiteG5 != null) {
@@ -2869,6 +2874,10 @@ public final class UltCena {
                 return true;
             }
         }
+        return kits();
+    }
+
+    private static boolean kits() {
         return com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.active() || com.starkinhon.battlegroundsmod.client.fx.jw.JwFx.active()
                 || com.starkinhon.battlegroundsmod.client.fx.PnFx.active() || com.starkinhon.battlegroundsmod.client.fx.BnFx.active();
     }
@@ -2951,7 +2960,7 @@ public final class UltCena {
     }
 
     public static int bruma() {
-        return nevoa.getColorTextureId();
+        return nevoa == null ? 0 : nevoa.getColorTextureId();
     }
 
     public static int copia() {
@@ -2973,7 +2982,12 @@ public final class UltCena {
 
     private static void afunda(float dono) {
         UltGl.solta();
-        if (NELA.isEmpty() || NELA.size() == 1 && NELA.contains(dono) || coberto || !mistura()) {
+        if (coberto || !mistura()) {
+            return;
+        }
+        boolean nevoa = !(NELA.isEmpty() || NELA.size() == 1 && NELA.contains(dono));
+        int luzes = Luzes.pra(dono);
+        if (!nevoa && luzes == 0) {
             return;
         }
         RenderTarget onde = tela == null ? Minecraft.getInstance().getMainRenderTarget() : tela;
@@ -2982,7 +2996,7 @@ public final class UltCena {
             UltGl.copia(onde, tras);
             onde.bindWrite(true);
             UltGl.texture("uBrmT", tras.getColorTextureId());
-        });
+        }, nevoa, luzes);
     }
 
     // Is more than one person's attack up? Only then the smoke has to say where it is.

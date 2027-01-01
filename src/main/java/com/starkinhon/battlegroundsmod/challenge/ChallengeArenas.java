@@ -543,6 +543,10 @@ public final class ChallengeArenas {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(ChallengeArenas::onServerTick);
+        // One small arena read ahead on another thread: the first one costs Java three times as much (it is still learning the
+        // reader, pacote/ArenaCod), and some fights read theirs on the server's own thread.
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent event) ->
+                net.minecraft.Util.backgroundExecutor().execute(() -> ArenaTemplate.get("aizen")));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent event) -> {
             UNFINISHED.forEach(Build::empty);
             UNFINISHED.clear();

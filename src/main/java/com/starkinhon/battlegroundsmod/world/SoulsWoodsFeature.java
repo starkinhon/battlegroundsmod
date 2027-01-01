@@ -40,7 +40,7 @@ public final class SoulsWoodsFeature extends Feature<NoneFeatureConfiguration> {
         SoulsLand.Tile t = land.tile(context.origin().getX() >> 4, context.origin().getZ() >> 4);
         boolean lands = false, karin = false, paozu = false, desert = false;
         for (byte k : t.skin) {
-            lands |= k == SoulsLand.LANDS || k == SoulsLand.PEAKS;
+            lands |= k == SoulsLand.LANDS;
             karin |= k == SoulsLand.KARIN;
             paozu |= k == SoulsLand.PAOZU;
             desert |= k == SoulsLand.DESERT;
@@ -109,11 +109,11 @@ public final class SoulsWoodsFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         void lands(int x, int y, int z, int skin, double a, double b, double c) {
-            if (skin != SoulsLand.LANDS && skin != SoulsLand.PEAKS || SoulsSkin.drop(land, t, x, z) > 2 || !grass(x, y, z)) {
+            if (skin != SoulsLand.LANDS || SoulsSkin.drop(land, t, x, z) > 2 || !grass(x, y, z)) {
                 return;
             }
             double wood = wave(x, z, 60, 3, 901) - wave(x, z, 22, 3, 902) * .5;
-            if (c < (.05 + .75 * Math.max(0, wood)) * (skin == SoulsLand.LANDS ? 1 : .55)) {
+            if (c < .05 + .75 * Math.max(0, wood)) {
                 crown(x, y, z, 6 + (int) (a * 5), 3.6 + 2 * b);
             } else if (c > .90) {
                 boulder(x, y, z, 1.4 + 2.2 * b, TAN);
@@ -177,7 +177,7 @@ public final class SoulsWoodsFeature extends Feature<NoneFeatureConfiguration> {
         void plants() {
             for (int i = 0; i < 256; i++) {
                 int x = x0 + (i >> 4), z = z0 + (i & 15), y = t.top[i], k = t.skin[i];
-                if (y <= SoulsLand.SEA || k != SoulsLand.LANDS && k != SoulsLand.PEAKS && k != SoulsLand.KARIN && k != SoulsLand.PAOZU && k != SoulsLand.DESERT) {
+                if (y <= SoulsLand.SEA || k != SoulsLand.LANDS && k != SoulsLand.KARIN && k != SoulsLand.PAOZU && k != SoulsLand.DESERT) {
                     continue;
                 }
                 Block plant = plant(x, z, k);

@@ -61,7 +61,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.monster.Vex;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
@@ -288,10 +287,6 @@ public final class NarutoActivities {
 
     private static EntityType<?> type(String id) {
         return BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, id)).orElse(null);
-    }
-
-    private static Item item(String id) {
-        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, id)).orElse(null);
     }
 
     private static String typeId(Entity e) {

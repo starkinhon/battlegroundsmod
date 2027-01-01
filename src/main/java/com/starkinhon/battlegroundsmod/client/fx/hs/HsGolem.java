@@ -21,7 +21,7 @@ final class HsGolem extends HsFx.Fx {
     private static final int LIT = 3, HOLLOW = 4;
 
     // events (seconds since born, -1 = not yet)
-    double riseAt = 0, leaveAt = -1, punchAt = -1, grabAt = -1, caughtAt = -1, blockAt = -1, slamAt = -1;
+    double leaveAt = -1, punchAt = -1, grabAt = -1, caughtAt = -1, blockAt = -1, slamAt = -1;
     Vec3 punchP, grabA, grabB, slamP;
 
     @Override

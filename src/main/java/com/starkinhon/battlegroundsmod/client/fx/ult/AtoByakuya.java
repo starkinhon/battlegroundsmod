@@ -87,10 +87,6 @@ abstract class AtoByakuya extends AtoGoku {
         return Minecraft.getInstance().level != null && Minecraft.getInstance().level.getEntity(id) instanceof LivingEntity e ? e : null;
     }
 
-    Vector3f meio(Entity e) {
-        return rel(e.getPosition(UltCena.parcial())).add(0, e.getBbHeight() * .5f, 0);
-    }
-
     // The way he looks, up and down too.
     Vector3f mira() {
         Entity e = entidade();

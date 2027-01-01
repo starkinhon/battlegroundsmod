@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
 // The two shurikens bend the air on their way and where they meet the whole place is one great Kamui, the ground torn out block by block
 // and turning down into the void. At the end he twists into his own Kamui and comes out behind them, the Raikiri wound in a spiral.
 final class AtoSusanoo extends AtoKakashi {
-    private static final float ESC = KakashiRig.SUS_SCALE * KakashiRig.BLOCK, SEDE = KakashiRig.SEAT * ESC;
+    private static final float ESC = KakashiRig.SUS_SCALE * KakashiRig.BLOCK;
 
     private record Onde(Vector3f p, Vector3f d, float t) {
     }

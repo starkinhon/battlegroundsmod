@@ -106,12 +106,6 @@ public final class Esfarelar {
         return 1 + VULNERABLE_PER_LEVEL * m.level;
     }
 
-    // The level on a body now (0 with none), for the HUD and the bosses.
-    public static int level(LivingEntity target) {
-        Mark m = MARKS.get(target);
-        return m == null || target.level().getGameTime() - m.last > FADE ? 0 : m.level;
-    }
-
     private static void levelUp(ServerLevel level, LivingEntity attacker, LivingEntity target, Mark m) {
         Vec3 touch = target.position().add(0, target.getBbHeight() * 0.6, 0);
         // the Toque's own crumbling on the body from the touch, a little damage with it, and no stun at all (it is the

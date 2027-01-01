@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "layers=1": {
+      "model": "soulsbattlegrounds:block/camada_de_areia_dourada_height2"
+    },
+    "layers=2": {
+      "model": "soulsbattlegrounds:block/camada_de_areia_dourada_height4"
+    },
+    "layers=3": {
+      "model": "soulsbattlegrounds:block/camada_de_areia_dourada_height6"
+    },
+    "layers=4": {
+      "model": "soulsbattlegrounds:block/camada_de_areia_dourada_height8"
+    },
+    "layers=5": {
+      "model": "soulsbattlegrounds:block/camada_de_areia_dourada_height10"
+    },
+    "layers=6": {
+      "model": "soulsbattlegrounds:block/camada_de_areia_dourada_height12"
+    },
+    "layers=7": {
+      "model": "soulsbattlegrounds:block/camada_de_areia_dourada_height14"
+    },
+    "layers=8": {
+      "model": "soulsbattlegrounds:block/deserto_areia"
+    }
+  }
+}

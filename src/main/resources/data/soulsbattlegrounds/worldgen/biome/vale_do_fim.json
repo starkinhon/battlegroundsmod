@@ -4,11 +4,11 @@
   "downfall": 0.8,
   "effects": {
     "sky_color": 8823990,
-    "fog_color": 10135724,
-    "water_color": 4025968,
+    "fog_color": 11459053,
+    "water_color": 7259368,
     "water_fog_color": 1849914,
-    "grass_color": 6259257,
-    "foliage_color": 4288557,
+    "grass_color": 7912020,
+    "foliage_color": 5809218,
     "mood_sound": {
       "block_search_extent": 8,
       "offset": 2.0,
@@ -114,8 +114,9 @@
     [
       "minecraft:glow_lichen",
       "soulsbattlegrounds:end_valley",
-      "minecraft:flower_default",
-      "minecraft:patch_grass_forest"
+      "soulsbattlegrounds:before/flower_default",
+      "soulsbattlegrounds:before/patch_grass_forest",
+      "soulsbattlegrounds:souls_looks"
     ],
     []
   ]
