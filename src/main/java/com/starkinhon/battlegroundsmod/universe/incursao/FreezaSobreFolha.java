@@ -188,7 +188,7 @@ public final class FreezaSobreFolha extends Capitulo {
         for (ServerPlayer p : s.dePe()) {
             if (p.getY() < s.palco.o.getY() - 20) {
                 volta(s, p, -6);
-                p.hurt(s.level.damageSources().fall(), p.getMaxHealth() * .08f);
+                p.hurt(s.level.damageSources().magic(), p.getMaxHealth() * .08f);
             }
         }
         for (Lutador l : s.lutadores.values()) {

@@ -1,0 +1,35 @@
+# Só a névoa, no tier 9 (ver incursao-dano).
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-dano-nevoa
+espera 40
+dev preparar
+soul intro pular
+soul escolher goku
+gamemode creative
+dev lugar nevoa 6 25 2 180 20
+espera 500
+gamemode survival
+effect clear @s
+soul tier 9
+espera 30
+soul incursao nevoa
+espera 60
+soul incursao luta
+espera 60
+dev dano comeca
+espera 500
+dev dano fim nevoa_p0_t9
+soul incursao parte
+espera 80
+dev dano comeca
+espera 500
+dev dano fim nevoa_p1_t9
+soul incursao parte
+espera 80
+dev dano comeca
+espera 500
+dev dano fim nevoa_p2_t9
+soul incursao parte
+espera 80
+soul incursao desistir
+espera 300
+sair

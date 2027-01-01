@@ -292,10 +292,16 @@ public final class PowerEvents {
         }
         // Lifted and dropped by a boss in an incursion: the fall is the move's, and its blow was already counted. A fall takes the same from
         // everybody, 18 of the 20 a human has (Stark 2027-01-01).
-        if (event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FALL) && (com.starkinhon.battlegroundsmod.universe.namek.Incursao.dentro(event.getEntity())
-                || com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.dentro(event.getEntity()))) {
-            event.setCanceled(true);
-            return;
+        if (com.starkinhon.battlegroundsmod.universe.namek.Incursao.dentro(event.getEntity())
+                || com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.dentro(event.getEntity())) {
+            if (event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
+                event.setCanceled(true);
+                return;
+            }
+            // The flames the blows leave burn by the life one has too (right as they are for Tier 6 up).
+            if (event.getSource().is(net.minecraft.world.damagesource.DamageTypes.ON_FIRE) || event.getSource().is(net.minecraft.world.damagesource.DamageTypes.IN_FIRE)) {
+                event.setAmount((float) (event.getAmount() * Math.min(1, event.getEntity().getMaxHealth() / Tiers.playerHealth(6))));
+            }
         }
         if (com.starkinhon.battlegroundsmod.universe.namek.Incursao.poupa(event.getSource().getEntity(), event.getEntity())
                 || com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.poupa(event.getSource().getEntity(), event.getEntity())) {
@@ -375,6 +381,9 @@ public final class PowerEvents {
         // Bosses hit as hard as their file says.
         if (!event.isCanceled() && event.getSource().getEntity() instanceof SoulBoss boss) {
             event.setAmount(event.getAmount() * boss.atributos().multDano() * boss.partDano() * boss.missionDano());
+        }
+        if (!event.isCanceled() && event.getSource().getEntity() != null) {
+            event.setAmount(event.getAmount() * com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.capanga(event.getSource().getEntity()));
         }
         // The target's Escudo against a lower tier (Stark, 2026-11-08): a god takes nothing from a human. Every blow
         // with an attacker goes through here, the mod's moves, vanilla hits and mobs alike (a plain mob is a human).

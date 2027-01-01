@@ -510,6 +510,17 @@ public final class Incursoes {
         return de(e) != null;
     }
 
+    // How hard one of a chapter's band hits: their blow is a fixed one, right for Tier 6, so it follows the life the players of this tier have
+    // (at Tier 9 the pirates took a whole life in 9 s).
+    public static float capanga(Entity e) {
+        for (Sessao s : SESSOES) {
+            if (e instanceof Mob m && s.bando.contains(m)) {
+                return (float) (s.vida() / Tiers.playerHealth(6));
+            }
+        }
+        return 1;
+    }
+
     // The people of a place (npc/CityCrowd) are off its streets while an incursion is on there: nobody strolls through the scene or the fight.
     public static boolean vazio(ServerLevel level, double x, double z) {
         for (Sessao s : SESSOES) {
