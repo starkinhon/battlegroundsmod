@@ -40,50 +40,34 @@ espera 50
 devc print jogol/a10
 espera 50
 devc print jogol/a11
-soul incursao parte
 espera 50
 devc print jogol/a12
+soul incursao terco
 espera 50
 devc print jogol/a13
 espera 50
 devc print jogol/a14
-soul incursao parte
 espera 50
 devc print jogol/a15
 espera 50
 devc print jogol/a16
 espera 50
 devc print jogol/a17
+soul incursao terco
 espera 50
 devc print jogol/a18
 espera 50
 devc print jogol/a19
-soul incursao terco
 espera 50
 devc print jogol/a20
 espera 50
 devc print jogol/a21
+soul incursao parte
 espera 50
 devc print jogol/a22
 espera 50
 devc print jogol/a23
 espera 50
 devc print jogol/a24
-soul incursao terco
-espera 50
-devc print jogol/a25
-espera 50
-devc print jogol/a26
-espera 50
-devc print jogol/a27
-espera 50
-devc print jogol/a28
-soul incursao parte
-espera 50
-devc print jogol/a29
-espera 50
-devc print jogol/a30
-espera 50
-devc print jogol/a31
 espera 100
 sair

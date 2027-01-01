@@ -1087,6 +1087,21 @@ public final class Incursoes {
         });
     }
 
+    private static void leva(ServerPlayer p, Capitulo c, ServerLevel level, BlockPos at) {
+        if (c.mundo == com.starkinhon.battlegroundsmod.world.PalcoDeTeste.MUNDO && p.level() != level) {
+            var v = new net.minecraft.nbt.CompoundTag();
+            v.putString("mundo", p.level().dimension().location().toString());
+            v.putDouble("x", p.getX());
+            v.putDouble("y", p.getY());
+            v.putDouble("z", p.getZ());
+            p.getPersistentData().put(DE_ONDE, v);
+        }
+        if (p.level() != level || Math.hypot(at.getX() - p.getX(), at.getZ() - p.getZ()) > 60) {
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 400, 0, false, false));
+            p.teleportTo(level, at.getX() + 20.5, Math.max(at.getY() + 30, 150), at.getZ() + 20.5, 135, 30);
+        }
+    }
+
     public static void comandos(LiteralArgumentBuilder<CommandSourceStack> base) {
         for (Capitulo c : TODAS) {
             base.then(Commands.literal(c.id).executes(x -> {
@@ -1096,18 +1111,13 @@ public final class Incursoes {
                 if (at == null) {
                     return 0;
                 }
-                if (c.mundo == com.starkinhon.battlegroundsmod.world.PalcoDeTeste.MUNDO && p.level() != level) {
-                    var v = new net.minecraft.nbt.CompoundTag();
-                    v.putString("mundo", p.level().dimension().location().toString());
-                    v.putDouble("x", p.getX());
-                    v.putDouble("y", p.getY());
-                    v.putDouble("z", p.getZ());
-                    p.getPersistentData().put(DE_ONDE, v);
+                // the group comes along
+                for (ServerPlayer mate : ArenaParty.others(p)) {
+                    if (livre(mate)) {
+                        leva(mate, c, level, at);
+                    }
                 }
-                if (p.level() != level || Math.hypot(at.getX() - p.getX(), at.getZ() - p.getZ()) > 60) {
-                    p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 400, 0, false, false));
-                    p.teleportTo(level, at.getX() + 20.5, Math.max(at.getY() + 30, 150), at.getZ() + 20.5, 135, 30);
-                }
+                leva(p, c, level, at);
                 ESPERA.put(p.getUUID(), new Espera(c, at, p.server.getTickCount() + 20 * 90));
                 return 1;
             }));

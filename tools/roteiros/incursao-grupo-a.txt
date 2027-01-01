@@ -1,0 +1,48 @@
+# Uma incursão com dois jogadores num servidor dedicado. Par: incursao-grupo-a (Dev) e incursao-grupo-b (Rival).
+# A mesma cena pros dois, um voto não pula, dois pulam; o Rival cai na luta e o Dev vence pelos dois; depois perdem de propósito e tentam de novo.
+espera gente 2 6000
+espera 100
+devc fechar
+devc janela 960 540
+dev preparar
+gamerule sendCommandFeedback false
+soul escolher goku
+soul tier 8
+soul desafios convidar Rival
+espera 300
+gamemode survival
+soul incursao freeza
+espera 320
+devc print grupo/a0-cena
+devc tecla espaco 4
+espera 100
+devc print grupo/a1-um-voto
+espera 180
+devc print grupo/a2-luta
+effect give @s minecraft:resistance 1000 4 true
+espera 100
+devc print grupo/a3
+kill Rival
+espera 80
+devc print grupo/a4-rival-caiu
+soul incursao terco
+espera 100
+soul incursao terco
+espera 60
+soul incursao parte
+espera 60
+devc print grupo/a5-fim
+espera 200
+devc print grupo/a6-depois
+soul incursao freeza
+espera 300
+soul incursao luta
+espera 60
+kill @a
+espera 100
+devc print grupo/a7-perdeu
+espera 200
+soul incursao freeza
+espera 200
+devc print grupo/a8-de-novo
+sair

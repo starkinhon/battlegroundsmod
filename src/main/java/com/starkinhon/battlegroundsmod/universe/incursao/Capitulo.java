@@ -106,8 +106,9 @@ public abstract class Capitulo {
     }
 
     // What the fight stands on and no technique may break (a deck, a hull): only asked for blocks that are there, in the fight.
+    // Everywhere else a hole goes only so deep: nobody fights from the bottom of a pit.
     protected boolean firme(Incursoes.Sessao s, BlockPos pos) {
-        return false;
+        return pos.getY() < s.palco.o.getY() - 5;
     }
 
     // Anything of its own left in the world when it ends.

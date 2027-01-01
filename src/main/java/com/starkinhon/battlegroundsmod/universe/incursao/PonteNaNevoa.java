@@ -190,7 +190,7 @@ public final class PonteNaNevoa extends Capitulo {
     @Override
     protected boolean firme(Sessao s, BlockPos b) {
         int y = b.getY() - s.palco.o.getY();
-        return y <= 0 && y >= -9 && Math.abs(b.getZ() - s.palco.o.getZ()) <= 8 && Math.abs(b.getX() - s.palco.o.getX()) <= 80
+        return y < -12 || y <= 0 && y >= -9 && Math.abs(b.getZ() - s.palco.o.getZ()) <= 8 && Math.abs(b.getX() - s.palco.o.getX()) <= 80
                 && s.level.getBlockState(b).getFluidState().isEmpty();
     }
 
@@ -230,7 +230,7 @@ public final class PonteNaNevoa extends Capitulo {
     private static void agua(Sessao s) {
         int o = s.palco.o.getY();
         for (ServerPlayer p : s.dePe()) {
-            if (p.getY() > o - 7.5 || !p.isInWater()) {
+            if (p.getY() > o - 7.5) {
                 s.conta.remove("agua" + p.getId());
                 continue;
             }
@@ -262,6 +262,13 @@ public final class PonteNaNevoa extends Capitulo {
     @Override
     protected void caiu(Sessao s, Lutador l) {
         s.fala(l, "fim");
+        for (ServerPlayer p : s.dePe()) {
+            if (p.getY() < s.palco.o.getY() - 6) {
+                Vec3 at = s.palco.pe(s.level, .5, .5);
+                p.teleportTo(at.x, at.y + .1, at.z);
+                p.fallDistance = 0;
+            }
+        }
         super.caiu(s, l);
     }
 
