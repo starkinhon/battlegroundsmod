@@ -70,6 +70,7 @@ L = dict(
     vento=lambda: povo(40, areia) + povo(24, lambda a: ninja(a, (176, 150, 104), (88, 70, 58), (70, 54, 48))),
     templos=lambda: povo(40, lambda a: uniforme(a, (32, 34, 52), (214, 180, 90))) + povo(24, lambda a: hakama(a, (238, 234, 226), rnd.choice(((196, 44, 44), (52, 60, 96), (70, 70, 78))))),
     aldeia=lambda: povo(64, aldeia),
+    dagon=lambda: povo(64, lambda a: uniforme(a, (32, 34, 52), (214, 180, 90))),
     negra=lambda: povo(64, lambda a: uniforme(a, (32, 34, 52), (214, 180, 90))),
     kyoto=lambda: povo(56, aldeia) + povo(8, lambda a: hakama(a, (240, 236, 228), (196, 44, 44))),
     colonia=lambda: [b.copy() for b in B[:36]] + povo(28, sorte(lambda a: uniforme(a, (32, 34, 52), (214, 180, 90)), lambda a: trabalho(a, t(), (44, 46, 56)))),
