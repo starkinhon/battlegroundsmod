@@ -88,6 +88,8 @@
       "soulsbattlegrounds:wind_desert",
       "soulsbattlegrounds:souls_looks"
     ],
-    []
+    [
+      "soulsbattlegrounds:lugar"
+    ]
   ]
 }

@@ -44,6 +44,7 @@
     "TerrainKeepMixin",
     "TrialEdgeMixin",
     "SoulsSkinMixin",
+    "SoulsAnimalsMixin",
     "ArenaChunksMixin",
     "ArenaLeavesMixin",
     "ChunkMapUnloadMixin",

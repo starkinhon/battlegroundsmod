@@ -16,7 +16,6 @@ import com.starkinhon.battlegroundsmod.RopeAnchorBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.WorldGenLevel;
@@ -223,8 +222,7 @@ public final class MistSeaFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean biomeAt(ChunkGenerator generator, RandomState random, int x, int y, int z) {
-        return generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
-                random.sampler()).is(ModWorldgen.MAR_DA_NEVOA);
+        return Looks.wild(generator, random, x, y, z, ModWorldgen.MAR_DA_NEVOA);
     }
 
     // Is the spot good: open sea (the bottom at least 3 blocks under the water, not deeper than 40), the biome all around

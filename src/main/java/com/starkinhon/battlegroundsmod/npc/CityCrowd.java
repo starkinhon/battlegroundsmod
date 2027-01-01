@@ -12,6 +12,7 @@ import com.starkinhon.battlegroundsmod.ModEntities;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.world.CityLife;
 import com.starkinhon.battlegroundsmod.world.Loaded;
+import com.starkinhon.battlegroundsmod.world.Lugar;
 import com.starkinhon.battlegroundsmod.world.ShibuyaCity;
 
 import net.minecraft.core.BlockPos;
@@ -66,6 +67,7 @@ public final class CityCrowd {
             CITIES.clear();
             TOLD.clear();
             ShibuyaCity.forget();
+            Lugar.forget();
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> TOLD.remove(e.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> TOLD.remove(e.getEntity().getUUID()));
@@ -100,16 +102,28 @@ public final class CityCrowd {
                 c.near.clear();
             }
             for (ServerPlayer p : level.players()) {
+                // the city, or the place of a biome, the player is nearest to
                 int[] o = land ? ShibuyaCity.origin(level, p.getBlockX(), p.getBlockZ()) : null;
-                int reach = o == null ? 0 : ShibuyaCity.get().radius;
-                double far = o == null ? 1e9 : Math.max(Math.abs(p.getX() - o[0]), Math.abs(p.getZ() - o[2]));
-                if (o != null && far < reach + 30) {
+                double far = 1e9;
+                if (o != null) {
+                    o = new int[] {o[0], o[1], o[2], -1};
+                    far = Math.max(Math.abs(p.getX() - o[0]), Math.abs(p.getZ() - o[2])) - ShibuyaCity.get().radius;
+                }
+                for (Lugar l : land ? Lugar.ALL : List.<Lugar>of()) {
+                    int[] m = l.middle(level, p.getBlockX(), p.getBlockZ());
+                    double d = m == null ? 1e9 : Math.max(Math.abs(p.getX() - m[0]), Math.abs(p.getZ() - m[2])) - l.radius;
+                    if (d < far && d < 360 && Lugar.here(level, m[0], m[2])) {
+                        far = d;
+                        o = new int[] {m[0], m[1], m[2], l.biome};
+                    }
+                }
+                if (o != null && far < 30) {
                     c.near.put(p.getUUID(), o);
                 }
-                BlockPos say = far < reach + 520 ? new BlockPos(o[0], o[1], o[2]) : BlockPos.ZERO;
+                BlockPos say = far < (o != null && o[3] >= 0 ? 360 : 520) ? new BlockPos(o[0], o[1], o[2]) : BlockPos.ZERO;
                 if (!say.equals(TOLD.getOrDefault(p.getUUID(), BlockPos.ZERO))) {
                     TOLD.put(p.getUUID(), say);
-                    PacketDistributor.sendToPlayer(p, new ModPayloads.CityAt(say != BlockPos.ZERO, say));
+                    PacketDistributor.sendToPlayer(p, new ModPayloads.CityAt(say != BlockPos.ZERO, say, say == BlockPos.ZERO ? "" : life(o).name));
                 }
             }
         }
@@ -117,21 +131,24 @@ public final class CityCrowd {
             return;
         }
         hear(level, c, now);
-        CityLife life = CityLife.get();
         CityLife.Spot s = new CityLife.Spot();
         // the body on the screens runs three ticks behind the server's
         double t = (now + 3) / 20.0;
         City city = c;
-        c.bodies.values().removeIf(b -> !step(level, city, life, b, t, s, now));
+        c.bodies.values().removeIf(b -> !step(level, city, b, t, s, now));
         if (now % 5 == 0) {
             c.missing.values().removeIf(until -> until < now);
             for (ServerPlayer p : level.players()) {
                 int[] o = c.near.get(p.getUUID());
                 if (o != null && !p.isSpectator()) {
-                    takeOver(level, c, life, p, o, t, s);
+                    takeOver(level, c, life(o), p, o, t, s);
                 }
             }
         }
+    }
+
+    private static CityLife life(int[] o) {
+        return CityLife.of(o[3] < 0 ? CityLife.SHIBUYA : Lugar.of(o[3]).name);
     }
 
     private static long key(int[] o, int person) {
@@ -142,7 +159,7 @@ public final class CityCrowd {
         double px = p.getX() - o[0], py = p.getY() - o[1], pz = p.getZ() - o[2];
         List<double[]> found = new ArrayList<>();
         for (CityLife.Loop l : life.loops) {
-            if (Math.abs(l.y - py) > 12 || px < l.x0 - NEAR || px > l.x1 + NEAR || pz < l.z0 - NEAR || pz > l.z1 + NEAR) {
+            if (l.y - py > 12 || py - l.y1 > 12 || px < l.x0 - NEAR || px > l.x1 + NEAR || pz < l.z0 - NEAR || pz > l.z1 + NEAR) {
                 continue;
             }
             for (int i = l.first; i < l.first + l.n; i++) {
@@ -178,7 +195,7 @@ public final class CityCrowd {
                 return;
             }
             e.setCitizen(person);
-            e.setLook(CityLife.look(person));
+            e.setLook(life.look(person));
             Body b = new Body(e, person);
             place(b, o, s);
             e.setNoGravity(true);
@@ -197,6 +214,12 @@ public final class CityCrowd {
     // the ground of theirs still there, and room to stand
     private static boolean stands(ServerLevel level, int[] o, CityLife.Spot s) {
         BlockPos feet = BlockPos.containing(o[0] + s.x, o[1] + s.y, o[2] + s.z);
+        if (o[3] >= 0) {
+            // on a step or a slab too: something to stand on a little under the feet, nothing at the height of the chest
+            return Loaded.at(level, feet) && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()
+                    && !(level.getBlockState(feet).getCollisionShape(level, feet).isEmpty() && level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty()
+                    && level.getBlockState(feet.below(2)).getCollisionShape(level, feet.below(2)).isEmpty());
+        }
         return Loaded.at(level, feet) && !level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty()
                 && level.getBlockState(feet).getCollisionShape(level, feet).isEmpty();
     }
@@ -211,7 +234,7 @@ public final class CityCrowd {
     }
 
     // One tick of a body; false: it is over (given back to the crowd, or gone).
-    private static boolean step(ServerLevel level, City c, CityLife life, Body b, double t, CityLife.Spot s, long now) {
+    private static boolean step(ServerLevel level, City c, Body b, double t, CityLife.Spot s, long now) {
         Pedestre e = b.e;
         int[] o = origin(c, e);
         if (o == null) {
@@ -237,7 +260,7 @@ public final class CityCrowd {
             e.discard();
             return false;
         }
-        life.at(b.person, t, s);
+        life(o).at(b.person, t, s);
         if (!stands(level, o, s)) {
             frighten(b, e.getX() - Math.sin(s.yaw), e.getZ() - Math.cos(s.yaw));
             return true;

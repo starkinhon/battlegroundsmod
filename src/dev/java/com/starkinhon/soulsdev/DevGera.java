@@ -17,10 +17,13 @@ import java.util.TreeMap;
 import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -107,6 +110,10 @@ public final class DevGera {
                 por.computeIfAbsent(mapa[i][j], k -> new ArrayList<>()).add(new Lugar(mapa[i][j], (i - n) * PASSO, (j - n) * PASSO, cheio));
             }
         }
+        // "inicio" mede em volta de onde o mundo começa
+        if (List.of(quais.split(",")).contains("inicio")) {
+            FILA.add(new Lugar("inicio", level.getSharedSpawnPos().getX(), level.getSharedSpawnPos().getZ(), 0));
+        }
         // "shibuya@2464@1440" mede naquele ponto, e nao onde o bioma e mais cheio
         for (String q : quais.split(",")) {
             String[] em = q.split("@");
@@ -114,8 +121,8 @@ public final class DevGera {
                 FILA.add(new Lugar(nome(em[0]), Integer.parseInt(em[1]), Integer.parseInt(em[2]), 0));
             }
         }
-        List<String> pedidos = quais.equals("tudo") ? new ArrayList<>(por.keySet())
-                : java.util.Arrays.stream(quais.split(",")).filter(q -> !q.contains("@")).map(DevGera::nome).toList();
+        List<String> pedidos = List.of(quais.split(",")).contains("tudo") ? new ArrayList<>(por.keySet())
+                : java.util.Arrays.stream(quais.split(",")).filter(q -> !q.contains("@") && !q.equals("inicio")).map(DevGera::nome).toList();
         for (String b : pedidos) {
             List<Lugar> l = por.get(b);
             if (l == null) {
@@ -351,8 +358,19 @@ public final class DevGera {
         SoulsDev.log("gera: " + n + " colunas com o topo aberto" + furos.substring(0, Math.min(900, furos.length())));
         SoulsDev.log(String.format(Locale.ROOT, "gera: %s @ %d %d cheio %d: %.1f ms por chunk, decoracao %.1f (pior %.0f), longe %d, pior tick %.0f",
                 l.bioma, l.x, l.z, l.cheio, ms / chunks, decora.ns.get() / 1e6 / Math.max(1, decora.vezes.get()), decora.pior.get() / 1e6, longe, piorTick / 1e6));
+        SoulsDev.log("gera: bichos que nasceram com o chao de " + l.bioma + ": " + bichos(level, l));
         bilhetes(level, l, false);
         espera = 40;
+    }
+
+    private static Map<String, Integer> bichos(ServerLevel level, Lugar l) {
+        int x = l.x >> 4 << 4, z = l.z >> 4 << 4;
+        Map<String, Integer> quantos = new TreeMap<>();
+        for (Animal a : level.getEntitiesOfClass(Animal.class, new AABB(x - raio * 16, level.getMinBuildHeight(), z - raio * 16,
+                x + raio * 16 + 16, level.getMaxBuildHeight(), z + raio * 16 + 16))) {
+            quantos.merge(EntityType.getKey(a.getType()).getPath(), 1, Integer::sum);
+        }
+        return quantos;
     }
 
     // Um bilhete por chunk, só até ficar inteiro: sem tick, a água não corre e nada cresce, e a soma dos blocos se repete.

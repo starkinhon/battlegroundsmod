@@ -4,7 +4,7 @@ import math
 import numpy as np
 from ruido import Terra, onda, suave, h32, S
 from arena_esferas import ball
-from furni import stairs, slab, sofa, rug, hang, bed, door, pot, tv, bookshelf_wall, wardrobe
+from furni import stairs, slab, sofa, rug, hang, bed, door, pot, tv, bookshelf_wall, wardrobe, fridge
 from moveis import chair, table
 WH, AZ, FO, FC = 'white_concrete', 'light_blue_stained_glass', S + 'folhas_da_folha_cheia', S + 'folhas_da_folha_clara_cheia'
 CEL = 58
@@ -48,9 +48,10 @@ def casa(g, y):
     g.box(-2, y, 14, 2, y + 5, 14, 'spruce_planks', 'air'); g.box(0, y, 14, 1, y + 1, 14, None); g.box(-1, y + 2, 14, 1, y + 3, 14, 'orange_stained_glass')
     t = lambda X, Z: np.hypot(X - TX - .5, Z - TZ - .5); a0, a1 = (TX - 7, y, TZ - 7), (TX + 7, y + 30, TZ + 7)                               # the tower
     g.fill(a0, (TX + 7, y + 19, TZ + 7), lambda X, Y, Z: t(X, Z) < 3.9, WH, None); g.fill(a0, (TX + 7, y + 18, TZ + 7), lambda X, Y, Z: t(X, Z) < 2.8, None, None)
-    for a, b in ((14, 18), (3, 6)): g.fill((TX - 5, y + a, TZ - 5), (TX + 5, y + b - 1, TZ + 5), lambda X, Y, Z: (t(X, Z) < 3.9) & (t(X, Z) >= 2.8) & (np.abs(((np.arctan2(Z - TZ - .5, X - TX - .5) * 4 / math.pi) % 1) - .5) < .36) & ((X < TX) | (Y > y + 10)), AZ, 'solid')
+    for a, b in ((14, 18), (8, 12)): g.fill((TX - 5, y + a, TZ - 5), (TX + 5, y + b - 1, TZ + 5), lambda X, Y, Z: (t(X, Z) < 3.9) & (t(X, Z) >= 2.8) & (np.abs(((np.arctan2(Z - TZ - .5, X - TX - .5) * 4 / math.pi) % 1) - .5) < .36) & ((X < TX) | (Y > y + 12)), AZ, 'solid')
     g.fill((TX - 7, y + 18, TZ - 7), (TX + 7, y + 19, TZ + 7), lambda X, Y, Z: t(X, Z) < 4.9, WH, None); g.fill((TX - 7, y + 20, TZ - 7), a1, lambda X, Y, Z: t(X, Z) ** 2 + ((Y - y - 20) * 1.05) ** 2 < 18.5, 'yellow_concrete', None); g.box(TX, y + 24, TZ, TX, y + 25, TZ, 'orange_concrete'); g.box(TX, y + 26, TZ, TX, y + 29, TZ, 'lightning_rod[facing=up,powered=false,waterlogged=false]')
-    g.box(-11, y, 5, -8, y + 2, 7, None); g.box(-10, y + U0 + 1, 5, -7, y + U0 + 3, 6, None)                                                  # from the tower into both floors
+    # from the tower into both floors: first the walls of the passage, where the round tower and the round dome don't touch, then the way through
+    g.fill((-12, y, 3), (-5, y + U0 + 5, 8), lambda X, Y, Z: (d(X, Y, Z) > R - 1.5) & (t(X, Z) > 2.8), WH, None); g.box(-11, y, 5, -8, y + 2, 7, None); g.box(-10, y + U0 + 1, 5, -7, y + U0 + 3, 6, None)
     g.box(12, y - 1, -7, 29, y - 1, 6, 'spruce_planks'); g.box(12, y, -7, 29, y + 6, 6, 'oak_planks', 'air'); g.fill((14, y, -6), (28, y + 6, 5), lambda X, Y, Z: d(X, Y, Z) > R - .3, None, None)       # the wooden wing, east
     for x in (17, 23, 29):
         for z in (-7, 6): g.box(x, y, z, x, y + 6, z, 'stripped_spruce_log[axis=y]')
@@ -83,7 +84,7 @@ def dentro(v, y):
         for z in range(-4, 4):
             r = math.hypot(x, z); a = (math.degrees(math.atan2(z, x)) + 15) % 360; k = int(a / 300 * N) + 1; X, Z = TX + x, TZ + z
             if r < 3: v.set(X, y - 1, Z, 'birch_planks')
-            if .9 < r < 3 and k <= N: [v.b.pop((X, q, Z), None) for q in range(y, U + 4)]; v.set(X, y + (k - 1) // 2, Z, slab('birch_slab', 'bottom' if k % 2 else 'top'))
+            if .9 < r < 3 and k <= N: [v.b.pop((X, q, Z), None) for q in range(y, U + 4)]; v.box(X, y, Z, X, y + (k - 1) // 2, Z, 'birch_planks'); k % 2 and v.set(X, y + (k - 1) // 2, Z, slab('birch_slab'))      # the step has a body down to the floor
             elif .9 < r < 3 or (r >= 3 and 1 <= x and -3 <= z <= -2): v.set(X, U, Z, 'birch_planks')
     for q in range(y, U + 1): v.set(TX, q, TZ, 'stripped_spruce_log[axis=y]')
     v.set(TX, U + 1, TZ, LU); door(v, 0, y, 14, 'south', 'spruce_door'); door(v, 1, y, 14, 'south', 'spruce_door', 'right')
@@ -97,15 +98,15 @@ def dentro(v, y):
     for x in range(-7, 8):
         z = -next(q for q in range(15, 0, -1) if math.hypot(x, q) < 12.8); m = 'smoker[facing=south,lit=false]' if x in (-1, 0) else 'water_cauldron[level=3]' if x == -4 else 'barrel[facing=south,open=false]' if x % 3 == 0 else 'smooth_quartz'; v.set(x, y, z, m)
         if x in (-6, 3, 5): v.set(x, y + 1, z, {-6: 'potted_fern', 3: 'candle[candles=3,lit=false,waterlogged=false]', 5: 'potted_azalea_bush'}[x])
-    v.box(8, y, -9, 9, y + 2, -9, 'quartz_block'); v.set(8, y + 1, -8, 'lever[face=wall,facing=south,powered=false]')
-    sofa(v, -10, y, -3, 'east', 3, 'dark_oak_stairs', 'dark_oak_trapdoor'); bookshelf_wall(v, 6, 10, 8, 10, y, y + 1, facing='north'); pot(v, -5, y, 11, 'bamboo')
+    fridge(v, 9, y, -9, 'south', 2)
+    sofa(v, -10, y, -3, 'east', 3, 'verde'); bookshelf_wall(v, 6, 10, 8, 10, y, y + 1, facing='north'); pot(v, -5, y, 11, 'bamboo')
     for x, z in ((0, 1), (-7, -5), (7, -5), (-5, 7), (5, 7), (0, -9)): hang(v, x, U - 2, z, 1)
     casco = {k: t for k, t in v.b.items() if k[1] > U and math.hypot(k[0], k[2]) < R + 1 and math.hypot(k[0] - TX, k[2] - TZ) > 4}
     P = U + 1                                                                                                    # upstairs: Goku and Chi-Chi, Gohan's bed and desk, Goten's corner
     bed(v, -1, P, -5, 'north', 'orange'); bed(v, 0, P, -5, 'north', 'orange'); v.box(-2, P, -6, 1, P, -6, 'spruce_planks'); [v.set(x, P, -5, 'barrel[facing=up,open=false]') for x in (-2, 1)]; v.set(-2, P + 1, -5, LU); rug(v, -3, -3, 2, -1, P, 'orange', 'blue')
     bed(v, 5, P, -1, 'east', 'blue'); v.box(6, P, -2, 6, P, 0, 'spruce_planks'); table(v, 3, 7, 5, 7, P); v.set(3, P + 1, 7, LU); v.set(5, P + 1, 7, 'potted_fern'); chair(v, 4, P, 6, 'south'); bookshelf_wall(v, 0, 8, 2, 8, P, P + 1, facing='north'); wardrobe(v, -6, P, -5, 'south', 2, 'spruce'); rug(v, 2, 1, 6, 4, P, 'light_blue', 'white'); v.set(-4, P, -7, 'chest[facing=south,type=single,waterlogged=false]')
-    for x, b in ((-8, 'white_wool'), (-7, 'orange_wool')): v.set(x, P, 1, b); v.set(x, P, 2, b)
-    rug(v, -8, -3, -4, 0, P, 'yellow', 'red'); v.set(-6, P, -1, 'red_concrete'); v.set(-6, P + 1, -1, 'yellow_carpet'); pot(v, 7, P, -4, 'fern'); pot(v, -8, P, -4, 'bamboo')
+    bed(v, -7, P, 1, 'north', 'white')
+    rug(v, -8, -3, -4, 0, P, 'yellow', 'red'); v.set(-6, P - 1, -1, 'yellow_wool'); v.set(-6, P, -1, S + 'chabudai'); pot(v, 7, P, -4, 'fern'); pot(v, -8, P, -4, 'bamboo')
     for x in (3, 4, 5): v.set(x, P, -7, 'barrel[facing=south,open=false]'); v.set(x, P + 1, -7, ('candle[candles=3,lit=false,waterlogged=false]', 'potted_red_tulip', 'potted_oxeye_daisy')[x - 3])
     for x, z in ((0, 0), (4, 3), (-4, 3)): t = [q for q in range(P + 2, P + 10) if v.get(x, q, z)]; hang(v, x, t[0] - 1, z) if t else None
     v.b.update(casco)                                                                                            # nothing of the rooms pokes through the dome
@@ -116,8 +117,7 @@ def dentro(v, y):
     for x in range(16, 29): v.set(x, y + 7, 0, 'spruce_log[axis=x]')
     for x in (18, 22, 26): hang(v, x, y + 5, 0, 1)
     gx, gz = GX, GZ; v.box(gx - 3, y, gz - 5, gx + 3, y, gz - 4, 'dark_oak_planks'); v.box(gx - 1, y + 1, gz - 5, gx + 1, y + 1, gz - 5, 'dark_oak_planks'); v.set(gx, y + 2, gz - 5, S + 'esfera_quatro_estrelas'); [v.set(gx + a, y + 1, gz - 5, 'candle[candles=3,lit=true,waterlogged=false]') for a in (-3, 3)]; [v.set(gx + a, y + 2, gz - 5, 'red_candle[candles=1,lit=true,waterlogged=false]') for a in (-1, 1)]       # Grandpa's room: the four-star ball in its shrine
-    for z in (-1, 0): v.set(gx - 5, y, gz + z, 'white_carpet'); v.set(gx - 4, y, gz + z, 'white_carpet')
-    v.set(gx - 5, y, gz - 2, 'light_blue_carpet'); v.set(gx - 4, y, gz - 2, 'light_blue_carpet'); rug(v, gx - 1, gz - 1, gx + 3, gz + 2, y, 'red', 'yellow'); table(v, gx, gz, gx + 2, gz + 1, y); chair(v, gx + 1, y, gz + 2, 'north'); chair(v, gx + 1, y, gz - 1, 'south'); v.set(gx + 1, y + 1, gz, 'potted_dandelion'); v.set(gx + 5, y, gz - 3, 'chest[facing=west,type=single,waterlogged=false]'); wardrobe(v, gx + 5, y, gz + 1, 'west', 2, 'dark_oak'); door(v, gx - 1, y, gz + 6, 'south', 'warped_door'); door(v, gx, y, gz + 6, 'south', 'warped_door', 'right')
+    bed(v, gx - 5, y, gz - 1, 'north', 'light_blue'); rug(v, gx - 1, gz - 1, gx + 3, gz + 2, y, 'red', 'yellow'); table(v, gx, gz, gx + 2, gz + 1, y); chair(v, gx + 1, y, gz + 2, 'north'); chair(v, gx + 1, y, gz - 1, 'south'); v.set(gx + 1, y + 1, gz, 'potted_dandelion'); v.set(gx + 5, y, gz - 3, 'chest[facing=west,type=single,waterlogged=false]'); wardrobe(v, gx + 5, y, gz + 1, 'west', 2, 'dark_oak'); door(v, gx - 1, y, gz + 6, 'south', 'warped_door'); door(v, gx, y, gz + 6, 'south', 'warped_door', 'right')
     v.box(gx - 5, y + 6, gz, gx + 5, y + 6, gz, 'dark_oak_log[axis=x]'); [hang(v, gx + a, y + 5, gz) for a in (-3, 3)]
 
 def monte(raio=170):

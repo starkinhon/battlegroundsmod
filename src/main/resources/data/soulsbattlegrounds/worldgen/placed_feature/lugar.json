@@ -1,0 +1,9 @@
+{
+  "feature": "soulsbattlegrounds:lugar",
+  "placement": [
+    {
+      "type": "soulsbattlegrounds:souls_land",
+      "is": true
+    }
+  ]
+}

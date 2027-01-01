@@ -17,7 +17,6 @@ import com.mojang.serialization.Codec;
 import com.starkinhon.battlegroundsmod.ModBlocks;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -277,8 +276,7 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
     // ---- where the valleys go -------------------------------------------------------------------------------------
 
     private static boolean biomeAt(ChunkGenerator generator, RandomState random, int x, int y, int z) {
-        return generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
-                random.sampler()).is(ModWorldgen.VALE_DO_FIM);
+        return Looks.wild(generator, random, x, y, z, ModWorldgen.VALE_DO_FIM);
     }
 
     // The valleys around a box of the running world (NarutoSites: the seals on the statues), the same frames the
@@ -427,7 +425,8 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
     private static ValeGen.Frame findFrame(int i, int j, int seed, int sea, ChunkGenerator generator, RandomState random,
             IntBinaryOperator natural) {
         ValeGen.Obj o = ValeGen.cellObject(ValeGen.Kind.VALE, i, j, seed);
-        if (o == null) {
+        // (the new land has its one valley with the two statues in the middle of the biome: Lugar)
+        if (o == null || SoulsWorld.land(generator, random) != null) {
             return null;
         }
         ValeGen.Kind k = ValeGen.Kind.VALE;

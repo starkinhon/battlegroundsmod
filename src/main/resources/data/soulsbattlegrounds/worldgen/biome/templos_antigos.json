@@ -110,6 +110,8 @@
       "soulsbattlegrounds:before/patch_grass_forest",
       "soulsbattlegrounds:souls_looks"
     ],
-    []
+    [
+      "soulsbattlegrounds:lugar"
+    ]
   ]
 }
