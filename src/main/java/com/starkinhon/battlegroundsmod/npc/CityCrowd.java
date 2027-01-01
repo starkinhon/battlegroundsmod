@@ -114,7 +114,7 @@ public final class CityCrowd {
                     double d = m == null ? 1e9 : Math.max(Math.abs(p.getX() - m[0]), Math.abs(p.getZ() - m[2])) - l.radius;
                     if (d < far && d < 360 && Lugar.here(level, m[0], m[2])) {
                         far = d;
-                        o = new int[] {m[0], m[1], m[2], l.biome};
+                        o = new int[] {m[0], m[1], m[2], l.id};
                     }
                 }
                 if (o != null && far < 30) {
@@ -148,7 +148,7 @@ public final class CityCrowd {
     }
 
     private static CityLife life(int[] o) {
-        return CityLife.of(o[3] < 0 ? CityLife.SHIBUYA : Lugar.of(o[3]).name);
+        return CityLife.of(o[3] < 0 ? CityLife.SHIBUYA : Lugar.byId(o[3]).name);
     }
 
     private static long key(int[] o, int person) {

@@ -37,6 +37,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class Lugar {
     // over how many blocks round a place its ground turns into the land's
     static final int EDGE = 96;
+    // from this number on, the ones that stand aside (below)
+    private static final int SIDES = 1000;
     private static final String FOLDER = "/data/soulsbattlegrounds/lugares/";
     private static final Lugar[] OF = new Lugar[SoulsLand.COUNT];
     public static final List<Lugar> ALL;
@@ -49,13 +51,16 @@ public final class Lugar {
         try (BufferedReader r = new BufferedReader(new InputStreamReader(Lugar.class.getResourceAsStream(FOLDER + "indice.txt"), StandardCharsets.UTF_8))) {
             for (String line; (line = r.readLine()) != null; ) {
                 String[] q = line.split(" ");
-                if (q.length == 6) {
-                    Lugar p = new Lugar(Integer.parseInt(q[0]), q[1], Integer.parseInt(q[2]), Integer.parseInt(q[3]), Integer.parseInt(q[4]), Integer.parseInt(q[5]));
+                if (q.length > 5) {
+                    Lugar p = new Lugar(Integer.parseInt(q[0]), q[1], Integer.parseInt(q[2]), Integer.parseInt(q[3]), Integer.parseInt(q[4]), Integer.parseInt(q[5]),
+                            q.length > 6 ? SIDES + all.size() : Integer.parseInt(q[0]));
                     if (p.biome < 0) {
                         namek = p;
                     } else {
                         all.add(p);
-                        OF[p.biome] = p;
+                        if (!p.side()) {
+                            OF[p.biome] = p;
+                        }
                     }
                 }
             }
@@ -67,6 +72,8 @@ public final class Lugar {
     }
 
     public final int biome;
+    // which of them it is: the biome's own number, or over SIDES
+    public final int id;
     public final String name;
     // half its side, and the world's height of its own y 0
     public final int radius, base;
@@ -75,8 +82,9 @@ public final class Lugar {
     private volatile short[] ground;
     private volatile SoftReference<Data> data = new SoftReference<>(null);
 
-    private Lugar(int biome, String name, int radius, int base, int low, int height) {
+    private Lugar(int biome, String name, int radius, int base, int low, int height, int id) {
         this.biome = biome;
+        this.id = id;
         this.name = name;
         this.radius = radius;
         this.base = base;
@@ -87,6 +95,22 @@ public final class Lugar {
     // The place of a biome (SoulsLand's number), or null.
     public static Lugar of(int biome) {
         return OF[biome];
+    }
+
+    // By its own number (id).
+    public static Lugar byId(int id) {
+        for (Lugar p : ALL) {
+            if (p.id == id) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    // Not the biome's great place in its middle, but one that stands aside from it, near the biome's end (the structures of Jujutsu with a
+    // mission of their own, Stark 2027-01-01): SoulsLand.middle(Lugar) says where.
+    public boolean side() {
+        return id >= SIDES;
     }
 
     public static Lugar named(String name) {
@@ -101,7 +125,7 @@ public final class Lugar {
     // The same for the one of the country around (x, z), or null: cheap, for every player every second.
     public int[] middle(ServerLevel level, int x, int z) {
         SoulsLand land = SoulsWorld.land(level);
-        int[] m = land == null ? null : land.middle(x, z, biome);
+        int[] m = land == null ? null : land.middle(x, z, this);
         return m == null ? null : new int[] {m[0], base, m[1]};
     }
 
@@ -137,7 +161,7 @@ public final class Lugar {
         int[] best = null;
         double least = 1e18;
         for (int k = 0; land != null && k < 49; k++) {
-            int[] m = land.middle(x + (k % 7 - 3) * 2400, z + (k / 7 - 3) * 2400, biome);
+            int[] m = land.middle(x + (k % 7 - 3) * 2400, z + (k / 7 - 3) * 2400, this);
             double d = m == null ? 1e18 : Math.hypot(m[0] - x, m[1] - z);
             if (d < least) {
                 least = d;
@@ -308,6 +332,37 @@ public final class Lugar {
                     }
                 }
             }
+        }
+    }
+
+    // The block it puts at (dx, y, dz) from its middle and its own y 0, or null where it leaves the land alone.
+    public BlockState block(int dx, int y, int dz) {
+        if (Math.abs(dx) > radius || Math.abs(dz) > radius) {
+            return null;
+        }
+        Data d = data();
+        int at = d.column[(dx + radius) * (2 * radius + 1) + dz + radius];
+        for (int r = d.blocks.runStart[at]; r < d.blocks.runStart[at + 1]; r++) {
+            if (y >= d.blocks.runY[r] && y < d.blocks.runY[r] + d.blocks.runLen[r]) {
+                return d.states[d.blocks.runBlock[r]];
+            }
+        }
+        return null;
+    }
+
+    public interface Run {
+        void at(int y, int length, BlockState state);
+    }
+
+    // Everything it puts in the column (dx, dz) from its middle, from the bottom up, each stretch of one block at once.
+    public void column(int dx, int dz, Run run) {
+        if (Math.abs(dx) > radius || Math.abs(dz) > radius) {
+            return;
+        }
+        Data d = data();
+        int at = d.column[(dx + radius) * (2 * radius + 1) + dz + radius];
+        for (int r = d.blocks.runStart[at]; r < d.blocks.runStart[at + 1]; r++) {
+            run.at(d.blocks.runY[r], d.blocks.runLen[r], d.states[d.blocks.runBlock[r]]);
         }
     }
 

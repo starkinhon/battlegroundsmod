@@ -249,6 +249,10 @@ public final class StructureMissions {
 
     // What the HUD shows for the place the player is in (DbQuests.sync: after a running activity, before the chain).
     static DbActivities.Hud hud(ServerPlayer player) {
+        DbActivities.Hud jj = JujutsuActivities.hud(player);
+        if (jj != null) {
+            return jj;
+        }
         Here here = HERE.get(player.getUUID());
         return here == null ? null : new DbActivities.Hud(here.id(), here.count(), here.goal(), 0, 0, false);
     }
@@ -270,6 +274,11 @@ public final class StructureMissions {
         if (site != null) {
             String id = "est_" + site.kind();
             return new Here(site.id(), id, 0, 0, narutoColor(site.kind()));
+        }
+        JujutsuActivities.Site jj = JujutsuActivities.site(level, pos);
+        if (jj != null) {
+            String id = "est_" + jj.lugar().name;
+            return new Here(jj.key(), JujutsuActivities.free(player, jj.lugar().name) ? id : id + "_feito", 0, 0, 0xB48AE8);
         }
         return null;
     }
@@ -604,7 +613,9 @@ public final class StructureMissions {
     private static void onClone(net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone event) {
         var from = event.getOriginal().getPersistentData();
         var to = event.getEntity().getPersistentData();
-        for (String key : KEEP) {
+        List<String> keep = new ArrayList<>(KEEP);
+        keep.addAll(JujutsuActivities.kept());
+        for (String key : keep) {
             if (from.contains(key)) {
                 to.put(key, from.get(key).copy());
             }

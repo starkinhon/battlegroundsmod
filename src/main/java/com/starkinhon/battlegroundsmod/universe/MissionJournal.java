@@ -29,6 +29,8 @@ public final class MissionJournal {
 
     public static final List<String> DB = List.of("kame", "capsula", "goku", "karin", "nave", "cell", "raditz", "babidi", "buu", "guru", "vila");
     public static final List<String> NARUTO = List.of("folha", "morte", "nevoa", "chuva", "vale", "myoboku");
+    // the six structures of 2027-01-01 (universe/JujutsuActivities)
+    public static final List<String> JUJUTSU = List.of("tumbas", "portas", "zenin", "yasohachi", "detencao", "escola");
 
     private MissionJournal() {
     }
@@ -77,6 +79,10 @@ public final class MissionJournal {
         if (site != null) {
             found(player, missionOf("est_" + site.kind()), new BlockPos(site.x(), site.y(), site.z()));
         }
+        JujutsuActivities.Site jj = JujutsuActivities.site(level, pos);
+        if (jj != null) {
+            found(player, jj.lugar().name, new BlockPos(jj.x(), jj.y(), jj.z()));
+        }
     }
 
     // The mission of the place a quest id belongs to (StructureMissions' ids: est_<place>[_state], est_<naruto kind>).
@@ -86,6 +92,11 @@ public final class MissionJournal {
         }
         String rest = questId.substring(4);
         for (String id : DB) {
+            if (rest.equals(id) || rest.startsWith(id + "_")) {
+                return id;
+            }
+        }
+        for (String id : JUJUTSU) {
             if (rest.equals(id) || rest.startsWith(id + "_")) {
                 return id;
             }
@@ -138,7 +149,7 @@ public final class MissionJournal {
     public static void send(ServerPlayer player) {
         CompoundTag all = player.getPersistentData().getCompound(FOUND);
         List<String> out = new ArrayList<>();
-        for (List<String> list : List.of(DB, NARUTO)) {
+        for (List<String> list : List.of(DB, NARUTO, JUJUTSU)) {
             for (String id : list) {
                 CompoundTag one = all.getCompound(id);
                 boolean found = all.contains(id);
@@ -278,6 +289,13 @@ public final class MissionJournal {
             }
             case "myoboku" -> {
                 return tag.getBoolean("souls_pergaminho_sapo") ? of("concluida", 1, 1) : of("pronta", 0, 0);
+            }
+            case "tumbas", "portas", "zenin", "yasohachi", "detencao", "escola" -> {
+                int[] steps = JujutsuActivities.steps(player, id);
+                if (steps != null) {
+                    return of("andamento", steps);
+                }
+                return JujutsuActivities.free(player, id) ? of("pronta", 0, 0, 0) : of("feita", JujutsuActivities.goals(id));
             }
             default -> {
                 return of("pronta");

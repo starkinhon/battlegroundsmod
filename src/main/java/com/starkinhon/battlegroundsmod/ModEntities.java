@@ -398,6 +398,16 @@ public final class ModEntities {
         }
     }
 
+    // The heads and eyes of the Jujutsu structures' missions (animal/jjmob/JjAlvo): hit, not fought; never saved.
+    public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.animal.jjmob.JjAlvo>> JJ_ALVO = ENTITY_TYPES.register("jj_alvo", () -> EntityType.Builder
+            .<com.starkinhon.battlegroundsmod.animal.jjmob.JjAlvo>of(com.starkinhon.battlegroundsmod.animal.jjmob.JjAlvo::new, MobCategory.MISC)
+            .sized(1.15f, 1.15f).eyeHeight(0.6f).clientTrackingRange(6).updateInterval(2).noSave().build("jj_alvo"));
+
+    // What the items of those missions leave in the world for a moment (item/JjItemFx).
+    public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.item.JjItemFx>> JJ_ITEM_FX = ENTITY_TYPES.register("jj_item_fx", () -> EntityType.Builder
+            .<com.starkinhon.battlegroundsmod.item.JjItemFx>of(com.starkinhon.battlegroundsmod.item.JjItemFx::new, MobCategory.MISC)
+            .sized(0.5f, 0.5f).clientTrackingRange(8).updateInterval(20).noSave().fireImmune().build("jj_item_fx"));
+
     // Common enemies of Jujutsu.
     public static final Supplier<EntityType<SoulMob>> MALDICAO_MENOR = mob("maldicao_menor");
     public static final Supplier<EntityType<SoulMob>> MALDICAO_GRAU2 = mob("maldicao_grau2");
@@ -522,6 +532,7 @@ public final class ModEntities {
             event.put(e.getValue().get(), com.starkinhon.battlegroundsmod.animal.jjmob.JjMob
                     .attributes(com.starkinhon.battlegroundsmod.animal.jjmob.JjMobSpec.get(e.getKey())).build());
         }
+        event.put(JJ_ALVO.get(), com.starkinhon.battlegroundsmod.animal.jjmob.JjAlvo.createAttributes().build());
         event.put(NPC_GOHAN.get(), com.starkinhon.battlegroundsmod.npc.UniverseNpc.createAttributes().build());
         event.put(NPC_KORIN.get(), com.starkinhon.battlegroundsmod.npc.UniverseNpc.createAttributes().build());
         event.put(NPC_BULMA.get(), com.starkinhon.battlegroundsmod.npc.UniverseNpc.createAttributes().build());

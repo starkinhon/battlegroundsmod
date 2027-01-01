@@ -64,7 +64,7 @@ final class CityFolk {
         if (picture == null) {
             picture = new NativeImage(SIDE, SIDE, true);
             if (life.place != null) {
-                copy(PedestreSkins.sheet(life.place.biome), 0, 0);
+                copy(PedestreSkins.sheet(life.place.id), 0, 0);
             }
             for (int k = 0; k < 3; k++) {
                 copy(PedestreRenderer.paint(k), k * 16, SMALL);
