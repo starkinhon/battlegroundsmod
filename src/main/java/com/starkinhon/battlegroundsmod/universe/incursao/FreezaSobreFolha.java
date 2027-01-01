@@ -2,9 +2,11 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.universe.incursao;
 
+import java.util.List;
 import java.util.Map;
 
 import com.starkinhon.battlegroundsmod.ModEntities;
+import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.Lutador;
 import com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.Sessao;
@@ -86,22 +88,54 @@ public final class FreezaSobreFolha extends Capitulo {
         return Nave.blocos().containsKey(b.offset(-s.palco.o.getX(), -s.palco.o.getY() - CASCO, -s.palco.o.getZ()));
     }
 
-    private static void nave(Sessao s, boolean tem) {
-        Incursoes.mexe(() -> poe(s, tem));
+    // Thousands of blocks at once stop the picture for a moment: its real hull comes a little each tick, behind the one the cutscene shows.
+    public static final double MONTA = 31;
+
+    private static void poe(Sessao s, int de, int ate, boolean tem) {
+        List<Map.Entry<BlockPos, BlockState>> l = Nave.lista();
+        Incursoes.mexe(() -> {
+            for (int i = Math.max(0, de); i < Math.min(ate, l.size()); i++) {
+                BlockPos b = l.get(i).getKey();
+                s.level.setBlock(s.palco.bloco(b.getX(), s.palco.o.getY() + CASCO + b.getY(), b.getZ()), tem ? l.get(i).getValue() : Blocks.AIR.defaultBlockState(),
+                        Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+            }
+        });
     }
 
-    private static void poe(Sessao s, boolean tem) {
-        BlockState ar = Blocks.AIR.defaultBlockState();
-        for (Map.Entry<BlockPos, BlockState> e : Nave.blocos().entrySet()) {
-            BlockPos b = e.getKey();
-            s.level.setBlock(s.palco.bloco(b.getX(), s.palco.o.getY() + CASCO + b.getY(), b.getZ()), tem ? e.getValue() : ar, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+    @Override
+    protected void cena(Sessao s, long t, boolean pulou) {
+        int de = s.conta.getOrDefault("casco", 0.0).intValue(), n = Nave.lista().size();
+        double k = pulou ? 1 : (t - MONTA * 20) / (ticks() - 4 - MONTA * 20);
+        int ate = (int) Math.ceil(n * Math.max(0, Math.min(1, k)));
+        if (ate > de) {
+            poe(s, de, ate, true);
+            s.conta.put("casco", (double) ate);
+        }
+    }
+
+    // It goes: the real one from below up, in half a second, while the one that flies away leaves from the same spot.
+    private static void some(Sessao s) {
+        int n = Nave.lista().size(), cada = n / 10 + 1;
+        for (int i = 0; i * cada < n; i++) {
+            int de = i * cada;
+            if (i == 0) {
+                poe(s, 0, cada, false);
+            } else {
+                Tasks.later(i, () -> {
+                    // once the spot is put back there is nothing of it left to take
+                    if (Incursoes.gravando(s.level, s.palco.o)) {
+                        poe(s, de, de + cada, false);
+                    }
+                });
+            }
         }
         s.palco.esquece();
     }
 
     @Override
     protected void luta(Sessao s) {
-        nave(s, true);
+        cena(s, ticks(), true);
+        s.palco.esquece();
         int i = 0;
         for (ServerPlayer p : s.todos()) {
             double[] l = EM_CIMA[i++ % EM_CIMA.length];
@@ -177,7 +211,7 @@ public final class FreezaSobreFolha extends Capitulo {
         s.fala(l, "fim");
         super.caiu(s, l);
         // the ship leaves from under them: everybody is down in the square again, looking up
-        nave(s, false);
+        some(s);
         int i = 0;
         for (ServerPlayer p : s.todos()) {
             Vec3 at = praca(s, .5 + 2 * (i++ % 4), 20);

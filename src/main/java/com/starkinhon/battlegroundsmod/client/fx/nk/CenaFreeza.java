@@ -178,7 +178,9 @@ final class CenaFreeza extends Cena {
             nave = NkMalha.faz(new ArrayList<>(m.keySet()), m::get, b -> luz, false);
         }
         Vec3 o = em(0, FreezaSobreFolha.CASCO, 0).add(mais);
-        nave.desenha(new Matrix4f().translation((float) (o.x - cam.x), (float) (o.y - cam.y), (float) (o.z - cam.z)));
+        // a hair bigger than the real one that is being put in its place at the end, so the two never fight for a pixel
+        float e = 1.0012f;
+        nave.desenha(new Matrix4f().translation((float) (o.x - cam.x), (float) (o.y - cam.y), (float) (o.z - cam.z)).scale(e, e, e));
     }
 
     @Override

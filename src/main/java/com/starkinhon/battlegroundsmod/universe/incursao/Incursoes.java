@@ -587,7 +587,7 @@ public final class Incursoes {
         java.util.concurrent.CompletableFuture.runAsync(() -> {
             FICHAS.forEach(com.starkinhon.battlegroundsmod.boss.BossSpec::get);
             if (cap instanceof FreezaSobreFolha) {
-                Nave.blocos();
+                Nave.lista();
             }
         }, net.minecraft.Util.backgroundExecutor());
     }
@@ -1093,6 +1093,18 @@ public final class Incursoes {
 
     // ---------------------------------------------------------------- /soul incursao <nome> | luta | parte | fim | parar | natural (ops, to test)
 
+    // The spot's ground is all there: looked at before that, the server would stop until it is made.
+    private static boolean pronto(ServerLevel level, Palco palco) {
+        for (int x = -48; x <= 48; x += 16) {
+            for (int z = -48; z <= 48; z += 16) {
+                if (!Loaded.at(level, palco.o.offset(x, 0, z))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     private static void espera(MinecraftServer server) {
         ESPERA.entrySet().removeIf(e -> {
             ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
@@ -1102,7 +1114,7 @@ public final class Incursoes {
             }
             p.resetFallDistance();
             Palco palco = w.cap.palco(p.serverLevel(), w.onde, 60);
-            return palco != null && comeca(p, w.cap, palco);
+            return palco != null && pronto(p.serverLevel(), palco) && comeca(p, w.cap, palco);
         });
     }
 

@@ -6,7 +6,10 @@ import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
@@ -27,6 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class Nave {
     public static final int CX = 39, CZ = 39;
     private static Map<BlockPos, BlockState> pronta;
+    private static List<Map.Entry<BlockPos, BlockState>> fila;
 
     private Nave() {
     }
@@ -36,6 +40,15 @@ public final class Nave {
             pronta = le();
         }
         return pronta;
+    }
+
+    // The same from the lowest block up.
+    public static synchronized List<Map.Entry<BlockPos, BlockState>> lista() {
+        if (fila == null) {
+            fila = new ArrayList<>(blocos().entrySet());
+            fila.sort(Comparator.comparingInt(e -> e.getKey().getY()));
+        }
+        return fila;
     }
 
     private static Map<BlockPos, BlockState> le() {
