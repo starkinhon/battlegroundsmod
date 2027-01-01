@@ -28,6 +28,9 @@ final class Poses {
     // hung by the wrists: arms open and up
     static final NkPose CRUCIFICA = NkPose.de(0, 11.6, -.6, -1.6, .6, -.6, 1.6, .2, -.9, 86, 22, -86, 22, 9, 0, 16);
 
+    // both hands joined before the chest, a seal
+    static final NkPose SELO = NkPose.de(0, 11.3, 0, -2.7, 0, 1.2, 2.7, 0, -1.2, -38, -14, 38, -14, 4, 0, 6).com(.75, .75, 1);
+
     // Walking: f goes round once every two steps.
     static NkPose anda(double f, double passo) {
         double s = Math.sin(f * 6.2832), c = Math.cos(f * 6.2832);

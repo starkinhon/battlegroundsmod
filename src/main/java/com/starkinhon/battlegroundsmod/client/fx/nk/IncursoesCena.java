@@ -65,6 +65,7 @@ public final class IncursoesCena {
         return switch (c.id) {
             case "estacao" -> new CenaEstacao(p, level, c.segundos);
             case "principe" -> new CenaPrincipe(p, level, c.segundos);
+            case "chuva" -> new CenaChuva(p, level, c.segundos);
             case "medo" -> new CenaMedo(p, level, c.segundos);
             default -> null;
         };
@@ -184,7 +185,7 @@ public final class IncursoesCena {
 
     // Whoever is not in the scene is not seen: the real bodies, and what happens to walk by.
     public static void onRenderLiving(RenderLivingEvent.Pre<?, ?> event) {
-        if (agora == null && cutscene()) {
+        if (agora == null && (cutscene() || aqui() && cena.fase() != Fase.NADA && cena.esconde(event.getEntity()))) {
             event.setCanceled(true);
         }
     }
@@ -272,9 +273,13 @@ public final class IncursoesCena {
         try {
             cena.cam = cam;
             cena.partial = partial;
-            if (corpos && cena.fase() == Fase.CENA) {
+            if (corpos) {
                 MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-                cena.pinta(t, cam, partial, buffers);
+                if (cena.fase() == Fase.CENA) {
+                    cena.pinta(t, cam, partial, buffers);
+                } else {
+                    cena.pintaLuta(cena.naFase(), cam, partial, buffers);
+                }
                 buffers.endBatch();
             } else if (efeitos && FxShaders.nkCeu != null && FxShaders.nkBloco != null && FxShaders.nkPo != null) {
                 ceuDaCena(t, cam);

@@ -74,6 +74,14 @@ abstract class Cena implements AutoCloseable {
     void naLuta(double f) {
     }
 
+    // solid things while they fight, and who is drawn some other way then
+    void corposNaLuta(double f) {
+    }
+
+    boolean esconde(Entity e) {
+        return false;
+    }
+
     // the whole picture going white for an instant
     double clarao(double t) {
         return 0;
@@ -201,6 +209,13 @@ abstract class Cena implements AutoCloseable {
         this.partial = partial;
         this.buffers = buffers;
         corpos(t);
+    }
+
+    final void pintaLuta(double f, Vec3 cam, float partial, MultiBufferSource buffers) {
+        this.cam = cam;
+        this.partial = partial;
+        this.buffers = buffers;
+        corposNaLuta(f);
     }
 
     // ---- things flying apart (from the server too: IncursoesFx)

@@ -1,0 +1,57 @@
+# A incursão "A chuva que enxerga": a luta inteira.
+# gradlew runClient -Pmundo=Palco -PmundoTipo=plano -Proteiro=incursao-chuva-luta
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+time set 5000
+soul escolher goku
+soul tier 5
+gamemode survival
+espera 20
+soul incursao chuva
+espera 170
+soul incursao luta
+espera 50
+devc print chuval/a00
+espera 50
+devc print chuval/a01
+espera 50
+devc print chuval/a02
+espera 50
+devc print chuval/a03
+espera 50
+devc print chuval/a04
+espera 50
+devc print chuval/a05
+soul incursao terco
+espera 50
+devc print chuval/a06
+espera 50
+devc print chuval/a07
+espera 50
+devc print chuval/a08
+soul incursao terco
+espera 50
+devc print chuval/a09
+espera 50
+devc print chuval/a10
+espera 50
+devc print chuval/a11
+espera 50
+devc print chuval/a12
+espera 50
+devc print chuval/a13
+espera 50
+devc print chuval/a14
+soul incursao parte
+espera 50
+devc print chuval/a15
+espera 50
+devc print chuval/a16
+espera 50
+devc print chuval/a17
+espera 50
+devc print chuval/a18
+espera 100
+sair

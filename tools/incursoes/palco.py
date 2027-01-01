@@ -23,7 +23,7 @@ if __name__ == '__main__':
         return s
     usados = np.unique(v); usa = [bloco(pal[i]) for i in usados]; d = np.searchsorted(usados, v).astype(np.int16).ravel()
     c = np.flatnonzero(np.diff(d)) + 1; ini = np.concatenate(([0], c)); tam = np.diff(np.concatenate((ini, [d.size]))); corr = np.stack((tam.astype('>i4'), d[ini].astype('>i4')), 1)
-    b = struct.pack('>4i', q, y0, y1, len(usa)) + b''.join(struct.pack('>H', len(s)) + s.encode() for s in usa) + struct.pack('>i', len(corr)) + corr[:, 0].tobytes() + corr[:, 1].astype('>i2').tobytes()
+    b = struct.pack('>4i', q, y0, y1, len(usa)) + b''.join(struct.pack('>H', len(s)) + s.encode() for s in usa) + struct.pack('>i', len(corr)) + corr[:, 0].astype(">i4").tobytes() + corr[:, 1].astype('>i2').tobytes()
     os.makedirs(RAIZ + 'data/soulsbattlegrounds/palcos', exist_ok=True); s = RAIZ + 'data/soulsbattlegrounds/palcos/%s.gz' % nome
     with open(s, 'wb') as o: o.write(gzip.compress(b, 9, mtime=0))
     print(nome, 'raio', q, 'y', y0, y1, int((d != np.searchsorted(usados, 0)).sum()), 'blocos', os.path.getsize(s) // 1024, 'KB; so na previa:', sorted(set(novos)))

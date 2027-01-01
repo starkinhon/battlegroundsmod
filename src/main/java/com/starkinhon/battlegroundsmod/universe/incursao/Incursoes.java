@@ -71,7 +71,7 @@ public final class Incursoes {
         NADA, CENA, LUTA, FIM
     }
 
-    public static final List<Capitulo> TODAS = List.of(new MedoTemNome(), new UltimaEstacao(), new OrgulhoDoPrincipe());
+    public static final List<Capitulo> TODAS = List.of(new MedoTemNome(), new UltimaEstacao(), new ChuvaQueEnxerga(), new OrgulhoDoPrincipe());
 
     private static final double ENTRA = 60, TURMA = 90;
     private static final int FIM_TICKS = 150;
@@ -114,6 +114,8 @@ public final class Incursoes {
         // the small ones that come along with them
         final List<Mob> bando = new ArrayList<>();
         final Set<Entity> levados = new LinkedHashSet<>();
+        // who only stands by: a teacher of the mod, not a fighter
+        final Map<String, Entity> figurantes = new LinkedHashMap<>();
         final Map<String, Double> conta = new HashMap<>();
         Fase fase = Fase.CENA;
         int parte, tier, maior;
@@ -168,6 +170,25 @@ public final class Incursoes {
             }
             barra = chave == null ? null : new ServerBossEvent(Component.translatable(texto(chave)), cor, BossEvent.BossBarOverlay.NOTCHED_10);
             medidor = 0;
+        }
+
+        Entity figura(String nome, EntityType<? extends Mob> tipo, Vec3 at, Vec3 olha) {
+            Mob b = tipo.create(level);
+            float yaw = (float) Math.toDegrees(Math.atan2(olha.z - at.z, olha.x - at.x)) - 90;
+            b.moveTo(at.x, at.y, at.z, yaw, 0);
+            b.yBodyRot = b.yHeadRot = yaw;
+            b.setNoAi(true);
+            b.setInvulnerable(true);
+            b.setPersistenceRequired();
+            level.addFreshEntity(b);
+            figurantes.put(nome, b);
+            return b;
+        }
+
+        void falaDe(String nome, String chave, int cor) {
+            if (figurantes.get(nome) instanceof LivingEntity e) {
+                BossFalas.line(e, texto(chave), new int[] {cor, 0xFFFFFF});
+            }
         }
 
         Lutador l(String nome) {
@@ -882,6 +903,7 @@ public final class Incursoes {
         s.cap.acaba(s, venceu);
         s.lutadores.values().forEach(l -> l.b.discard());
         s.bando.forEach(Entity::discard);
+        s.figurantes.values().forEach(Entity::discard);
         for (UUID id : s.gente.keySet()) {
             Membro m = s.gente.get(id);
             if (m.solta != null) {
@@ -957,7 +979,8 @@ public final class Incursoes {
     private static final ModPayloads.IncursoesState VAZIO = new ModPayloads.IncursoesState(-1, BlockPos.ZERO, 0, 0, 0, 0, 0, List.of(), List.of(), 0, 0);
 
     private static ModPayloads.IncursoesState estado(Sessao s) {
-        List<Integer> ids = s.lutadores.values().stream().map(l -> l.foi && l.some == 0 ? -1 : l.b.getId()).toList();
+        List<Integer> ids = new ArrayList<>(s.lutadores.values().stream().map(l -> l.foi && l.some == 0 ? -1 : l.b.getId()).toList());
+        s.figurantes.values().forEach(e -> ids.add(e.getId()));
         return new ModPayloads.IncursoesState(TODAS.indexOf(s.cap), s.palco.o, s.palco.rot, s.fase.ordinal(), s.parte, s.cena, s.desde,
                 List.copyOf(s.gente.keySet()), ids, (float) s.medidor, (int) s.gente.values().stream().filter(m -> m.pulou).count());
     }
