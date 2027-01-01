@@ -236,6 +236,9 @@ final class CenaReis extends Cena {
         if (t < REI - .7) {
             return entre(g.add(-3.3, .8, 2.3), g.add(-2.4, 1.3, 1.6), g.add(0, 1.2, 0), g.add(0, 1.55, 0), lento((t - GIL) / 4), 50, 42);
         }
+        if (t > REI + 1 && t < CHOQUE - .5) {
+            return entre(u.add(2.3, 1.05, 1.8), u.add(1.7, 1.35, 1.3), u.add(0, 1.4, 0), u.add(0, 1.58, 0), lento((t - REI - 1) / 2.6), 48, 41);
+        }
         if (t < CHOQUE) {
             return entre(em(.5, 1.4, 6), em(.5, 1.8, 4.2), em(.5, 1.7, -5), em(.5, 1.5, -5), lento((t - REI + .7) / 4), 78, 74);
         }

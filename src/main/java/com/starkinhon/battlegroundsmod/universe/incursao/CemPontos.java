@@ -28,7 +28,7 @@ public final class CemPontos extends Capitulo {
     // kinds of IncursoesFx: he burns a curse; Maki's spear; the sage's oil
     public static final int FOGO = 0, LANCA = 1, OLEO = 2;
     private static final int DEMORA = 9 * 20, LANCA_TICKS = 21 * 20;
-    public static final double[] BEIRA = {.5, -35.5};
+    public static final double[] BEIRA = {.5, -43.5};
 
     public CemPontos() {
         super("jogo", 34, PalcoDeTeste.MUNDO);

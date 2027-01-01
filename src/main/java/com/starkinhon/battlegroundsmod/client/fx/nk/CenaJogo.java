@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 // rules at once. One breath of fire takes every curse in sight; he keeps the points.
 final class CenaJogo extends Cena {
     private static final double RASGA = 5, POUSA = 8.4, ROSTO = 9.8, FOGO = 15, JIRA = 20, MAKI = 23.6, CEM = 26.8, TITULO = 30.4;
-    private static final float[] TOM = {1.5f, .52f, .44f}, PO_E = {.30f, .28f, .28f}, PO_C = {.70f, .66f, .62f}, FO_E = {1.1f, .30f, .06f}, FO_C = {2.2f, 1.25f, .42f};
+    private static final float[] TOM = {1.5f, .52f, .44f}, PO_E = {.30f, .28f, .28f}, PO_C = {.70f, .66f, .62f}, FO_E = {.70f, .13f, .02f}, FO_C = {1.5f, .62f, .15f};
     private static final double[][] TURMA = {{.5, 9}, {2.3, 10.4}, {.6, 11.6}, {-1.4, 11.2}}, BICHOS = {{-7, -13}, {4, -11}, {9, -16}, {-2, -18}, {-11, -7}};
     private final List<double[]> po = new ArrayList<>(), fogo = new ArrayList<>();
     private int vistos;
@@ -42,7 +42,7 @@ final class CenaJogo extends Cena {
         // the fire goes out of his mouth and opens over the crater
         for (int i = 0; i < 760; i++) {
             // (each puff starts where the front of the fire is when it gets there: thin at his mouth, a wall over the floor)
-            double longe = 1 + 30 * Math.pow(r(q), .8), lado = (r(q) - .5) * 1.25, u = longe / 31, quando = FOGO + 1.05 + longe / 24 + r(q) * 1.7;
+            double longe = 1 + 38 * Math.pow(r(q), .8), lado = (r(q) - .5) * 1.25, u = longe / 39, quando = FOGO + 1.05 + longe / 30 + r(q) * 1.7;
             Vec3 b = beira();
             double chao = mx(b.y + 1.5, p.o.getY() + .6 + r(q) * 3.4, Math.min(1, u * 1.7));
             fogo.add(new double[] {b.x + lado * longe, chao, b.z + .6 + longe * (1 - lado * lado * .3), .3 + 2.1 * u + r(q) * .5, lado * 7, .4 + r(q) * 1.6, 9, quando, .7 + r(q) * .6, r(q), 2.2, 0});
@@ -174,7 +174,7 @@ final class CenaJogo extends Cena {
             return entre(j.add(1.7, 1.1, -3), j.add(1.2, 1.4, -2.2), j.add(0, 1.4, 0), j.add(0, 1.58, 0), lento((t - JIRA) / 3.5), 48, 41);
         }
         if (t < CEM) {
-            return entre(k.add(-1.9, 1, 2.9), k.add(-1.3, 1.35, 2.2), k.add(0, 1.4, 0), k.add(0, 1.55, 0), lento((t - MAKI) / 3.2), 48, 41);
+            return entre(k.add(1.1, 1, 2.9), k.add(.8, 1.35, 2.1), k.add(0, 1.4, 0), k.add(0, 1.55, 0), lento((t - MAKI) / 3.2), 48, 41);
         }
         if (t < TITULO) {
             return entre(m.add(1.8, .3, 3.8), m.add(1.1, .9, 2.8), m.add(0, 1.3, 0), m.add(0, 1.5, 0), lento((t - CEM) / 3.5), 50, 43);
