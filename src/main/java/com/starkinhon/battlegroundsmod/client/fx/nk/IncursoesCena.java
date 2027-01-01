@@ -146,6 +146,11 @@ public final class IncursoesCena {
         return aqui() && cena.fase() != Fase.NADA;
     }
 
+    // One is on around here or has just ended: its last title is still up.
+    public static boolean perto() {
+        return aqui();
+    }
+
     // This player is in the cutscene now.
     static boolean cutscene() {
         return aqui() && cena.fase() == Fase.CENA && st.gente().contains(Minecraft.getInstance().player.getUUID());

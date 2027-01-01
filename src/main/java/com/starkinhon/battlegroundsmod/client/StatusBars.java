@@ -32,6 +32,7 @@ public final class StatusBars {
     private static boolean overlayLifted;
     private static boolean effectsMoved;
     private static boolean bossMoved;
+    private static boolean titleShrunk;
     // Vanilla's boss bars are this wide; at the right the soul's name takes the first lines and the attacks the edge.
     private static final int BOSS_W = 182, NAME_H = 30, ATTACKS_W = 60;
 
@@ -55,6 +56,20 @@ public final class StatusBars {
                 graphics.pose().pushPose();
                 graphics.pose().translate(0, -lift, 0);
                 overlayLifted = true;
+            }
+            return;
+        }
+        if (name.equals(VanillaGuiLayers.TITLE)) {
+            // an incursion's title is four times the text's size: a long one would run under the attacks
+            GuiGraphics graphics = event.getGuiGraphics();
+            float w = graphics.guiWidth(), h = graphics.guiHeight();
+            float k = minecraft.gui.title == null ? 1 : (w - 2 * ATTACKS_W) / Math.max(1, minecraft.font.width(minecraft.gui.title) * 4f);
+            if (k < 1 && com.starkinhon.battlegroundsmod.client.fx.nk.IncursoesCena.perto()) {
+                graphics.pose().pushPose();
+                graphics.pose().translate(w / 2, h / 2, 0);
+                graphics.pose().scale(k, k, 1);
+                graphics.pose().translate(-w / 2, -h / 2, 0);
+                titleShrunk = true;
             }
             return;
         }
@@ -125,6 +140,10 @@ public final class StatusBars {
     public static void onRenderLayerPost(RenderGuiLayerEvent.Post event) {
         if (overlayLifted && event.getName().equals(VanillaGuiLayers.OVERLAY_MESSAGE)) {
             overlayLifted = false;
+            event.getGuiGraphics().pose().popPose();
+        }
+        if (titleShrunk && event.getName().equals(VanillaGuiLayers.TITLE)) {
+            titleShrunk = false;
             event.getGuiGraphics().pose().popPose();
         }
         if (bossMoved && event.getName().equals(VanillaGuiLayers.BOSS_OVERLAY)) {
