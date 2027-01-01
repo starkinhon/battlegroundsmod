@@ -144,6 +144,7 @@ public final class FxShaders {
 
     public static void onRegisterShaders(RegisterShadersEvent event) {
         com.starkinhon.battlegroundsmod.client.fx.cidade.CityClient.shaders(event);
+        com.starkinhon.battlegroundsmod.client.luta.LutaFx.shaders(event);
         try {
             registerAll(event);
         } catch (IOException e) {

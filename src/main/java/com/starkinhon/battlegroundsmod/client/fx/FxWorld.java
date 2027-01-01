@@ -161,7 +161,7 @@ public final class FxWorld {
                 || com.starkinhon.battlegroundsmod.client.fx.hs.HsFx.active() || com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx.active() || TjFx.active() || MajinFx.active() || DespertarFx.active()
                 // the villains' tournament entities: without them here the pass is skipped when nothing else is on screen
                 || PnFx.active() || BnFx.active() || com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.active()
-                || com.starkinhon.battlegroundsmod.client.fx.jw.JwFx.active();
+                || com.starkinhon.battlegroundsmod.client.fx.jw.JwFx.active() || com.starkinhon.battlegroundsmod.client.luta.LutaCliente.active();
         if (!world && !ScreenFx.needsScene()) {
             return;
         }
@@ -264,6 +264,9 @@ public final class FxWorld {
         SmoothTrack.frame(now);
         // In the Esfera's outer space only the scene's own effects show: nothing from the world below follows him there.
         boolean space = SpaceScene.active();
+        if (!space) {
+            com.starkinhon.battlegroundsmod.client.luta.LutaFx.desenha(event);
+        }
         for (Piece piece : PIECES) {
             if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.esconde(piece.skill(), piece.e().tipo())) {
                 continue;
