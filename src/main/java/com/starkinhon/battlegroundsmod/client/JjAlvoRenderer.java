@@ -93,7 +93,7 @@ public class JjAlvoRenderer extends EntityRenderer<JjAlvo> {
             boolean wall = e.level().getBlockState(e.blockPosition().below()).isAir();
             // out of the ground, or out of the wall behind it
             pose.translate(0, wall ? 0 : -(1 - out) * 1.25f, wall ? -(1 - out) * 1.5f : 0);
-            pose.scale(squash / 16f, flat / 16f, squash / 16f);
+            pose.scale(squash, flat, squash);
             head.xRot = -0.16f + Mth.sin(age * 0.45f) * 0.05f;
             head.zRot = Mth.sin(age * 0.31f + e.getId()) * 0.09f;
             jaw.xRot = 0.22f + 0.2f * Math.abs(Mth.sin(age * 0.6f + e.getId()));
@@ -107,7 +107,7 @@ public class JjAlvoRenderer extends EntityRenderer<JjAlvo> {
         } else {
             pose.translate(0, e.getBbHeight() * 0.5f, 0);
             float beat = 1 + Mth.sin(age * 0.22f) * 0.025f;
-            pose.scale(squash * beat / 16f, squash * beat / 16f, flat / 16f);
+            pose.scale(squash * beat, squash * beat, flat);
             Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(e.getX(), e.getY() + e.getBbHeight() * 0.5, e.getZ()).yRot(e.getYRot() * Mth.DEG_TO_RAD);
             ball.yRot = (float) Mth.clamp(Math.atan2(cam.x, Math.max(0.2, cam.z)), -0.7, 0.7);
             ball.xRot = (float) Mth.clamp(-Math.atan2(cam.y, Math.max(0.3, Math.hypot(cam.x, cam.z))), -0.5, 0.5);

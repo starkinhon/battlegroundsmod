@@ -52,6 +52,23 @@ final class ProvaJj {
         return 1;
     }
 
+    // vira pro alvo escondido mais perto e diz no log em que bloco ele está
+    static int olha(ServerPlayer p) {
+        JjAlvo a = p.serverLevel().getEntitiesOfClass(JjAlvo.class, p.getBoundingBox().inflate(40)).stream().min(java.util.Comparator.comparingDouble(p::distanceToSqr)).orElse(null);
+        if (a == null) {
+            SoulsDev.log("jjalvo: nenhum");
+            return 0;
+        }
+        olha(p, a.position().add(0, .5, 0));
+        Vec3 f = Vec3.directionFromRotation(0, a.getYRot());
+        StringBuilder b = new StringBuilder();
+        for (double d = -1; d <= 2; d += .5) {
+            b.append(' ').append(d).append('=').append(p.level().getBlockState(BlockPos.containing(a.position().add(f.scale(d)).add(0, .5, 0))).getBlock().getName().getString());
+        }
+        SoulsDev.log("jjalvo " + a.kind() + " em " + a.position() + " rumo " + a.getYRot() + b);
+        return 1;
+    }
+
     private static void log(String s) {
         SoulsDev.log("jjprova " + nome + ": " + s);
     }
