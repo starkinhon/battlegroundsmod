@@ -399,7 +399,12 @@ public final class NarutoActivities {
     }
 
     // A paper seal back on its spot, stuck on the solid side next to it.
-    private static void putSeal(ServerLevel level, BlockPos p) {
+    private static void putSeal(ServerLevel level, NarutoSites.Site site, BlockPos p) {
+        BlockState was = NarutoSites.first(site, p);
+        if (was != null && was.is(ModBlocks.PAPER_SEAL.get())) {
+            level.setBlock(p, was, 3);
+            return;
+        }
         Direction facing = Direction.UP;
         for (Direction d : new Direction[] {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
             if (level.getBlockState(p.relative(d.getOpposite())).isSolid()) {
@@ -408,6 +413,14 @@ public final class NarutoActivities {
             }
         }
         level.setBlock(p, ModBlocks.PAPER_SEAL.get().defaultBlockState().setValue(PaperSealBlock.FACING, facing), 3);
+    }
+
+    // Blocks of a place back as they were: its own if the land made it, this state in the older ones.
+    private static void setBack(ServerLevel level, NarutoSites.Site site, List<BlockPos> list, BlockState old) {
+        for (BlockPos p : list) {
+            BlockState was = NarutoSites.first(site, p);
+            level.setBlock(p, was == null || was.isAir() ? old : was, 2);
+        }
     }
 
     private static void setAll(ServerLevel level, List<BlockPos> list, BlockState state, boolean burst) {
@@ -844,7 +857,7 @@ public final class NarutoActivities {
                 level.setBlock(p.below(), Blocks.POLISHED_BLACKSTONE.defaultBlockState(), 3);
             }
             if (!level.getBlockState(p).is(ModBlocks.PAPER_SEAL.get())) {
-                putSeal(level, p);
+                putSeal(level, site, p);
             }
         }
         if (anyPlayerNear(level, site.pos(), 56)) {
@@ -1016,7 +1029,7 @@ public final class NarutoActivities {
             RUNS.remove(player.getUUID());
             run.despawn(level);
             if (fl != null) {
-                putSeal(level, fl);
+                putSeal(level, site, fl);
             }
             dailyUse(player, "souls_flor_dia");
             give(player, new ItemStack(ModItems.PAPER_BOMB.get(), 4));
@@ -1028,7 +1041,7 @@ public final class NarutoActivities {
             RUNS.remove(player.getUUID());
             run.despawn(level);
             if (fl != null) {
-                putSeal(level, fl);
+                putSeal(level, site, fl);
             }
             say(player, "flor_falhou");
             return;
@@ -1268,8 +1281,8 @@ public final class NarutoActivities {
         st.putLong("selo_ate", 0);
         setAll(level, site.mark("boulder_seal"), Blocks.AIR.defaultBlockState(), false);
         for (BlockPos p : site.mark("boulder")) {
-            level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
-            if (level.random.nextInt(3) == 0) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+            if (level.random.nextInt(Math.max(3, site.mark("boulder").size() / 60)) == 0) {
                 level.sendParticles(ParticleTypes.EXPLOSION, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 1, 0, 0, 0, 0);
             }
         }
@@ -1665,7 +1678,7 @@ public final class NarutoActivities {
                 BlockPos fl = site.first("flower");
                 if (fl != null && Loaded.at(level, fl) && !busy(site.id(), "flor") && emptySpot(level, fl, ModBlocks.PAPER_SEAL.get())
                         && com.starkinhon.battlegroundsmod.world.MapPlaces.built(level, site.id())) {
-                    putSeal(level, fl);
+                    putSeal(level, site, fl);
                 }
             }
             case NarutoStructGen.NEVOA -> {
@@ -1720,7 +1733,7 @@ public final class NarutoActivities {
             case "flor" -> {
                 BlockPos fl = site == null ? null : site.first("flower");
                 if (fl != null && emptySpot(level, fl, ModBlocks.PAPER_SEAL.get())) {
-                    putSeal(level, fl);
+                    putSeal(level, site, fl);
                 }
             }
             default -> {
@@ -1762,7 +1775,7 @@ public final class NarutoActivities {
                         // too slow: the seals come back
                         for (BlockPos p : site.mark("seal")) {
                             if (level.getBlockState(p).isAir()) {
-                                putSeal(level, p);
+                                putSeal(level, site, p);
                             }
                         }
                         st.putInt("selos", 0);
@@ -1774,12 +1787,12 @@ public final class NarutoActivities {
                         }
                     }
                     if (st.getBoolean("aberta") && today >= st.getLong("aberta_dia") + 3 && !anyPlayerNear(level, site.pos(), 72)) {
-                        setAll(level, site.mark("boulder"), Blocks.TERRACOTTA.defaultBlockState(), false);
+                        setBack(level, site, site.mark("boulder"), Blocks.TERRACOTTA.defaultBlockState());
                         for (BlockPos p : site.mark("boulder_seal")) {
-                            putSeal(level, p);
+                            putSeal(level, site, p);
                         }
                         for (BlockPos p : site.mark("seal")) {
-                            putSeal(level, p);
+                            putSeal(level, site, p);
                         }
                         st.putBoolean("aberta", false);
                         data.setDirty();

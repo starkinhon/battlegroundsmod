@@ -51,6 +51,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 // preview's generator, line by line) turned a quarter, a half or three quarters by the spot, and are built through
 // MapPlaces when a player comes near. The Valley of the End has its seals on the heads of its own statues, in every
 // valley. What each place does is in universe/NarutoActivities.
+// In a world of the new land (SoulsLand) none of that is built: the nine were made again from zero (Stark 2027-01-01, on the preview:
+// "aprovadissimo"; tools/mundo/missao) and the land itself has them (Lugar), the same missions with the same spots. OF_LAND says which and where.
 public final class NarutoSites {
     private static final int CELL = 560;
     private static final int MARGIN = 110;
@@ -59,7 +61,48 @@ public final class NarutoSites {
 
     public static final String VALE = "vale";
 
+    // rot of a place that the land made
+    private static final int MADE = 4;
+
+    // One of the nine in the new land: the Lugar it is in, where its middle is from the Lugar's, and the box of blocks (from its middle; y from
+    // the Lugar's own 0) that is mended and whose chests have its loot.
+    private record OfLand(String kind, String place, int dx, int dz, int x0, int x1, int z0, int z1, int y0, int y1) {
+    }
+
+    private static final List<OfLand> OF_LAND = List.of(
+            new OfLand(NarutoStructGen.FOLHA, "treino", 0, 0, -45, 45, -50, 35, -2, 20),
+            new OfLand(NarutoStructGen.MORTE, "morte", 0, -94, -27, 27, -36, 64, 0, 76),
+            new OfLand(NarutoStructGen.CHUVA, "chuva", 0, -92, -50, 30, -32, 64, -26, 156),
+            new OfLand(VALE, "vale", 0, -47, -100, 100, -12, 12, 60, 110),
+            new OfLand(NarutoStructGen.COVIL, "covil", 0, 0, -30, 30, -30, 88, -9, 32),
+            new OfLand(NarutoStructGen.DESERTO, "oficina", 0, -30, -27, 27, -58, 56, -1, 26),
+            new OfLand(NarutoStructGen.NEVOA, "tumulo", 0, -10, -30, 30, -35, 58, -11, 40),
+            new OfLand(NarutoStructGen.MYOBOKU, "fonte", 0, 32, -54, 42, -64, 10, -5, 36),
+            new OfLand(NarutoStructGen.PICO, "pico", 0, 0, -24, 24, -24, 24, -1, 91));
+
+    private static OfLand ofLand(String kind) {
+        for (OfLand o : OF_LAND) {
+            if (o.kind().equals(kind)) {
+                return o;
+            }
+        }
+        return null;
+    }
+
     private NarutoSites() {
+    }
+
+    // Whether a known place was made by the land.
+    static boolean ofLand(ServerLevel level, String id) {
+        Site site = data(level).sites.get(id);
+        return site != null && site.rot() == MADE;
+    }
+
+    // The block a spot of a place that the land made had, or null (the older ones, whose blocks NarutoActivities knows).
+    public static BlockState first(Site site, BlockPos at) {
+        OfLand o = site.rot() == MADE ? ofLand(site.kind()) : null;
+        Lugar place = o == null ? null : Lugar.named(o.place());
+        return place == null ? null : place.block(at.getX() - site.x() + o.dx(), at.getY() - site.y(), at.getZ() - site.z() + o.dz());
     }
 
     static void register() {
@@ -99,13 +142,18 @@ public final class NarutoSites {
             for (Site site : data.sites.values()) {
                 if (!MapPlaces.built(level, site.id())) {
                     MapPlaces.startAt(level, place(level, site));
-                } else if (!VALE.equals(site.kind())) {
+                } else if (!VALE.equals(site.kind()) || site.rot() == MADE) {
                     // known to MapPlaces so a place built before the loot gets it when someone comes by (StructureLoot)
                     MapPlaces.addWorldPlace(place(level, site));
                 }
             }
         }
+        SoulsLand land = SoulsWorld.land(level);
         for (ServerPlayer player : level.players()) {
+            if (land != null) {
+                made(level, data, player);
+                continue;
+            }
             int pcx = Math.floorDiv(player.getBlockX(), CELL);
             int pcz = Math.floorDiv(player.getBlockZ(), CELL);
             for (int cx = pcx - 1; cx <= pcx + 1; cx++) {
@@ -131,6 +179,30 @@ public final class NarutoSites {
                 }
             }
             valleys(level, data, player);
+        }
+    }
+
+    // The ones the land made near a player: known once their blocks are in the world.
+    private static void made(ServerLevel level, Data data, ServerPlayer player) {
+        for (OfLand o : OF_LAND) {
+            Lugar place = Lugar.named(o.place());
+            int[] m = place == null ? null : place.middle(level, player.getBlockX(), player.getBlockZ());
+            if (m == null) {
+                continue;
+            }
+            int x = m[0] + o.dx(), z = m[2] + o.dz();
+            String key = o.kind() + ":" + x + "," + z;
+            if (Math.hypot(player.getX() - x, player.getZ() - z) > 200 || data.cells.contains(key) || !Loaded.at(level, new BlockPos(x, 64, z))
+                    || !Lugar.here(level, m[0], m[2])) {
+                continue;
+            }
+            data.cells.add(key);
+            Map<String, List<BlockPos>> marks = new LinkedHashMap<>();
+            place.marks().forEach((name, list) -> marks.put(name, list.stream().map(p -> p.offset(m[0], m[1], m[2])).toList()));
+            Site site = new Site(o.kind(), x, m[1], z, MADE, 0, marks);
+            data.sites.put(site.id(), site);
+            data.setDirty();
+            MapPlaces.startAt(level, place(level, site));
         }
     }
 
@@ -164,10 +236,6 @@ public final class NarutoSites {
 
     // The structure of a spot's biome, or none; the whole footprint has to be in that biome (no tower half in a plain).
     private static String kindAt(ServerLevel level, int x, int z, int roll) {
-        SoulsLand land = SoulsWorld.land(level);
-        if (land != null && land.placed(x, z, 60)) {
-            return null;
-        }
         Holder<Biome> biome = biomeAt(level, x, z);
         String kind;
         int reach;
@@ -258,7 +326,7 @@ public final class NarutoSites {
     }
 
     private static MapPlaces.Place place(ServerLevel level, Site site) {
-        if (VALE.equals(site.kind())) {
+        if (VALE.equals(site.kind()) && site.rot() != MADE) {
             return new MapPlaces.Place(site.id(), site.x(), site.z(), map -> valeBuild(level, site), (l, b) -> done(l, site), 96, 0, false);
         }
         return new MapPlaces.Place(site.id(), site.x(), site.z(), map -> build(level, site), (l, b) -> done(l, site), 0, 0, true);
@@ -278,6 +346,12 @@ public final class NarutoSites {
     }
 
     private static Build build(ServerLevel level, Site s) {
+        if (s.rot() == MADE) {
+            OfLand o = ofLand(s.kind());
+            Build b = new Build(s.x(), s.y(), s.z(), 0);
+            Lugar.named(o.place()).copy(b, o.dx(), 0, o.dz(), o.x0(), o.x1(), o.z0(), o.z1(), -o.y0(), o.y1(), true);
+            return b;
+        }
         int sea = level.getSeaLevel() - 1;
         int[] heights = new int[9];
         int n = 0;
@@ -583,17 +657,6 @@ public final class NarutoSites {
 
     private static void valleys(ServerLevel level, Data data, ServerPlayer player) {
         int px = player.getBlockX(), pz = player.getBlockZ();
-        SoulsLand land = SoulsWorld.land(level);
-        SoulsLand.Near place = land == null ? null : land.place(px >> 4, pz >> 4);
-        if (place != null && VALE.equals(place.place().name)) {
-            // the valley made from zero, with its own two
-            int mx = place.x(), mz = place.z() + HEADS_Z;
-            if (Math.hypot(px - mx, pz - mz) < 140 && !data.cells.contains("vale:" + mx + "," + mz) && Lugar.here(level, mx, mz)) {
-                data.cells.add("vale:" + mx + "," + mz);
-                data.setDirty();
-                MapPlaces.startAt(level, place(level, new Site(VALE, mx, place.place().base, mz, 0, mx * 31 + mz, new LinkedHashMap<>())));
-            }
-        }
         for (ValeGen.Frame F : EndValleyFeature.knownFramesNear(level, px - 200, pz - 200, px + 200, pz + 200)) {
             if (F.statues.size() < 2) {
                 continue;
@@ -615,11 +678,6 @@ public final class NarutoSites {
         }
     }
 
-    // Where the heads are in the valley made from zero (tools/mundo/lugar/Vale.java), from its middle: Hashirama's to the east, Madara's to the
-    // west; and the dry shore before them where the roots come out.
-    private static final int HEADS_X = 34, HEADS_Z = -47;
-    private static final int[][] SHORE = {{-25, 66}, {20, 68}, {-27, 78}, {27, 76}};
-
     // On each head, a stone seal with the clan's crest, facing the other statue: the Uchiha fan on Madara, the Senju
     // crest on Hashirama; white roots on the shores, where the Zetsu come out of the ground at night.
     private static Build valeBuild(ServerLevel level, Site s) {
@@ -633,13 +691,9 @@ public final class NarutoSites {
                 F = f;
             }
         }
-        SoulsLand land = SoulsWorld.land(level);
-        boolean own = F == null && land != null && land.placed(s.x(), s.z(), 0);
-        if (F != null || own) {
-            ValeGen.Statue[] two = own ? new ValeGen.Statue[] {new ValeGen.Statue(0, 0, s.x() + HEADS_X, s.z(), 0, 0, 0, 0, 0),
-                    new ValeGen.Statue(0, 0, s.x() - HEADS_X, s.z(), 1, 0, 0, 0, 0)} : new ValeGen.Statue[] {F.statues.get(0), F.statues.get(1)};
+        if (F != null) {
             for (int i = 0; i < 2; i++) {
-                ValeGen.Statue st = two[i], other = two[1 - i];
+                ValeGen.Statue st = F.statues.get(i), other = F.statues.get(1 - i);
                 int cx = (int) Math.floor(st.ox()), cz = (int) Math.floor(st.oz());
                 BlockPos top = null;
                 for (int x = cx - 6; x <= cx + 6; x++) {
@@ -655,11 +709,6 @@ public final class NarutoSites {
                 }
                 double ddx = other.ox() - st.ox(), ddz = other.oz() - st.oz();
                 int fx = Math.abs(ddx) > Math.abs(ddz) ? (int) Math.signum(ddx) : 0, fz = fx != 0 ? 0 : (int) Math.signum(ddz);
-                if (own) {
-                    // both look at the arena
-                    fx = 0;
-                    fz = 1;
-                }
                 int sx = -fz, sz = fx;
                 int y = top.getY() + 1;
                 for (int u = -2; u <= 2; u++) {
@@ -691,17 +740,13 @@ public final class NarutoSites {
             }
             // the white roots, on both shores between the statues
             RandomSource r = RandomSource.create(s.seed());
-            ValeGen.Statue a = two[0], c = two[1];
+            ValeGen.Statue a = F.statues.get(0), c = F.statues.get(1);
             double ax = c.ox() - a.ox(), az = c.oz() - a.oz(), len = Math.max(1, Math.sqrt(ax * ax + az * az));
             double px = -az / len, pz = ax / len;
             for (int k = 0; k < 4; k++) {
                 double side = k % 2 == 0 ? 1 : -1, along = (r.nextDouble() - 0.5) * 0.5;
                 int rx = (int) Math.round(s.x() + ax * along + px * side * (22 + r.nextInt(10)));
                 int rz = (int) Math.round(s.z() + az * along + pz * side * (22 + r.nextInt(10)));
-                if (own) {
-                    rx = s.x() + SHORE[k][0];
-                    rz = s.z() - HEADS_Z + SHORE[k][1];
-                }
                 int gy = level.getHeight(Heightmap.Types.OCEAN_FLOOR, rx, rz);
                 for (int i = 0; i < 6; i++) {
                     double ang = r.nextDouble() * Math.PI * 2, l = 3 + r.nextDouble() * 4, rise = 0.5 + r.nextDouble() * 3.5;
@@ -750,10 +795,18 @@ public final class NarutoSites {
     public static BlockPos locate(ServerLevel level, String kind, BlockPos from, int cells) {
         BlockPos best = null;
         double bestD = Double.MAX_VALUE;
+        if (SoulsWorld.land(level) != null) {
+            // (one of before the nine were made again, in a world that has it)
+            Site known = near(level, kind, from, 4000);
+            OfLand o = ofLand(kind);
+            Lugar place = o == null ? null : Lugar.named(o.place());
+            int[] m = place == null ? null : place.standing(level, from.getX(), from.getZ());
+            BlockPos made = m == null ? null : new BlockPos(m[0] + o.dx(), 0, m[2] + o.dz());
+            return known != null && (made == null || Math.hypot(known.x() - from.getX(), known.z() - from.getZ()) < Math.hypot(made.getX() - from.getX(), made.getZ() - from.getZ()))
+                    ? new BlockPos(known.x(), 0, known.z()) : made;
+        }
         if (VALE.equals(kind)) {
-            Lugar place = Lugar.named(VALE);
-            int[] m = place == null ? null : place.find(level, from.getX(), from.getZ());
-            return m == null || !Lugar.here(level, m[0], m[2] + HEADS_Z) ? null : new BlockPos(m[0], 0, m[2] + HEADS_Z);
+            return null;
         }
         int pcx = Math.floorDiv(from.getX(), CELL), pcz = Math.floorDiv(from.getZ(), CELL);
         for (int cx = pcx - cells; cx <= pcx + cells; cx++) {
