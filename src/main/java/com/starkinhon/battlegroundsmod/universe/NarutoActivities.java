@@ -121,7 +121,7 @@ public final class NarutoActivities {
                 .then(Commands.argument("tipo", StringArgumentType.word()).executes(c -> {
                     ServerPlayer player = c.getSource().getPlayerOrException();
                     String kind = StringArgumentType.getString(c, "tipo");
-                    if (NarutoSites.VALE.equals(kind)) {
+                    if (NarutoSites.VALE.equals(kind) && !NarutoSites.inLand(player.serverLevel())) {
                         return locateValley(c.getSource(), player);
                     }
                     BlockPos at = NarutoSites.locate(player.serverLevel(), kind, player.blockPosition(), 14);

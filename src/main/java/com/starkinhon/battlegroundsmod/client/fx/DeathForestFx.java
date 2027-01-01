@@ -246,6 +246,19 @@ public final class DeathForestFx {
         return s - Math.floor(s);
     }
 
+    // 1 on even ground, 0 on the edge of a drop: there the sheets stood upright, like panes of glass (the rim and the mouth of the snake's den).
+    private static float level(int i, int j) {
+        int most = 0;
+        for (int a = Math.max(0, i - 1); a <= Math.min(CELLS, i + 1); a++) {
+            for (int b = Math.max(0, j - 1); b <= Math.min(CELLS, j + 1); b++) {
+                if (GROUND[a][b] != Integer.MIN_VALUE) {
+                    most = Math.max(most, Math.abs(GROUND[a][b] - GROUND[i][j]));
+                }
+            }
+        }
+        return Mth.clamp((4 - most) / 2f, 0, 1);
+    }
+
     private static void renderFog(VertexConsumer out, PoseStack.Pose last, Vec3 camera, double now, float fade, float light) {
         if (groundX == Integer.MIN_VALUE) {
             return;
@@ -273,7 +286,7 @@ public final class DeathForestFx {
                     float far = (float) Mth.clamp((half - Math.sqrt(dx * dx + dz * dz)) / (half * 0.35), 0, 1);
                     float k = (float) Mth.clamp((m - 0.25) / 0.5, 0, 1);
                     k = k * k * (3 - 2 * k);
-                    alpha[i][j] = LAYERS[layer][1] * k * near * far * fade;
+                    alpha[i][j] = LAYERS[layer][1] * k * near * far * fade * level(i, j);
                     ys[i][j] = (float) (y - camera.y);
                 }
             }

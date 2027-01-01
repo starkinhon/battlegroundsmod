@@ -92,6 +92,11 @@ public final class NarutoSites {
     private NarutoSites() {
     }
 
+    // Whether the land of this level makes the nine itself.
+    public static boolean inLand(ServerLevel level) {
+        return SoulsWorld.land(level) != null;
+    }
+
     // Whether a known place was made by the land.
     static boolean ofLand(ServerLevel level, String id) {
         Site site = data(level).sites.get(id);
