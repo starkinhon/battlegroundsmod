@@ -1,0 +1,1 @@
+const AREAS_JUJUTSU = {};

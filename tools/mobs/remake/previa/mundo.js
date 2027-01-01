@@ -16,7 +16,7 @@ const CUBO = new THREE.BoxGeometry(1, 1, 1);
 function mulb(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const TEMA = { dragao: { nev: [.74, .88, .98], po: 0xd9c39a, po2: 0xc9ae80, terra: [0x9a6a3e, 0x78b845, 0x8a5a34] }, deserto: { nev: [.965, .85, .68], po: 0xe09a5a, po2: 0xc87238, terra: [0xbe6621, 0xa95a20, 0xd07c34] } };
 class Mundo {
-  constructor(S0) { this.S = S0; const S = this.g = new THREE.Group(); S0.add(S); this.pedras = []; this.monta(S); }
+  constructor(S0, P) { this.S = S0; this.P = P; const S = this.g = new THREE.Group(); S0.add(S); this.pedras = []; this.monta(S); }
   monta(S) { const r = mulb(5), L = [], col = new THREE.Color(); const põe = (x, y, z, c, w = 1, h = 1) => L.push([x, y, z, c, w, h]);
     // chão perto: um plano só, com a textura de bloco
     const ch = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: { Nev: NEVOA }, vertexShader: 'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: `precision highp float;varying vec3 w;uniform vec3 Nev;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}

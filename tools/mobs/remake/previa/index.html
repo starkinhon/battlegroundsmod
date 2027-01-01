@@ -9,7 +9,7 @@
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#o{pointer-events:none}
 header{position:fixed;left:0;right:0;top:0;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
 h1{font:400 26px/1 'Lilita One',sans-serif;margin:0 8px 0 0;color:#fff;text-shadow:0 2px 0 #1d2430,0 0 6px #1d243088}
-.gr{display:flex;flex-wrap:wrap;gap:4px;background:#1d2430;border-radius:12px;padding:4px;pointer-events:auto}
+.gr select{font:inherit;color:#fff;background:#39445a;border:0;border-radius:9px;padding:7px 10px;max-width:60vw}.gr{display:flex;flex-wrap:wrap;gap:4px;background:#1d2430;border-radius:12px;padding:4px;pointer-events:auto}
 button{font:800 15px/1 Nunito,sans-serif;border:0;border-radius:9px;min-height:40px;padding:0 13px;background:transparent;color:#fff;cursor:pointer}button:hover{background:#ffffff22}button.on{background:var(--am);color:#1d2430}button:focus-visible{outline:3px solid #fff;outline-offset:1px}
 #dica{position:fixed;left:14px;bottom:18px;width:270px;font-size:15px;line-height:1.35;pointer-events:none;background:#fff;border-radius:14px;padding:11px 14px;box-shadow:0 4px 0 #1d243055;transition:opacity .4s}#dica b{font:400 19px/1.1 'Lilita One';display:block;color:var(--lar);margin-bottom:2px}
 #hud{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(520px,calc(100% - 28px));display:grid;gap:6px;pointer-events:none}.b{height:20px;background:#1d2430;border-radius:10px;padding:3px;position:relative}.b i{display:block;height:100%;border-radius:7px;background:linear-gradient(#ff7a55,#d8351f)}.b.p i{background:linear-gradient(#9cecff,#2f9fe0)}.b span{position:absolute;inset:0;text-align:center;color:#fff;font:800 13px/20px Nunito;text-shadow:0 1px 2px #000}
@@ -22,12 +22,12 @@ button{font:800 15px/1 Nunito,sans-serif;border:0;border-radius:9px;min-height:4
 #cg{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#8fcdf2;font:400 30px/1.2 'Lilita One';color:#fff;text-shadow:0 2px 0 #1d2430}
 </style></head><body>
 <canvas id="c"></canvas><canvas id="o"></canvas><div id="fala" role="status"></div>
-<header><h1>Deserto Vermelho</h1><div class="gr" id="gz"></div><div class="gr" id="gt"></div><div class="gr" id="gm"></div><div class="gr" id="ga"></div></header>
+<header><h1>Deserto Vermelho</h1><div class="gr"><select id="gz" aria-label="Bioma"></select></div><div class="gr" id="gt"></div><div class="gr" id="gm"></div><div class="gr" id="ga"></div></header>
 <div id="dica"></div><div id="hud"><div class="b"><i id="v"></i><span>Vida</span></div><div class="b p"><i id="p"></i><span id="pt">Poder</span></div></div>
 <div id="fim"><button id="dn">Lutar de novo</button><button id="px">Próximo grupo</button></div>
 <div id="ver"><h2 id="vn"></h2><p id="vd"></p><div class="as" id="va"></div><div class="as" id="vo"></div><figure><img id="vh" alt="O modelo de hoje no mod"><figcaption>Como ele é hoje no mod</figcaption></figure></div>
 <div id="tq"><div class="joy" id="joy"><i></i></div><div class="bt"><button data-k="n">Bater</button><button data-k="f">Chute</button><button data-k="r">Esquiva</button><button data-k="j">Pulo</button></div></div>
 <div id="plano"><div id="pc"></div><button class="x" id="fx">Voltar pra luta</button></div>
 <div id="cg">Carregando os mobs</div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script src="motor.js"></script><script src="anim.js"></script><script src="mundo.js"></script><script src="jogo.js"></script><script src="plano.js"></script><script src="pagina.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script src="motor.js"></script><script src="anim.js"></script><script src="anim2.js"></script><script src="mundo.js"></script><script src="ceus.js"></script><script src="cenario.js"></script><script src="jogo.js"></script><script src="biomas.js"></script><script src="ia_db.js"></script><script src="ia_naruto.js"></script><script src="ia_jujutsu.js"></script><script src="plano.js"></script><script src="pagina.js"></script>
 </body></html>
