@@ -102,8 +102,20 @@ public final class ClientHooks {
         com.starkinhon.battlegroundsmod.client.fx.NichirinBurn.set(entityId, wounds, ticks, neckTicks, flags);
     }
 
-    public static void flightKnock(net.minecraft.world.phys.Vec3 velocity, int ticks, boolean slam) {
-        FlightClient.knock(velocity, ticks, slam);
+    public static void flightKnock(net.minecraft.world.phys.Vec3 velocity, int ticks, boolean slam, float drag) {
+        FlightClient.knock(velocity, ticks, slam, drag);
+    }
+
+    public static void airBlow(int entity, int target, int move, int ticks, int flags) {
+        AirDuelClient.blow(entity, target, move, ticks, flags);
+    }
+
+    public static void airTrail(int entity, int face, java.util.List<net.minecraft.world.phys.Vec3> points) {
+        AirDuelClient.trail(entity, face, points);
+    }
+
+    public static void airHold(int holder, int held, float start, boolean on) {
+        AirDuelClient.hold(holder, held, start, on);
     }
 
     public static void airMove(int kind, int target, int ticks) {

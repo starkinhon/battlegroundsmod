@@ -1,0 +1,59 @@
+# Combate aéreo refeito: defesa, parry e parry no agarrão contra os golpes do mob.
+# Mundo SoulsAereo (técnica voo aprendida). gradlew runClient -Pmundo=SoulsAereo -Proteiro=combate-aereo-v2-defesa
+/devc fechar
+/dev soltar
+/kill @e[type=!player]
+/time set day
+/weather clear
+/gamemode survival
+/effect give @s resistance 99999 3 true
+/effect give @s saturation 99999 0 true
+/soul escolher goku
+/soul tier 6
+/soul semcooldown
+/dev tecnica voo
+/gamerule sendCommandFeedback false
+/gamerule soulsDesativarCombateAereo false
+/tp @s 2700 -50 -500 0 0
+/devc vista terceira
+/devc janela 854 480
+/devc chat off
+espera 60
+/devc tecla espaco 2
+espera 4
+/devc tecla espaco 2
+espera 4
+/devc tecla espaco 30
+espera 32
+/execute at @s run summon soulsbattlegrounds:vegeta ~ ~ ~8
+/dev imortal @e[type=soulsbattlegrounds:vegeta]
+espera 2
+/soul aereo parado
+espera 30
+/devc tecla k
+espera 10
+
+# Defesa segurada, parry na hora certa e esquiva contra a investida do mob
+/devc tecla f 50
+espera 5
+/soul aereo investida
+/devc gravar v2/11-defesa 4
+espera 70
+/devc gravar parar
+/soul aereo investida
+/devc gravar v2/12-parry 4
+espera 37
+/devc tecla f 10
+espera 60
+/devc gravar parar
+espera 30
+/soul aereo agarra
+/devc gravar v2/13-parry-agarrao 4
+espera 20
+/devc tecla f 16
+espera 60
+/devc gravar parar
+/dev soltar
+/kill @e[type=soulsbattlegrounds:vegeta]
+espera 10
+sair

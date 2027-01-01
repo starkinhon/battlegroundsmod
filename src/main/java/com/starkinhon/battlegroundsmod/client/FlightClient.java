@@ -121,6 +121,7 @@ public final class FlightClient {
     public static void clear() {
         STATES.clear();
         AirFightClient.clear();
+        AirDuelClient.clear();
         dodgeT = 0;
         active = false;
         knockTicks = 0;
@@ -161,6 +162,7 @@ public final class FlightClient {
     // Thrown by a flying soul's blow (boss/AirCombat): off at `velocity` without control for `ticks`, the speed dying
     // out (the page's 2.2) unless it is the Martelo's slam, which goes straight into the ground and lands there.
     private static int knockTicks;
+    private static float knockDrag = 2.2f;
     private static boolean slam;
 
     // A skill of the player's own moving them (a dash: Madara's grab, Sukuna's Clivar, Chidori, Raikiri, Rasengan, Todo,
@@ -207,14 +209,16 @@ public final class FlightClient {
         }
     }
 
-    public static void knock(Vec3 velocity, int ticks, boolean slammed) {
+    // ticks below zero: at least that many, on top of the throw it is already in (combat/Hurl's corrections).
+    public static void knock(Vec3 velocity, int ticks, boolean slammed, float drag) {
         if (!active) {
             return;
         }
         vx = velocity.x;
         vy = velocity.y;
         vz = velocity.z;
-        knockTicks = Math.max(knockTicks, ticks);
+        knockTicks = ticks < 0 ? Math.max(knockTicks, -ticks) : ticks;
+        knockDrag = drag;
         slam = slammed;
         if (boost) {
             Minecraft minecraft = Minecraft.getInstance();
@@ -279,6 +283,24 @@ public final class FlightClient {
             speed01 = 0;
             return false;
         }
+        Vec3 step = AirDuelClient.step(player);
+        if (step != null) {
+            // a blow, a grab or the exchange has the body: exactly along its way (combat/AirPath)
+            knockTicks = 0;
+            driveTicks = 0;
+            boost = false;
+            slam = false;
+            vx = step.x * 20;
+            vy = step.y * 20;
+            vz = step.z * 20;
+            player.setDeltaMovement(step);
+            player.fallDistance = 0;
+            speed01 = (float) Mth.clamp(step.length() * 20 / boostSpeed(player), 0, 1);
+            ScreenFx.sustainFov(speed01 * 18);
+            wind(player);
+            tell(player, Vec3.ZERO);
+            return sprintTap && burst(player);
+        }
         if (driveTicks > 0) {
             // a skill moving the player (see serverMotion): its speed as it is, a little less each tick once it stops sending
             driveTicks--;
@@ -295,7 +317,7 @@ public final class FlightClient {
         if (knockTicks > 0) {
             knockTicks--;
             if (!slam) {
-                float drag = damp(2.2f);
+                float drag = damp(knockDrag);
                 vx -= vx * drag;
                 vy -= vy * drag;
                 vz -= vz * drag;
@@ -320,7 +342,7 @@ public final class FlightClient {
             speed01 = (float) Mth.clamp(Math.sqrt(vx * vx + vy * vy + vz * vz) / boostSpeed(player), 0, 1);
             ScreenFx.sustainFov(speed01 * 18);
             wind(player);
-            return false;
+            return sprintTap && burst(player);
         }
         Options options = minecraft.options;
         boolean keys = minecraft.screen == null;
@@ -339,7 +361,9 @@ public final class FlightClient {
             if (boost) {
                 setBoost(player, false, boostV);
             }
+            push = Vec3.ZERO;
             used = combat(player, lock, sprintTap, forward, right, up, cruise);
+            tell(player, push);
             has = true;
         } else {
         dodgeT = 0;
@@ -367,6 +391,9 @@ public final class FlightClient {
             wz /= wl;
         }
         float top = boost ? boostV : tired ? cruise * 0.5f : cruise;
+        if (boost) {
+            tell(player, new Vec3(wx * top, wy * top, wz * top));
+        }
         double tx = wx * top, ty = wy * top, tz = wz * top;
         if (tired) {
             // Out of breath: no climbing, sinking down to land.
@@ -512,6 +539,7 @@ public final class FlightClient {
             vx = dodgeVel.x;
             vy = dodgeVel.y;
             vz = dodgeVel.z;
+            push = dodgeVel;
             strafe = strafe + ((float) Math.signum(dodgeVel.dot(side)) - strafe) * damp(10);
             return used;
         }
@@ -527,6 +555,7 @@ public final class FlightClient {
                 vz *= 0.65;
             } else {
                 Vec3 want = tc.scale(62 / l);
+                push = want;
                 float k = damp(12);
                 vx += (want.x - vx) * k;
                 vy += (want.y - vy) * k;
@@ -554,6 +583,7 @@ public final class FlightClient {
         if (wl > 1) {
             wish = wish.scale(1 / wl);
         }
+        push = wish.scale(top);
         float k = damp(wl > 0.1 ? 8 : 6);
         vx += (wish.x * top - vx) * k;
         vy += (wish.y * top - vy) * k;
@@ -563,6 +593,30 @@ public final class FlightClient {
         }
         strafe = strafe + (right - strafe) * damp(4);
         return used;
+    }
+
+    // Where the keys push it this tick (blocks per second), whatever stands in the way: the server breaks that open
+    // (combat/AirDuel.input), and the end of the combo the keys ask for.
+    private static Vec3 push = Vec3.ZERO;
+    private static int told;
+
+    private static void tell(LocalPlayer player, Vec3 wish) {
+        Options options = Minecraft.getInstance().options;
+        boolean keys = Minecraft.getInstance().screen == null;
+        int dir = !keys ? 0 : (options.keyJump.isDown() ? 1 : 0) - (options.keyShift.isDown() ? 1 : 0);
+        if (dir != told || player.tickCount % 2 == 0 && wish.lengthSqr() > 36) {
+            told = dir;
+            PacketDistributor.sendToServer(new ModPayloads.AirInput(dir, wish));
+        }
+    }
+
+    // Ctrl in the middle of someone's combo: the server decides (AirDuel.burst).
+    private static boolean burst(LocalPlayer player) {
+        if (AirFightClient.target() == null) {
+            return false;
+        }
+        PacketDistributor.sendToServer(new ModPayloads.AirDodge(true));
+        return true;
     }
 
     private static void setBoost(LocalPlayer player, boolean on, float boostV) {

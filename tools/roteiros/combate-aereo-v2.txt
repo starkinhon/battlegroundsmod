@@ -1,0 +1,100 @@
+# Combate aéreo refeito: combo com os três finais, Forte, investida, agarrão, troca de socos, mob batendo, túneis.
+# Mundo SoulsAereo (técnica voo aprendida). gradlew runClient -Pmundo=SoulsAereo -Proteiro=combate-aereo-v2
+/devc fechar
+/dev soltar
+/kill @e[type=!player]
+/time set day
+/weather clear
+/gamemode survival
+/effect give @s resistance 99999 3 true
+/effect give @s saturation 99999 0 true
+/soul escolher goku
+/soul tier 6
+/soul semcooldown
+/dev tecnica voo
+/gamerule sendCommandFeedback false
+/gamerule soulsDesativarCombateAereo false
+/tp @s 2000 -50 -1400 0 0
+/devc vista terceira
+/devc janela 854 480
+/devc chat off
+espera 60
+/devc tecla espaco 2
+espera 4
+/devc tecla espaco 2
+espera 4
+/devc tecla espaco 30
+espera 32
+/execute at @s run summon soulsbattlegrounds:vegeta ~ ~ ~8
+/dev imortal @e[type=soulsbattlegrounds:vegeta]
+espera 6
+/soul aereo parado
+espera 30
+/devc tecla k
+espera 10
+
+# Combo inteiro e o chutão
+/devc gravar v2/01-combo-chutao 4
+/devc tecla g
+espera 26
+/devc tecla ataque
+espera 5
+/devc tecla ataque
+espera 5
+/devc tecla ataque
+espera 5
+/devc tecla ataque
+espera 6
+/devc tecla ataque
+espera 8
+/devc tecla ataque
+espera 8
+/devc tecla ataque
+espera 40
+/devc gravar parar
+
+# Final com Espaço (gancho) e caça
+/devc gravar v2/02-gancho-caca 4
+/devc tecla g
+espera 24
+/devc tecla ataque
+espera 5
+/devc tecla ataque
+espera 5
+/devc tecla ataque
+espera 4
+/devc tecla espaco 12
+espera 1
+/devc tecla ataque
+espera 4
+/devc tecla ataque
+espera 14
+/devc tecla ataque
+espera 14
+/devc tecla ataque
+espera 30
+/devc gravar parar
+
+# Forte
+/devc tecla r
+/devc gravar v2/03-forte 4
+/devc tecla g
+espera 60
+/devc gravar parar
+
+# Agarrão: F e clique, gira, solta
+/devc gravar v2/04-agarrao 4
+/devc tecla frente 30
+espera 14
+/devc tecla f 12
+espera 4
+/devc tecla ataque
+espera 24
+/devc tecla ataque
+espera 50
+/devc gravar parar
+
+/dev soltar
+/kill @e[type=soulsbattlegrounds:vegeta]
+espera 10
+sair

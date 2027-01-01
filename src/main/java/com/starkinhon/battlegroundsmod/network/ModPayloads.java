@@ -1155,12 +1155,13 @@ public final class ModPayloads {
     // Server -> client: a flying soul's blow throws the local player, who is flying (boss/AirCombat): their own flight
     // (FlightClient) flies off at `velocity` (blocks per second) without control for `ticks`; slam = straight into the
     // ground, landing there.
-    public record FlightKnock(Vec3 velocity, int ticks, boolean slam) implements CustomPacketPayload {
+    public record FlightKnock(Vec3 velocity, int ticks, boolean slam, float drag) implements CustomPacketPayload {
         public static final Type<FlightKnock> TYPE = payloadType("flight_knock");
         public static final StreamCodec<ByteBuf, FlightKnock> STREAM_CODEC = StreamCodec.composite(
                 VEC3, FlightKnock::velocity,
                 ByteBufCodecs.VAR_INT, FlightKnock::ticks,
                 ByteBufCodecs.BOOL, FlightKnock::slam,
+                ByteBufCodecs.FLOAT, FlightKnock::drag,
                 FlightKnock::new);
 
         @Override
@@ -1230,6 +1231,70 @@ public final class ModPayloads {
 
         @Override
         public Type<AirMove> type() {
+            return TYPE;
+        }
+    }
+
+    // Client -> server while it fights in the air (combat/AirDuel): the end of the combo it is asking for (1 up, -1 down,
+    // 0 far: Space, Shift, none) and where the keys push it (blocks per second), so the way is broken open before it.
+    public record AirInput(int dir, Vec3 push) implements CustomPacketPayload {
+        public static final Type<AirInput> TYPE = payloadType("air_input");
+        public static final StreamCodec<ByteBuf, AirInput> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, AirInput::dir,
+                VEC3, AirInput::push,
+                AirInput::new);
+
+        @Override
+        public Type<AirInput> type() {
+            return TYPE;
+        }
+    }
+
+    // Server -> client: entity throws a blow of the air fight at target (combat/AirPath): which one, how many ticks to the
+    // contact, AirPath's flags. ticks 0: cut off.
+    public record AirBlow(int entity, int target, int move, int ticks, int flags) implements CustomPacketPayload {
+        public static final Type<AirBlow> TYPE = payloadType("air_blow");
+        public static final StreamCodec<ByteBuf, AirBlow> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.INT, AirBlow::entity,
+                ByteBufCodecs.INT, AirBlow::target,
+                ByteBufCodecs.VAR_INT, AirBlow::move,
+                ByteBufCodecs.VAR_INT, AirBlow::ticks,
+                ByteBufCodecs.VAR_INT, AirBlow::flags,
+                AirBlow::new);
+
+        @Override
+        public Type<AirBlow> type() {
+            return TYPE;
+        }
+    }
+
+    // Server -> client: the points (feet) entity passes, one a tick, facing `face` (the punch exchange across the sky).
+    public record AirTrail(int entity, int face, List<Vec3> points) implements CustomPacketPayload {
+        public static final Type<AirTrail> TYPE = payloadType("air_trail");
+        public static final StreamCodec<ByteBuf, AirTrail> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.INT, AirTrail::entity,
+                ByteBufCodecs.INT, AirTrail::face,
+                VEC3.apply(ByteBufCodecs.list(256)), AirTrail::points,
+                AirTrail::new);
+
+        @Override
+        public Type<AirTrail> type() {
+            return TYPE;
+        }
+    }
+
+    // Server -> client: holder spins held round by the ankles from the heading `start` (radians). on false: let go.
+    public record AirHold(int holder, int held, float start, boolean on) implements CustomPacketPayload {
+        public static final Type<AirHold> TYPE = payloadType("air_hold");
+        public static final StreamCodec<ByteBuf, AirHold> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.INT, AirHold::holder,
+                ByteBufCodecs.INT, AirHold::held,
+                ByteBufCodecs.FLOAT, AirHold::start,
+                ByteBufCodecs.BOOL, AirHold::on,
+                AirHold::new);
+
+        @Override
+        public Type<AirHold> type() {
             return TYPE;
         }
     }
@@ -3219,6 +3284,17 @@ public final class ModPayloads {
                 com.starkinhon.battlegroundsmod.combat.AirFight.simHit(sp, payload.kind(), payload.entityId());
             }
         }));
+        registrar.playToServer(AirInput.TYPE, AirInput.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer sp) {
+                com.starkinhon.battlegroundsmod.combat.AirDuel.input(sp, payload.dir(), payload.push());
+            }
+        }));
+        registrar.playToClient(AirBlow.TYPE, AirBlow.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> ClientHooks.airBlow(payload.entity(), payload.target(), payload.move(), payload.ticks(), payload.flags())));
+        registrar.playToClient(AirTrail.TYPE, AirTrail.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> ClientHooks.airTrail(payload.entity(), payload.face(), payload.points())));
+        registrar.playToClient(AirHold.TYPE, AirHold.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> ClientHooks.airHold(payload.holder(), payload.held(), payload.start(), payload.on())));
         registrar.playToServer(AirDodge.TYPE, AirDodge.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
                 com.starkinhon.battlegroundsmod.combat.AirFight.dodge(sp);
@@ -3227,7 +3303,7 @@ public final class ModPayloads {
         registrar.playToClient(AirMove.TYPE, AirMove.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.airMove(payload.kind(), payload.target(), payload.ticks())));
         registrar.playToClient(FlightKnock.TYPE, FlightKnock.STREAM_CODEC, (payload, context) -> context.enqueueWork(
-                () -> ClientHooks.flightKnock(payload.velocity(), payload.ticks(), payload.slam())));
+                () -> ClientHooks.flightKnock(payload.velocity(), payload.ticks(), payload.slam(), payload.drag())));
         registrar.playToClient(SyncStamina.TYPE, SyncStamina.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> payload.applyTo(context.player())));
         registrar.playToClient(SyncCharge.TYPE, SyncCharge.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> payload.applyTo(context.player())));
         registrar.playToClient(PlaySkillAnimation.TYPE, PlaySkillAnimation.STREAM_CODEC, (payload, context) -> context.enqueueWork(
