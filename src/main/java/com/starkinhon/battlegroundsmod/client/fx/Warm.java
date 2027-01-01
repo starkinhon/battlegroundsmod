@@ -89,6 +89,7 @@ public final class Warm {
             read(com.starkinhon.battlegroundsmod.client.livro.Poses::aquece);
             animations(List.of("soco", "voo", "pose"));
             read(Warm::classes);
+            add(com.starkinhon.battlegroundsmod.client.luta.LutaFx::aquece);
         }
         if (level == null) {
             if (common) {

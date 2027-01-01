@@ -100,6 +100,8 @@ public final class Melee {
     // Next hit of the combo. Players click (target null: whoever is in front, or nobody, and the punch whiffs); a click
     // during the end of the previous hit is kept for later. Someone a bit too far in front gets chased first.
     public static boolean punch(LivingEntity attacker, LivingEntity target) {
+        // a click always counts for the remade mobs: it shakes off a grip, sends a shot back (animal/luta)
+        com.starkinhon.battlegroundsmod.animal.luta.Lutas.clicou(attacker);
         PowerData data = attacker.getData(ModAttachments.POWER);
         ComboSpec spec = ComboSpec.get();
         if (AirFight.active(attacker) && bareFists(attacker)) {

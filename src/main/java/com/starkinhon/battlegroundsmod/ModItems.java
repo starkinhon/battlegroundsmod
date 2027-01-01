@@ -214,7 +214,7 @@ public final class ModItems {
                 Map.entry("salamandra_venenosa", new int[] {0x3A2A4A, 0x9AD04A}), Map.entry("zetsu_branco", new int[] {0xF0F0E8, 0x4A7A3A}),
                 Map.entry("corvo_uchiha", new int[] {0x14141A, 0xD01010}), Map.entry("clone_madeira", new int[] {0x8A6A44, 0x5A8A3A}),
                 Map.entry("sapo_ninja", new int[] {0x6A9A3A, 0xE8A040}), Map.entry("sapo_gigante", new int[] {0xD8782A, 0x6A3A1A}),
-                Map.entry("inseto_gigante", new int[] {0x2A4A6A, 0x8AD0C0}));
+                Map.entry("inseto_gigante", new int[] {0x2A4A6A, 0x8AD0C0}), Map.entry("sanguessuga", new int[] {0x3A2A34, 0xA04A5A}));
         for (String id : ModEntities.NARUTO_MOBS.keySet()) {
             int[] c = colors.getOrDefault(id, new int[] {0x444444, 0x999999});
             NARUTO_EGGS.put(id, BattlegroundsMod.ITEMS.register(id + "_spawn_egg",
@@ -241,7 +241,9 @@ public final class ModItems {
                 Map.entry("jj_lanterna", new int[] {0xE8D8B0, 0x4A8AFF}), Map.entry("jj_mechamaru", new int[] {0x8A8A90, 0x3A5AA0}),
                 Map.entry("jj_oni", new int[] {0xB03A2A, 0x2A2A2A}), Map.entry("jj_larva", new int[] {0xE8E0C0, 0x8A6A3A}),
                 Map.entry("jj_abate", new int[] {0x2A2A3A, 0x4AA0FF}), Map.entry("jj_solta", new int[] {0x4A2A3A, 0xD8C0A0}),
-                Map.entry("jj_kogane", new int[] {0xF0C030, 0x2A2A2A}));
+                Map.entry("jj_kogane", new int[] {0xF0C030, 0x2A2A2A}),
+                Map.entry("jj_gafanhoto", new int[] {0x6A7A3A, 0xE8D8A0}), Map.entry("jj_variola", new int[] {0xC8B090, 0x6A2A2A}),
+                Map.entry("jj_barata", new int[] {0x4A2A1A, 0xA06A3A}), Map.entry("jj_portador", new int[] {0xB8A8A0, 0x5A1A2A}));
         for (String id : ModEntities.JJ_MOBS.keySet()) {
             int[] c = colors.getOrDefault(id, new int[] {0x3A2A4A, 0x8A5AC0});
             JJ_EGGS.put(id, BattlegroundsMod.ITEMS.register(id + "_spawn_egg",

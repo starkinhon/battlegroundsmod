@@ -242,6 +242,10 @@ public final class DevComandos {
         root.then(Commands.literal("info")
                 .then(Commands.argument("alvos", EntityArgument.entities())
                         .executes(c -> info(c.getSource(), EntityArgument.getEntities(c, "alvos")))));
+        // clique direito na marca de uma estrutura do Naruto por perto (sino, altar, espada, flor...), pra testar as missões
+        root.then(Commands.literal("usarmarca").then(Commands.argument("tipo", StringArgumentType.word())
+                .then(Commands.argument("marca", StringArgumentType.word()).executes(c -> usarMarca(c.getSource(),
+                        StringArgumentType.getString(c, "tipo"), StringArgumentType.getString(c, "marca"))))));
         root.then(Commands.literal("tecnica")
                 .then(Commands.argument("id", StringArgumentType.word())
                         .executes(c -> tecnica(c.getSource(), StringArgumentType.getString(c, "id"), false))
@@ -852,6 +856,20 @@ public final class DevComandos {
         AGENDA.clear();
         dizer(source, "repetir parar: " + n + " comando(s) cancelado(s)");
         return n;
+    }
+
+    private static int usarMarca(CommandSourceStack source, String tipo, String marca) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer p = source.getPlayerOrException();
+        var lugar = com.starkinhon.battlegroundsmod.world.NarutoSites.near(p.serverLevel(), tipo, p.blockPosition(), 400);
+        BlockPos onde = lugar == null ? null : lugar.first(marca);
+        if (onde == null) {
+            falhar(source, "sem marca " + tipo + " " + marca + " por perto");
+            return 0;
+        }
+        p.gameMode.useItemOn(p, p.serverLevel(), p.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(onde), net.minecraft.core.Direction.UP, onde, false));
+        dizer(source, "usou " + tipo + " " + marca + " em " + onde.toShortString());
+        return 1;
     }
 
     private static int preparar(CommandSourceStack source) {

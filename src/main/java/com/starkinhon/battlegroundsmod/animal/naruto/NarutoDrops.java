@@ -45,6 +45,7 @@ final class NarutoDrops {
                 some(m, ModItems.KUNAI.get(), 1, 2, 0.25, r);
                 rare(m, Items.PAPER, 0.15, byPlayer, r);
             }
+            case "sanguessuga" -> some(m, Items.SLIME_BALL, 0, 1, 0.5, r);
             case "centopeia" -> {
                 some(m, Items.SPIDER_EYE, 1, 2, 0.6, r);
                 some(m, Items.STRING, 0, 2, 0.5, r);

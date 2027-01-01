@@ -375,6 +375,16 @@ public class NarutoMob extends DbCreature {
     @Override
     protected void registerGoals() {
         Spec s = spec();
+        if (novo()) {
+            metasNovas(s.behavior == Behavior.HOSTILE || s.behavior == Behavior.TERRITORIAL, s.behavior == Behavior.TERRITORIAL ? Math.max(6, s.guard) : 20);
+            switch (s.move) {
+                case FLYER -> goalSelector.addGoal(4, s.id.equals("pterodactilo") ? new SoarGoal() : new WaterAvoidingRandomFlyingGoal(this, 0.8));
+                case WATER -> goalSelector.addGoal(4, new RandomSwimmingGoal(this, 0.8, 20));
+                default -> {
+                }
+            }
+            return;
+        }
         if (s.move != Move.WATER) {
             goalSelector.addGoal(0, new FloatGoal(this));
         }
@@ -418,6 +428,9 @@ public class NarutoMob extends DbCreature {
 
     @Override
     public EntityDimensions getDefaultDimensions(Pose pose) {
+        if (novo()) {
+            return tamanhoNovo();
+        }
         Spec s = spec();
         float k = s.scale == null ? 1 : s.scale[Math.floorMod(variant(), s.scale.length)];
         return EntityDimensions.scalable(s.width * k, s.height * k);
@@ -425,6 +438,10 @@ public class NarutoMob extends DbCreature {
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType type, @Nullable SpawnGroupData data) {
+        if (novo()) {
+            forma(random.nextInt(ficha().modelos.length), false, false);
+            return super.finalizeSpawn(level, difficulty, type, data);
+        }
         setVariant(random.nextInt(Math.max(1, spec().variants)));
         SpawnGroupData out = super.finalizeSpawn(level, difficulty, type, data);
         if (id().equals("marionetista") && level instanceof ServerLevelAccessor) {
@@ -547,7 +564,7 @@ public class NarutoMob extends DbCreature {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (level().isClientSide) {
+        if (level().isClientSide || novo()) {
             return super.hurt(source, amount);
         }
         if (isClone()) {
@@ -613,7 +630,9 @@ public class NarutoMob extends DbCreature {
 
     @Override
     public void die(DamageSource source) {
-        kit().died(this);
+        if (!novo()) {
+            kit().died(this);
+        }
         super.die(source);
     }
 
@@ -629,6 +648,9 @@ public class NarutoMob extends DbCreature {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (novo()) {
+            return;
+        }
         for (int i = 0; i < cooldowns.length; i++) {
             if (cooldowns[i] > 0) {
                 cooldowns[i]--;
@@ -658,6 +680,9 @@ public class NarutoMob extends DbCreature {
 
     @Override
     public void travel(Vec3 input) {
+        if (luta != null) {
+            return;
+        }
         if (id().equals("pterodactilo") && isEffectiveAi() && !isVehicle() && getTarget() == null && !attacking()) {
             move(MoverType.SELF, getDeltaMovement());
             calculateEntityAnimation(false);
@@ -687,7 +712,7 @@ public class NarutoMob extends DbCreature {
 
     @Override
     public boolean removeWhenFarAway(double distance) {
-        return !spec().exclusive && super.removeWhenFarAway(distance);
+        return luta == null && !spec().exclusive && super.removeWhenFarAway(distance);
     }
 
     @Override

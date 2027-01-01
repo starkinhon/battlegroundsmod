@@ -1,0 +1,172 @@
+# Os bandos em volta das estruturas de Jujutsu e de Naruto: dentro delas não nasce nada, a 200 blocos nasce o do bioma (log "Band here").
+# gradlew runClient -Pmundo=MobsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=mobs-lugares
+espera 40
+/soul intro pular
+/devc fechar
+/dev preparar
+/gamerule doMobSpawning true
+/gamerule sendCommandFeedback false
+/gamerule doImmediateRespawn true
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance infinite 4 true
+/effect give @s minecraft:regeneration infinite 3 true
+/effect give @s minecraft:slow_falling infinite 0 true
+/devc hud off
+/devc marca tumbas
+/time set 6000
+/dev lugar tumbas 0 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/time set 6000
+/dev lugar tumbas 170 g1 90 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/devc marca portas
+/time set 6000
+/dev lugar portas 0 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/time set 6000
+/dev lugar portas 170 g1 90 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/devc marca zenin
+/time set 6000
+/dev lugar zenin 0 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/time set 6000
+/dev lugar zenin 170 g1 90 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/devc marca yasohachi
+/time set 6000
+/dev lugar yasohachi 0 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/time set 6000
+/dev lugar yasohachi 170 g1 90 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/devc marca detencao
+/time set 6000
+/dev lugar detencao 0 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/time set 6000
+/dev lugar detencao 170 g1 90 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/devc marca escola
+/time set 6000
+/dev lugar escola 0 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/time set 6000
+/dev lugar escola 170 g1 90 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/devc marca treino
+/time set 6000
+/dev lugar treino 0 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/time set 6000
+/dev lugar treino 170 g1 90 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/devc marca covil
+/time set 6000
+/dev lugar covil 0 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/time set 6000
+/dev lugar covil 170 g1 90 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/devc marca oficina
+/time set 6000
+/dev lugar oficina 0 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/time set 6000
+/dev lugar oficina 170 g1 90 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/devc marca tumulo
+/time set 6000
+/dev lugar tumulo 0 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/time set 6000
+/dev lugar tumulo 170 g1 90 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/devc marca fonte
+/time set 6000
+/dev lugar fonte 0 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/time set 6000
+/dev lugar fonte 170 g1 90 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/devc marca pico
+/time set 6000
+/dev lugar pico 0 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+/time set 6000
+/dev lugar pico 170 g1 90 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 5
+sair

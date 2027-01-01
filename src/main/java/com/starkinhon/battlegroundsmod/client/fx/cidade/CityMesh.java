@@ -16,19 +16,19 @@ import org.lwjgl.system.MemoryUtil;
 
 // One mesh of the new Shibuya kept on the graphics card and drawn many times at once: the vertices go up once, and each frame only where
 // each copy is. all: a mesh drawn once, with a second set of numbers per vertex that can change (which signs are on).
-final class CityMesh {
+public final class CityMesh {
     private final String[] names, extra;
     private final int[] sizes, extraSizes;
     private final int stride, extraStride, mode;
     private float[] vertices;
     final int verts;
     private final boolean copies;
-    float[] data = new float[0];
-    int count;
+    public float[] data = new float[0];
+    public int count;
     private boolean dirty = true;
     private int vao, vbo, ibo, prog;
 
-    CityMesh(int mode, float[] vertices, String[] names, int[] sizes, String[] extra, int[] extraSizes, boolean copies) {
+    public CityMesh(int mode, float[] vertices, String[] names, int[] sizes, String[] extra, int[] extraSizes, boolean copies) {
         this.mode = mode;
         this.vertices = vertices;
         this.names = names;
@@ -48,17 +48,17 @@ final class CityMesh {
         verts = vertices.length / a;
     }
 
-    static boolean can() {
+    public static boolean can() {
         var caps = GL.getCapabilities();
         return caps.OpenGL33 || caps.GL_ARB_instanced_arrays;
     }
 
-    void begin() {
+    public void begin() {
         count = 0;
     }
 
     // Where the next copy's numbers go in data.
-    int next() {
+    public int next() {
         int at = count++ * extraStride;
         if (at + extraStride > data.length) {
             data = java.util.Arrays.copyOf(data, Math.max(extraStride * 16, data.length * 2));
@@ -66,12 +66,12 @@ final class CityMesh {
         return at;
     }
 
-    void changed() {
+    public void changed() {
         dirty = true;
     }
 
     // The shader is on. first, n: the vertices drawn, for a mesh drawn once.
-    void draw(int program, int first, int n) {
+    public void draw(int program, int first, int n) {
         if (copies && count == 0 || verts == 0) {
             return;
         }
@@ -140,7 +140,7 @@ final class CityMesh {
         }
     }
 
-    void close() {
+    public void close() {
         if (vao != 0) {
             GL30.glDeleteVertexArrays(vao);
             GL15.glDeleteBuffers(vbo);

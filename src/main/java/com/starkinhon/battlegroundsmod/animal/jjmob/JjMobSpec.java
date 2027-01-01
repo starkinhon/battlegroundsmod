@@ -45,7 +45,9 @@ public final class JjMobSpec {
             Map.entry("broto", 9), Map.entry("javali", 7), Map.entry("guardiao", 5),
             Map.entry("inseto", 10), Map.entry("vulcaozinho", 7), Map.entry("golem", 5),
             Map.entry("lanterna", 9), Map.entry("mechamaru", 9), Map.entry("oni", 6),
-            Map.entry("larva", 8), Map.entry("abate", 7), Map.entry("solta", 5));
+            Map.entry("larva", 8), Map.entry("abate", 7), Map.entry("solta", 5),
+            // new with the remake (2027-01-01)
+            Map.entry("gafanhoto", 7), Map.entry("variola", 6), Map.entry("barata", 10), Map.entry("portador", 4));
     // the tiers' health (power/Tiers' defaults; read here before the tier file loads)
     private static final double[] TIER_HEALTH = {400, 300, 220, 165, 120, 90, 66, 49, 36, 27, 20};
 
@@ -163,6 +165,14 @@ public final class JjMobSpec {
                 new Attack("anuncio", 100, 0, 99, 99, 0, true),
                 new Attack("pontos", 84, 0, 99, 99, 0, true),
                 new Attack("some", 68, 0, 99, 99, 0, true));
+
+        // ---------- the remake's own (Stark 2026-12-31: "pode excluir um q n encaixa, pra botar um q encaixa") ----------
+        // the grasshopper curse of Shibuya, the Smallpox Deity of the Templos, the cockroaches of the Colônia and the Finger
+        // Bearer (who also comes out of the womb): they only fight as animal/luta has it
+        add("gafanhoto").hp(46).speed(0.32).size(0.9f, 2.0f).xp(12);
+        add("variola").hp(60).speed(0.26).size(0.9f, 2.2f).xp(18).kb(0.3);
+        add("barata").hp(7).speed(0.36).size(0.7f, 0.6f).xp(2).shadow(0.4f);
+        add("portador").hp(190).speed(0.3).size(1.4f, 2.9f).xp(60).kb(0.9).shadow(1.1f);
 
         // Stark 2026-11-14 (the first test): "too slow, too easy to kill, the high tiers most of all". The preview's Vida
         // and speed are the base; each curse's tier (the preview's grade label) makes it tougher and quicker, and its

@@ -1,0 +1,136 @@
+/devc fechar
+/dev preparar
+/devc hud off
+/devc fov 70
+/dev soltar
+/kill @e[type=!player]
+/time set 6000
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+espera 20
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 10
+/summon soulsbattlegrounds:raptor -2.5 -60 -7.0
+/summon soulsbattlegrounds:raptor 0.0 -60 -8.5
+/summon soulsbattlegrounds:raptor 2.5 -60 -7.0
+espera 15
+/devc camera fixa 5 -57.5 -1 150 18
+espera 10
+/devc print mobs-novos-1/raptor-parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 10 2.2
+/tick rate 4
+espera 22
+/devc print mobs-novos-1/raptor-luta0
+espera 22
+/devc print mobs-novos-1/raptor-luta1
+espera 22
+/devc print mobs-novos-1/raptor-luta2
+espera 22
+/devc print mobs-novos-1/raptor-luta3
+espera 22
+/devc print mobs-novos-1/raptor-luta4
+espera 22
+/devc print mobs-novos-1/raptor-luta5
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 10
+/summon soulsbattlegrounds:yeti 0.0 -60 -7.0
+espera 15
+/devc camera fixa 5 -57.5 -1 150 18
+espera 10
+/devc print mobs-novos-1/yeti-parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 10 2.2
+/tick rate 4
+espera 22
+/devc print mobs-novos-1/yeti-luta0
+espera 22
+/devc print mobs-novos-1/yeti-luta1
+espera 22
+/devc print mobs-novos-1/yeti-luta2
+espera 22
+/devc print mobs-novos-1/yeti-luta3
+espera 22
+/devc print mobs-novos-1/yeti-luta4
+espera 22
+/devc print mobs-novos-1/yeti-luta5
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 10
+/summon soulsbattlegrounds:espadachim_nevoa 0.0 -60 -7.0
+espera 15
+/devc camera fixa 5 -57.5 -1 150 18
+espera 10
+/devc print mobs-novos-1/espadachim_nevoa-parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 10 2.2
+/tick rate 4
+espera 22
+/devc print mobs-novos-1/espadachim_nevoa-luta0
+espera 22
+/devc print mobs-novos-1/espadachim_nevoa-luta1
+espera 22
+/devc print mobs-novos-1/espadachim_nevoa-luta2
+espera 22
+/devc print mobs-novos-1/espadachim_nevoa-luta3
+espera 22
+/devc print mobs-novos-1/espadachim_nevoa-luta4
+espera 22
+/devc print mobs-novos-1/espadachim_nevoa-luta5
+/tick rate 20
+/kill @e[type=!player]
+/gamemode creative
+/fill -20 -61 -24 20 -61 12 minecraft:grass_block
+/fill -20 -60 -24 20 -45 12 minecraft:air
+/tp @s 0.5 -60 0.5 180 0
+espera 10
+/summon soulsbattlegrounds:jj_vulcaozinho 0.0 -60 -7.0
+espera 15
+/devc camera fixa 5 -57.5 -1 150 18
+espera 10
+/devc print mobs-novos-1/jj_vulcaozinho-parado
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance 100000 2 true
+/effect give @s minecraft:regeneration 100000 3 true
+/devc camera duelo 10 2.2
+/tick rate 4
+espera 22
+/devc print mobs-novos-1/jj_vulcaozinho-luta0
+espera 22
+/devc print mobs-novos-1/jj_vulcaozinho-luta1
+espera 22
+/devc print mobs-novos-1/jj_vulcaozinho-luta2
+espera 22
+/devc print mobs-novos-1/jj_vulcaozinho-luta3
+espera 22
+/devc print mobs-novos-1/jj_vulcaozinho-luta4
+espera 22
+/devc print mobs-novos-1/jj_vulcaozinho-luta5
+/tick rate 20
+/devc marca fim
+espera 20
+sair

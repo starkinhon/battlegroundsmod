@@ -1,0 +1,346 @@
+# O bando de cada bioma do Mundo Souls: no meio do lugar (gente não tem bando) e na natureza em volta.
+# gradlew runClient -Pmundo=MobsBiomasA -PmundoTipo=soulsbattlegrounds:souls -Proteiro=mobs-biomas-a
+espera 40
+/soul intro pular
+/devc fechar
+/dev preparar
+/gamerule doMobSpawning true
+/gamerule sendCommandFeedback false
+/gamerule doImmediateRespawn true
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance infinite 4 true
+/effect give @s minecraft:regeneration infinite 3 true
+/effect give @s minecraft:slow_falling infinite 0 true
+/devc hud off
+/devc marca terras
+/time set 6000
+/dev lugar terras 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/terras-meio
+/devc camera jogador
+/time set 6000
+/dev lugar terras 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/terras-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/terras-noite
+/devc camera jogador
+/devc marca norte
+/time set 6000
+/dev lugar norte 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/norte-meio
+/devc camera jogador
+/time set 6000
+/dev lugar norte 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/norte-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/norte-noite
+/devc camera jogador
+/devc marca picos
+/time set 6000
+/dev lugar picos 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/picos-meio
+/devc camera jogador
+/time set 6000
+/dev lugar picos 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/picos-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/picos-noite
+/devc camera jogador
+/devc marca deserto
+/time set 6000
+/dev lugar deserto 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/deserto-meio
+/devc camera jogador
+/time set 6000
+/dev lugar deserto 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/deserto-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/deserto-noite
+/devc camera jogador
+/devc marca sul
+/time set 6000
+/dev lugar sul 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/sul-meio
+/devc camera jogador
+/time set 6000
+/dev lugar sul 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/sul-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/sul-noite
+/devc camera jogador
+/devc marca karin
+/time set 6000
+/dev lugar karin 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/karin-meio
+/devc camera jogador
+/time set 6000
+/dev lugar karin 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/karin-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/karin-noite
+/devc camera jogador
+/devc marca paozu
+/time set 6000
+/dev lugar paozu 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/paozu-meio
+/devc camera jogador
+/time set 6000
+/dev lugar paozu 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/paozu-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/paozu-noite
+/devc camera jogador
+/devc marca folha
+/time set 6000
+/dev lugar folha 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/folha-meio
+/devc camera jogador
+/time set 6000
+/dev lugar folha 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/folha-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/folha-noite
+/devc camera jogador
+/devc marca chuva
+/time set 6000
+/dev lugar chuva 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/chuva-meio
+/devc camera jogador
+/time set 6000
+/dev lugar chuva 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/chuva-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/chuva-noite
+/devc camera jogador
+/devc marca nevoa
+/time set 6000
+/dev lugar nevoa 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/nevoa-meio
+/devc camera jogador
+/time set 6000
+/dev lugar nevoa 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/nevoa-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/nevoa-noite
+/devc camera jogador
+/devc marca vento
+/time set 6000
+/dev lugar vento 40 g1 0 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/vento-meio
+/devc camera jogador
+/time set 6000
+/dev lugar vento 250 g1 60 0 0
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/vento-fora
+/devc camera jogador
+/time set 18000
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/devc camera duelo 11 3
+espera 6
+/devc print mobs-biomas/vento-noite
+/devc camera jogador
+sair

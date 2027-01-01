@@ -1,0 +1,180 @@
+# Os mobs novos num servidor dedicado: 15 bandos que puxam, jogam e prendem o jogador; ninguém pode ser expulso por voar.
+# gradlew runServer -PservidorDir=run/srv -PnoDevMods e depois runClient -Pusuario=Dev -PservidorLocal -Pporta=25570 -Proteiro=mobs-servidor
+espera 60
+/soul intro pular
+/devc fechar
+/gamemode survival @a
+/difficulty hard
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/gamerule sendCommandFeedback false
+/time set 6000
+/effect give @a minecraft:resistance infinite 3 true
+/effect give @a minecraft:regeneration infinite 4 true
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+espera 8
+/soul bando raptor
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-servidor/raptor-1
+espera 110
+/devc print mobs-servidor/raptor-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+espera 8
+/soul bando soldado_freeza
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-servidor/soldado_freeza-1
+espera 110
+/devc print mobs-servidor/soldado_freeza-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+espera 8
+/soul bando pirata
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-servidor/pirata-1
+espera 110
+/devc print mobs-servidor/pirata-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+espera 8
+/soul bando pterodactilo
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-servidor/pterodactilo-1
+espera 110
+/devc print mobs-servidor/pterodactilo-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+espera 8
+/soul bando centopeia
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-servidor/centopeia-1
+espera 110
+/devc print mobs-servidor/centopeia-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+espera 8
+/soul bando marionetista
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-servidor/marionetista-1
+espera 110
+/devc print mobs-servidor/marionetista-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+espera 8
+/soul bando tubarao_agua
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-servidor/tubarao_agua-1
+espera 110
+/devc print mobs-servidor/tubarao_agua-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+espera 8
+/soul bando ninja_chuva
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-servidor/ninja_chuva-1
+espera 110
+/devc print mobs-servidor/ninja_chuva-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+espera 8
+/soul bando clone_madeira
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-servidor/clone_madeira-1
+espera 110
+/devc print mobs-servidor/clone_madeira-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+espera 8
+/soul bando jj_verme
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-servidor/jj_verme-1
+espera 110
+/devc print mobs-servidor/jj_verme-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+espera 8
+/soul bando jj_utero
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-servidor/jj_utero-1
+espera 110
+/devc print mobs-servidor/jj_utero-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+espera 8
+/soul bando jj_kitsune
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-servidor/jj_kitsune-1
+espera 110
+/devc print mobs-servidor/jj_kitsune-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+espera 8
+/soul bando jj_oni
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-servidor/jj_oni-1
+espera 110
+/devc print mobs-servidor/jj_oni-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+espera 8
+/soul bando jj_mechamaru
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-servidor/jj_mechamaru-1
+espera 110
+/devc print mobs-servidor/jj_mechamaru-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+espera 8
+/soul bando jj_lanterna
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-servidor/jj_lanterna-1
+espera 110
+/devc print mobs-servidor/jj_lanterna-2
+/devc camera jogador
+/devc marca acabou
+sair

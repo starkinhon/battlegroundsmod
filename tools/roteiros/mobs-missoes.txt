@@ -1,0 +1,192 @@
+# Missões do Naruto com os mobs novos: sino, altar, espada, flor e o aliado do pergaminho.
+# (o /soul bando aqui aqui só espera o terreno carregar: os mobs não nascem sozinhos neste roteiro)
+# gradlew runClient -Pmundo=MobsMissoes -PmundoTipo=soulsbattlegrounds:souls -Proteiro=mobs-missoes
+espera 40
+/soul intro pular
+/devc fechar
+/dev preparar
+/gamerule doImmediateRespawn true
+/gamerule keepInventory true
+/gamemode survival
+/dev imortal @s
+/effect give @s minecraft:resistance infinite 4 true
+/effect give @s minecraft:regeneration infinite 3 true
+/devc fov 70
+/devc marca missao-folha
+/gamemode creative
+/soul estrutura folha
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/soul estrutura folha bell
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/soul estrutura folha bell
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/gamemode survival
+/dev usarmarca folha bell
+espera 60
+/devc camera duelo 9 2.5
+/devc print mobs-missoes/folha-0
+espera 40
+/devc print mobs-missoes/folha-1
+espera 40
+/devc print mobs-missoes/folha-2
+espera 40
+/devc print mobs-missoes/folha-3
+espera 40
+/devc camera jogador
+/execute if entity @e[type=soulsbattlegrounds:ninja_renegado,distance=..90] run say vivos ninja_renegado
+/dev info @e[type=soulsbattlegrounds:ninja_renegado,distance=..90]
+/kill @e[type=soulsbattlegrounds:ninja_renegado,distance=..90]
+/execute if entity @e[type=soulsbattlegrounds:ninken,distance=..90] run say vivos ninken
+/dev info @e[type=soulsbattlegrounds:ninken,distance=..90]
+/kill @e[type=soulsbattlegrounds:ninken,distance=..90]
+espera 50
+/devc print mobs-missoes/folha-fim
+espera 60
+/devc marca missao-morte
+/gamemode creative
+/soul estrutura morte
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/soul estrutura morte altar
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/soul estrutura morte altar
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/gamemode survival
+/give @s soulsbattlegrounds:pergaminho_ceu
+/give @s soulsbattlegrounds:pergaminho_terra
+espera 5
+/dev usarmarca morte altar
+espera 60
+/devc camera duelo 9 2.5
+/devc print mobs-missoes/morte-0
+espera 40
+/devc print mobs-missoes/morte-1
+espera 40
+/devc print mobs-missoes/morte-2
+espera 40
+/devc print mobs-missoes/morte-3
+espera 40
+/devc camera jogador
+/execute if entity @e[type=soulsbattlegrounds:ninja_som,distance=..90] run say vivos ninja_som
+/dev info @e[type=soulsbattlegrounds:ninja_som,distance=..90]
+/kill @e[type=soulsbattlegrounds:ninja_som,distance=..90]
+espera 50
+/devc print mobs-missoes/morte-fim
+espera 60
+/devc marca missao-nevoa
+/gamemode creative
+/soul estrutura nevoa
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/soul estrutura nevoa blade
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/soul estrutura nevoa blade
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/gamemode survival
+/dev usarmarca nevoa blade
+espera 60
+/devc camera duelo 9 2.5
+/devc print mobs-missoes/nevoa-0
+espera 40
+/devc print mobs-missoes/nevoa-1
+espera 40
+/devc print mobs-missoes/nevoa-2
+espera 40
+/devc print mobs-missoes/nevoa-3
+espera 40
+/devc camera jogador
+/execute if entity @e[type=soulsbattlegrounds:espadachim_nevoa,distance=..90] run say vivos espadachim_nevoa
+/dev info @e[type=soulsbattlegrounds:espadachim_nevoa,distance=..90]
+/kill @e[type=soulsbattlegrounds:espadachim_nevoa,distance=..90]
+espera 50
+/devc print mobs-missoes/nevoa-fim
+espera 60
+/devc marca missao-chuva
+/gamemode creative
+/soul estrutura chuva
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/soul estrutura chuva flower
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/soul estrutura chuva flower
+espera 5
+/soul bando aqui
+espera bando 1500
+espera 20
+/gamemode survival
+/dev usarmarca chuva flower
+espera 60
+/devc camera duelo 9 2.5
+/devc print mobs-missoes/chuva-0
+espera 40
+/devc print mobs-missoes/chuva-1
+espera 40
+/devc print mobs-missoes/chuva-2
+espera 40
+/devc print mobs-missoes/chuva-3
+espera 40
+/devc camera jogador
+/execute if entity @e[type=soulsbattlegrounds:garca_papel,distance=..90] run say vivos garca_papel
+/dev info @e[type=soulsbattlegrounds:garca_papel,distance=..90]
+/kill @e[type=soulsbattlegrounds:garca_papel,distance=..90]
+espera 50
+/devc print mobs-missoes/chuva-fim
+espera 60
+/devc marca aliado
+/gamemode creative
+/spreadplayers -180 320 0 8 false @s
+/soul bando aqui
+espera bando 1500
+espera 20
+/gamemode survival
+/soul bando ninja_renegado
+espera 60
+/item replace entity @s weapon.mainhand with soulsbattlegrounds:pergaminho_marionete
+espera 5
+/devc tecla usar
+espera 20
+/devc camera duelo 9 2.5
+/devc print mobs-missoes/aliado-0
+espera 30
+/devc print mobs-missoes/aliado-1
+espera 30
+/devc print mobs-missoes/aliado-2
+espera 30
+/devc print mobs-missoes/aliado-3
+espera 30
+/devc print mobs-missoes/aliado-4
+espera 30
+/dev info @e[type=soulsbattlegrounds:marionete,distance=..60]
+/dev info @e[type=soulsbattlegrounds:ninja_renegado,distance=..60]
+espera 10
+sair

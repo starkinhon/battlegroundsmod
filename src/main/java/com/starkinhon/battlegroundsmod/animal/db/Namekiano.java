@@ -91,6 +91,10 @@ public class Namekiano extends DbCreature {
 
     @Override
     protected void registerGoals() {
+        if (novo()) {
+            metasNovas(false, 0);
+            return;
+        }
         goalSelector.addGoal(0, new FloatGoal(this));
         // the villagers run: from whoever hurt them and from Freeza's soldiers (the fighters ignore these: never a target)
         goalSelector.addGoal(1, new PanicGoal(this, 1.5) {
@@ -123,6 +127,10 @@ public class Namekiano extends DbCreature {
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType,
             SpawnGroupData data) {
+        if (novo()) {
+            forma(random.nextInt(ficha().modelos.length), false, false);
+            return super.finalizeSpawn(level, difficulty, spawnType, data);
+        }
         setVariant(random.nextInt(VARIANTS));
         setHealth(getMaxHealth());
         return super.finalizeSpawn(level, difficulty, spawnType, data);
@@ -130,7 +138,7 @@ public class Namekiano extends DbCreature {
 
     @Override
     protected void variantChanged() {
-        if (level().isClientSide) {
+        if (level().isClientSide || novo()) {
             return;
         }
         float max = villager() ? 40 : elder() ? 60 : 80;
@@ -147,6 +155,9 @@ public class Namekiano extends DbCreature {
 
     @Override
     public EntityDimensions getDefaultDimensions(Pose pose) {
+        if (novo()) {
+            return tamanhoNovo();
+        }
         int v = variant();
         float h = v >= 0 && v < VARIANTS ? HEIGHTS[v] : 2.2f;
         char w = v >= 0 && v < VARIANTS ? WIDTHS.charAt(v) : 'n';
@@ -158,6 +169,9 @@ public class Namekiano extends DbCreature {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean hurt = super.hurt(source, amount);
+        if (novo()) {
+            return hurt;
+        }
         if (hurt && !level().isClientSide && source.getEntity() instanceof LivingEntity attacker && !(attacker instanceof Namekiano)
                 && !(attacker instanceof Player p && (p.isCreative() || p.isSpectator()))) {
             for (Namekiano other : level().getEntitiesOfClass(Namekiano.class, getBoundingBox().inflate(ALERT),
@@ -199,7 +213,7 @@ public class Namekiano extends DbCreature {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        if (!elder() || --healCooldown > 0) {
+        if (novo() || !elder() || --healCooldown > 0) {
             return;
         }
         healCooldown = 60;

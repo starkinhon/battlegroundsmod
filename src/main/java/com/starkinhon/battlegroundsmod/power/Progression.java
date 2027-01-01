@@ -191,6 +191,25 @@ public final class Progression {
         }
     }
 
+    // A band of the remade biome mobs beaten (animal/luta): n times what one of this tier is worth, under the same rule of who
+    // is too weak to pay.
+    public static void bando(ServerPlayer player, Integer tier, double n, net.minecraft.world.phys.Vec3 de) {
+        if (tier == null || !on(player) || com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.isArena(player.level().dimension())) {
+            return;
+        }
+        if (tier - Tiers.of(player) >= ProgressionSpec.get().abaixoZera()) {
+            weakSync(player);
+            return;
+        }
+        SoulSync.from = de.add(0, 1, 0);
+        try {
+            add(player, value(tier) * n);
+        } finally {
+            SoulSync.from = null;
+        }
+        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.bando_vencido"), true);
+    }
+
     private static void weakSync(ServerPlayer player) {
         PowerData data = player.getData(ModAttachments.POWER);
         Power power = Powers.get(data.power);

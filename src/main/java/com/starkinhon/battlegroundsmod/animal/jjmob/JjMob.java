@@ -169,6 +169,9 @@ public class JjMob extends NarutoMob {
         if (level().isClientSide) {
             return super.hurt(source, amount);
         }
+        if (novo()) {
+            return super.hurt(source, amount);
+        }
         if (isKogane()) {
             // a blow goes through her: she puffs away and comes back (JjKogane)
             if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
@@ -225,7 +228,7 @@ public class JjMob extends NarutoMob {
     @Override
     public void die(DamageSource source) {
         super.die(source);
-        if (!level().isClientSide && dying < 0) {
+        if (!level().isClientSide && dying < 0 && !novo()) {
             dying = 0;
             JjMobMoves.dyingStart(this, source);
         }
@@ -233,6 +236,10 @@ public class JjMob extends NarutoMob {
 
     @Override
     protected void tickDeath() {
+        if (novo()) {
+            super.tickDeath();
+            return;
+        }
         // vanilla's own (deathTime: tipping over red, then gone at 20) never runs, nor the red of the last blow
         dying++;
         hurtTime = 0;

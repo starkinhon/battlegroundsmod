@@ -1464,6 +1464,20 @@ public final class ModPayloads {
     }
 
     // Server -> client: shake this player's camera (big impacts).
+    // One tick of a fight with the remade mobs (animal/luta/Luta.manda), read by client/luta/LutaCliente; empty = it is over.
+    public record LutaTick(int id, byte[] dados) implements CustomPacketPayload {
+        public static final Type<LutaTick> TYPE = payloadType("luta_tick");
+        public static final StreamCodec<ByteBuf, LutaTick> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, LutaTick::id,
+                ByteBufCodecs.byteArray(1 << 18), LutaTick::dados,
+                LutaTick::new);
+
+        @Override
+        public Type<LutaTick> type() {
+            return TYPE;
+        }
+    }
+
     public record ScreenShake(float strength, int ticks) implements CustomPacketPayload {
         public static final Type<ScreenShake> TYPE = payloadType("screen_shake");
         public static final StreamCodec<ByteBuf, ScreenShake> STREAM_CODEC = StreamCodec.composite(
@@ -3322,6 +3336,8 @@ public final class ModPayloads {
                 () -> ClientHooks.hitstop(payload.entityId(), payload.ticks())));
         registrar.playToClient(FaceCutscene.TYPE, FaceCutscene.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.startFaceCutscene(payload.entityId(), payload.skill(), payload.awakened())));
+        registrar.playToClient(LutaTick.TYPE, LutaTick.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> com.starkinhon.battlegroundsmod.client.luta.LutaCliente.recebe(payload)));
         registrar.playToClient(ScreenShake.TYPE, ScreenShake.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.screenShake(payload.strength(), payload.ticks())));
         registrar.playToClient(MeteorFall.TYPE, MeteorFall.STREAM_CODEC, (payload, context) -> context.enqueueWork(

@@ -1,0 +1,57 @@
+# Os mobs novos na LAN, quem entra: fotografa o que vê. Par: mobs-lan-anfitriao.
+# gradlew runClient -Pusuario=Convidado -PclienteDir=run/c2 -PservidorLocal -Proteiro=mobs-lan-convidado
+espera 40
+/devc fechar
+espera 130
+/devc print mobs-lan-c/00
+espera 130
+/devc print mobs-lan-c/01
+espera 130
+/devc print mobs-lan-c/02
+espera 130
+/devc print mobs-lan-c/03
+espera 130
+/devc print mobs-lan-c/04
+espera 130
+/devc print mobs-lan-c/05
+espera 130
+/devc print mobs-lan-c/06
+espera 130
+/devc print mobs-lan-c/07
+espera 130
+/devc print mobs-lan-c/08
+espera 130
+/devc print mobs-lan-c/09
+espera 130
+/devc print mobs-lan-c/10
+espera 130
+/devc print mobs-lan-c/11
+espera 130
+/devc print mobs-lan-c/12
+espera 130
+/devc print mobs-lan-c/13
+espera 130
+/devc print mobs-lan-c/14
+espera 130
+/devc print mobs-lan-c/15
+espera 130
+/devc print mobs-lan-c/16
+espera 130
+/devc print mobs-lan-c/17
+espera 130
+/devc print mobs-lan-c/18
+espera 130
+/devc print mobs-lan-c/19
+espera 130
+/devc print mobs-lan-c/20
+espera 130
+/devc print mobs-lan-c/21
+espera 130
+/devc print mobs-lan-c/22
+espera 130
+/devc print mobs-lan-c/23
+espera 130
+/devc print mobs-lan-c/24
+espera 130
+/devc print mobs-lan-c/25
+sair

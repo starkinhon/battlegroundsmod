@@ -267,6 +267,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.ShibuyaAirFx::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ShibuyaAirFx::onClientTick);
         com.starkinhon.battlegroundsmod.client.fx.cidade.CityClient.register();
+        com.starkinhon.battlegroundsmod.client.luta.LutaCliente.register();
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ShibuyaAirFx::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ShibuyaAirFx::onFog);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.LandSkies::onFogColor);
@@ -904,26 +905,37 @@ public class BattlegroundsModClient {
         event.registerEntityRenderer(ModEntities.CURSED_PLUSH.get(), com.starkinhon.battlegroundsmod.client.CursedPlushRenderer::new);
         // the Dragon Ball biomes' creatures, box models from the approved preview (client/blocky)
         event.registerEntityRenderer(ModEntities.PEDESTRE.get(), com.starkinhon.battlegroundsmod.client.pedestre.PedestreRenderer::new);
-        event.registerEntityRenderer(ModEntities.NAMEKIANO.get(), context -> new com.starkinhon.battlegroundsmod.client.blocky.BlockyRenderer<>(context,
-                java.util.stream.IntStream.range(0, com.starkinhon.battlegroundsmod.animal.db.Namekiano.VARIANTS).mapToObj(i -> "namekiano_" + i).toList(),
-                com.starkinhon.battlegroundsmod.client.blocky.DbAnims::namek, 0.6f));
+        event.registerEntityRenderer(ModEntities.NAMEKIANO.get(), com.starkinhon.battlegroundsmod.client.luta.MobNovoRenderer::new);
         event.registerEntityRenderer(ModEntities.ANDROIDE_8.get(), context -> new com.starkinhon.battlegroundsmod.client.blocky.BlockyRenderer<>(context, "androide_8", com.starkinhon.battlegroundsmod.client.blocky.DbAnims::androide, 1.1f));
-        event.registerEntityRenderer(ModEntities.LADRAO_URSO.get(), context -> new com.starkinhon.battlegroundsmod.client.blocky.BlockyRenderer<>(context, "ladrao_urso", com.starkinhon.battlegroundsmod.client.blocky.DbAnims::urso, 1.0f));
+        event.registerEntityRenderer(ModEntities.LADRAO_URSO.get(), com.starkinhon.battlegroundsmod.client.luta.MobNovoRenderer::new);
         event.registerEntityRenderer(ModEntities.BORA.get(), context -> new com.starkinhon.battlegroundsmod.client.blocky.BlockyRenderer<>(context, "bora", com.starkinhon.battlegroundsmod.client.blocky.DbAnims::bora, 0.7f));
         // the Dragon Ball creatures (animal/dbmob): the preview's models and baked animation, the same renderer
         for (var e : ModEntities.DB_MOBS.entrySet()) {
             String id = e.getKey();
+            // the remade ones (animal/luta/Fichas) have the new preview's bodies, the others the older
+            if (com.starkinhon.battlegroundsmod.animal.luta.Fichas.tem(id)) {
+                event.registerEntityRenderer(e.getValue().get(), com.starkinhon.battlegroundsmod.client.luta.MobNovoRenderer::new);
+                continue;
+            }
             event.registerEntityRenderer(e.getValue().get(), context -> new com.starkinhon.battlegroundsmod.client.blocky.NarutoMobRenderer(context, id,
                     com.starkinhon.battlegroundsmod.animal.dbmob.DbMobSpec.get(id), "db", com.starkinhon.battlegroundsmod.animal.dbmob.DbTravel::of));
         }
         // the Naruto biomes' creatures (animal/naruto): the preview's models and baked animation
         for (var e : ModEntities.NARUTO_MOBS.entrySet()) {
             String id = e.getKey();
+            if (com.starkinhon.battlegroundsmod.animal.luta.Fichas.tem(id)) {
+                event.registerEntityRenderer(e.getValue().get(), com.starkinhon.battlegroundsmod.client.luta.MobNovoRenderer::new);
+                continue;
+            }
             event.registerEntityRenderer(e.getValue().get(), context -> new com.starkinhon.battlegroundsmod.client.blocky.NarutoMobRenderer(context, id));
         }
         // the Jujutsu curses (animal/jjmob): the preview's models and baked animation, the Abate's plate, the Kogane's bubble
         for (var e : ModEntities.JJ_MOBS.entrySet()) {
             String id = e.getKey();
+            if (com.starkinhon.battlegroundsmod.animal.luta.Fichas.tem(id)) {
+                event.registerEntityRenderer(e.getValue().get(), com.starkinhon.battlegroundsmod.client.luta.MobNovoRenderer::new);
+                continue;
+            }
             event.registerEntityRenderer(e.getValue().get(), context -> new com.starkinhon.battlegroundsmod.client.blocky.JjMobRenderer(context, id));
         }
         event.registerEntityRenderer(ModEntities.ANBU_RAIZ.get(), context -> new SoulBossRenderer<>(context, "anbu_raiz", true));
