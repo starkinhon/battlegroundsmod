@@ -58,6 +58,10 @@ public class LadraoUrso extends DbCreature {
 
     @Override
     protected void registerGoals() {
+        if (novo()) {
+            metasNovas(true, 20);
+            return;
+        }
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, false));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.7));
@@ -119,6 +123,9 @@ public class LadraoUrso extends DbCreature {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (novo()) {
+            return;
+        }
         roarCooldown = Math.max(0, roarCooldown - 1);
         LivingEntity target = getTarget();
         if (target == null || !target.isAlive() || attacking() || Stun.real(this)) {

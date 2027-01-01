@@ -24,6 +24,8 @@ techniques belong to their respective owners.
 
 - Tocador das prévias em vídeo: [JCodec](https://github.com/jcodec/jcodec) (FreeBSD License, Copyright 2008-2019 JCodec), vai dentro
   do jar sem mudanças. Texto da licença em `META-INF/JCODEC-LICENSE.txt`.
+- Lutas dos mobs dos biomas: [Rhino](https://github.com/mozilla/rhino) 1.8.0, motor de JavaScript em Java da Mozilla (Mozilla Public
+  License 2.0), vai dentro do jar sem mudanças; o código-fonte dele está no link. Texto da licença em `META-INF/RHINO-LICENSE.txt`.
 - Só na hora de montar o jar (nada dele vai dentro): [XZ for Java](https://github.com/tukaani-project/xz-java) (0BSD), que aperta os
   arquivos pesados. O leitor que vai no mod (`pacote/`) foi escrito pra ele.
 
