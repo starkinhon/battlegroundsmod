@@ -60,6 +60,7 @@ t = lambda: rnd.choice(TERRA)
 aldeia = sorte(lambda a: kimono(a, t(), t()), lambda a: kimono(a, t(), t()), lambda a: trabalho(a, t(), rnd.choice(((58, 62, 84), (92, 76, 60), (60, 60, 64)))), lambda a: trabalho(a, t(), (70, 70, 82), (232, 226, 210)), lambda a: hakama(a, (226, 220, 206), t()))
 def areia(a): manto(a, rnd.choice(((226, 210, 178), (196, 172, 132), (150, 92, 62), (214, 196, 170), (110, 92, 84))), t()); capuz(a, rnd.choice(((236, 226, 204), (198, 84, 52), (206, 180, 130), (90, 110, 140))), rnd.random() < .5)
 def chuva_(a): manto(a, rnd.choice(((58, 62, 84), (74, 82, 92), (88, 76, 70), (48, 66, 76))), (50, 52, 60)); capuz(a, rnd.choice(((58, 62, 84), (74, 82, 92), (96, 88, 74), (44, 58, 70)))) if rnd.random() < .8 else None
+def frio_(a): manto(a, rnd.choice(((150, 62, 48), (62, 92, 128), (110, 84, 62), (88, 118, 74), (196, 150, 74), (70, 72, 92))), (236, 230, 220)); capuz(a, rnd.choice(((236, 232, 224), (150, 62, 48), (110, 84, 62), (62, 92, 128))))
 L = dict(
     deserto=lambda: do_mod('db/bandido_deserto_*.png')[:8] + povo(36, areia) + povo(20, lambda a: trabalho(a, t(), (92, 76, 60))),
     chuva=lambda: do_mod('naruto/ninja_chuva_*.png')[:8] + povo(40, chuva_) + povo(16, lambda a: ninja(a, (96, 104, 112), (52, 56, 74), (40, 48, 70))),
@@ -74,6 +75,9 @@ L = dict(
     hanami=lambda: povo(64, lambda a: uniforme(a, (32, 34, 52), (214, 180, 90))),
     negra=lambda: povo(64, lambda a: uniforme(a, (32, 34, 52), (214, 180, 90))),
     kyoto=lambda: povo(56, aldeia) + povo(8, lambda a: hakama(a, (240, 236, 228), (196, 44, 44))),
+    **{k: lambda: povo(64, sorte(lambda a: trabalho(a, t(), (92, 76, 60)), lambda a: trabalho(a, t(), (58, 62, 84)), lambda a: kimono(a, t(), t()))) for k in ('picos', 'karin', 'sul', 'paozu')},
+    norte=lambda: povo(64, frio_),
+    namek=lambda: do_mod('entity/namekiano_*.png', 'namekiano_*.png')[:64] or povo(64, aldeia),
     colonia=lambda: [b.copy() for b in B[:36]] + povo(28, sorte(lambda a: uniforme(a, (32, 34, 52), (214, 180, 90)), lambda a: trabalho(a, t(), (44, 46, 56)))),
     atual=lambda: [b.copy() for b in B])
 S = L.get(lugar, L['folha'])(); S = (S * 64)[:64]; o = Image.new('RGBA', (512, 512)); [o.paste(Image.fromarray(a), (i % 8 * 64, i // 8 * 64)) for i, a in enumerate(S)]; o.save(out + '/gente.png', optimize=True)
