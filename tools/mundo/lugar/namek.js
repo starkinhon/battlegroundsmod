@@ -1,0 +1,13 @@
+const L={titulo:'Namek do zero',busca:'Prévia 3D em blocos de Namek nova do mod Souls, com o mesmo terreno do jogo: a vila de casas brancas em volta do pátio da luta, a casa do Patriarca no alto da agulha, as mudas plantadas em fileira, a nave do Freeza e a nave do Goku. A pessoa escolhe a câmera e a hora.',
+horas:{dia:{n:'Céu de Namek',luz:[1.0,1.08,.94],fog:[.62,.90,.72],a:[.12,.58,.42],b:[.62,.92,.70],c:[.92,1,.90],s:[.58,.82,.66],est:0,noite:0,fr:[150,640],m1:[.34,.62,.56],m2:[.26,.50,.48],chao:[.20,.52,.54]},sois:{n:'Sóis baixos',luz:[1.06,.94,.64],fog:[.92,.86,.50],a:[.20,.50,.40],b:[.96,.90,.48],c:[1.0,.96,.68],s:[.66,.62,.36],est:0,noite:.3,fr:[130,580],m1:[.50,.54,.36],m2:[.40,.44,.32],chao:[.40,.48,.32]},fim:{n:'Planeta morrendo',luz:[.62,.50,.44],fog:[.34,.16,.12],a:[.10,.07,.08],b:[.52,.22,.12],c:[.38,.24,.22],s:[.14,.09,.10],est:0,noite:.9,nuvens:.1,fr:[90,420],m1:[.22,.11,.10],m2:[.15,.08,.08],chao:[.26,.10,.06]}},
+nuvens:.45,grama:[.45,.90,.72],folha:[.40,.80,.70],agua:[.56,1.02,.62],clima:[{n:80,cor:[.8,1,.9],vel:[.8,.1,.4],tam:.05,danca:1.4,alfa:.5,redondo:1}],
+horizonte:'float k=floor(an*9.),f=fract(an*9.),h=fract(sin(k*12.99)*43758.5);a1=.015+step(.45,h)*(.06+.10*h)*smoothstep(.1,.3,f)*smoothstep(.9,.7,f);a2=.02+.03*abs(sin(an*4.+1.));',
+cams:[['Pátio da luta',[100,15,-26],[74,13,-74],'Chão plano com 31 blocos de raio no meio da vila, aberto pro céu.'],
+['Do alto',[150,112,70],[0,8,-20],'O mesmo terreno do jogo, com a vila nova.'],
+['Casas da vila',[84,13,-52],[106,16,-22],'Oito casas com janelas redondas e chifres. Dá pra entrar.',1],
+['Nave do Freeza',[-46,60,16],[-80,56,-58],'No mesmo lugar, com os quartos e as máquinas.'],
+['Agulha do Patriarca',[-52,50,122],[-105,48,90],'A casa dele lá em cima.'],
+['Nave do Goku',[52,20,126],[65,18,88],'Aberta, com a máquina de gravidade dentro.'],
+['Mudas',[124,21,-8],[138,8,-34],'Árvores novas plantadas em fileira.']],
+monta(){},
+move(T){}};

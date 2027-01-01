@@ -26,7 +26,29 @@ def jogo():
 def morte():
     placa('CEU', '天', 4, 4, (236, 228, 206), (40, 44, 60), grosso=2); placa('TERRA', '地', 4, 4, (52, 44, 40), (236, 228, 206), grosso=2); placa('PORTAO', '第四十四演習場', 9, 2, (92, 62, 40), TIN, grosso=1); placa('PERIGO', '立入禁止', 5, 2, (206, 176, 60), (30, 28, 30), grosso=1); placa('PROVA', '試験受付', 5, 2, (40, 74, 60), TIN, grosso=1); placa('CHA', '茶', 2, 2, (52, 92, 60), TIN)
     for i in (6, 12, 16, 20, 27, 38): placa('G%d' % i, str(i), 2, 2, (150, 146, 136), (40, 40, 44), grosso=1)
-dict(morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
+def folha():
+    placa('A', 'あ', 4, 4, (54, 104, 70), (196, 44, 40), grosso=3, borda=False); placa('AN', 'ん', 4, 4, (54, 104, 70), (196, 44, 40), grosso=3, borda=False); placa('SHINOBI', '忍', 8, 4, (236, 228, 206), (40, 44, 60), tam=56, grosso=3); placa('FOLHA', '木ノ葉', 7, 3, (236, 228, 206), (40, 90, 60), grosso=2); placa('FOGO', '火', 4, 4, (236, 228, 206), (190, 40, 36), grosso=3); placa('FOGO6', '火', 6, 6, (236, 228, 206), (190, 40, 36), grosso=4)
+    for n, t, w, c in (('LAMEN', '一楽', 3, (150, 46, 40)), ('FLORES', '花屋', 3, (190, 84, 120)), ('DANGO', '甘味処', 3, (170, 104, 60)), ('KUNAI', '忍具', 3, (52, 56, 68)), ('LIVROS', '本屋', 3, (46, 84, 120)), ('CHA', '茶', 2, (52, 92, 60)), ('CARNE', '焼肉', 3, (120, 40, 36)), ('ROUPA', '呉服', 3, (96, 60, 110)), ('REMEDIO', '薬', 2, (60, 110, 100)), ('DOCES', '菓子', 3, (196, 132, 50))): placa(n, t, w, 2, c, TIN, grosso=1)
+def colonia():
+    for i, (t, f, k) in enumerate([('焼肉酒場', (168, 40, 34), (250, 236, 200)), ('英会話', (236, 236, 230), (40, 80, 160)), ('歯科医院', (226, 236, 240), (40, 120, 110)), ('個室居酒屋', (40, 38, 44), (240, 190, 70)), ('漫画喫茶', (230, 190, 50), (40, 40, 44)), ('法律事務所', (70, 84, 110), (236, 236, 230)), ('整体', (90, 140, 90), (246, 246, 236)), ('麻雀', (52, 90, 64), (240, 220, 120))]): placa('V%d' % i, t, 2, len(t) * 2 + 1, tuple(int(c * .8) for c in f), tuple(int(c * .85) for c in k), luz=(60, 56, 50), grosso=1)
+    for i, (t, w, f, k) in enumerate([('カラオケ', 8, (150, 40, 90), (240, 226, 200)), ('ホテル', 6, (60, 64, 90), (226, 200, 140)), ('ドラッグ', 8, (200, 170, 50), (150, 40, 40)), ('銀行', 4, (52, 96, 80), (230, 230, 220)), ('不動産', 6, (226, 226, 220), (40, 70, 130)), ('ラーメン', 8, (140, 40, 36), (246, 226, 170))]): placa('H%d' % i, t, w, 2, tuple(int(c * .8) for c in f), tuple(int(c * .85) for c in k), luz=(60, 56, 50), grosso=1)
+    placa('TEATRO', '劇場', 8, 4, (60, 34, 30), (236, 200, 120), grosso=3); placa('FAIXA', '本日の公演は中止', 14, 2, (236, 230, 214), (40, 36, 40), luz=(230, 200, 140), grosso=1); placa('PISCINA', 'スポーツ', 8, 2, (40, 96, 150), (236, 240, 244), grosso=1)
+def vale(): placa('PAZ', '和', 3, 3, (120, 122, 118), (50, 52, 52), luz=(140, 120, 80), grosso=2); placa('CHA', '茶', 2, 2, (52, 92, 60), TIN)
+def vento():
+    placa('VENTO', '風', 6, 6, (206, 184, 138), (150, 52, 36), luz=(190, 150, 90), grosso=3)
+    for n, t, w, c in (('RAMEN', 'らーめん', 4, (150, 60, 40)), ('BONECOS', '傀儡', 3, (84, 60, 48)), ('AGUA', '水屋', 3, (50, 96, 130)), ('TECIDO', '布', 2, (160, 90, 40)), ('CHA', '茶', 2, (92, 104, 60)), ('ESPECIARIA', '香辛料', 3, (170, 100, 40)), ('POTES', '陶器', 3, (130, 74, 50)), ('REMEDIO', '薬草', 3, (70, 100, 64))): placa(n, t, w, 2, c, TIN, grosso=1)
+def templos():
+    placa('ROLO', '呪', 3, 3, (232, 222, 196), (30, 26, 28), grosso=2)
+    placa('ESCOLA', '呪術高等専門学校', 13, 2, (58, 40, 28), (226, 190, 104), luz=(170, 140, 90), grosso=2)
+    for n, t, w, c in (('AULA', '教室', 4, (58, 40, 28)), ('DOJO', '道場', 4, (58, 40, 28)), ('HONDO', '本堂', 4, (58, 40, 28)), ('ESTRELA', '薨星宮', 5, (40, 36, 52)), ('CHA', '茶', 2, (92, 104, 60)), ('AMULETO', 'お守り', 3, (150, 50, 44)), ('DANGO', '団子', 3, (120, 74, 44))): placa(n, t, w, 2, c, (230, 200, 130), grosso=1)
+def negra(): placa('ROLO', '封', 3, 3, (190, 180, 150), (130, 24, 28), grosso=2)
+def norte():
+    placa('RR', 'RR', 4, 3, (176, 30, 34), (244, 240, 232), grosso=3)
+    for n, t, w, c in (('JINGLE', 'ジングル村', 5, (70, 50, 36)), ('SOPA', 'スープ', 3, (120, 60, 40)), ('LENHA', '薪', 2, (60, 76, 60))): placa(n, t, w, 2, c, (244, 232, 204), grosso=1)
+def kyoto():
+    placa('ROLO', '秋', 3, 3, (232, 222, 196), (170, 50, 30), grosso=2)
+    for n, t, w, c in (('CHA', '茶', 2, (92, 104, 60)), ('DOCES', '和菓子', 3, (170, 90, 100)), ('LEQUES', '扇子', 2, (60, 76, 120)), ('QUIMONO', '着物', 2, (120, 50, 90)), ('SOBA', 'そば', 2, (70, 54, 44)), ('INCENSO', '香', 2, (90, 70, 110)), ('CERAMICA', '清水焼', 3, (50, 90, 120)), ('MOMIJI', '紅葉', 2, (180, 60, 36)), ('SAQUE', '酒', 2, (44, 50, 66)), ('TOFU', '豆腐', 2, (120, 110, 80))): placa(n, t, w, 2, c, (240, 226, 190), grosso=1)
+dict(kyoto=kyoto, picos=negra, karin=negra, sul=negra, norte=norte, paozu=negra, namek=negra, hanami=negra, dagon=negra, aldeia=negra, negra=negra, templos=templos, vento=vento, vale=vale, colonia=colonia, folha=folha, morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
 W = 512; x = y = al = 0; P = []
 for s in S:
     if x + s[0].width > W: x = 0; y += al; al = 0

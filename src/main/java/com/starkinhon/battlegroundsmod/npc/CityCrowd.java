@@ -65,6 +65,7 @@ public final class CityCrowd {
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
             CITIES.clear();
             TOLD.clear();
+            ShibuyaCity.forget();
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> TOLD.remove(e.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> TOLD.remove(e.getEntity().getUUID()));
