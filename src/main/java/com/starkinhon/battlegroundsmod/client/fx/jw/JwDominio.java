@@ -32,7 +32,7 @@ public final class JwDominio {
         boolean army;
         // seconds: how old, when it is gone, how long ago the Decree came (-1: never) and how long it lasts
         float t, until, p = -1, lasts, seen;
-        float R, dark, lit, wave, rim, ab, k;
+        float R, lit, wave, rim, ab, k;
         JwTopo topo;
         int beat;
         final float yaw;
@@ -120,11 +120,6 @@ public final class JwDominio {
         return 2.1f + (R - 2.1f) * (1 - (float) Math.pow(1 - Mth.clamp((t - SPREAD) / TAKES, 0, 1), 1.75));
     }
 
-    // when the edge gets that far
-    private static float arrives(float r) {
-        return SPREAD + TAKES * (1 - (float) Math.pow(1 - Mth.clamp((r - 2.1f) / (R - 2.1f), 0, 1), 1 / 1.75));
-    }
-
     // the moments that shake the ground, in order
     private static final float[] BEATS = {.1f, SPREAD, SPREAD + TAKES, EYES, STAND, 8.4f};
 
@@ -185,9 +180,6 @@ public final class JwDominio {
 
     public static float dark() {
         return UltCena.cobre("jinwoo.dominio") ? 0 : dark;
-    }
-
-    static void acting(JwPlay p) {
     }
 
     static void tick(ClientLevel level) {

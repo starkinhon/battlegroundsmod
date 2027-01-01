@@ -11,36 +11,6 @@
       "soulsbattlegrounds:sharingan"
     ]
   },
-  "hakai_voz": {
-    "subtitle": "subtitles.soulsbattlegrounds.hakai_voz",
-    "sounds": [
-      "soulsbattlegrounds:hakai_voz"
-    ]
-  },
-  "hakai_pulverizar": {
-    "subtitle": "subtitles.soulsbattlegrounds.hakai_pulverizar",
-    "sounds": [
-      "soulsbattlegrounds:hakai_pulverizar"
-    ]
-  },
-  "hakai_bola": {
-    "subtitle": "subtitles.soulsbattlegrounds.hakai_bola",
-    "sounds": [
-      "soulsbattlegrounds:hakai_bola"
-    ]
-  },
-  "hakaizinho": {
-    "subtitle": "subtitles.soulsbattlegrounds.hakaizinho",
-    "sounds": [
-      "soulsbattlegrounds:hakaizinho"
-    ]
-  },
-  "hakaizinho_pulverizar": {
-    "subtitle": "subtitles.soulsbattlegrounds.hakaizinho_pulverizar",
-    "sounds": [
-      "soulsbattlegrounds:hakaizinho_pulverizar"
-    ]
-  },
   "colonia_fogo": {
     "subtitle": "subtitles.soulsbattlegrounds.colonia_fogo",
     "sounds": [
@@ -428,12 +398,6 @@
     "subtitle": "subtitles.soulsbattlegrounds.tec_bills_hakai_bola_uso",
     "sounds": [
       "soulsbattlegrounds:tecnicas/bills_hakai_bola_uso"
-    ]
-  },
-  "tec_bills_esfera_carga": {
-    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_esfera_carga",
-    "sounds": [
-      "soulsbattlegrounds:tecnicas/bills_esfera_carga"
     ]
   },
   "tec_bills_esfera_tp": {
@@ -2934,15 +2898,6 @@
       {
         "name": "soulsbattlegrounds:sukuna/fuga_explode",
         "attenuation_distance": 480
-      }
-    ]
-  },
-  "sukuna_fuga_tornado": {
-    "subtitle": "subtitles.soulsbattlegrounds.sukuna_fuga_tornado",
-    "sounds": [
-      {
-        "name": "soulsbattlegrounds:sukuna/fuga_tornado",
-        "attenuation_distance": 160
       }
     ]
   },
@@ -8980,15 +8935,6 @@
       {
         "name": "soulsbattlegrounds:naruto/ras_solta",
         "attenuation_distance": 144
-      }
-    ]
-  },
-  "naruto_selo": {
-    "subtitle": "subtitles.soulsbattlegrounds.naruto_selo",
-    "sounds": [
-      {
-        "name": "soulsbattlegrounds:naruto/selo",
-        "attenuation_distance": 32
       }
     ]
   },

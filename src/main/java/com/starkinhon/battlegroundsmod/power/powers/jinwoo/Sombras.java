@@ -74,7 +74,7 @@ public final class Sombras {
     static final class Out {
         LivingEntity body, lord;
         // -1..-8 one of the eight, over 0 a soul of his, 0 the troop
-        int uid, cost, age, slot;
+        int uid, cost, age;
         String type = "";
         // called by the V: it asks for no stamina and goes when it ends
         boolean free;

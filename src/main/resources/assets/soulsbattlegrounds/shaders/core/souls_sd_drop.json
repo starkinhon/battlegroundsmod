@@ -1,5 +1,5 @@
 {
-    "vertex": "soulsbattlegrounds:souls_sd_drop",
+    "vertex": "soulsbattlegrounds:souls_sd_blood",
     "fragment": "soulsbattlegrounds:souls_sd_drop",
     "uniforms": [
         {

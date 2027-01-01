@@ -44,7 +44,6 @@ final class HsBuddha extends HsFx.Fx {
     double finalAt = -1, disAt = -1;
     // the end-game size (HsBuddha.SB on the server, sent with the rise): the whole frame scales
     double size = 1;
-    final float seed = HsFx.RNG.nextFloat() * 30;
 
     private static float smooth(double x) {
         return (float) WoodGeo.smooth(x);

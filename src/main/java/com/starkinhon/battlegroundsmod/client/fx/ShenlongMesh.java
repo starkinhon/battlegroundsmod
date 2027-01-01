@@ -2,10 +2,10 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.client.fx;
 
+import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.util.zip.GZIPInputStream;
+import java.util.concurrent.CompletableFuture;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
@@ -14,6 +14,7 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.pacote.Pacote;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -27,8 +28,24 @@ final class ShenlongMesh {
     private static final ResourceLocation FILE = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "shenlong/parts.bin.gz");
     private static VertexBuffer[] gpu;
     private static boolean broken;
+    private static CompletableFuture<byte[]> reading;
 
     private ShenlongMesh() {
+    }
+
+    // Unpacks the file on another thread, while the sky is still getting dark: he shows up only after that.
+    static void warm() {
+        if (gpu != null || broken || reading != null) {
+            return;
+        }
+        reading = CompletableFuture.supplyAsync(() -> {
+            try {
+                return Pacote.bytes(Minecraft.getInstance().getResourceManager().open(FILE));
+            } catch (IOException e) {
+                BattlegroundsMod.LOGGER.error("Could not read {}", FILE, e);
+                return null;
+            }
+        }, net.minecraft.Util.backgroundExecutor());
     }
 
     // The part's buffer (render thread), or null when the file could not be read.
@@ -45,8 +62,15 @@ final class ShenlongMesh {
     }
 
     private static void load() throws IOException {
-        try (InputStream raw = Minecraft.getInstance().getResourceManager().getResourceOrThrow(FILE).open();
-                DataInputStream in = new DataInputStream(new java.io.BufferedInputStream(new GZIPInputStream(raw)))) {
+        if (reading == null) {
+            warm();
+        }
+        byte[] all = reading.join();
+        reading = null;
+        if (all == null) {
+            throw new IOException("Missing " + FILE);
+        }
+        try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(all))) {
             int parts = in.readInt();
             VertexBuffer[] out = new VertexBuffer[parts];
             for (int p = 0; p < parts; p++) {

@@ -3,7 +3,8 @@
 #   python3 tools/panorama/empacotar.py <pasta_do_panorama> [<outra> ...] [--nome nome_final]
 # Cada pasta (panorama_0..5.png) vira src/main/resources/assets/soulsbattlegrounds/textures/gui/title/souls_panorama/<nome>/
 # com as 6 faces em 256 cores (pontilhado): ~1,9 MB por panorama em vez de ~9 MB, sem diferença visível no menu
-# (o jar vai pro CurseForge, cada panorama pesa no download). Sem --nome: nome da pasta sem a data, e _2, _3... se repetir.
+# (o jar vai pro CurseForge, cada panorama pesa no download). Depois rode tools/peso/imagens.py panoramas, que passa pra
+# .jpg as faces em que isso vale a pena, e sem-perda nas que ficarem .png. Sem --nome: nome da pasta sem a data, e _2, _3... se repetir.
 import re
 import sys
 from pathlib import Path

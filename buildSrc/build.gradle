@@ -1,0 +1,24 @@
+// O que o build faz além do normal: guardar os arquivos pesados do mod bem mais apertados dentro do jar (ApertaRecursos).
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation gradleApi()
+    // XZ for Java (0BSD): só o compressor LZMA, no build. No jogo quem lê é o pacote/Lzma.
+    implementation 'org.tukaani:xz:1.10'
+}
+
+sourceSets.main.java {
+    // Os leitores do próprio jogo: o build grava com o mesmo código que lê, e confere com ele.
+    srcDir '../src/main/java'
+    include 'com/starkinhon/battlegroundsmod/pacote/**', 'com/starkinhon/battlegroundsmod/client/fx/jw/JwCod.java', 'com/starkinhon/battlegroundsmod/client/fx/jw/JwClipe.java'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

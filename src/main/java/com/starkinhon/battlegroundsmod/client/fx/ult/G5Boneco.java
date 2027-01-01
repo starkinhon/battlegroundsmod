@@ -78,10 +78,6 @@ final class G5Boneco {
             return this;
         }
 
-        Chave yaw(double a) {
-            return um(YAW, a);
-        }
-
         Chave cy(double a) {
             return um(CY, a);
         }
@@ -104,14 +100,6 @@ final class G5Boneco {
 
         Chave le(double a) {
             return um(LE, a);
-        }
-
-        Chave xr(double a) {
-            return um(XR, a);
-        }
-
-        Chave xl(double a) {
-            return um(XL, a);
         }
 
         // where each arm points, in the scene's frame (x+ = his left, y+ = up, z+ = the target)
@@ -242,10 +230,6 @@ final class G5Boneco {
 
     private static Quaterniond qE(double x, double y, double z) {
         return new Quaterniond().rotateY(y * D).rotateX(x * D).rotateZ(z * D);
-    }
-
-    private static V3 dir(double y, double p) {
-        return v(-Math.sin(y * D) * Math.cos(p * D), Math.sin(p * D), Math.cos(y * D) * Math.cos(p * D));
     }
 
     static Quaterniond base(V3 x, V3 y, V3 z) {

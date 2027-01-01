@@ -182,11 +182,15 @@ public final class WindDesertFx {
         r.lz = r.z;
     }
 
+    private static boolean sandLayer(BlockState s) {
+        return s.is(ModBlocks.SAND_LAYER.get()) || s.is(ModBlocks.GOLD_SAND_LAYER.get());
+    }
+
     // The top of the ground at a column: the heightmap (which a thin sand layer doesn't count), plus the layer's eighths.
     private static float top(ClientLevel level, int x, int z) {
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
         BlockState s = level.getBlockState(new BlockPos(x, y, z));
-        if (s.is(ModBlocks.SAND_LAYER.get())) {
+        if (sandLayer(s)) {
             return y + s.getValue(SnowLayerBlock.LAYERS) / 8f;
         }
         return y;
@@ -221,7 +225,7 @@ public final class WindDesertFx {
                     continue;
                 }
                 BlockState s = level.getBlockState(BlockPos.containing(x, Math.ceil(h) - 1, z));
-                if (s.is(BlockTags.SAND) || s.is(ModBlocks.SAND_LAYER.get())) {
+                if (s.is(BlockTags.SAND) || sandLayer(s)) {
                     CRESTS.add(new double[] {x, h, z});
                 }
             }

@@ -87,11 +87,6 @@ public final class Progression {
         return tier < value.size() ? value.get(tier) : 0;
     }
 
-    // The bar's name for this power's universe (Ki in Dragon Ball, Chakra in Naruto...), "Poder" otherwise.
-    public static Component barName(String power) {
-        return barName(power, null);
-    }
-
     // Same, falling back to the universe the player lives in when the soul has none.
     public static Component barName(String power, String home) {
         ProgressionSpec spec = ProgressionSpec.get();

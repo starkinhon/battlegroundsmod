@@ -91,6 +91,25 @@ public final class RainGen {
     // outward with an antenna in the middle. Pipes run down the facade.
     static int tower(Vox w, int ox, int oy, int oz, int seed) {
         Size s = towerSize(seed);
+        if (w.full) {
+            turrets(w, ox, oy, oz, seed, s);
+        }
+        return tower(w, ox, oy, oz, seed, s);
+    }
+
+    // The worlds with the new land: one or two lower towers grown into the side of the big one, as in Amegakure's skyline.
+    private static void turrets(Vox w, int ox, int oy, int oz, int seed, Size s) {
+        Rng rng = new Rng(seed * 31 + 7);
+        int n = rng.nextInt(1, 2);
+        double turn = rng.range(0, 6.28);
+        for (int i = 0; i < n; i++) {
+            double a = turn + i * rng.range(1.9, 3.4), R = s.R * rng.range(0.42, 0.6);
+            int H = (int) (s.H * rng.range(0.34, 0.68)), x = ox + (int) Math.round(Math.cos(a) * s.R * 1.05), z = oz + (int) Math.round(Math.sin(a) * s.R * 1.05);
+            tower(w, x, oy, z, seed + 97 * (i + 1), new Size(H, R, rng.next() < 0.6, 0.9, s.step, new Rng(seed + 13 * (i + 1))));
+        }
+    }
+
+    private static int tower(Vox w, int ox, int oy, int oz, int seed, Size s) {
         Rng rng = s.rng;
         int top = oy + s.H;
         int n = (int) Math.ceil(s.R * 1.2 + 2);
@@ -127,7 +146,7 @@ public final class RainGen {
                             boolean edge = !s.round && Math.abs(dx) > r - 2 && Math.abs(dz) > r - 2;
                             if (f > 0.3 && f < 0.7 && !edge) {
                                 int side = Math.abs(dx) >= Math.abs(dz) ? Integer.signum(dx) : 2 + Integer.signum(dz);
-                                t = hash3(floor(u), floor(dy / (double) s.step), side, seed) < 0.12 ? WINDOW_LIT : WINDOW;
+                                t = hash3(floor(u), floor(dy / (double) s.step), side, seed) < (w.full ? 0.3 : 0.12) ? WINDOW_LIT : WINDOW;
                             }
                         }
                         // rust running down streaks of the facade, and at the foot
@@ -174,7 +193,7 @@ public final class RainGen {
             w.set(ox, bar, oz + k, SPIKE);
         }
         // pipes down the facade, held by the rings
-        int pipes = rng.nextInt(1, 3);
+        int pipes = rng.nextInt(1, 3) + (w.full ? 2 : 0);
         for (int i = 0; i < pipes; i++) {
             double a = rng.range(0, 2 * Math.PI), rad = rng.range(0.9, 1.5);
             int from = rng.nextInt(floor(s.H * 0.5), s.H - 4);
@@ -428,7 +447,12 @@ public final class RainGen {
 
     // foot: the first block above the ground (or the lake's bottom) at the piece; ground(x, z): the same anywhere.
     public static Vox build(Obj o, int foot, IntBinaryOperator ground) {
+        return build(o, foot, ground, false);
+    }
+
+    public static Vox build(Obj o, int foot, IntBinaryOperator ground, boolean full) {
         Vox w = new Vox();
+        w.full = full;
         switch (o.kind) {
             case TOWER -> tower(w, o.x, foot, o.z, o.seed);
             case RUIN -> ruin(w, o.x, foot, o.z, o.seed);

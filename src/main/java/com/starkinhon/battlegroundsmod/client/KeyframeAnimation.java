@@ -14,6 +14,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.pacote.Pacote;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -176,7 +177,7 @@ public final class KeyframeAnimation {
         if (resource.isEmpty()) {
             return Optional.empty();
         }
-        try (Reader reader = resource.get().openAsReader()) {
+        try (Reader reader = Pacote.reader(resource.get().open())) {
             return Optional.of(fromJson(JsonParser.parseReader(reader).getAsJsonObject()));
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Bad animation {}", id, e);

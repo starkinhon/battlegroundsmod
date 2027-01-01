@@ -14,7 +14,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -65,26 +64,6 @@ public final class Fx {
             double r = Math.sqrt(1 - y * y);
             double theta = GOLDEN_ANGLE * i;
             burst(level, particle, center.add(Math.cos(theta) * r * radius, y * radius, Math.sin(theta) * r * radius), 1, 0, 0);
-        }
-    }
-
-    // Outline of a box: used for the black coffin.
-    public static void box(ServerLevel level, ParticleOptions particle, AABB box, double step) {
-        double[] xs = {box.minX, box.maxX};
-        double[] ys = {box.minY, box.maxY};
-        double[] zs = {box.minZ, box.maxZ};
-        for (double y : ys) {
-            for (double z : zs) {
-                line(level, particle, new Vec3(box.minX, y, z), new Vec3(box.maxX, y, z), step);
-            }
-            for (double x : xs) {
-                line(level, particle, new Vec3(x, y, box.minZ), new Vec3(x, y, box.maxZ), step);
-            }
-        }
-        for (double x : xs) {
-            for (double z : zs) {
-                line(level, particle, new Vec3(x, box.minY, z), new Vec3(x, box.maxY, z), step);
-            }
         }
     }
 

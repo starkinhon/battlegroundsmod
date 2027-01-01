@@ -45,7 +45,6 @@ public final class Decay {
     public static final int GROUND = 0, STRUCTURE = 1;
     // Blocks taken away per tick per level at most (the rest wait for the next ticks).
     private static final int PER_TICK = 2500;
-    private static final int QUIET = 2 | 16;
     // The crumbling starts this long after the Decadência reaches a block (preview: age 0.5 s).
     public static final float CRUMBLE = 0.5f;
     // A drying body takes its damage in blows this many ticks apart (Decay.body).

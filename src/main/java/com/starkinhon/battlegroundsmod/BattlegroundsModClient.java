@@ -198,6 +198,9 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.DragonWind::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.DragonWind::onFog);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.DragonWind::onFogColor);
+        // The painted skies of the biomes made anew, and their haze by day (after the biomes' own, below).
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, ambient(com.starkinhon.battlegroundsmod.client.fx.LandSkies::onRenderLevel));
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.LandSkies::onClientTick);
         // The Floresta da Folha's falling leaves, golden light and warm haze.
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, ambient(com.starkinhon.battlegroundsmod.client.fx.LeafForestFx::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.LeafForestFx::onClientTick);
@@ -263,6 +266,8 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ShibuyaAirFx::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ShibuyaAirFx::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ShibuyaAirFx::onFog);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.LandSkies::onFogColor);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.LandSkies::onFog);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.CreativeSubTabs::onInit);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.CreativeSubTabs::onRenderPre);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.CreativeSubTabs::onForeground);
@@ -857,11 +862,7 @@ public class BattlegroundsModClient {
         event.registerEntityRenderer(ModEntities.PAIN.get(), context -> new SoulBossRenderer<>(context, "pain", true));
         event.registerEntityRenderer(ModEntities.HASHIRAMA.get(), com.starkinhon.battlegroundsmod.client.HashiramaRenderer::new);
         event.registerEntityRenderer(ModEntities.FREEZA_TOTAL.get(), com.starkinhon.battlegroundsmod.client.FreezaTotalRenderer::new);
-        // the divine Freeza: the same body and tail (FreezaDivinoEntity is a FreezaTotalEntity)
-        event.registerEntityRenderer(ModEntities.FREEZA_DIVINO.get(), BattlegroundsModClient::freezaDivinoRenderer);
         event.registerEntityRenderer(ModEntities.TOJI.get(), com.starkinhon.battlegroundsmod.client.TojiRenderer::new);
-        // the divine Toji: the same body and skin (TojiDivinoEntity is a TojiEntity)
-        event.registerEntityRenderer(ModEntities.TOJI_DIVINO.get(), BattlegroundsModClient::tojiDivinoRenderer);
         event.registerEntityRenderer(ModEntities.BARBA_NEGRA.get(), context -> new SoulBossRenderer<>(context, "barbanegra", false));
         event.registerEntityRenderer(ModEntities.GILGAMESH.get(), com.starkinhon.battlegroundsmod.client.GilgameshRenderer::new);
         event.registerEntityRenderer(ModEntities.JINWOO.get(), context -> new com.starkinhon.battlegroundsmod.client.SoulBossRenderer<>(context, "jinwoo", true));
@@ -1045,17 +1046,5 @@ public class BattlegroundsModClient {
         com.starkinhon.battlegroundsmod.client.fx.CargaFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.SkillAudio.tick();
         com.starkinhon.battlegroundsmod.client.fx.FlightFx.tick();
-    }
-
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private static net.minecraft.client.renderer.entity.EntityRenderer<com.starkinhon.battlegroundsmod.boss.TojiDivinoEntity> tojiDivinoRenderer(
-            net.minecraft.client.renderer.entity.EntityRendererProvider.Context context) {
-        return (net.minecraft.client.renderer.entity.EntityRenderer) new com.starkinhon.battlegroundsmod.client.TojiRenderer(context);
-    }
-
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private static net.minecraft.client.renderer.entity.EntityRenderer<com.starkinhon.battlegroundsmod.boss.FreezaDivinoEntity> freezaDivinoRenderer(
-            net.minecraft.client.renderer.entity.EntityRendererProvider.Context context) {
-        return (net.minecraft.client.renderer.entity.EntityRenderer) new com.starkinhon.battlegroundsmod.client.FreezaTotalRenderer(context);
     }
 }

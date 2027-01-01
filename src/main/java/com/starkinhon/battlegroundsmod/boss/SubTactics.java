@@ -125,12 +125,6 @@ abstract class SubTactics extends TacticsBase {
         return true;
     }
 
-    // The target is within the move's distances.
-    protected boolean inRange(String name) {
-        BossSpec.Skill skill = boss.spec().skills().get(name);
-        return skill != null && distance >= skill.distanciaMin() && distance <= skill.distanciaMax();
-    }
-
     private void watchCasts(SoulBossAI ai) {
         LivingEntity t = ai.target();
         if (t == null || !t.hasData(ModAttachments.POWER)) {

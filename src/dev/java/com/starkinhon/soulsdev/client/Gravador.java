@@ -113,6 +113,17 @@ public final class Gravador {
         return p;
     }
 
+    // só a luz de um no outro (etapa 4) sai e entra; sem isto, a mistura inteira
+    public static boolean parLuz;
+
+    private static void com_(boolean liga) {
+        if (parLuz) {
+            com.starkinhon.battlegroundsmod.client.fx.ult.Luzes.liga = liga;
+        } else {
+            UltCena.mistura = liga;
+        }
+    }
+
     public static String par(boolean liga) {
         par = liga;
         return liga ? "cada quadro sai duas vezes: v = com a mistura, a = sem" : "um quadro só";
@@ -120,7 +131,7 @@ public final class Gravador {
 
     public static String parar() {
         doPar = -1;
-        UltCena.mistura = true;
+        com_(true);
         if (pasta == null) {
             return "não estava gravando";
         }
@@ -163,14 +174,14 @@ public final class Gravador {
         if (fotoSem != null) {
             salvar(fotoSem, true);
             fotoSem = null;
-            UltCena.mistura = true;
+            com_(true);
             return;
         }
         if (foto != null && doPar < 0) {
             salvar(foto.resolveSibling("v" + foto.getFileName()), true);
             fotoSem = foto.resolveSibling("a" + foto.getFileName());
             foto = null;
-            UltCena.mistura = false;
+            com_(false);
             return;
         }
         if (pasta == null || Minecraft.getInstance().level == null) {
@@ -179,7 +190,7 @@ public final class Gravador {
         if (doPar >= 0) {
             salvar(pasta.resolve(String.format("a%05d.png", doPar)), true);
             doPar = -1;
-            UltCena.mistura = true;
+            com_(true);
             return;
         }
         if (passo > 0) {
@@ -199,7 +210,7 @@ public final class Gravador {
                 salvos++;
                 if (par) {
                     doPar = n;
-                    UltCena.mistura = false;
+                    com_(false);
                 }
             }
             return;

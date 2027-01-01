@@ -54,11 +54,6 @@ public final class TimeChamber {
     public static final String DAYS = "soulsbattlegrounds_sala_ticks";
     public static final String DONE = "soulsbattlegrounds_sala_ano";
 
-    // Whether the player already spent their whole year in the room (power/Achievements).
-    public static boolean yearDone(ServerPlayer player) {
-        return player.getPersistentData().getBoolean(DONE);
-    }
-
     // Whether the player has ever been inside the room (the Path's "enter the Time Chamber" step). Kept on the player
     // because the Path only checks its steps in the overworld, so "is in the room right now" never counted (Stark
     // 2026-12-04). Old saves: any day already spent in there counts too.

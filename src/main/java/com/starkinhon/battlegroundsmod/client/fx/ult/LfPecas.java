@@ -107,11 +107,6 @@ class LfPecas extends G5Pecas {
             return this;
         }
 
-        It piso(double x) {
-            piso = x;
-            return this;
-        }
-
         It giro(double x) {
             giro = x;
             return this;
@@ -169,11 +164,6 @@ class LfPecas extends G5Pecas {
 
         It de(double x) {
             de = x;
-            return this;
-        }
-
-        It volta(double x) {
-            volta = x;
             return this;
         }
 
@@ -463,7 +453,7 @@ class LfPecas extends G5Pecas {
         return usa(new Leva("luffy_jato", m, UltGl.SOLIDA, 7, l), pal);
     }
 
-    static final int VAPOR = 0, ROSA = 1, POEIRA = 2, VINHO = 3;
+    static final int VAPOR = 0, ROSA = 1, POEIRA = 2;
     private static final float[][][] TOM = {{{1.02f, 1, 1}, {.72f, .74f, .84f}}, {{1.05f, .97f, .97f}, {.86f, .63f, .69f}}, {{.90f, .84f, .75f}, {.50f, .43f, .36f}}, {{.96f, .90f, .92f}, {.46f, .34f, .40f}}};
 
     Leva vapor(int tom, double sem, double sobe, double al, List<It> l) {

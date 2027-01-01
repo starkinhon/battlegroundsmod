@@ -2,6 +2,7 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.world;
 
+import static com.starkinhon.battlegroundsmod.world.JjkGen.atan2;
 import static com.starkinhon.battlegroundsmod.world.JjkGen.cos;
 import static com.starkinhon.battlegroundsmod.world.JjkGen.floor;
 import static com.starkinhon.battlegroundsmod.world.JjkGen.hash3;
@@ -47,12 +48,6 @@ public final class AldeiaGen {
 
     // ---------------------------------------------------------------- terrain
 
-    // The swamp: nearly all of it level with the water (sea), with islets and channels.
-    public static int heightAt(int x, int z, int seed, int sea) {
-        double big = valueNoise(x, z, seed, 60), mid = valueNoise(x, z, seed + 1, 22), sm = valueNoise(x, z, seed + 2, 7);
-        return floor(sea - 0.5 + (big - 0.5) * 9 + (mid - 0.5) * 6 + (sm - 0.5) * 2);
-    }
-
     // The swamp's ground: mud at the water's edge, wet grass just above, dry grass higher up; water up to the sea with
     // reeds and water lilies.
     public static void ground0(Vox w, int x, int z, int h, int seed, int sea) {
@@ -90,6 +85,9 @@ public final class AldeiaGen {
     // on the upper half, with flat thin tufts of leaves; old man's beard falling from the tufts; around it in the water,
     // the cypress' "knees" one or two blocks out. Returns its height.
     public static int swampTree(Vox w, int x, int y, int z, int seed, int sea) {
+        if (w.full && hash3(x, 7, z, seed) < 0.22) {
+            return giantCypress(w, x, y, z, seed);
+        }
         Rng rng = new Rng(seed);
         int H = rng.nextInt(11, 19);
         boolean wet = w.get(x, y - 1, z) == WATER || w.get(x, y, z) == WATER;
@@ -140,14 +138,73 @@ public final class AldeiaGen {
                 ez = round(z + sin(a) * k);
                 w.force(ex, by + (k > l - 1 ? 1 : 0), ez, BARK);
             }
-            clump(w, ex, by + 1, ez, rng.range(2.2, 3.4), seed + i * 17);
+            if (!w.full || i % 3 != 2) { // the new land's clouds are bigger, so fewer
+                clump(w, ex, by + 1, ez, rng.range(2.2, 3.4), seed + i * 17);
+            }
         }
         clump(w, x, y + H, z, rng.range(2.0, 3.0), seed + 99);
         return H;
     }
 
+    // The old one of the swamp: a trunk like a tower on fins that go down into the water, long level boughs in the upper
+    // half, each with its flat cloud of leaves and the beards hanging from it, knees all around.
+    static int giantCypress(Vox w, int x, int y, int z, int seed) {
+        Rng rng = new Rng(seed);
+        int H = rng.nextInt(23, 33), bottom = y;
+        double R = rng.range(1.5, 2.3), turn = rng.range(0, Math.PI * 2);
+        while (bottom > y - 6 && w.get(x, bottom - 1, z) == WATER) {
+            bottom--;
+        }
+        int ri = (int) Math.ceil(R * 3);
+        for (int a = -ri; a <= ri; a++) {
+            for (int b = -ri; b <= ri; b++) {
+                double d = hypot(a, b), fin = 0.35 + 0.65 * Math.abs(sin(atan2(b, a) * 2.5 + turn));
+                for (int k = bottom - 1; k < y + H; k++) {
+                    double u = (double) (k - y) / H, foot = Math.max(0, 1 - (k - bottom) / (H * 0.42));
+                    if (d <= R * (1 - 0.5 * Math.max(0, u)) + R * 1.8 * Math.pow(foot, 2.4) * fin) {
+                        w.force(x + a, k, z + b, BARK);
+                    }
+                }
+            }
+        }
+        for (int i = 0; i < 7; i++) {
+            double a = rng.range(0, Math.PI * 2), d = rng.range(R * 3, R * 3 + 4);
+            int kx = round(x + cos(a) * d), kz = round(z + sin(a) * d), tall = rng.nextInt(1, 3);
+            for (int k = bottom; k < y + tall - 1; k++) {
+                w.force(kx, k, kz, ROOT);
+            }
+        }
+        int nb = rng.nextInt(5, 7);
+        for (int i = 0; i < nb; i++) {
+            double a = turn + i * 2.4 + rng.range(-0.3, 0.3), by = y + H * (0.55 + 0.42 * i / nb), l = rng.range(5, 9) * (1.15 - 0.4 * i / nb);
+            double[] end = {x + 0.5 + cos(a) * l, by + rng.range(1, 3), z + 0.5 + sin(a) * l};
+            JjkGen.tube(w, new double[] {x + 0.5, by - 1.5, z + 0.5}, end, 1.0, 0.5, BARK);
+            clump(w, floor(end[0]), floor(end[1]) + 1, floor(end[2]), rng.range(3.4, 4.8), seed + i * 17);
+        }
+        clump(w, x, y + H, z, rng.range(3.4, 4.6), seed + 99);
+        return H;
+    }
+
     static void clump(Vox w, int cx, int cy, int cz, double r, int seed) {
         int ri = (int) Math.ceil(r);
+        if (w.full) {
+            CrownGen.head(w::set, cx, cy, cz, r * 1.08, 1.15, 0.12, seed, LEAF2, LEAF, LEAF);
+            for (int a = -ri; a <= ri; a++) {
+                for (int c = -ri; c <= ri; c++) {
+                    if (hash3(cx + a, 0, cz + c, seed + 3) < 0.05 && w.get(cx + a, cy, cz + c) != 0) {
+                        int b = cy;
+                        while (b > cy - 4 && w.get(cx + a, b, cz + c) != 0) {
+                            b--;
+                        }
+                        int len = 2 + floor(hash3(cx + a, 1, cz + c, seed + 3) * 6);
+                        for (int k = 0; k < len; k++) {
+                            w.set(cx + a, b - k, cz + c, MOSS_HANG);
+                        }
+                    }
+                }
+            }
+            return;
+        }
         for (int a = -ri; a <= ri; a++) {
             for (int b = -1; b <= 0; b++) {
                 for (int c = -ri; c <= ri; c++) {

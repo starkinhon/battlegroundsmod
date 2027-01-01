@@ -29,7 +29,6 @@ public final class ServerReset {
         com.starkinhon.battlegroundsmod.power.powers.sub.nr.Naruto.resetStatics();
         com.starkinhon.battlegroundsmod.power.powers.sub.nr.Sasuke.resetStatics();
         com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon.resetStatics();
-        com.starkinhon.battlegroundsmod.power.powers.sub.db.DbMobs.resetStatics();
         com.starkinhon.battlegroundsmod.animal.dbmob.DbMobMoves.resetStatics();
         com.starkinhon.battlegroundsmod.animal.jjmob.JjMob.resetJj();
         com.starkinhon.battlegroundsmod.power.powers.gojo.Azul.resetStatics();

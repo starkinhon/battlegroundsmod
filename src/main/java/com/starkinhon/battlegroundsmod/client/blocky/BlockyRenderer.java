@@ -2,12 +2,9 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.client.blocky;
 
-import java.io.Reader;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.animal.db.DbCreature;
@@ -36,13 +33,7 @@ public class BlockyRenderer<T extends DbCreature> extends MobRenderer<T, BlockyM
     }
 
     private static <T extends DbCreature> BlockyModel<T> load(EntityRendererProvider.Context context, String id, BlockyModel.Anim<T> anim) {
-        ResourceLocation loc = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "blocky/" + id + ".json");
-        try (Reader reader = context.getResourceManager().getResourceOrThrow(loc).openAsReader()) {
-            JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
-            return new BlockyModel<>(json, anim);
-        } catch (Exception e) {
-            throw new IllegalStateException("Souls: modelo " + loc + " não abriu", e);
-        }
+        return new BlockyModel<>(BlockyJson.read(context.getResourceManager(), "blocky/" + id + ".json"), anim);
     }
 
     private int index(T entity) {

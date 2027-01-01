@@ -707,7 +707,7 @@ public final class AizenKit {
         String phase = "carga";
         float flow, ts;
         boolean hit;
-        Vec3 hand, end, boomAt, floorAt;
+        Vec3 hand, end, floorAt;
         boolean grounded;
         float seedD = rnd() * 10, seedS = rnd() * 10, seedR = rnd() * 10;
 
@@ -1429,7 +1429,6 @@ public final class AizenKit {
     static final class Fragor extends Run {
         final Vec3 end, floorAt;
         final float r, s;
-        final AizenMesh.Geo spikes = own(new AizenMesh.Geo(false));
         final float[][] spikeInfo = new float[9][];
         final Vector3f[] spikeDir = new Vector3f[9];
         final AizenMesh.Geo[] spikeGeo = new AizenMesh.Geo[9];

@@ -77,6 +77,7 @@ public final class TemploGen {
     public static final class Vox {
         final Map<Long, Byte> m = new HashMap<>();
         final int lx, lz, hx, hz;
+        public boolean full; // the closed, richer trees and things of the worlds with the new land
 
         public Vox() {
             this(Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE);
@@ -149,6 +150,9 @@ public final class TemploGen {
     // Cedar (sugi): a tall straight trunk, sometimes 2 x 2 (the old ones), a conical crown in tiers narrowing to the tip,
     // each tier with a ragged, slightly drooping edge. No two alike. Returns its height.
     public static int cedar(Vox w, int ox, int oy, int oz, int seed, boolean sacred) {
+        if (w.full && !sacred && hash3(ox, 6, oz, seed) < 0.03) {
+            sacred = true; // now and then an old one of the woods wears the rope too
+        }
         Rng rng = new Rng(seed);
         boolean big = sacred || rng.next() < 0.18;
         int H = sacred ? rng.nextInt(34, 40) : big ? rng.nextInt(28, 36) : rng.nextInt(17, 28);
@@ -172,7 +176,10 @@ public final class TemploGen {
         double cx = ox + (T - 1) / 2.0, cz = oz + (T - 1) / 2.0;
         int crown = H - bare;
         double R0 = (big ? 5.2 : 3.8) * rng.range(0.9, 1.1);
-        for (int y = bare; y <= H + 1; y++) {
+        if (w.full) {
+            closedTiers(w, ox, oy, oz, cx, cz, bare, H, R0 * 1.18, seed);
+        }
+        for (int y = bare; y <= H + 1 && !w.full; y++) {
             double t = (double) (y - bare) / crown; // 0 at the bottom, 1 at the tip
             // tiers: the radius pulses every 3 blocks (branches in storeys), narrowing to the tip
             double tier = ((y - bare) % 3) / 3.0;
@@ -213,6 +220,24 @@ public final class TemploGen {
         return H;
     }
 
+    // The cedar's crown as one closed body: storeys of 4, each a skirt wider at its foot, light on the skirt's lip.
+    private static void closedTiers(Vox w, int ox, int oy, int oz, double cx, double cz, int bare, int H, double R0, int seed) {
+        for (int y = bare; y <= H + 1; y++) {
+            double t = Math.min(1, (double) (y - bare) / (H - bare)), p = ((y - bare) % 4) / 4.0;
+            double r = R0 * StrictMath.pow(1 - t, 0.85) * (1 - 0.46 * p) * Math.min(1, 0.62 + t * 4) + 0.55;
+            int ri = (int) Math.ceil(r) + 1;
+            for (int dx = -ri; dx <= ri; dx++) {
+                for (int dz = -ri; dz <= ri; dz++) {
+                    int x = (int) Math.round(cx + dx), z = (int) Math.round(cz + dz);
+                    double d = hypot(x - cx, z - cz) + (CrownGen.lump(x, oy + y, z, seed + 3, 2.4) - 0.5) * 1.7;
+                    if (d <= r) {
+                        w.set(x, oy + y, z, p < 0.3 && d > r - 1.5 ? CEDAR_LEAF2 : CEDAR_LEAF);
+                    }
+                }
+            }
+        }
+    }
+
     // Sakura: a short crooked trunk opening into 3 to 5 thick branches rising at a slant, and at each branch's end a cloud
     // of blossom in lobes (three pinks and an almost white), wider than tall.
     public static void sakura(Vox w, int ox, int oy, int oz, int seed) {
@@ -224,6 +249,9 @@ public final class TemploGen {
             x += StrictMath.cos(lean) * lk;
             z += StrictMath.sin(lean) * lk;
             w.force(floor(x), oy + y, floor(z), SAKURA_BARK);
+        }
+        if (w.full) {
+            JjkGen.tube(w, new double[] {ox + 0.5, oy - 1, oz + 0.5}, new double[] {x, oy + trunkH, z}, 1.25, 0.85, SAKURA_BARK);
         }
         List<double[]> tips = new ArrayList<>();
         int nb = rng.nextInt(3, 5);
@@ -244,6 +272,10 @@ public final class TemploGen {
         for (double[] tip : tips) {
             double tx = tip[0], ty = tip[1], tz = tip[2];
             double rx = rng.range(2.6, 3.8), ry = rng.range(1.6, 2.4);
+            if (w.full) {
+                CrownGen.head(w::set, tx, ty + 0.5, tz, rx * 1.12, ry, 0.3, seed + 7, shade == 0 ? SAKURA_W : SAKURA2, shade == 0 ? SAKURA2 : SAKURA0, SAKURA1);
+                continue;
+            }
             for (int dx = -5; dx <= 5; dx++) {
                 for (int dy = -3; dy <= 3; dy++) {
                     for (int dz = -5; dz <= 5; dz++) {

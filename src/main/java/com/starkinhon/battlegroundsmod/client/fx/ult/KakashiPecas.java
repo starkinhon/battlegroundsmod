@@ -440,10 +440,6 @@ final class KakashiPecas {
             }
         }
 
-        void some() {
-            vivos = 0;
-        }
-
         void desenha(UltAto a) {
             if (vivos == 0) {
                 return;

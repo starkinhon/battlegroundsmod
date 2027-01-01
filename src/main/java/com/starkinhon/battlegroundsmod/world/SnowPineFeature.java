@@ -20,8 +20,6 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 // how wide, how many tiers and how far each one droops come from the random; some lean a little, some lost the top.
 // Within 6 blocks of the foot.
 public final class SnowPineFeature extends Feature<NoneFeatureConfiguration> {
-    private static final int REACH = 6;
-
     public SnowPineFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
     }

@@ -18,7 +18,6 @@ import net.minecraft.util.Mth;
 // turn and visibility ('@'). Played back here instead of rewriting each animation by hand, so the game moves exactly
 // like the preview. Idle and walk loop (the 8 s bakes cross-fade their seam), the attacks play once.
 public final class BakedAnim {
-    public static final int FPS = 20;
     // root channels: x, y, z, rx, ry, rz, hide
     public static final int ROOT = 7;
     private static final int SEAM = 10;
@@ -46,10 +45,6 @@ public final class BakedAnim {
             this.name = name;
             this.frames = frames;
             this.seam = seam;
-        }
-
-        public float seconds() {
-            return frames / (float) FPS;
         }
     }
 

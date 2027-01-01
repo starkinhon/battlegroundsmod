@@ -141,7 +141,6 @@ public final class KyotoAirFx {
         final List<double[]> pav = new ArrayList<>();
         final List<double[]> tatami = new ArrayList<>();
         final Map<Long, List<double[]>> maples = new HashMap<>();
-        long startedAt;
     }
 
     private static Garden building;

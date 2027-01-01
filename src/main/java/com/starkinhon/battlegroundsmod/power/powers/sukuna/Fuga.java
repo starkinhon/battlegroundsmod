@@ -47,7 +47,6 @@ public final class Fuga {
     // drawn and ready at FIRE_TICK: from there it waits for the second press, HOLD_MAX at most.
     public static final int FIRE_TICK = 186;
     public static final int HOLD_MAX = 80;
-    public static final int LENGTH = 220;
     // The flight (v27): the preview's arrow covers 44 blocks in 28 game ticks along u^1.25; the same curve goes on to RANGE.
     private static final double FLY_BLOCKS = 44, FLY_TICKS = 28, FLY_POW = 1.25;
     private static final double RANGE = 96;

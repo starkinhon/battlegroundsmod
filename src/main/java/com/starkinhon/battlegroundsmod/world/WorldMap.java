@@ -7,9 +7,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.zip.GZIPInputStream;
 
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.pacote.Pacote;
 
 // A universe drawn by hand (Stark, 2026-11-10: the 600x600 Dragon Ball map). tools/build_worldmap.py turns the picture
 // into data/soulsbattlegrounds/worldmaps/<name>.bin: for every column the ground height and what the ground is (sea,
@@ -52,7 +52,7 @@ public final class WorldMap {
             if (raw == null) {
                 throw new IllegalStateException("Mapa não encontrado: " + path);
             }
-            DataInputStream in = new DataInputStream(new GZIPInputStream(raw));
+            DataInputStream in = new DataInputStream(Pacote.stream(raw));
             byte[] magic = new byte[4];
             in.readFully(magic);
             int version = in.readInt();
@@ -84,10 +84,6 @@ public final class WorldMap {
             return -1;
         }
         return r * width + c;
-    }
-
-    public boolean inside(int x, int z) {
-        return index(x, z) >= 0;
     }
 
     // Top solid block of the column.

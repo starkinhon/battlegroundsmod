@@ -92,7 +92,6 @@ public final class JogoAirFx {
     private static int scanRow = -SCAN - 1, scanCx, scanCz;
     private static boolean firstPass = true;
     private static final Int2IntOpenHashMap FAR_LAVA = new Int2IntOpenHashMap();
-    private static double farSx, farSz;
     private static int farRow = -FAR - FAR_STEP, farCx, farCz;
 
     // ---------------------------------------------------------------- moving things

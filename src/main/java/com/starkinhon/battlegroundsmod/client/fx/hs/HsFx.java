@@ -130,7 +130,6 @@ public final class HsFx {
             return;
         }
         Fx f = switch (kind) {
-            case HsNet.FOREST -> new Forest();
             case HsNet.PRISON -> new Prison(b > 0.5f);
             case HsNet.STAKES -> new Stakes((int) c, a, b);
             case HsNet.FLOWERS -> new Flowers();
@@ -348,32 +347,6 @@ public final class HsFx {
 
     static Vector3d v(double x, double y, double z) {
         return new Vector3d(x, y, z);
-    }
-
-    // ================= Nascimento da Floresta =================
-    static final class Forest extends Fx {
-        static final double LIFE = 20, FADE = 1.5;
-        final float seed = RNG.nextFloat() * 30;
-
-        @Override
-        boolean draw(double t, Vec3 cam) {
-            if (t > LIFE + FADE) {
-                return false;
-            }
-            Matrix4f m = frame(cam);
-            float dis = (float) WoodGeo.smooth((t - LIFE) / FADE);
-            for (Part p : HsAssets.get("forest")) {
-                double lt = t - p.f("t0", 0);
-                if (lt < 0) {
-                    continue;
-                }
-                part(p, m, WoodGeo.easeOut3((lt - p.f("at", 0)) / p.f("dur", 0.3f)), dis, bright);
-            }
-            float front = (float) Math.min(26, t * 15 + 1.2);
-            float alpha = (float) (1 - WoodGeo.smooth((t - 2.6) / 1.2));
-            crack(m, 0, -13, 14, 0, 0, 0, -1, front, 0.3f, 0, 2, alpha, seed);
-            return true;
-        }
     }
 
     // ================= Prisão dos Quatro Pilares =================

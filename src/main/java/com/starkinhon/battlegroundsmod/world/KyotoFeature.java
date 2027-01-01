@@ -58,6 +58,8 @@ public final class KyotoFeature extends Feature<NoneFeatureConfiguration> {
         long worldSeed = level.getSeed();
         int worldKey = (int) (worldSeed ^ (worldSeed >>> 32));
         int seed = worldKey ^ SALT;
+        SoulsLand land = SoulsWorld.land(level.getLevel()); // the worlds with the new land wear the biome's new look; null in an older one
+        boolean full = land != null;
         int sea = generator.getSeaLevel() - 1;
         ChunkPos chunk = new ChunkPos(context.origin());
         int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ(), x1 = chunk.getMaxBlockX(), z1 = chunk.getMaxBlockZ();
@@ -92,13 +94,18 @@ public final class KyotoFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         TemploGen.Vox w = new TemploGen.Vox(x0, z0, x1, z1);
+        w.full = full;
 
         // 1. The ground's top.
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 int h = ground.applyAsInt(x, z);
                 if (inBiome[((x - x0) << 4) | (z - z0)] && h >= sea && !kept(x, z, gardens)) {
-                    KyotoGen.ground0(w, x, z, h, seed);
+                    if (full) {
+                        w.force(x, h, z, KyotoGen.GRASS); // only lent to the maples for their fallen leaves
+                    } else {
+                        KyotoGen.ground0(w, x, z, h, seed);
+                    }
                 }
             }
         }
@@ -112,7 +119,8 @@ public final class KyotoFeature extends Feature<NoneFeatureConfiguration> {
                     continue;
                 }
                 int h = ground.applyAsInt(s[0], s[1]);
-                if (h < sea + 1 || h + 30 > maxY || !biomeAt(generator, random, s[0], h, s[1])) {
+                if (h < sea + 1 || h + 30 > maxY || !biomeAt(generator, random, s[0], h, s[1])
+                        || full && Looks.slope(land, s[0], s[1]) > 4) {
                     continue;
                 }
                 KyotoGen.treeAt(w, s, h, seed, ground);
@@ -126,17 +134,23 @@ public final class KyotoFeature extends Feature<NoneFeatureConfiguration> {
                     continue;
                 }
                 int h = ground.applyAsInt(x, z);
-                if (h < sea + 1 || !(w.in(x, z) ? inBiome[((x - x0) << 4) | (z - z0)] : biomeAt(generator, random, x, h, z))) {
+                if (h < sea + 1 || !(w.in(x, z) ? inBiome[((x - x0) << 4) | (z - z0)] : biomeAt(generator, random, x, h, z))
+                        || full && Looks.slope(land, x, z) > 4) {
                     continue;
                 }
                 KyotoGen.groveAt(w, x, z, h, seed);
             }
         }
 
-        // 4. The streams.
+        if (full) {
+            w.m.values().removeIf(t -> t == KyotoGen.GRASS);
+        }
+
+        // 4. The streams (in the new land only where it is near level).
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
-                if (!KyotoGen.stream(x, z, seed) || kept(x, z, gardens) || !inBiome[((x - x0) << 4) | (z - z0)]) {
+                if (!KyotoGen.stream(x, z, seed) || kept(x, z, gardens) || !inBiome[((x - x0) << 4) | (z - z0)]
+                        || full && (Looks.drop(land, x, z) > 1 || land.top(x, z) < SoulsLand.SEA + 2)) {
                     continue;
                 }
                 int h = ground.applyAsInt(x, z);
@@ -152,7 +166,7 @@ public final class KyotoFeature extends Feature<NoneFeatureConfiguration> {
                     > KyotoGen.GARDEN_REACH + 4) {
                 continue;
             }
-            Built b = garden(s, worldKey, ground);
+            Built b = garden(s, worldKey, ground, full);
             if (b == null) {
                 continue;
             }
@@ -186,7 +200,7 @@ public final class KyotoFeature extends Feature<NoneFeatureConfiguration> {
             if (soft(t) && !open) {
                 return; // leaves and plants only grow into the air, as the preview's set
             }
-            edges.set(level, pos, block(t), 2);
+            edges.set(level, pos, full ? Looks.closed(block(t)) : block(t), 2);
         });
         edges.apply(level, 2);
         return true;
@@ -216,7 +230,19 @@ public final class KyotoFeature extends Feature<NoneFeatureConfiguration> {
             IntBinaryOperator ground, int maxY) {
         try {
             return SITES.get(key(ci, cj, worldKey), () -> {
-                if (JjkGen.hash3(ci, 111, cj, seed) > 0.4) {
+                SoulsLand land = SoulsWorld.land(generator, random);
+                if (JjkGen.hash3(ci, 111, cj, seed) > (land != null ? .8 : .4)) { // level ground is rarer in the new land
+                    return NONE;
+                }
+                for (int t = 0; land != null && t < 28; t++) {
+                    // the new land has hills: the garden goes where it is level all round
+                    int x = ci * CELL + 60 + JjkGen.floor(JjkGen.hash3(ci, 212 + t, cj, seed) * (CELL - 120));
+                    int z = cj * CELL + 60 + JjkGen.floor(JjkGen.hash3(ci, 312 + t, cj, seed) * (CELL - 120));
+                    if (Looks.level(land, SoulsLand.KYOTO, x, z, KyotoGen.GARDEN_REACH, 7, 2, 34)) {
+                        return new int[] {x, z, JjkGen.hashInt(ci, cj, 111, seed)};
+                    }
+                }
+                if (land != null) {
                     return NONE;
                 }
                 int cx = ci * CELL + 100 + JjkGen.floor(JjkGen.hash3(ci, 112, cj, seed) * (CELL - 200));
@@ -239,15 +265,29 @@ public final class KyotoFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    private static Built garden(int[] s, int worldKey, IntBinaryOperator ground) {
+    private static Built garden(int[] s, int worldKey, IntBinaryOperator ground, boolean full) {
         try {
             return GARDENS.get(((long) s[0] << 32) ^ (s[1] & 0xFFFFFFFFL) ^ ((long) worldKey * 0x9E3779B97F4A7C15L), () -> {
                 TemploGen.Vox v = new TemploGen.Vox();
+                v.full = full;
                 KyotoGen.garden(v, s[0], s[1], ground, s[2]);
                 return new Built(v.pack());
             });
         } catch (ExecutionException e) {
             return null;
+        }
+    }
+
+    // The great places near a box, for what grows round them (SoulsLooksFeature): {x, z, how far to keep}.
+    static void sites(Ahead.Place p, int reach, List<int[]> out) {
+        for (int ci = Math.floorDiv(p.x0() - reach, CELL); ci <= Math.floorDiv(p.x1() + reach, CELL); ci++) {
+            for (int cj = Math.floorDiv(p.z0() - reach, CELL); cj <= Math.floorDiv(p.z1() + reach, CELL); cj++) {
+                int[] s = site(ci, cj, p.worldKey(), p.worldKey() ^ SALT, p.generator().getSeaLevel() - 1, p.generator(), p.random(),
+                        (x, z) -> p.spot(x, z) - 1, p.maxY());
+                if (s != NONE) {
+                    out.add(new int[] {s[0], s[1], KyotoGen.GARDEN_REACH + 12});
+                }
+            }
         }
     }
 

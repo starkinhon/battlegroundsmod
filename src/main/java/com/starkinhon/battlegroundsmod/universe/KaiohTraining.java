@@ -41,7 +41,6 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 // x3/x10/x20 (B) and the Mini Genki Dama (Shift+V): SoulSync.learnTaught, kept on death. Missed: talk again. Done (or
 // talking to him again after), he sends you back where you flew up from.
 public final class KaiohTraining {
-    private static final int TALK_WAIT = 1200;
     private static final int CHASE_TICKS = 1200;
     private static final ResourceLocation GRAVITY_ID = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "kaioh_gravity");
     private static final ResourceLocation SPEED_ID = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "kaioh_speed");

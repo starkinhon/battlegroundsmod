@@ -57,35 +57,13 @@ public final class HsWood {
             return m;
         }
 
-        public static Mat surf(double seed, String wood, String dark, double grain) {
-            Mat m = tube(seed, wood, dark);
-            m.mode = 1;
-            m.grain = (float) grain;
-            return m;
-        }
-
         public Mat tip(double v) {
             tip = (float) v;
             return this;
         }
 
-        public Mat gr(double v) {
-            gr = (float) v;
-            return this;
-        }
-
         public Mat fine(double v) {
             fine = (float) v;
-            return this;
-        }
-
-        public Mat ring(double v) {
-            ring = (float) v;
-            return this;
-        }
-
-        public Mat cav(double v) {
-            cav = (float) v;
             return this;
         }
     }
@@ -209,10 +187,6 @@ public final class HsWood {
     // scaled 0.9.
     public static Matrix4f frame(double ox, double oy, double oz, double yaw) {
         return new Matrix4f().translation((float) ox, (float) oy, (float) oz).rotateY((float) yaw).scale(PU);
-    }
-
-    public static boolean active() {
-        return !QUEUE.isEmpty() || !IMM.isEmpty();
     }
 
     public static void clear() {

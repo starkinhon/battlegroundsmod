@@ -11,7 +11,6 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModItems;
-import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
 import com.starkinhon.battlegroundsmod.power.Progression;
@@ -23,17 +22,11 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -55,8 +48,6 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 // remembers where the player was, so going back lands them there.
 // A flat world is the fight/test mode: no universes, nothing asked (Progression.on).
 public final class Universes {
-    private static final String NONE = "";
-
     private Universes() {
     }
 
@@ -138,47 +129,6 @@ public final class Universes {
         }
         giveBook(player, "dragonball");
         Progression.sync(player);
-    }
-
-    // Takes the player to that universe: where they left it, or its arrival point the first time. That becomes their
-    // home (respawn point, the bar's name, where the arenas send them back).
-    public static boolean travel(ServerPlayer player, String universe, boolean born) {
-        ChallengeSpec.Universe spec = ChallengeSpec.get().universe(universe);
-        ServerLevel level = spec == null ? null : player.server.getLevel(key(universe));
-        if (level == null) {
-            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.universe_missing", universe), false);
-            return false;
-        }
-        Map<String, BlockPos> positions = new HashMap<>(player.getData(ModAttachments.UNIVERSE_POS));
-        String from = universeOf(player.level().dimension());
-        if (from != null) {
-            positions.put(from, player.blockPosition());
-        }
-        BlockPos saved = positions.get(universe);
-        BlockPos arrival = arrival(level);
-        BlockPos pos = saved != null ? saved : arrival;
-        player.setData(ModAttachments.UNIVERSE_POS, Map.copyOf(positions));
-        player.setData(ModAttachments.UNIVERSE, universe);
-        if (born) {
-            bornHuman(player);
-        }
-        player.teleportTo(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player.getYRot(), 0);
-        player.setRespawnPosition(level.dimension(), arrival, 0, true, false);
-        giveBook(player, universe);
-        if (saved == null) {
-            // Only when landing at the arrival point: elsewhere its chunks may be unloaded and the NPCs not found.
-            com.starkinhon.battlegroundsmod.npc.Npcs.ensure(level, universe, arrival);
-        }
-        Progression.sync(player);
-        player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));
-        player.connection.send(new ClientboundSetTitleTextPacket(Component.literal(spec.nome())
-                .withStyle(s -> s.withColor(spec.color()).withBold(true))));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable(born
-                ? "message.soulsbattlegrounds.universe_born" : "message.soulsbattlegrounds.universe_arrived")));
-        Vec3 at = player.position().add(0, 1, 0);
-        Fx.burst(level, ParticleTypes.REVERSE_PORTAL, at, 120, 0.8, 0.4);
-        Fx.sound(level, at, SoundEvents.END_PORTAL_SPAWN, 0.5f, 1.6f);
-        return true;
     }
 
     // Being born: human, Tier 10, empty bar, no soul and no Livro das Almas, only the basic attacks (Stark 2026-11-10).

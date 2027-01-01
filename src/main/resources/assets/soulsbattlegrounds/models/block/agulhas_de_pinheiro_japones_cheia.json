@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "soulsbattlegrounds:block/agulhas_de_pinheiro_japones_cheia"
+  }
+}

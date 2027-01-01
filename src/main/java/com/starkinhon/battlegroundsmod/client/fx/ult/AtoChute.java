@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 // C: Chute. The leg lets go a blade of air lying flat, almost clear but for its edge, and the earth comes up behind it in a
 // curtain with the same curve.
 final class AtoChute extends AtoSaitama {
-    private static final float T0 = INICIO + .3f, TV = .4f, ZA = 1.9f;
+    private static final float T0 = INICIO + .3f, TV = .4f;
     private static final int NU = 60, NV = 14;
 
     private final boolean noChao;

@@ -52,6 +52,8 @@ public final class JogoFeature extends Feature<NoneFeatureConfiguration> {
         long worldSeed = level.getSeed();
         int worldKey = (int) (worldSeed ^ (worldSeed >>> 32));
         int seed = worldKey ^ SALT;
+        SoulsLand land = SoulsWorld.land(level.getLevel()); // the worlds with the new land wear the biome's new look; null in an older one
+        boolean full = land != null;
         int sea = generator.getSeaLevel() - 1;
         ChunkPos chunk = new ChunkPos(context.origin());
         int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ(), x1 = chunk.getMaxBlockX(), z1 = chunk.getMaxBlockZ();
@@ -77,7 +79,7 @@ public final class JogoFeature extends Feature<NoneFeatureConfiguration> {
         // {cx, cz, base, volcanoSeed, meteorX, meteorZ, meteorSeed}
         List<int[]> volcanoes = new ArrayList<>();
         int reach = JogoGen.VOLCANO_REACH + JogoGen.OBJECT_REACH;
-        for (int ci = Math.floorDiv(x0 - reach, CELL); ci <= Math.floorDiv(x1 + reach, CELL); ci++) {
+        for (int ci = Math.floorDiv(x0 - reach, CELL); !full && ci <= Math.floorDiv(x1 + reach, CELL); ci++) {
             for (int cj = Math.floorDiv(z0 - reach, CELL); cj <= Math.floorDiv(z1 + reach, CELL); cj++) {
                 int[] s = site(ci, cj, worldKey, seed, sea, generator, random, ground, maxY);
                 if (s != NONE) {
@@ -85,10 +87,13 @@ public final class JogoFeature extends Feature<NoneFeatureConfiguration> {
                 }
             }
         }
+        // the new land has the volcano in its own relief: only the meteors' craters are looked for
+        List<int[]> craters = full ? craters(land, seed, x0 - 60, z0 - 60, x1 + 60, z1 + 60) : List.of();
         int keep = JogoGen.VOLCANO_R + 6;
 
         int box = JogoGen.OBJECT_REACH;
         TemploGen.Vox w = new TemploGen.Vox(x0 - box, z0 - box, x1 + box, z1 + box);
+        w.full = full;
 
         // 1. The volcanoes' cones, column by column.
         for (int[] v : volcanoes) {
@@ -101,7 +106,7 @@ public final class JogoFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         // 2. The ground and the lava rivers (the valley's top over the bed carved).
-        for (int x = x0; x <= x1; x++) {
+        for (int x = x0; x <= x1 && !full; x++) {
             for (int z = z0; z <= z1; z++) {
                 int h = ground.applyAsInt(x, z);
                 if (!inBiome[((x - x0) << 4) | (z - z0)] || h < sea || near(x, z, volcanoes, keep)) {
@@ -118,11 +123,17 @@ public final class JogoFeature extends Feature<NoneFeatureConfiguration> {
         for (int gx = Math.floorDiv(x0 - box - 18, 18) * 18; gx <= x1 + box; gx += 18) {
             for (int gz = Math.floorDiv(z0 - box - 18, 18) * 18; gz <= z1 + box; gz += 18) {
                 int[] o = JogoGen.objectSpot(gx, gz, seed);
-                if (o[2] < 0 || near(o[0], o[1], volcanoes, keep) || JogoGen.riverAt(o[0], o[1], seed) < 0.08) {
+                if (o[2] < 0 || near(o[0], o[1], volcanoes, keep) || !full && JogoGen.riverAt(o[0], o[1], seed) < 0.08) {
                     continue;
                 }
                 int h = ground.applyAsInt(o[0], o[1]);
                 if (h < sea + 1 || !biomeAt(generator, random, o[0], h, o[1])) {
+                    continue;
+                }
+                if (full) {
+                    if (SoulsGround.cold(land, o[0], o[1]) && Looks.slope(land, o[0], o[1]) <= (o[2] == 3 ? 1 : 5) && !near(o[0], o[1], craters, 30)) {
+                        JogoGen.objectAt(w, o, h, seed);
+                    }
                     continue;
                 }
                 JogoGen.objectAt(w, o, JogoGen.topAt(h, JogoGen.riverAt(o[0], o[1], seed)), seed);
@@ -135,6 +146,12 @@ public final class JogoFeature extends Feature<NoneFeatureConfiguration> {
                 continue;
             }
             JogoGen.meteorCrater(w, v[4], v[5], ground, v[6]);
+        }
+
+        for (int[] c : craters) {
+            if (Math.abs(c[0] - (x0 + 8)) <= 40 && Math.abs(c[1] - (z0 + 8)) <= 40) {
+                JogoGen.meteorCrater(w, c[0], c[1], ground, c[2]);
+            }
         }
 
         // Into the world.
@@ -158,6 +175,34 @@ public final class JogoFeature extends Feature<NoneFeatureConfiguration> {
         });
         edges.apply(level, 2);
         return true;
+    }
+
+    // The new land's meteor craters round a box, one to most cells of 230, on the volcano's cold slope. {x, z, seed}
+    static List<int[]> craters(SoulsLand land, int seed, int bx0, int bz0, int bx1, int bz1) {
+        List<int[]> out = new ArrayList<>();
+        for (int i = Math.floorDiv(bx0, 230); i <= Math.floorDiv(bx1, 230); i++) {
+            for (int j = Math.floorDiv(bz0, 230); j <= Math.floorDiv(bz1, 230); j++) {
+                if (JjkGen.hash3(i, 121, j, seed) > .75) {
+                    continue;
+                }
+                for (int t = 0; t < 6; t++) {
+                    int x = i * 230 + 30 + JjkGen.floor(JjkGen.hash3(i, 122 + t, j, seed) * 170), z = j * 230 + 30 + JjkGen.floor(JjkGen.hash3(i, 132 + t, j, seed) * 170);
+                    if (Looks.fits(land, SoulsLand.JOGO, x, z, 34, 9, 5, 2, 50) && SoulsGround.cold(land, x, z) && SoulsGround.cold(land, x + 12, z)
+                            && SoulsGround.cold(land, x - 12, z) && SoulsGround.cold(land, x, z + 12) && SoulsGround.cold(land, x, z - 12)) {
+                        out.add(new int[] {x, z, JjkGen.hashInt(i, j, 121, seed)});
+                        break;
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    // For what grows round them (SoulsLooksFeature): {x, z, how far to keep}.
+    static void sites(Ahead.Place p, int reach, List<int[]> out) {
+        for (int[] c : craters(SoulsWorld.land(p.generator(), p.random()), p.worldKey() ^ SALT, p.x0() - reach, p.z0() - reach, p.x1() + reach, p.z1() + reach)) {
+            out.add(new int[] {c[0], c[1], 28});
+        }
     }
 
     private static boolean near(int x, int z, List<int[]> sites, double r) {

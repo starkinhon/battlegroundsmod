@@ -1,0 +1,1452 @@
+{
+ "folha": {
+  "botao": "Floresta da Folha",
+  "nome": "Floresta da Folha",
+  "texto": "As árvores gigantes de sempre, com raiz e galho pra andar, num relevo novo cortado por rios turquesa.",
+  "ceu": "folha",
+  "neblina": [
+   "#a8dfdf",
+   150,
+   430
+  ],
+  "clima": "folhas",
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     95,
+     150
+    ],
+    [
+     0,
+     15,
+     0
+    ]
+   ],
+   [
+    "A gigante",
+    [
+     -60,
+     45,
+     60
+    ],
+    [
+     -22,
+     45,
+     96
+    ]
+   ],
+   [
+    "Na beira do rio",
+    [
+     77.5,
+     2.7,
+     -73.5
+    ],
+    [
+     58.5,
+     7.2,
+     -81.7
+    ]
+   ],
+   [
+    "Embaixo da copa",
+    [
+     71.5,
+     35.7,
+     25.5
+    ],
+    [
+     85,
+     42,
+     39
+    ]
+   ],
+   [
+    "No chão da mata",
+    [
+     86.5,
+     25.7,
+     61.5
+    ],
+    [
+     106,
+     30.2,
+     61
+    ]
+   ]
+  ]
+ },
+ "morte": {
+  "botao": "Floresta da Morte",
+  "nome": "Floresta da Morte",
+  "texto": "As gigantes torcidas com raiz em túnel, cipós, cogumelos e a flor carnívora, agora em volta de poças de água preta.",
+  "ceu": "morte",
+  "neblina": [
+   "#45563f",
+   40,
+   230
+  ],
+  "clima": "esporos",
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     95,
+     140
+    ],
+    [
+     0,
+     15,
+     0
+    ]
+   ],
+   [
+    "A flor carnívora",
+    [
+     -10,
+     8,
+     60
+    ],
+    [
+     -27,
+     4,
+     70
+    ]
+   ],
+   [
+    "Na poça",
+    [
+     65.5,
+     3,
+     29.5
+    ],
+    [
+     65,
+     12,
+     49
+    ]
+   ],
+   [
+    "No chão da mata",
+    [
+     30,
+     12,
+     -60
+    ],
+    [
+     49,
+     12,
+     -80
+    ]
+   ],
+   [
+    "No meio das copas",
+    [
+     10,
+     60,
+     -160
+    ],
+    [
+     20,
+     45,
+     -60
+    ]
+   ]
+  ]
+ },
+ "vale": {
+  "botao": "Vale do Fim",
+  "nome": "Vale do Fim",
+  "texto": "As marcas da luta voltaram: crateras, cortes de lâmina no chão e colunas de pedra, em cima do cânion com cachoeiras. As estátuas continuam as do mod.",
+  "ceu": "vale",
+  "neblina": [
+   "#aed9ed",
+   160,
+   460
+  ],
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     95,
+     150
+    ],
+    [
+     0,
+     15,
+     0
+    ]
+   ],
+   [
+    "A cratera grande",
+    [
+     58,
+     75,
+     -60
+    ],
+    [
+     18,
+     38,
+     -75
+    ]
+   ],
+   [
+    "O corte de lâmina",
+    [
+     -78,
+     64,
+     -100
+    ],
+    [
+     -114,
+     34,
+     -59
+    ]
+   ],
+   [
+    "A cratera",
+    [
+     118,
+     62,
+     58
+    ],
+    [
+     108,
+     36,
+     16
+    ]
+   ],
+   [
+    "No fundo do cânion",
+    [
+     53.5,
+     7.7,
+     95.5
+    ],
+    [
+     38.9,
+     12.2,
+     109.1
+    ]
+   ],
+   [
+    "A mata de cima",
+    [
+     109.5,
+     43.7,
+     48.5
+    ],
+    [
+     129,
+     48.2,
+     48
+    ]
+   ]
+  ]
+ },
+ "chuva": {
+  "botao": "Vila da Chuva",
+  "nome": "Vila da Chuva",
+  "texto": "As torres de metal de Amegakure com ferrugem, espetos e canos ligando uma na outra, com torres menores grudadas e mais janela acesa, no lago cinza.",
+  "ceu": "chuva",
+  "neblina": [
+   "#6b6e82",
+   50,
+   300
+  ],
+  "clima": "chuva",
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     95,
+     150
+    ],
+    [
+     0,
+     15,
+     0
+    ]
+   ],
+   [
+    "Ao pé da torre",
+    [
+     57.5,
+     5.7,
+     36.5
+    ],
+    [
+     49.3,
+     10.2,
+     54.5
+    ]
+   ],
+   [
+    "A torre quadrada",
+    [
+     95.5,
+     9.7,
+     -6.5
+    ],
+    [
+     95,
+     14.2,
+     13
+    ]
+   ],
+   [
+    "O arco de cano",
+    [
+     23.5,
+     6.7,
+     -101.5
+    ],
+    [
+     23,
+     11.2,
+     -122
+    ]
+   ]
+  ]
+ },
+ "myoboku": {
+  "botao": "Monte Myoboku",
+  "nome": "Monte Myoboku",
+  "texto": "A terra dos sapos: picos verdes, folhas do tamanho de telhados que derramam água e o sol baixo.",
+  "ceu": "myoboku",
+  "neblina": [
+   "#c7e680",
+   110,
+   400
+  ],
+  "clima": "polen",
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     95,
+     150
+    ],
+    [
+     0,
+     15,
+     0
+    ]
+   ],
+   [
+    "O pico",
+    [
+     109.5,
+     12.7,
+     34.5
+    ],
+    [
+     127.5,
+     17.2,
+     26.3
+    ],
+    1
+   ],
+   [
+    "Embaixo das folhas",
+    [
+     106.5,
+     10.7,
+     96.5
+    ],
+    [
+     106.0,
+     15.2,
+     116.0
+    ],
+    1
+   ],
+   [
+    "Na lagoa",
+    [
+     105.5,
+     1.7000000000000002,
+     -106.5
+    ],
+    [
+     90.9,
+     6.2,
+     -92.9
+    ],
+    1
+   ]
+  ]
+ },
+ "nevoa": {
+  "botao": "Mar da Névoa",
+  "nome": "Mar da Névoa",
+  "texto": "Os pilares com pinheiro em cima e ponte de corda continuam, agora no meio de rochedos escuros e ilhas de mata.",
+  "ceu": "nevoa",
+  "neblina": [
+   "#709191",
+   45,
+   270
+  ],
+  "clima": "nevoa",
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     75,
+     150
+    ],
+    [
+     0,
+     15,
+     0
+    ]
+   ],
+   [
+    "A ponte de corda",
+    [
+     60,
+     40,
+     160
+    ],
+    [
+     84,
+     28,
+     118
+    ]
+   ],
+   [
+    "Do mar",
+    [
+     0,
+     14,
+     -60
+    ],
+    [
+     -20,
+     12,
+     -76
+    ]
+   ],
+   [
+    "Os pilares",
+    [
+     0,
+     30,
+     160
+    ],
+    [
+     0,
+     20,
+     60
+    ]
+   ],
+   [
+    "Na mata",
+    [
+     -81.5,
+     11.7,
+     96.5
+    ],
+    [
+     -100.5,
+     16.2,
+     103.7
+    ]
+   ]
+  ]
+ },
+ "vento": {
+  "botao": "Deserto do Vento",
+  "nome": "Deserto do Vento",
+  "texto": "As dunas que o vento faz, os ossos gigantes, as pedras esculpidas e o vento correndo no chão, agora com o planalto dourado de Suna e um oásis.",
+  "ceu": "vento",
+  "neblina": [
+   "#f0d69e",
+   150,
+   430
+  ],
+  "clima": "areia",
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     95,
+     150
+    ],
+    [
+     0,
+     15,
+     0
+    ]
+   ],
+   [
+    "A fera caída",
+    [
+     -48,
+     28,
+     104
+    ],
+    [
+     -20,
+     14,
+     118
+    ]
+   ],
+   [
+    "A serpente",
+    [
+     -100,
+     24,
+     -12
+    ],
+    [
+     -96,
+     16,
+     34
+    ]
+   ],
+   [
+    "A caveira",
+    [
+     86,
+     26,
+     72
+    ],
+    [
+     106,
+     20,
+     45
+    ]
+   ],
+   [
+    "O arco",
+    [
+     72,
+     24,
+     112
+    ],
+    [
+     100,
+     16,
+     101
+    ]
+   ],
+   [
+    "O vento nas dunas",
+    [
+     -100,
+     24,
+     -12
+    ],
+    [
+     -150,
+     10,
+     40
+    ]
+   ],
+   [
+    "O oásis",
+    [
+     14,
+     24,
+     92
+    ],
+    [
+     42,
+     3,
+     58
+    ]
+   ]
+  ]
+ },
+ "templos": {
+  "botao": "Templos Antigos",
+  "nome": "Templos Antigos",
+  "texto": "Os cedros e as cerejeiras de sempre com copa fechada, o templo e os santuários no mato, agora entre paredões de granito com fios de água.",
+  "ceu": "templos",
+  "neblina": [
+   "#e9d8d2",
+   90,
+   400
+  ],
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     95,
+     150
+    ],
+    [
+     0,
+     15,
+     0
+    ]
+   ],
+   [
+    "O templo",
+    [
+     -100,
+     60,
+     10
+    ],
+    [
+     -31,
+     24,
+     71
+    ]
+   ],
+   [
+    "As cerejeiras",
+    [
+     60,
+     34,
+     0
+    ],
+    [
+     20,
+     8,
+     40
+    ]
+   ],
+   [
+    "A encosta",
+    [
+     71.5,
+     44.7,
+     7.5
+    ],
+    [
+     89.5,
+     49.2,
+     14.7
+    ]
+   ],
+   [
+    "Entre os paredões",
+    [
+     120,
+     55,
+     -120
+    ],
+    [
+     20,
+     15,
+     -20
+    ]
+   ]
+  ],
+  "clima": "petalas"
+ },
+ "kyoto": {
+  "botao": "Outono de Kyoto",
+  "nome": "Outono de Kyoto",
+  "texto": "Os bordos, ginkgos e bambuzais do mod e o jardim do pavilhão dourado, num vale com lago parado e riacho em degraus.",
+  "ceu": "kyoto",
+  "neblina": [
+   "#edd3b4",
+   130,
+   430
+  ],
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     95,
+     150
+    ],
+    [
+     0,
+     15,
+     0
+    ]
+   ],
+   [
+    "O pavilhão",
+    [
+     -60,
+     40,
+     -20
+    ],
+    [
+     -103,
+     14,
+     35
+    ]
+   ],
+   [
+    "O lago",
+    [
+     -0.5,
+     3,
+     -4.5
+    ],
+    [
+     -1,
+     7,
+     -25
+    ]
+   ],
+   [
+    "O jardim",
+    [
+     -70,
+     24,
+     70
+    ],
+    [
+     -103,
+     16,
+     35
+    ]
+   ],
+   [
+    "O morro",
+    [
+     120,
+     55,
+     -120
+    ],
+    [
+     20,
+     15,
+     -20
+    ]
+   ]
+  ],
+  "clima": "bordo"
+ },
+ "aldeia": {
+  "botao": "Aldeia Amaldiçoada",
+  "nome": "Aldeia Amaldiçoada",
+  "texto": "Os ciprestes com barba de velho e a aldeia do mod. De novo, os ciprestes gigantes com o pé aberto dentro da água.",
+  "ceu": "aldeia",
+  "neblina": [
+   "#8a9184",
+   60,
+   330
+  ],
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     60,
+     150
+    ],
+    [
+     0,
+     15,
+     0
+    ]
+   ],
+   [
+    "A aldeia",
+    [
+     -40,
+     34,
+     20
+    ],
+    [
+     -101,
+     4,
+     67
+    ]
+   ],
+   [
+    "No brejo",
+    [
+     104.5,
+     5,
+     76.5
+    ],
+    [
+     111.7,
+     9,
+     94.5
+    ]
+   ],
+   [
+    "O cipreste gigante",
+    [
+     56.5,
+     3.7,
+     73.5
+    ],
+    [
+     37.5,
+     8.2,
+     80.7
+    ]
+   ]
+  ],
+  "clima": "nevoa"
+ },
+ "dagon": {
+  "botao": "Mar de Dagon",
+  "nome": "Mar de Dagon",
+  "texto": "O ninho com os tentáculos, coqueiros maiores, corais grandes e peixes de osso na areia. De novo, braços soltos no fundo do mar e rochedos claros.",
+  "ceu": "dagon",
+  "neblina": [
+   "#bfe8ee",
+   170,
+   460
+  ],
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     95,
+     150
+    ],
+    [
+     0,
+     15,
+     0
+    ]
+   ],
+   [
+    "O ninho",
+    [
+     -40,
+     34,
+     100
+    ],
+    [
+     5,
+     8,
+     47
+    ]
+   ],
+   [
+    "Do mar",
+    [
+     40,
+     3,
+     90
+    ],
+    [
+     5,
+     14,
+     47
+    ]
+   ],
+   [
+    "A outra praia",
+    [
+     120,
+     55,
+     -120
+    ],
+    [
+     20,
+     15,
+     -20
+    ]
+   ]
+  ],
+  "clima": "polen"
+ },
+ "jogo": {
+  "botao": "Terras do Jogo",
+  "nome": "Terras do Jogo",
+  "texto": "O vulcão com o lago de lava, as três línguas de fogo e as faixas de ferro, colunas de basalto, fumarolas, fontes quentes e a cratera do meteoro.",
+  "ceu": "jogo",
+  "neblina": [
+   "#7a3f2a",
+   90,
+   380
+  ],
+  "cams": [
+   [
+    "A montanha",
+    [
+     90,
+     80,
+     90
+    ],
+    [
+     -78,
+     70,
+     -70
+    ]
+   ],
+   [
+    "A língua de fogo",
+    [
+     130,
+     60,
+     -60
+    ],
+    [
+     -60,
+     60,
+     -70
+    ]
+   ],
+   [
+    "O lago de lava",
+    [
+     -78,
+     140,
+     -20
+    ],
+    [
+     -78,
+     70,
+     -75
+    ]
+   ],
+   [
+    "A encosta",
+    [
+     0,
+     60,
+     60
+    ],
+    [
+     -40,
+     60,
+     0
+    ]
+   ],
+   [
+    "A cratera do meteoro",
+    [
+     80,
+     56,
+     10
+    ],
+    [
+     103,
+     34,
+     -17
+    ]
+   ]
+  ],
+  "clima": "brasas"
+ },
+ "hanami": {
+  "botao": "Floresta de Hanami",
+  "nome": "Floresta de Hanami",
+  "texto": "As árvores ancestrais com raiz em arco e o Coração da Hanami, com flores gigantes que abrem de verdade, cogumelos e estacas na beira do lago.",
+  "ceu": "hanami",
+  "neblina": [
+   "#d2ecc4",
+   110,
+   400
+  ],
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     95,
+     150
+    ],
+    [
+     0,
+     15,
+     0
+    ]
+   ],
+   [
+    "As flores gigantes",
+    [
+     30,
+     40,
+     -30
+    ],
+    [
+     59,
+     26,
+     5
+    ]
+   ],
+   [
+    "O Coração",
+    [
+     20,
+     60,
+     40
+    ],
+    [
+     59,
+     40,
+     5
+    ]
+   ],
+   [
+    "Na beira do lago",
+    [
+     -60,
+     20,
+     -60
+    ],
+    [
+     -30,
+     14,
+     -30
+    ]
+   ]
+  ],
+  "clima": "petalas"
+ },
+ "negra": {
+  "botao": "Floresta Negra",
+  "nome": "Floresta Negra",
+  "texto": "As árvores negras com olhos, torii quebrado, santuário podre e a Árvore Matriz na clareira, com mais fungo brilhando no chão.",
+  "ceu": "negra",
+  "neblina": [
+   "#4c3f60",
+   45,
+   330
+  ],
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     70,
+     150
+    ],
+    [
+     0,
+     15,
+     0
+    ]
+   ],
+   [
+    "A Árvore Matriz",
+    [
+     5,
+     40,
+     -42
+    ],
+    [
+     5,
+     20,
+     5
+    ]
+   ],
+   [
+    "Na clareira",
+    [
+     14.5,
+     26.7,
+     -9.5
+    ],
+    [
+     34,
+     31,
+     -10
+    ]
+   ],
+   [
+    "Os olhos",
+    [
+     100.5,
+     3,
+     43.5
+    ],
+    [
+     86,
+     7,
+     29
+    ]
+   ],
+   [
+    "Na beira",
+    [
+     108.5,
+     6,
+     95.5
+    ],
+    [
+     122,
+     10,
+     109
+    ]
+   ]
+  ],
+  "clima": "treva"
+ },
+ "shibuya": {
+  "botao": "Shibuya",
+  "nome": "Shibuya",
+  "texto": "A cidade é a que já está no mod. Novo é o entorno: o rio canalizado, o parque e o céu do fim de tarde.",
+  "ceu": "shibuya",
+  "neblina": [
+   "#c39aa6",
+   120,
+   430
+  ],
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     95,
+     150
+    ],
+    [
+     0,
+     15,
+     0
+    ]
+   ],
+   [
+    "A avenida",
+    [
+     0,
+     20,
+     100
+    ],
+    [
+     0,
+     24,
+     0
+    ]
+   ],
+   [
+    "O rio",
+    [
+     150,
+     14,
+     60
+    ],
+    [
+     120,
+     8,
+     10
+    ]
+   ],
+   [
+    "Do parque",
+    [
+     -150,
+     30,
+     -150
+    ],
+    [
+     -60,
+     30,
+     -60
+    ]
+   ]
+  ]
+ },
+ "colonia": {
+  "botao": "Colônia do Abate",
+  "nome": "Colônia do Jogo do Abate",
+  "texto": "A cidade é a que já está no mod. Novo é o descampado em volta, com crateras, lajes caídas e o céu rachado da barreira.",
+  "ceu": "colonia",
+  "neblina": [
+   "#6f627c",
+   70,
+   360
+  ],
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     95,
+     150
+    ],
+    [
+     0,
+     15,
+     0
+    ]
+   ],
+   [
+    "Do descampado",
+    [
+     150,
+     24,
+     130
+    ],
+    [
+     60,
+     16,
+     40
+    ]
+   ],
+   [
+    "A laje caída",
+    [
+     -150,
+     16,
+     60
+    ],
+    [
+     -90,
+     20,
+     20
+    ]
+   ],
+   [
+    "A avenida",
+    [
+     0,
+     40,
+     160
+    ],
+    [
+     0,
+     20,
+     60
+    ]
+   ]
+  ],
+  "clima": "poeira"
+ },
+ "norte": {
+  "botao": "Norte Gelado",
+  "nome": "Norte Gelado",
+  "texto": "Os pinheiros carregados de neve e os cristais de gelo do mod, maiores e com mais formas, agora entre montanhas com degraus de neve, geleira rachada e um lago congelado.",
+  "ceu": "norte",
+  "neblina": [
+   "#d6e6f2",
+   120,
+   460
+  ],
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     115,
+     150
+    ],
+    [
+     0,
+     25,
+     0
+    ]
+   ],
+   [
+    "A montanha",
+    [
+     130,
+     90,
+     -130
+    ],
+    [
+     0,
+     30,
+     0
+    ]
+   ],
+   [
+    "O lago congelado",
+    [
+     10,
+     45,
+     60
+    ],
+    [
+     -60,
+     0,
+     10
+    ]
+   ],
+   [
+    "A geleira",
+    [
+     -60,
+     45,
+     95
+    ],
+    [
+     -60,
+     12,
+     150
+    ]
+   ],
+   [
+    "Entre os pinheiros",
+    [
+     109.5,
+     31,
+     -95.5
+    ],
+    [
+     109,
+     36,
+     -76
+    ]
+   ]
+  ],
+  "clima": "neve"
+ },
+ "picos": {
+  "botao": "Picos do Dragão",
+  "nome": "Picos do Dragão",
+  "texto": "Os pilares listrados do mod com árvore redonda em cima, agora também em mesa, cogumelo e quebrados, com crateras de luta e um rio no fundo.",
+  "ceu": "picos",
+  "neblina": [
+   "#e2ecd9",
+   150,
+   520
+  ],
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     95,
+     150
+    ],
+    [
+     0,
+     25,
+     0
+    ]
+   ],
+   [
+    "Os pilares",
+    [
+     120,
+     70,
+     -120
+    ],
+    [
+     0,
+     25,
+     0
+    ]
+   ],
+   [
+    "A cratera",
+    [
+     -95,
+     34,
+     60
+    ],
+    [
+     -126,
+     8,
+     82
+    ]
+   ],
+   [
+    "O rio",
+    [
+     -70,
+     42,
+     -84
+    ],
+    [
+     12,
+     8,
+     -18
+    ]
+   ],
+   [
+    "No chão",
+    [
+     77.5,
+     11.7,
+     23.5
+    ],
+    [
+     62.9,
+     16.2,
+     37.1
+    ]
+   ]
+  ],
+  "clima": "poeira"
+ },
+ "sul": {
+  "botao": "Mar do Sul",
+  "nome": "Mar do Sul",
+  "texto": "As ilhas de coqueiro e o navio pirata do mod, agora maior. De novo, atóis com lagoa, corais e rochedos verdes no raso.",
+  "ceu": "kame",
+  "neblina": [
+   "#a4e0ea",
+   130,
+   480
+  ],
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     75,
+     150
+    ],
+    [
+     0,
+     5,
+     0
+    ]
+   ],
+   [
+    "O navio",
+    [
+     40,
+     18,
+     -52
+    ],
+    [
+     9,
+     9,
+     -81
+    ]
+   ],
+   [
+    "As ilhas",
+    [
+     120,
+     45,
+     -120
+    ],
+    [
+     0,
+     5,
+     0
+    ]
+   ],
+   [
+    "Na areia",
+    [
+     7.5,
+     3.7,
+     104.5
+    ],
+    [
+     -1,
+     8,
+     85
+    ]
+   ],
+   [
+    "O raso",
+    [
+     40,
+     26,
+     -20
+    ],
+    [
+     20,
+     -6,
+     -40
+    ]
+   ]
+  ],
+  "clima": "polen"
+ }
+}
