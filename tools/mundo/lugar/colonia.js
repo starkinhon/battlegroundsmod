@@ -11,7 +11,7 @@ cams:[['Do alto',[-112,112,128],[0,0,-6],'A cratera da luta no meio, com a cidad
 ['No fundo',[14,2.8,14],[-26,12,-22],'Os prédios cortados e as placas de asfalto levantadas.',1],
 ['Prédio inclinado',[57,9,6],[56,40,-41],'Uma torre caiu em cima da outra e ficou apoiada nela.'],
 ['Prédio tombado',[-46,10,7],[-84,12,-4],'A torre de vidro atravessada na avenida. Dá pra passar por dentro.',1],
-['Viaduto quebrado',[0.5,13,-54],[-24,14,-86],'Um pedaço caiu e virou rampa. Dá pra subir a pé.'],
+['Viaduto quebrado',[-4,24,-66],[-34,13,-87],'Um pedaço caiu e virou rampa. Dá pra subir a pé.'],
 ['Em cima do viaduto',[-62,23.5,-84],[0,16,-86],'A pista parou no ar.',1],
 ['Tiro que atravessou',[27,17,28],[120,27,32],'Um golpe só, que furou os prédios em linha até o fim da cidade.'],
 ['Estádio',[62,48,62],[114,6,116],'Campo plano de 25 blocos de raio, com a arquibancada quebrada num canto.'],

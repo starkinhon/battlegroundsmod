@@ -132,7 +132,7 @@ public final class ValeGen {
     }
 
     // Distance and part (0 armour, 1 body/hair, 2 dark: the belt, the eyes and the mouth) of the local point.
-    private static final class Sdf {
+    static final class Sdf {
         double d = 1e9;
         int part;
 
