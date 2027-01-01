@@ -10,7 +10,7 @@
     "velocidade": 0.36,
     "resistenciaEmpurrao": 0.1,
     "alcanceVisao": 64,
-    "multDano": 0.25
+    "multDano": 0.6
   },
   "intro": {
     "cor": "#ffffff"

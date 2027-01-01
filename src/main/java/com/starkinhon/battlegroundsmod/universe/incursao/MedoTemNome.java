@@ -94,7 +94,7 @@ public final class MedoTemNome extends Capitulo {
         double r = junto ? RODA : RODA * .75;
         Vec3 at = s.palco.pe(s.level, .5 + Math.cos(a) * r, .5 + Math.sin(a) * r);
         Lutador l = s.nasce(nome, ModEntities.FREEZA.get(), at, "freeza_ilusao", s.vida() * .5 * s.porGente(.5), 1);
-        l.nosJogadores = .3;
+        l.nosJogadores = .5;
         estilhaca(s, at, 0, VIDRO);
     }
 
