@@ -22,9 +22,10 @@ float campo(vec3 p,bool fino){ float y=p.y, h=y/uH; p.xz-=centro(y); p.x+=.07*gn
  else { float L=-9.; if(uIncl<0.) for(int i=0;i<8;i++) L=max(L,lingua(i,p)); else { float k=floor((atan(p.z,p.x)/6.2831853+.5)*uVale); for(int i=-1;i<2;i++) L=max(L,lingua(int(mod(k+float(i),uVale)),p)); }
   float baixo=min(alt-vv0,(uH*uCupu*(1.+.25*uPul)+.6*alt-y)*.6); D=max(baixo,L+alt*.30*ss(.1,.6,uH-y)); D+=.05*exp(-abs(baixo-L)*5.); }
  return D; }
+void corta(vec3 ro,vec3 rd,inout float ta){}
 void reta(out vec3 ro,out vec3 rd){ vec3 w=normalize(vP-uCam), c=(uCam-uPe)/uTam; ro=vec3(dot(c,uBX),dot(c,uBY),dot(c,uBZ)); rd=vec3(dot(w,uBX),dot(w,uBY),dot(w,uBZ)); }
 float meio(vec3 ro,vec3 rd,float yc){ float A=max(dot(rd.xz,rd.xz),1e-5), k=.02*(ro.y-yc)*rd.y, q=A+.02*rd.y*rd.y, tm=-(dot(ro.xz,rd.xz)+k)/q; vec2 ce=centro(ro.y+rd.y*tm); return -(dot(ro.xz-ce,rd.xz)+k)/q; }
 uniform float uYc; vec2 metade(vec3 ro,vec3 rd,float tm,float fim){ float L=fim-tm, bt=tm, bd=-9., ant=0., pas=.03; for(int i=0;i<=uPas;i++){ float u=pot(float(i)/float(uPas),1.5), t=tm+L*u, d=campo(ro+rd*t,false); if(d>bd){ bd=d; bt=t; pas=max(u-ant,.03); } ant=u; if(bd>.62) break; }
  if(bd>-.75&&bd<.62){ float e=pas*L*.5; for(int i=0;i<3;i++){ float a=campo(ro+rd*(bt+e),false), b=campo(ro+rd*(bt-e),false); if(a>bd&&a>=b){ bd=a; bt+=e; } else if(b>bd){ bd=b; bt-=e; } e*=.5; } } return vec2(bd,bt); }
-void main(){ vec3 ro,rd; reta(ro,rd); float R=uLim.x, A=max(dot(rd.xz,rd.xz),1e-5), B=dot(ro.xz,rd.xz), q=B*B-A*(dot(ro.xz,ro.xz)-R*R); o=vec4(-9.,1.,-9.,1.); if(q<0.) return; q=sqrt(q); float iy=1./(abs(rd.y)<1e-4?1e-4:rd.y), y1=(uLim.y-ro.y)*iy, y2=(uLim.z-ro.y)*iy, ta=max(max((-B-q)/A,min(y1,y2)),.3), tb=min((-B+q)/A,max(y1,y2)); if(tb<=ta) return;
+void main(){ vec3 ro,rd; reta(ro,rd); float R=uLim.x, A=max(dot(rd.xz,rd.xz),1e-5), B=dot(ro.xz,rd.xz), q=B*B-A*(dot(ro.xz,ro.xz)-R*R); o=vec4(-9.,1.,-9.,1.); if(q<0.) return; q=sqrt(q); float iy=1./(abs(rd.y)<1e-4?1e-4:rd.y), y1=(uLim.y-ro.y)*iy, y2=(uLim.z-ro.y)*iy, ta=max(max((-B-q)/A,min(y1,y2)),.3), tb=min((-B+q)/A,max(y1,y2)); corta(ro,rd,ta); if(tb<=ta) return;
  float tm=clamp(meio(ro,rd,uYc),ta,tb); o=vec4(metade(ro,rd,tm,tb),metade(ro,rd,tm,ta)); }

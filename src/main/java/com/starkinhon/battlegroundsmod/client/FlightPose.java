@@ -21,34 +21,27 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 
-// How a player on the Dragon Ball flight looks (forja voo/voo.html, approved by Stark 2026-11-10): standing up while
-// floating, lying down into the cruise (the body following the path up and down), the right fist forward on the boost,
-// the body turning round into the curves, and the poses taking turns by themselves (6 floating, 5 cruising, Stark: "varia
-// mais as animações"), with the limbs swinging out in the turns, reaching forward in a dive and fluttering in the wind.
-// The whole body is turned in RenderPlayerEvent.Pre (around the hips), the limbs after Minecraft's pose (PlayerModelMixin).
-// The limbs were remade on 2026-11-21 (forja/voo-poses, approved by Stark: "perfeito, pode tar portando"): whole poses
-// in absolute numbers (FlightPoseData), fist first and foot first, three floating poses with little moves now and then
-// (stretching, a spin in the air, scratching the head, two punches), a brake when it stops from a cruise and the
-// approved boxing guard in the combat flight.
+// How a player on the Dragon Ball flight looks. The free flight (remade 2027-01-01, approved by Stark: "agora parece estar
+// ótimo, OK") is FlightMotion; the combat flight (standing in the stance, one pose for each way it moves) and the wave are
+// worked out here and mixed over it. The whole body is turned in RenderPlayerEvent.Pre (around the hips), the limbs after
+// Minecraft's pose (PlayerModelMixin).
 public final class FlightPose {
     private static final float PIVOT = 0.95f;
 
     static final class S {
         float weight, lean, bank, fist, pitch, yaw, yawRate, lagT, climb, shellA, wave;
-        // the brake (weight and time left), the whole body's own turn (the spin, leaning into the turns)
-        float brake, brakeT, twist;
-        // the move while floating: which one (-1 none), from which floating pose, when it started, if it already played in this hold
-        int clip = -1, clipBase, lastClip = -1;
-        float clipStart;
-        boolean clipDone;
+        // the combat flight's own turn of the body, leaning into the turns
+        float twist;
+        // the free flight
+        final FlightMotion motion = new FlightMotion();
+        final FlightMotion.In in = new FlightMotion.In();
         // the combat flight: how much in it, the speed ahead / to the right / up seen from the facing, the guard
         float cw, vf, vs, vu, guard;
         double lastHead = Double.NaN;
         double time = -1;
         double px, py, pz;
         Vec3 vel = Vec3.ZERO;
-        final Mixer hover = new Mixer(FlightPoseData.HOVER, HOVER_EVERY), cruise = new Mixer(FlightPoseData.CRUISE, 40);
-        float[] limbs;
+        FlightMotion.Part[] parts;
         Quaternionf world = new Quaternionf();
     }
 
@@ -80,6 +73,8 @@ public final class FlightPose {
             s.px = entity.getX();
             s.py = entity.getY();
             s.pz = entity.getZ();
+            // already up there when it came into sight: nothing to take off from
+            s.in.high = entity != minecraft.player && entity.level().noCollision(entity, entity.getBoundingBox().expandTowards(0, -3, 0));
             STATES.put(entity.getId(), s);
         }
         return s;
@@ -100,11 +95,6 @@ public final class FlightPose {
         s.time = now;
         boolean flying = FlightClient.flying(player);
         int state = FlightClient.state(player);
-        s.weight += ((flying ? 1 : 0) - s.weight) * damp(flying ? 10 : 7, dt);
-        if (!flying && s.weight < 0.01f) {
-            STATES.remove(player.getId());
-            return null;
-        }
         // speed: the local player's own, the others' from how they moved
         Vec3 local = player == Minecraft.getInstance().player ? FlightClient.velocity() : null;
         if (local != null) {
@@ -138,21 +128,8 @@ public final class FlightPose {
         if (s.cw > 0.5) {
             moving = boostTarget > 0.5 ? 0.3f : 0;
         }
-        boolean crossed = (state & Flight.CROSSED) != 0;
-        // the floating guard (2) is left out of the floating poses: the guard is for the combat mode, which has its
-        // own stance (Stark 2026-11-21: "a de guarda fica só no modo de combate ativo")
-        s.hover.skip = 2;
-        s.hover.forced = crossed ? 1 : -1;
-        s.cruise.forced = crossed ? 4 : -1;
         s.wave += (((state & Flight.WAVE) != 0 ? 1 : 0) - s.wave) * damp(8, dt);
-        // the brake: stopping from a cruise stands the body up for a moment (about a second), then it floats
-        if (flying && s.cw < 0.5f && s.lean > 0.6f && moving < 0.1f && boostTarget < 0.5f) {
-            s.brakeT = 1.2f;
-        }
-        s.brakeT = Math.max(0, s.brakeT - dt);
-        float brakeTarget = s.brakeT > 0 ? 1 : 0;
-        s.brake += (brakeTarget - s.brake) * damp(brakeTarget > 0 ? 9 : 3, dt);
-        s.lean += (moving - s.lean) * damp(s.brakeT > 0 ? 7 : 4, dt);
+        s.lean += (moving - s.lean) * damp(4, dt);
         s.fist += (boostTarget - s.fist) * damp(6, dt);
         s.shellA += ((s.fist > 0.15f ? s.fist : 0) - s.shellA) * damp(8, dt);
         // the body points along the speed when moving, along the look when floating
@@ -179,8 +156,6 @@ public final class FlightPose {
         s.climb = (float) Math.asin(Mth.clamp(dir.y, -1, 1));
         float pitchT = -s.lean * ((float) Math.PI / 2 - 0.12f) + s.lean * s.climb * 0.9f
                 - (1 - s.lean) * Mth.clamp((float) s.vel.y * 0.02f, -0.2f, 0.2f);
-        // braking: the body stands up and leans back a little
-        pitchT = pitchT * (1 - s.brake) + s.brake * 0.32f * (1 - s.lean);
         if (s.cw > 0.001f) {
             // the page's combat tilt: a little into where it goes (0.22 rad at 20 b/s), never lying down
             float tF = Mth.clamp(s.vf / 20, -1, 1) * 0.22f;
@@ -192,11 +167,33 @@ public final class FlightPose {
         if (!Float.isFinite(s.yaw + s.pitch + s.bank + s.yawRate)) {
             s.yaw = s.pitch = s.bank = s.yawRate = 0;
         }
-        limbs(s, dt, (float) now, (float) v, c, flying);
+        FlightMotion.In in = s.in;
+        in.flying = flying;
+        in.boost = boostTarget > 0.5f && !combat;
+        in.tired = (state & Flight.TIRED) != 0;
+        in.crossed = (state & Flight.CROSSED) != 0;
+        in.upright = combat || (state & Flight.UPRIGHT) != 0 || !(player instanceof Player) && SkillAnimations.busy(player);
+        in.ground = player.onGround();
+        in.vx = s.vel.x;
+        in.vy = s.vel.y;
+        in.vz = s.vel.z;
+        in.cruise = c;
+        in.yaw = -Mth.rotLerp(partial, player.yRotO, player.getYRot());
+        in.look = -player.getViewXRot(partial);
+        s.motion.walk(dt, in);
+        s.weight = s.motion.weight;
+        if (!flying && s.weight < 0.01f) {
+            STATES.remove(player.getId());
+            return null;
+        }
+        limbs(s, dt, (float) now, (float) v, c);
         // the page's body turn (Euler YXZ: yaw, -pitch, bank) in Minecraft's frame (the model faces -z there)
         float twist = s.twist;
         Quaternionf local3 = new Quaternionf().rotateY(twist).rotateX(s.pitch).rotateZ(-s.bank);
-        s.world = new Quaternionf().rotateY(s.yaw + (float) Math.PI).mul(local3);
+        s.world = s.motion.world().rotateY((float) Math.PI);
+        if (s.cw > 0.001f) {
+            s.world.slerp(new Quaternionf().rotateY(s.yaw + (float) Math.PI).mul(local3), s.cw);
+        }
         return s;
     }
 
@@ -301,41 +298,41 @@ public final class FlightPose {
 
     public static void apply(LivingEntity entity, HumanoidModel<?> model) {
         S s = STATES.get(entity.getId());
-        if (s == null || s.limbs == null || s.weight < 0.001f || SkillAnimations.posing(entity)
+        if (s == null || s.parts == null || s.weight < 0.001f || SkillAnimations.posing(entity)
                 || SkillAnimations.guarding(entity) && s.cw < 0.5f) {
             return;
         }
         float w = s.weight;
-        float[] q = s.limbs;
-        set(model.body, q, 0, w);
-        set(model.head, q, 6, w);
-        set(model.rightArm, q, 12, w);
-        set(model.leftArm, q, 18, w);
-        set(model.rightLeg, q, 24, w);
-        set(model.leftLeg, q, 30, w);
+        FlightMotion.Part[] q = s.parts;
+        set(model.body, q[0], w);
+        set(model.head, q[1], w);
+        set(model.rightArm, q[2], w);
+        set(model.leftArm, q[3], w);
+        set(model.rightLeg, q[4], w);
+        set(model.leftLeg, q[5], w);
         model.hat.copyFrom(model.head);
     }
 
-    // a part to its pose (pivot in pixels, turns in degrees), weighed against Minecraft's own
-    private static void set(ModelPart part, float[] q, int i, float w) {
-        part.x = Mth.lerp(w, part.x, q[i]);
-        part.y = Mth.lerp(w, part.y, q[i + 1]);
-        part.z = Mth.lerp(w, part.z, q[i + 2]);
-        part.xRot = Mth.lerp(w, part.xRot, q[i + 3] * Mth.DEG_TO_RAD);
-        part.yRot = Mth.lerp(w, part.yRot, q[i + 4] * Mth.DEG_TO_RAD);
-        part.zRot = Mth.lerp(w, part.zRot, q[i + 5] * Mth.DEG_TO_RAD);
+    // a part to its pose, weighed against Minecraft's own
+    private static void set(ModelPart part, FlightMotion.Part to, float w) {
+        part.x = Mth.lerp(w, part.x, to.pos.x);
+        part.y = Mth.lerp(w, part.y, to.pos.y);
+        part.z = Mth.lerp(w, part.z, to.pos.z);
+        Quaternionf turn = w > 0.999f ? to.rot : new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot).slerp(to.rot, w);
+        Vector3f e = turn.getEulerAnglesZYX(new Vector3f());
+        part.xRot = e.x;
+        part.yRot = e.y;
+        part.zRot = e.z;
+        // the burst stretches the arm and the legs for an instant (PlayerModelMixin puts the scale back)
+        part.yScale = Mth.lerp(w, part.yScale, to.stretch);
     }
 
     // ---------- mixing the poses ----------
 
-    private static final int N = 37, YAW = 36;
+    private static final int N = 37;
 
     private static float sin(double a) {
         return (float) Math.sin(a);
-    }
-
-    private static float smoother(float x) {
-        return x * x * x * (x * (x * 6 - 15) + 10);
     }
 
     private static float[] mix(float[] a, float[] b, float t) {
@@ -344,93 +341,6 @@ public final class FlightPose {
             out[i] = Mth.lerp(t, a[i], b[i]);
         }
         return out;
-    }
-
-    // One pose after the other: each held for `every` seconds, then 0.9 s of blending into another one (never the same).
-    static final class Mixer {
-        final float[][] lib;
-        final float every;
-        int cur, prev;
-        float k = 1, hold;
-        // a pose it must hold (a soul's crossed arms), or -1
-        int forced = -1;
-        // a pose it never picks by itself, or -1
-        int skip = -1;
-
-        Mixer(float[][] lib, float every) {
-            this.lib = lib;
-            this.every = every;
-            this.hold = every;
-        }
-
-        float[] at(float dt, float rate) {
-            hold -= dt * rate;
-            if (forced >= 0 && forced < lib.length) {
-                if (cur != forced && k >= 1) {
-                    prev = cur;
-                    cur = forced;
-                    k = 0;
-                }
-                hold = 1;
-            } else if (hold <= 0 && k >= 1) {
-                int n = cur;
-                while (lib.length > 2 && (n == cur || n == skip) || lib.length == 2 && n == cur) {
-                    n = (int) (Math.random() * lib.length);
-                }
-                prev = cur;
-                cur = n;
-                k = 0;
-                hold = every;
-            }
-            k = Math.min(1, k + dt / 0.9f);
-            return mix(lib[prev], lib[cur], smoother(k));
-        }
-    }
-
-    // Which of the moves in FlightPoseData play while floating: Espreguiça (0), Coça a cabeça (2), Soquinhos (3).
-    // The spin in the air (1) is left out (Stark 2026-11-21: "tira a animação de giro do voo").
-    private static final int[] IDLE_CLIPS = {0, 2, 3};
-    // Only one change every 40 s while floating (Stark 2026-11-21: "diminui bastante, deixa 1 por 40 segundos"): the
-    // floating pose changes every 80 s and one little move plays halfway, 40 s after each change. Cruising: 40 s.
-    private static final float HOVER_EVERY = 80;
-
-    // Floating: the pose of the moment, and now and then one of the little moves on top of it (only while it floats
-    // calmly: not cruising, braking, boosting, fighting, waving or holding a forced pose).
-    private static float[] floating(S s, float t, float dt, boolean flying) {
-        float[] base = s.hover.at(dt, s.clip >= 0 ? 0 : flying ? 1 : 0.5f);
-        if (s.clip >= 0) {
-            float u = (t - s.clipStart) / FlightPoseData.CLIP_LEN[s.clip];
-            if (u >= 1) {
-                s.lastClip = s.clip;
-                s.clip = -1;
-                return base;
-            }
-            float[] ts = FlightPoseData.CLIP_T[s.clip];
-            float[][] ks = FlightPoseData.CLIP_K[s.clip][s.clipBase];
-            int i = 0;
-            while (i < ts.length - 2 && u > ts[i + 1]) {
-                i++;
-            }
-            float e = smoother(Mth.clamp((u - ts[i]) / (ts[i + 1] - ts[i]), 0, 1));
-            return mix(ks[i], ks[i + 1], e);
-        }
-        boolean calm = flying && s.lean < 0.05f && s.cw < 0.05f && s.brake < 0.1f && s.fist < 0.05f && s.wave < 0.05f
-                && s.hover.forced < 0 && s.hover.k >= 1;
-        if (s.hover.k < 1) {
-            s.clipDone = false;
-        }
-        // halfway through the hold, with a few seconds left so the move ends before the next change
-        if (calm && !s.clipDone && s.hover.hold <= HOVER_EVERY / 2 && s.hover.hold > 5) {
-            s.clipDone = true;
-            int k = (int) (Math.random() * IDLE_CLIPS.length);
-            if (IDLE_CLIPS[k] == s.lastClip) {
-                k = (k + 1) % IDLE_CLIPS.length;
-            }
-            s.clip = IDLE_CLIPS[k];
-            s.clipBase = s.hover.cur;
-            s.clipStart = t;
-        }
-        return base;
     }
 
     // ---------- the combat stance (one pose for each way it moves, Stark 2026-11-13: "cada coisinha tem uma animação") ----------
@@ -456,46 +366,43 @@ public final class FlightPose {
         return out;
     }
 
-    private static void limbs(S s, float dt, float t, float v, float c, boolean flying) {
+    private static void limbs(S s, float dt, float t, float v, float c) {
+        s.parts = s.motion.parts();
         float lf = s.lean, fi = s.fist;
-        float[] hv = floating(s, t, dt, flying);
-        float[] cr = s.cruise.at(dt, 1);
-        float[] q = mix(mix(mix(hv, cr, lf), FlightPoseData.BOOST, fi), FlightPoseData.BRAKE, s.brake);
-        if (s.cw > 0.001f) {
-            q = mix(q, mix(combatLimbs(s, t), FlightPoseData.BOOST, fi), s.cw);
-        }
-        // reacting to the flight (degrees)
         float turn = Mth.clamp(s.yawRate / 3, -1, 1) * lf;
-        float dive = Mth.clamp(-s.climb / 1.1f, -1, 1) * lf;
         s.lagT += (turn - s.lagT) * damp(3, dt);
-        // breathing while floating: the shoulders
-        float breath = sin(t * 1.7) * (1 - lf) * (1 - s.cw);
-        q[17] += 0.9f * breath;
-        q[23] -= 0.9f * breath;
-        // the wind in the legs while cruising fast
-        float flut = sin(t * 13) * 2.6f * Mth.clamp(v / (c * 1.6f), 0, 1) * lf;
-        q[27] += flut;
-        q[33] -= flut;
-        // the outer arm opens and the legs swing out in the turns
-        float lt = s.lagT * (1 - fi);
-        q[17] += Math.max(lt, 0) * 22;
-        q[23] -= Math.max(-lt, 0) * 22;
-        q[29] += s.lagT * 6;
-        q[35] += s.lagT * 6;
-        // diving: the arms reach forward, the head looks down the dive
-        q[15] -= dive * 40 * (1 - fi);
-        q[21] -= dive * 31 * (1 - fi);
-        q[9] += dive * 14;
+        s.twist = -s.lagT * 0.35f;
+        if (s.cw > 0.001f) {
+            float[] q = mix(combatLimbs(s, t), FlightPoseData.BOOST, fi);
+            // reacting to the flight (degrees): the wind in the legs, the outer arm opening and the legs swinging out in
+            // the turns, the arms reaching forward in a dive
+            float dive = Mth.clamp(-s.climb / 1.1f, -1, 1) * lf;
+            float flut = sin(t * 13) * 2.6f * Mth.clamp(v / (c * 1.6f), 0, 1) * lf;
+            q[27] += flut;
+            q[33] -= flut;
+            float lt = s.lagT * (1 - fi);
+            q[17] += Math.max(lt, 0) * 22;
+            q[23] -= Math.max(-lt, 0) * 22;
+            q[29] += s.lagT * 6;
+            q[35] += s.lagT * 6;
+            q[15] -= dive * 40 * (1 - fi);
+            q[21] -= dive * 31 * (1 - fi);
+            q[9] += dive * 14;
+            for (int i = 0; i < 6; i++) {
+                int k = i * 6;
+                blend(s.parts[i], q[k], q[k + 1], q[k + 2], q[k + 3], q[k + 4], q[k + 5], s.cw);
+            }
+        }
         // waving at you (Goku and Kuririn passing by): the right hand up, swinging side to side
         if (s.wave > 0.01f) {
-            q[12] = Mth.lerp(s.wave, q[12], -5);
-            q[13] = Mth.lerp(s.wave, q[13], 2);
-            q[14] = Mth.lerp(s.wave, q[14], 0);
-            q[15] = Mth.lerp(s.wave, q[15], -157.6f);
-            q[16] = Mth.lerp(s.wave, q[16], 0);
-            q[17] = Mth.lerp(s.wave, q[17], (0.35f - sin(t * 9) * 0.4f) * Mth.RAD_TO_DEG);
+            blend(s.parts[2], -5, 2, 0, -157.6f, 0, (0.35f - sin(t * 9) * 0.4f) * Mth.RAD_TO_DEG, s.wave);
         }
-        s.twist = q[YAW] - s.lagT * 0.35f;
-        s.limbs = q;
+    }
+
+    // a part some way into another pose (pivot in pixels, turns in degrees)
+    private static void blend(FlightMotion.Part part, float x, float y, float z, float xRot, float yRot, float zRot, float w) {
+        part.pos.lerp(new Vector3f(x, y, z), w);
+        part.rot.slerp(new Quaternionf().rotationZYX(zRot * Mth.DEG_TO_RAD, yRot * Mth.DEG_TO_RAD, xRot * Mth.DEG_TO_RAD), w);
+        part.stretch = Mth.lerp(w, part.stretch, 1);
     }
 }

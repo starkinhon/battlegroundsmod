@@ -19,6 +19,37 @@ def jogo(s):
     if s == 'cave_air': return 'minecraft:air'
     if 'cano_de_metal[' in s: return s.split('[')[0]
     return s if ':' in s else 'minecraft:' + s
+def firma(k, v, pal, novo):
+    """Nothing hangs in the air: what touches nothing that stands is joined to what is under it (a roof to the walls of its tower, a rock or a trunk to the bed of the water) or, when it is only leaves of a tree that was cut, taken away."""
+    from scipy import ndimage as nd
+    nm = [s.split('[')[0].split(':')[-1] for s in pal]; agua = np.array(['water' in n for n in nm]); vazio = agua | np.array([n in ('air', 'cave_air', 'light', 'lava', 'agua_caindo') for n in nm]); s = ~vazio[v]
+    L, n = nd.label(s, np.ones((3, 3, 3))); c = np.bincount(L.ravel()); chao = set(np.unique(L[:, :, 0])); ob = nd.find_objects(L); feito = [0, 0, 0]; tem = lambda i, *t: any(q in nm[i] for q in t)
+    for i in range(1, n + 1):
+        if i in chao or c[i] < 8: continue
+        o = ob[i - 1]; m = L[o] == i; t = np.bincount(v[o][m]); maior = int(t.argmax()); tipos = np.nonzero(t)[0]; X0, Z0, Y0 = (q.start for q in o); fundo = np.where(m.any(2), m.argmax(2), 999); baixo = fundo.min()
+        if all(tem(j, 'folha', 'leaves', '_log', '_wood', 'casca', 'cipo', 'vine', 'mushroom_block', 'mushroom_stem', 'fungo', 'flor') for j in tipos) and not agua[v[o[0], o[1], max(0, Y0 - 1)][m[:, :, 0]]].any() and not tem(maior, 'folha_gigante'):
+            v[o][m] = 0; feito[0] += 1; continue
+        if tem(maior, '_tile') and c[i] < 60: v[o][m] = 0; feito[0] += 1; continue # what is left of a broken roof
+        telha = tem(maior, '_tile', 'telha', 'brick') ; pedra = tem(maior, 'stone', 'tuff', 'andesite', 'casca', 'cipreste', 'mangue', 'basalt') or tem(maior, 'stripped_') and Y0 < 30 and k == 'nevoa' and c[i] > 200
+        for x, z in np.argwhere(fundo < 999):
+            X, Z, y = X0 + x, Z0 + z, Y0 + fundo[x, z] - 1; g = y
+            if telha:
+                while g >= 0 and y - g < 9 and vazio[v[X, Z, g]]: g -= 1
+                if 0 < y - g < 9 and g > 3 and not vazio[v[X, Z, g - 3:g + 1]].any() and not any(tem(j, '_tile', 'slab') for j in v[X, Z, g - 3:g + 1]): v[X, Z, g + 1:y + 1] = novo('dark_oak_planks'); feito[1] += 1
+            elif pedra and fundo[x, z] <= baixo + 1 and agua[v[X, Z, y]]:
+                while g >= 0 and agua[v[X, Z, g]]: g -= 1
+                b = v[X, Z, y + 1]; v[X, Z, g + 1:y + 1] = novo('mossy_cobblestone') if tem(b, 'stripped_', 'slab', 'stairs') else b; feito[2] += 1
+    print('  firma', k, 'folhas soltas', feito[0], 'telhado', feito[1], 'pe na agua', feito[2])
+def camas(k, v, pal):
+    """A bed is always whole: what stands where its other half goes (a bookcase, a stove, a sofa) makes room for it, up to the height of a person."""
+    lado = {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}; id_ = {s: i for i, s in enumerate(pal)}; feito = 0
+    for i, s in enumerate(list(pal)):
+        if '_bed[' not in s: continue
+        dx, dz = next(d for q, d in lado.items() if 'facing=' + q in s); cabeca = 'part=head' in s; o = s.replace('part=head', 'part=foot') if cabeca else s.replace('part=foot', 'part=head'); dx, dz = (-dx, -dz) if cabeca else (dx, dz)
+        if o not in id_: id_[o] = len(pal); pal.append(o)
+        for x, z, y in np.argwhere(v == i):
+            if v[x + dx, z + dz, y] != id_[o]: v[x + dx, z + dz, y] = id_[o]; v[x + dx, z + dz, y + 1:y + 3] = 0; feito += 1
+    if feito: print('  camas', k, 'inteiras de novo', feito)
 def faz(k, sb):
     b, base = LUGARES.get(k, (-1, 200)); f = open(sb + '/vox.bin', 'rb'); R, Y0, Y1, n = struct.unpack('>4i', f.read(16)); pal = [f.read(struct.unpack('>H', f.read(2))[0]).decode() for _ in range(n)]; N, H = 2 * R + 1, Y1 - Y0 + 1
     v = np.frombuffer(f.read(N * N * H * 2), '>u2').astype(np.uint16).reshape(N, N, H).copy(); nl, = struct.unpack('>i', f.read(4)); luzes = np.frombuffer(f.read(nl * 24), '>i4').reshape(-1, 6); alt = np.frombuffer(open(sb + '/vox.bin.alt', 'rb').read(), '>f4').reshape(N, N)
@@ -26,6 +57,8 @@ def faz(k, sb):
     def novo(s):
         if s not in id_: id_[s] = len(pal); pal.append(s)
         return id_[s]
+    camas(k, v, pal)
+    if k not in ('estampas', 'karin'): firma(k, v, pal, novo)
     # fences, panes and railings know their neighbours here: nothing is updated while a world is made
     cheio = np.array([False] + [nome(s) not in NOVOS and (mesher.is_full(s if ':' in s else 'minecraft:' + s)) for s in pal[1:]]); vidro = np.array(['glass' in s for s in pal]); folha = np.array(['leaves' in s or 'folhas' in s for s in pal]); liga = (cheio | vidro) & ~folha
     for s in [p for p in pal if p.endswith(('iron_bars', '_fence', '_pane')) or NOVOS.get(p) == 'junta']:

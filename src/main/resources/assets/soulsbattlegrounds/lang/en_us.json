@@ -5406,5 +5406,11 @@
   "block.soulsbattlegrounds.lona_laranja": "Orange Canvas",
   "block.soulsbattlegrounds.lona_verde": "Green Canvas",
   "block.soulsbattlegrounds.lona_vermelho": "Red Canvas",
-  "block.soulsbattlegrounds.poste_com_braco": "Pole with Arm"
+  "block.soulsbattlegrounds.poste_com_braco": "Pole with Arm",
+  "block.soulsbattlegrounds.armario_de_carvalho": "Oak Wardrobe",
+  "block.soulsbattlegrounds.armario_de_abeto": "Spruce Wardrobe",
+  "block.soulsbattlegrounds.armario_de_betula": "Birch Wardrobe",
+  "block.soulsbattlegrounds.armario_de_carvalho_escuro": "Dark Oak Wardrobe",
+  "block.soulsbattlegrounds.armario_de_cerejeira": "Cherry Wardrobe",
+  "block.soulsbattlegrounds.geladeira": "Fridge"
 }

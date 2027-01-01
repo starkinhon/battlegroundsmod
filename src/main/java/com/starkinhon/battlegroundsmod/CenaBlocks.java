@@ -68,6 +68,12 @@ public final class CenaBlocks {
         lado("fliperama", MapColor.METAL, SoundType.METAL, 1.5f, 10, true, Block.box(0.4, 0, 0, 15.6, 16, 15));
         lado("pia_de_cozinha", MapColor.METAL, SoundType.METAL, 1.5f, 0, true, Block.box(0, 0, 1, 16, 16, 16));
         lado("alca_de_trem", MapColor.METAL, SoundType.METAL, 1.5f, 0, false, Block.box(0, 4.4, 7.5, 16, 14, 8.5));
+        alto("armario_de_carvalho", MapColor.WOOD, SoundType.WOOD, 1.5f, 0, true, Block.box(0, 0, 0.7, 16, 16, 16), Block.box(0, 0, 0.7, 16, 16, 16));
+        alto("armario_de_abeto", MapColor.WOOD, SoundType.WOOD, 1.5f, 0, true, Block.box(0, 0, 0.7, 16, 16, 16), Block.box(0, 0, 0.7, 16, 16, 16));
+        alto("armario_de_betula", MapColor.WOOD, SoundType.WOOD, 1.5f, 0, true, Block.box(0, 0, 0.7, 16, 16, 16), Block.box(0, 0, 0.7, 16, 16, 16));
+        alto("armario_de_carvalho_escuro", MapColor.WOOD, SoundType.WOOD, 1.5f, 0, true, Block.box(0, 0, 0.7, 16, 16, 16), Block.box(0, 0, 0.7, 16, 16, 16));
+        alto("armario_de_cerejeira", MapColor.WOOD, SoundType.WOOD, 1.5f, 0, true, Block.box(0, 0, 0.7, 16, 16, 16), Block.box(0, 0, 0.7, 16, 16, 16));
+        alto("geladeira", MapColor.METAL, SoundType.METAL, 1.5f, 0, true, Block.box(0.6, 0, 0.4, 15.4, 16, 16), Block.box(0.6, 0, 0.4, 15.4, 15.6, 16));
         livre("chabudai", MapColor.WOOD, SoundType.WOOD, 1.5f, 0, true, Block.box(0.5, 0, 0.5, 15.5, 9, 15.5));
         livre("zabuton_vermelho", MapColor.WOOL, SoundType.WOOL, 0.6f, 0, true, Block.box(2, 0, 2, 14, 2.6, 14));
         livre("zabuton_azul", MapColor.WOOL, SoundType.WOOL, 0.6f, 0, true, Block.box(2, 0, 2, 14, 2.6, 14));
@@ -107,6 +113,11 @@ public final class CenaBlocks {
     // joined to the neighbours, as a fence is
     private static void junta(String name, MapColor color, SoundType sound, float strength, int light, boolean solid, VoxelShape post, VoxelShape arm) {
         add(name, color, sound, strength, light, solid, p -> new PecaBlock.Junta(p, post, arm));
+    }
+
+    // two blocks tall, turned to one of the four sides
+    private static void alto(String name, MapColor color, SoundType sound, float strength, int light, boolean solid, VoxelShape lower, VoxelShape upper) {
+        add(name, color, sound, strength, light, solid, p -> new PecaBlock.Alto(p, lower, upper));
     }
 
     private static void add(String name, MapColor color, SoundType sound, float strength, int light, boolean solid,
