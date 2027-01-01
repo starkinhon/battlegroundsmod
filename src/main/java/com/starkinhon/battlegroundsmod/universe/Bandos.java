@@ -223,15 +223,24 @@ public final class Bandos {
         // each body of the kind once before any comes again
         List<Integer> saco = new ArrayList<>();
         double largo = f == null ? 3.5 : 2 + f.raio * f.tam * 2.4 + n * 0.25;
-        for (int i = 0; i < n * 4 && foi < n; i++) {
-            double a = r.nextDouble() * Math.PI * 2, d = foi == 0 ? 0 : largo * Math.sqrt(0.2 + 0.8 * r.nextDouble());
+        // all the spots first, farther and farther out: a band comes whole or not at all
+        List<BlockPos> lugares = new ArrayList<>();
+        for (int i = 0; i < n * 9 && lugares.size() < n; i++) {
+            double a = r.nextDouble() * Math.PI * 2, d = lugares.isEmpty() ? 0 : largo * (1 + i / (n * 4.5)) * Math.sqrt(0.2 + 0.8 * r.nextDouble());
             BlockPos pos = lugar.apply(x + (int) Math.round(Math.cos(a) * d), z + (int) Math.round(Math.sin(a) * d));
-            if (pos == null || !level.noCollision(type.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5))) {
-                if (foi == 0 && i > 3) {
+            if (pos == null || !lugares.isEmpty() && Math.abs(pos.getY() - lugares.get(0).getY()) > 7
+                    || !level.noCollision(type.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5))) {
+                if (lugares.isEmpty() && i > 3) {
                     return false;
                 }
                 continue;
             }
+            lugares.add(pos);
+        }
+        if (lugares.size() < (n * 2 + 2) / 3) {
+            return false;
+        }
+        for (BlockPos pos : lugares) {
             Entity e = type.spawn(level, pos, MobSpawnType.EVENT);
             if (e == null) {
                 continue;

@@ -343,3 +343,4 @@ espera 20
 espera 6
 /devc print mobs-biomas/shibuya-noite
 /devc camera jogador
+sair

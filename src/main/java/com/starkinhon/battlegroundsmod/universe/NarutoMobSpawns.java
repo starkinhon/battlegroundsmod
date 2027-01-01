@@ -149,6 +149,10 @@ final class NarutoMobSpawns {
     }
 
     private static BlockPos place(ServerLevel level, Place place, int x, int z) {
+        if (UniverseSpawns.inStructure(level, x, z)) {
+            // the water and the sky of a village are its own too
+            return null;
+        }
         switch (place) {
             case WATER -> {
                 int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);

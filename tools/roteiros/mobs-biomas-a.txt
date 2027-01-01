@@ -343,3 +343,4 @@ espera 20
 espera 6
 /devc print mobs-biomas/vento-noite
 /devc camera jogador
+sair

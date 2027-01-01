@@ -1,0 +1,200 @@
+# Os mobs novos na LAN, quem hospeda: os bandos brigam com os dois. Par: mobs-lan-convidado.
+# gradlew runClient -Pusuario=Anfitriao -Pmundo=MobsLan -PmundoTipo=plano -Prede=sim -Proteiro=mobs-lan-anfitriao
+/devc fechar
+/dev preparar
+/soul intro pular
+/devc lan
+/devc marca lan aberta
+espera gente 2 6000
+espera 200
+/gamemode survival @a
+/difficulty hard
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/gamerule sendCommandFeedback false
+/time set 6000
+/effect give @a minecraft:resistance infinite 3 true
+/effect give @a minecraft:regeneration infinite 4 true
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+/tp Convidado 4 -60 -3 90 0
+espera 8
+/soul bando raptor
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-lan-a/raptor-1
+espera 110
+/devc print mobs-lan-a/raptor-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+/tp Convidado 4 -60 -3 90 0
+espera 8
+/soul bando soldado_freeza
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-lan-a/soldado_freeza-1
+espera 110
+/devc print mobs-lan-a/soldado_freeza-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+/tp Convidado 4 -60 -3 90 0
+espera 8
+/soul bando pirata
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-lan-a/pirata-1
+espera 110
+/devc print mobs-lan-a/pirata-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+/tp Convidado 4 -60 -3 90 0
+espera 8
+/soul bando pterodactilo
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-lan-a/pterodactilo-1
+espera 110
+/devc print mobs-lan-a/pterodactilo-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+/tp Convidado 4 -60 -3 90 0
+espera 8
+/soul bando centopeia
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-lan-a/centopeia-1
+espera 110
+/devc print mobs-lan-a/centopeia-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+/tp Convidado 4 -60 -3 90 0
+espera 8
+/soul bando marionetista
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-lan-a/marionetista-1
+espera 110
+/devc print mobs-lan-a/marionetista-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+/tp Convidado 4 -60 -3 90 0
+espera 8
+/soul bando tubarao_agua
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-lan-a/tubarao_agua-1
+espera 110
+/devc print mobs-lan-a/tubarao_agua-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+/tp Convidado 4 -60 -3 90 0
+espera 8
+/soul bando ninja_chuva
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-lan-a/ninja_chuva-1
+espera 110
+/devc print mobs-lan-a/ninja_chuva-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+/tp Convidado 4 -60 -3 90 0
+espera 8
+/soul bando clone_madeira
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-lan-a/clone_madeira-1
+espera 110
+/devc print mobs-lan-a/clone_madeira-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+/tp Convidado 4 -60 -3 90 0
+espera 8
+/soul bando jj_verme
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-lan-a/jj_verme-1
+espera 110
+/devc print mobs-lan-a/jj_verme-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+/tp Convidado 4 -60 -3 90 0
+espera 8
+/soul bando jj_utero
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-lan-a/jj_utero-1
+espera 110
+/devc print mobs-lan-a/jj_utero-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+/tp Convidado 4 -60 -3 90 0
+espera 8
+/soul bando jj_kitsune
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-lan-a/jj_kitsune-1
+espera 110
+/devc print mobs-lan-a/jj_kitsune-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+/tp Convidado 4 -60 -3 90 0
+espera 8
+/soul bando jj_oni
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-lan-a/jj_oni-1
+espera 110
+/devc print mobs-lan-a/jj_oni-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+/tp Convidado 4 -60 -3 90 0
+espera 8
+/soul bando jj_mechamaru
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-lan-a/jj_mechamaru-1
+espera 110
+/devc print mobs-lan-a/jj_mechamaru-2
+/devc camera jogador
+/kill @e[type=!player]
+/tp @a 0.5 -60 0.5 180 0
+/tp Convidado 4 -60 -3 90 0
+espera 8
+/soul bando jj_lanterna
+espera 130
+/devc camera duelo 8 2.5
+espera 3
+/devc print mobs-lan-a/jj_lanterna-1
+espera 110
+/devc print mobs-lan-a/jj_lanterna-2
+/devc camera jogador
+/devc marca acabou
+espera 60
+sair
