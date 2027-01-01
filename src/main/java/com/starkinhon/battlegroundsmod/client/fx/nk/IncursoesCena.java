@@ -96,6 +96,7 @@ public final class IncursoesCena {
         if (cutscene() && !camera) {
             camera = true;
             CutsceneCamera.begin("incursoes");
+            com.starkinhon.battlegroundsmod.client.x1.Beira.prepara();
             if (mc.screen != null) {
                 mc.setScreen(null);
             }

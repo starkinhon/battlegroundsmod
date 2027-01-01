@@ -340,17 +340,52 @@ public final class NkArte {
         esferaDeLuz(p, raio, cam, .92 * k, .94 * k, k, f -> Math.pow(1 - f, 3.5));
     }
 
+    // Unit spheres by how round they are, x y z of each corner: most of a light's cost was working these out again each frame.
+    private static final double[][] BOLAS = new double[3][];
+
+    private static double[] bola(int q, int la, int lo) {
+        double[] b = BOLAS[q];
+        if (b == null) {
+            b = new double[(la + 1) * (lo + 1) * 3];
+            for (int a = 0, i = 0; a <= la; a++) {
+                double th = Math.PI * a / la;
+                for (int c = 0; c <= lo; c++) {
+                    double ph = 2 * Math.PI * c / lo;
+                    b[i++] = Math.sin(th) * Math.sin(ph);
+                    b[i++] = Math.cos(th);
+                    b[i++] = Math.sin(th) * Math.cos(ph);
+                }
+            }
+            BOLAS[q] = b;
+        }
+        return b;
+    }
+
     static void esferaDeLuz(Vec3 p, double raio, Vec3 cam, double r, double g, double b, java.util.function.DoubleUnaryOperator forma) {
         soma();
+        double ox = p.x - cam.x, oy = p.y - cam.y, oz = p.z - cam.z, visto = raio / Math.max(.01, Math.sqrt(ox * ox + oy * oy + oz * oz));
+        // a splash far away needs few sides, one that fills the view needs them all
+        int q = visto < .06 ? 0 : visto < .2 ? 1 : 2, la = q == 0 ? 6 : q == 1 ? 14 : 24, lo = q == 0 ? 8 : q == 1 ? 20 : 36;
+        double[] n = bola(q, la, lo);
+        int lado = lo + 1, total = (la + 1) * lado;
+        float[] v = new float[total * 6];
+        for (int i = 0; i < total; i++) {
+            double nx = n[i * 3], ny = n[i * 3 + 1], nz = n[i * 3 + 2], x = ox + nx * raio, y = oy + ny * raio, z = oz + nz * raio;
+            double f = forma.applyAsDouble(cl(Math.abs(nx * x + ny * y + nz * z) / Math.max(1e-6, Math.sqrt(x * x + y * y + z * z))));
+            int o = i * 6;
+            v[o] = (float) x;
+            v[o + 1] = (float) y;
+            v[o + 2] = (float) z;
+            v[o + 3] = (float) cl(r * f);
+            v[o + 4] = (float) cl(g * f);
+            v[o + 5] = (float) cl(b * f);
+        }
         BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        int la = 24, lo = 36;
         for (int a = 0; a < la; a++) {
             for (int c = 0; c < lo; c++) {
-                for (int[] k : new int[][] {{a, c}, {a + 1, c}, {a + 1, c + 1}, {a, c + 1}}) {
-                    double th = Math.PI * k[0] / la, ph = 2 * Math.PI * k[1] / lo;
-                    Vec3 n = v(Math.sin(th) * Math.sin(ph), Math.cos(th), Math.sin(th) * Math.cos(ph)), q = p.add(n.scale(raio)).subtract(cam);
-                    double f = forma.applyAsDouble(cl(Math.abs(n.dot(q.normalize()))));
-                    buf.addVertex((float) q.x, (float) q.y, (float) q.z).setColor((float) cl(r * f), (float) cl(g * f), (float) cl(b * f), 1f);
+                for (int k = 0; k < 4; k++) {
+                    int o = ((a + (k == 1 || k == 2 ? 1 : 0)) * lado + c + (k > 1 ? 1 : 0)) * 6;
+                    buf.addVertex(v[o], v[o + 1], v[o + 2]).setColor(v[o + 3], v[o + 4], v[o + 5], 1f);
                 }
             }
         }

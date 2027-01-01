@@ -102,6 +102,19 @@ public final class PalcoDeTeste extends ChunkGenerator {
         }
     }
 
+    // A generator may ask for a side that the block doesn't have: the block as it is then, not a hole.
+    private static BlockState estado(String s) throws CommandSyntaxException {
+        int c = s.indexOf('[');
+        try {
+            return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), s, false).blockState();
+        } catch (CommandSyntaxException e) {
+            if (c < 0) {
+                throw e;
+            }
+            return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), s.substring(0, c), false).blockState();
+        }
+    }
+
     private static Lugar le(int i) {
         try (InputStream f = PalcoDeTeste.class.getResourceAsStream(arquivo(i))) {
             if (f == null) {
@@ -113,7 +126,7 @@ public final class PalcoDeTeste extends ChunkGenerator {
             for (int k = 0; k < de.length; k++) {
                 String s = d.readUTF();
                 try {
-                    de[k] = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), s, false).blockState();
+                    de[k] = estado(s);
                 } catch (CommandSyntaxException e) {
                     BattlegroundsMod.LOGGER.warn("Palco {}: {} não existe", NOMES.get(i), s);
                     de[k] = Blocks.AIR.defaultBlockState();

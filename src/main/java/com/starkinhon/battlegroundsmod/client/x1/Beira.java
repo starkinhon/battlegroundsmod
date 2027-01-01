@@ -90,6 +90,11 @@ public final class Beira {
     }
 
     // Answers where the last one ends, in the corner's own units.
+    // The list of the souls behind the faces here, read now and not in the middle of a fight's first frame.
+    public static void prepara() {
+        X1Arte.fichas();
+    }
+
     // Where the widest of the missions in the corner ends, in the screen's own units.
     public static float direita(List<Tira> l) {
         float w = 0;

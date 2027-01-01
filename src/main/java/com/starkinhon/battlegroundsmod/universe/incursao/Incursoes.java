@@ -577,6 +577,21 @@ public final class Incursoes {
         }
     }
 
+    private static final List<String> FICHAS = List.of(
+            "aizen_incursao", "barbanegra_incursao", "byakuya_incursao", "dabura_preso", "freeza_folha", "freeza_ilusao", "gaara_aliado",
+            "gilgamesh_furia", "gilgamesh_rei", "gojo_aliado", "kakashi_aliado", "madara_jogo", "makima_incursao", "pain_chuva", "piccolo_aliado",
+            "shigaraki_incursao", "sukuna_rei", "vegeta_aliado", "vegeta_preso");
+
+    // Read from the jar while the cutscene plays: all at once in the fight's first tick the server stopped for a moment.
+    private static void prepara(Capitulo cap) {
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            FICHAS.forEach(com.starkinhon.battlegroundsmod.boss.BossSpec::get);
+            if (cap instanceof FreezaSobreFolha) {
+                Nave.blocos();
+            }
+        }, net.minecraft.Util.backgroundExecutor());
+    }
+
     // Starts it with whoever of the player's group is around.
     public static boolean comeca(ServerPlayer player, Capitulo cap, Palco palco) {
         ServerLevel level = player.serverLevel();
@@ -598,6 +613,7 @@ public final class Incursoes {
                 turma.add(mate);
             }
         }
+        prepara(cap);
         SESSOES.add(s);
         s.cena = s.desde = level.getGameTime();
         s.tier = Tiers.DEUS;
