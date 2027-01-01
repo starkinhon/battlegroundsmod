@@ -4,9 +4,11 @@ soul intro pular
 devc fechar
 gamerule doDaylightCycle false
 gamerule keepInventory true
+gamerule doImmediateRespawn true
 time set 6000
 gamemode creative @s
 dev imortal @s
+effect give @s minecraft:resistance infinite 4 true
 soul estrutura folha
 espera 300
 soul estrutura folha center

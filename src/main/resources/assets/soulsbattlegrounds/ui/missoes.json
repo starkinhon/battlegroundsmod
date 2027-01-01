@@ -500,7 +500,7 @@
    "quem": "Torre do Anjo",
    "tipo": "DIÁRIA",
    "nome": "A flor de papel",
-   "fala": "Pegue a flor de papel na língua da estátua e desça com ela em 90 s.",
+   "fala": "Pegue a flor de papel no alto da torre e desça com ela em 90 s.",
    "passos": [
     [
      "Pegue a flor",
