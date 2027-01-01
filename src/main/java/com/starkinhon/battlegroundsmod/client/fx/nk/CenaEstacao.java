@@ -106,7 +106,7 @@ final class CenaEstacao extends Cena {
 
     private Corpo olhando(NkPose pose, Vec3 at, Vec3 alvo, double corpo) {
         double yaw = rumo(at, alvo), d = Math.hypot(alvo.x - at.x, alvo.z - at.z);
-        return corpo(pose, at.x, at.y, at.z, corpo, 0, Mth.clamp(dg(yaw, corpo), -1.1, 1.1), Mth.clamp(-Math.atan2(alvo.y - at.y, d) * .85, -.8, .5));
+        return corpo(pose, at.x, at.y, at.z, corpo, 0, Mth.clamp(dg(yaw, corpo), -1.1, 1.1), Mth.clamp(-Math.atan2(alvo.y - at.y, d) * .6, -.42, .4));
     }
 
     private Corpo jogador(double t, int i) {
@@ -121,7 +121,7 @@ final class CenaEstacao extends Cena {
         NkPose q = k > 0 && k < 1 ? anda(k * 1.5, 3) : CALMO;
         q = NkPose.mescla(q, SEGURA, su((t - 17.6) / .45));
         Vec3 alvo = t < CEU ? pe(TURMA[0][0], TURMA[0][1]) : t < 9.4 ? em(-40, 5.4, -3) : pe(-62, -4.5);
-        double corpo = t < CEU ? rumo(at, alvo) : rumo(at, pe(TURMA[0][0], TURMA[0][1])) + dg(rumo(at, pe(-62, -4.5)), rumo(at, pe(TURMA[0][0], TURMA[0][1]))) * lento((t - 9) / .6);
+        double corpo = t < CEU ? rumo(at, alvo) : rumo(at, pe(-62, -4.5));
         return olhando(q, at, alvo, corpo);
     }
 
@@ -142,8 +142,35 @@ final class CenaEstacao extends Cena {
         return olhando(q, at, gojo(t), rumo(at, gojo(t)));
     }
 
+    // The station was emptied before: the city draws its crowd by itself (client/fx/cidade, from its own pull request), so each one is told
+    // to be away for a while.
+    private static java.lang.reflect.Field fora, relogio;
+    private static boolean semCidade;
+
+    private static void esvazia() {
+        if (semCidade) {
+            return;
+        }
+        try {
+            if (fora == null) {
+                Class<?> c = Class.forName("com.starkinhon.battlegroundsmod.client.fx.cidade.CityClient");
+                fora = c.getDeclaredField("missing");
+                relogio = c.getDeclaredField("clock");
+                fora.setAccessible(true);
+                relogio.setAccessible(true);
+            }
+            long[] m = (long[]) fora.get(null);
+            if (m != null) {
+                java.util.Arrays.fill(m, relogio.getLong(null) + 60);
+            }
+        } catch (ReflectiveOperationException e) {
+            semCidade = true;
+        }
+    }
+
     @Override
     void corpos(double t) {
+        esvazia();
         if (!rua(t)) {
             turma(i -> jogador(t, i));
             desenha(boneco("gojo", ModEntities.GOJO), gojoC(t));
@@ -159,13 +186,13 @@ final class CenaEstacao extends Cena {
     Plano plano(double t) {
         Vec3 g = gojo(t), s = shiga(t);
         if (t < CEU) {
-            return entre(em(-24.6, 1.2, -1.2), em(-26.4, 1.5, -1.8), em(-36, 1.5, -4.6), em(-36, 1.6, -4), lento(t / 3.8), 58, 50);
+            return entre(em(-22.6, 1.3, -2.6), em(-25.4, 1.6, -2.3), em(-36, 1.3, -3.6), em(-36, 1.5, -3), lento(t / 3.8), 58, 50);
         }
         if (t < OLHA) {
             return entre(em(.5, 18.2, 7), em(.5, 18.4, 5.6), em(.5, 46, -19), em(.5, 60, -21), lento((t - CEU) / 3.4), 74, 66);
         }
         if (t < CHEGA) {
-            return entre(g.add(-2.6, 1.3, -1.1), g.add(-2.2, 1.4, -.8), g.add(0, 1.6, 0), g.add(0, 1.72, 0), lento((t - OLHA) / 2.6), 46, 42);
+            return entre(g.add(-2.6, 1.3, -1.7), g.add(-2.1, 1.45, -1.4), g.add(0, 1.55, 0), g.add(0, 1.68, 0), lento((t - OLHA) / 2.6), 46, 42);
         }
         if (t < MAO) {
             return entre(em(-58.4, .8, -3.2), em(-59.6, 1.1, -3.2), em(-69, 1.4, -5), em(-65, 1.35, -5.4), lento((t - CHEGA) / 2.9), 50, 46);
@@ -174,7 +201,7 @@ final class CenaEstacao extends Cena {
             return entre(em(-61.2, 1.9, -3.9), em(-61.6, 1.7, -4.4), em(-63.8, 1.35, -6.1), em(-63.4, 1.35, -6.3), lento((t - MAO) / 2.2), 46, 40);
         }
         if (t < GOJO) {
-            return entre(em(-27, 1.7, 1.8), em(-29.6, 2, 2.6), em(-50, 1.6, -7), em(-46, 1.6, -5), lento((t - PO) / 4.2), 66, 60);
+            return entre(em(-22.4, 3, -2.2), em(-25.6, 2.5, -2.2), em(-50, 1.2, -8), em(-46, 1.3, -6), lento((t - PO) / 4.2), 64, 58);
         }
         if (t < SAI) {
             return entre(g.add(2.4, 1.2, 1.9), g.add(1.9, 1.5, 1.5), g.add(-.4, 1.5, -.2), g.add(-.5, 1.6, -.2), lento((t - GOJO) / 3.2), 50, 44);
@@ -186,7 +213,7 @@ final class CenaEstacao extends Cena {
             Vec3 j = pe(TURMA[0][0], TURMA[0][1]);
             return entre(j.add(-3.6, .8, 1.5), j.add(-3, 1.1, 1.2), j.add(.6, 1.3, .2), j.add(.6, 1.4, .2), lento((t - PRONTO) / 2.6), 52, 48);
         }
-        return entre(em(-26.6, 1.9, 1.4), em(-20.5, 3.1, 3.4), em(-40, 1.3, -4), em(-42, 1.4, -5), lento((t - TITULO) / 4.6), 62, 70);
+        return entre(em(-25.6, 2.1, -2.2), em(-19.4, 3.4, -3), em(-40, 1.3, -4), em(-42, 1.2, -6), lento((t - TITULO) / 4.6), 60, 68);
     }
 
     // ---------------------------------------------------------------- dust and the Infinity
@@ -224,6 +251,7 @@ final class CenaEstacao extends Cena {
 
     @Override
     void naLuta(double f) {
+        esvazia();
         double t = (level.getGameTime() + partial) / 20.0 % 1000;
         for (Estilhaco e : estilhacos) {
             double q = (level.getGameTime() - e.quando() + partial) / 20;

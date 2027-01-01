@@ -5,8 +5,8 @@ devc janela 1280 720
 dev preparar
 soul intro pular
 gamemode creative
-dev irbioma soulsbattlegrounds:shibuya
-espera 300
+tp @s 2816 72 -1408
+espera 160
 soul escolher goku
 soul tier 6
 gamemode survival

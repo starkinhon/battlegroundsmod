@@ -343,6 +343,13 @@ public final class Incursoes {
         });
         NeoForge.EVENT_BUS.addListener((BlockEvent.BreakEvent e) -> trava(e, e.getPos()));
         NeoForge.EVENT_BUS.addListener((BlockEvent.EntityPlaceEvent e) -> trava(e, e.getPos()));
+        // nobody walks by under the street while it lasts
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) -> {
+            if (!SESSOES.isEmpty() && e.getLevel() instanceof ServerLevel level && e.getEntity().getType() == com.starkinhon.battlegroundsmod.ModEntities.PEDESTRE.get()
+                    && gravando(level, e.getEntity().blockPosition())) {
+                e.setCanceled(true);
+            }
+        });
         NeoForge.EVENT_BUS.addListener((FinalizeSpawnEvent e) -> {
             if (!SESSOES.isEmpty() && e.getSpawnType() == MobSpawnType.NATURAL && gravando(e.getLevel().getLevel(), BlockPos.containing(e.getX(), e.getY(), e.getZ()))) {
                 e.setSpawnCancelled(true);
@@ -539,7 +546,8 @@ public final class Incursoes {
         }
         // nobody else in the scene
         int r = cap.raio();
-        for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(palco.o).inflate(r, 60, r), e -> e instanceof Enemy && !e.hasCustomName() && ArenaParty.controller(e) == e)) {
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(palco.o).inflate(r, 60, r), e -> (e instanceof Enemy || cap.coberto() && e.getType() == com.starkinhon.battlegroundsmod.ModEntities.PEDESTRE.get()) && !e.hasCustomName()
+                && ArenaParty.controller(e) == e)) {
             mob.discard();
         }
         cap.cena(s, 0, false);
