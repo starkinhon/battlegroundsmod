@@ -70,10 +70,11 @@ public final class PedestreCrowd {
         NeoForge.EVENT_BUS.addListener(PedestreCrowd::onJoin);
         NeoForge.EVENT_BUS.addListener(PedestreCrowd::onDamage);
         NeoForge.EVENT_BUS.addListener(PedestreCrowd::onExplosion);
+        CityCrowd.register();
     }
 
     private static void onJoin(EntityJoinLevelEvent event) {
-        if (event.getEntity() instanceof Pedestre p && event.getLevel() instanceof ServerLevel level) {
+        if (event.getEntity() instanceof Pedestre p && p.citizen() < 0 && event.getLevel() instanceof ServerLevel level) {
             List<Pedestre> list = CROWDS.computeIfAbsent(level, k -> new ArrayList<>());
             if (!list.contains(p)) {
                 list.add(p);
@@ -86,6 +87,7 @@ public final class PedestreCrowd {
         if (event.getEntity().level() instanceof ServerLevel level && !(event.getEntity() instanceof Pedestre)
                 && event.getSource().getEntity() != null) {
             noise(level, event.getEntity().getX(), event.getEntity().getZ());
+            CityCrowd.noise(level, event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ());
         }
     }
 
@@ -93,6 +95,7 @@ public final class PedestreCrowd {
         if (event.getLevel() instanceof ServerLevel level) {
             Vec3 c = event.getExplosion().center();
             noise(level, c.x, c.z);
+            CityCrowd.noise(level, c.x, c.y, c.z);
         }
     }
 
@@ -234,7 +237,7 @@ public final class PedestreCrowd {
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
-        if (level.getGameTime() % 10 == 0) {
+        if (level.getGameTime() % 10 == 0 && !com.starkinhon.battlegroundsmod.world.ShibuyaCity.in(level)) {
             spawnAround(level);
         }
         List<Pedestre> all = CROWDS.get(level);

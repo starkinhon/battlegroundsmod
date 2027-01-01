@@ -1,0 +1,35 @@
+"""python3 placas.py <place> <out dir>: the place's signs, 16 pixels a block on one sheet; placas.txt: id, width, height, light, kind, x, y, name. A name is ASCII; what is painted may be Japanese."""
+import sys
+from PIL import Image, ImageDraw, ImageFont
+lugar, out = sys.argv[1:3]; F = '/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf'; S = []
+def placa(nome, t, w, h, fundo, tinta, luz=(235, 200, 150), tam=None, borda=True, k='h', grosso=1):
+    W, H = w * 16, h * 16; im = Image.new('RGB', (W, H), fundo); d = ImageDraw.Draw(im); d.fontmode = '1'; n = len(t); em_pe = h > w
+    tam = tam or (min(W - 4, (H - 6) // n) if em_pe else min(H - 6, (W - 6) // max(1, n if ord(t[0]) > 255 else n * .5))); f = ImageFont.truetype(F, int(tam))
+    for i, c in enumerate(t if em_pe else [t]):
+        a = d.textbbox((0, 0), c, font=f); x = (W - a[2] - a[0]) / 2; y = (H - n * tam) / 2 + i * tam if em_pe else (H - a[3] - a[1]) / 2
+        for g in range(grosso + 1): d.text((x + g, y), c, font=f, fill=tinta)
+    if borda: d.rectangle((1, 1, W - 2, H - 2), outline=tinta)
+    S.append((im, w, h, luz, k, nome))
+MAD, TIN = (92, 62, 40), (246, 232, 200)
+def deserto(): placa('YAMCHA', '千錘百煉', 4, 16, (206, 212, 226), (168, 40, 34), borda=False, grosso=3); placa('POSTO', '給水所', 5, 2, (236, 220, 184), (40, 96, 150)); placa('OFICINA', '修理', 4, 2, (60, 66, 78), (255, 200, 50)); placa('POUSADA', '宿', 2, 2, (150, 46, 40), TIN); placa('COMIDA', '飯', 2, 2, (236, 220, 184), (190, 40, 34)); placa('ARMAZEM', '雑貨', 4, 2, (226, 176, 70), (70, 40, 24))
+def chuva():
+    N = [('ROSA', (255, 90, 170)), ('CIANO', (80, 220, 255)), ('AMBAR', (255, 190, 70)), ('VERDE', (110, 240, 150)), ('VERM', (255, 80, 70))]
+    for i, (t, w, h) in enumerate([('雨隠', 2, 5), ('鉄工', 2, 5), ('酒場', 2, 5), ('薬', 2, 2), ('宿', 2, 2), ('食堂', 2, 5), ('質屋', 2, 5), ('傘', 2, 2), ('茶', 2, 2), ('電気街', 2, 7)]): placa('N%d' % i, t, w, h, (20, 22, 32), N[i % 5][1], N[i % 5][1], k='n', grosso=1)
+    for n, t in (('LAMEN', 'らーめん'), ('FERRO', '金物店'), ('ARMAS', '武器'), ('GUARDA', '傘屋')): placa(n, t, 4, 2, (34, 38, 50), (236, 214, 170), grosso=1)
+    placa('AME', '雨', 5, 5, (46, 50, 62), (190, 60, 60), borda=True, grosso=3)
+def nevoa():
+    placa('PONTE', 'なると大橋', 2, 8, (70, 74, 80), (226, 230, 232), luz=(90, 95, 100)); placa('MAR', '波の国', 2, 8, (70, 74, 80), (226, 230, 232), luz=(90, 95, 100)); placa('KIRI', '霧', 5, 5, (58, 84, 104), (226, 236, 240), luz=(120, 160, 190), grosso=3)
+    for n, t, w, c in (('PEIXE', '魚', 2, (30, 60, 110)), ('LAMEN', 'らーめん', 4, (150, 46, 40)), ('CHA', '茶', 2, (52, 92, 60)), ('BARCOS', '船大工', 4, MAD), ('SAQUE', '酒', 2, (120, 40, 36)), ('ISCA', '釣具', 3, MAD)): placa(n, t, w, 2, c, TIN, grosso=1)
+    for n, t, w in (('ESPADAS', '刀鍛冶', 4), ('AGUA', '忍具', 3), ('HOSPEDARIA', '宿屋', 3), ('CACA', '霧酒場', 4)): placa(n, t, w, 2, (52, 66, 78), (214, 232, 240), luz=(150, 200, 230), grosso=1)
+def jogo():
+    for n, t, w, c in (('YU', 'ゆ', 2, (36, 62, 120)), ('LAMEN', 'らーめん', 4, (150, 46, 40)), ('CHA', '茶', 2, (52, 92, 60)), ('OVO', '温泉卵', 3, (196, 132, 50)), ('TOALHA', '手拭', 3, (40, 84, 120)), ('SAQUE', '酒', 2, (120, 40, 36)), ('DANGO', '団子', 3, (170, 84, 110)), ('FERRO', '鍛冶', 3, (52, 50, 58)), ('RYOKAN', '火山温泉', 6, MAD)): placa(n, t, w, 2, c, TIN, grosso=1)
+def morte():
+    placa('CEU', '天', 4, 4, (236, 228, 206), (40, 44, 60), grosso=2); placa('TERRA', '地', 4, 4, (52, 44, 40), (236, 228, 206), grosso=2); placa('PORTAO', '第四十四演習場', 9, 2, (92, 62, 40), TIN, grosso=1); placa('PERIGO', '立入禁止', 5, 2, (206, 176, 60), (30, 28, 30), grosso=1); placa('PROVA', '試験受付', 5, 2, (40, 74, 60), TIN, grosso=1); placa('CHA', '茶', 2, 2, (52, 92, 60), TIN)
+    for i in (6, 12, 16, 20, 27, 38): placa('G%d' % i, str(i), 2, 2, (150, 146, 136), (40, 40, 44), grosso=1)
+dict(morte=morte, jogo=jogo, deserto=deserto, chuva=chuva, nevoa=nevoa).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
+W = 512; x = y = al = 0; P = []
+for s in S:
+    if x + s[0].width > W: x = 0; y += al; al = 0
+    P.append((x, y)); x += s[0].width; al = max(al, s[0].height)
+im = Image.new('RGB', (W, y + al)); [im.paste(s[0], p) for s, p in zip(S, P)]; im.save(out + '/placas.png', optimize=True)
+open(out + '/placas.txt', 'w').writelines('%d %d %d %d %d %d %s %d %d %s\n' % (i, s[1], s[2], *s[3], s[4], *P[i], s[5]) for i, s in enumerate(S))

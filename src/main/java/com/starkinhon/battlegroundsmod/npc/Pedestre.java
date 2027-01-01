@@ -35,6 +35,8 @@ public class Pedestre extends PathfinderMob {
     private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(Pedestre.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> POSE = SynchedEntityData.defineId(Pedestre.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> FLEE = SynchedEntityData.defineId(Pedestre.class, EntityDataSerializers.BOOLEAN);
+    // which of the new Shibuya's people this is (world/CityLife), -1 for none: that one is not drawn with the crowd while this body is here
+    private static final EntityDataAccessor<Integer> CITIZEN = SynchedEntityData.defineId(Pedestre.class, EntityDataSerializers.INT);
 
     // ---- the walk (server only; PedestreCrowd drives it)
     static final int WALK = 0, IDLE = 1, WAIT = 2, CROSS = 3, FREE = 4;
@@ -74,6 +76,7 @@ public class Pedestre extends PathfinderMob {
         builder.define(LOOK, 0);
         builder.define(POSE, (byte) 0);
         builder.define(FLEE, false);
+        builder.define(CITIZEN, -1);
     }
 
     public int look() {
@@ -93,6 +96,14 @@ public class Pedestre extends PathfinderMob {
         if (pose() != pose) {
             entityData.set(POSE, (byte) pose);
         }
+    }
+
+    public int citizen() {
+        return entityData.get(CITIZEN);
+    }
+
+    void setCitizen(int person) {
+        entityData.set(CITIZEN, person);
     }
 
     public boolean fleeing() {
@@ -180,6 +191,7 @@ public class Pedestre extends PathfinderMob {
         boolean hit = super.hurt(source, amount);
         if (hit && level() instanceof ServerLevel server) {
             PedestreCrowd.noise(server, getX(), getZ());
+            CityCrowd.noise(server, getX(), getY(), getZ());
         }
         return hit;
     }

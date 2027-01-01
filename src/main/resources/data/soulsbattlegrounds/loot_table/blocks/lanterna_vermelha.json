@@ -1,0 +1,1 @@
+{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "soulsbattlegrounds:lanterna_vermelha"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}], "random_sequence": "soulsbattlegrounds:blocks/lanterna_vermelha"}

@@ -304,6 +304,17 @@ public final class JujutsuBlocks {
     public static final DeferredBlock<Block> TRAIN_WINDSHIELD = stone("para_brisa_do_trem", MapColor.COLOR_BLACK, 0);
     public static final DeferredBlock<Block> TRAIN_HEADLIGHT = stone("farol_do_trem", MapColor.SNOW, 15);
 
+    // ---- Shibuya made anew (Stark 2026-12-31, world/ShibuyaCity): the lit rooms behind their blinds (bright by themselves, no light given:
+    // there are tens of thousands), the two block tall drinks machines and the red paper lanterns of the lanes.
+    public static final DeferredBlock<Block> LIT_ROOM_WARM = stone("vidro_aceso_quente", MapColor.COLOR_YELLOW, 0);
+    public static final DeferredBlock<Block> LIT_ROOM_COOL = stone("vidro_aceso_frio", MapColor.SNOW, 0);
+    public static final DeferredBlock<Block> LIT_ROOM_PINK = stone("vidro_aceso_rosa", MapColor.COLOR_PINK, 0);
+    public static final DeferredBlock<StreetVendingBlock> STREET_VENDING_BLUE = vending("maquina_de_rua_azul", MapColor.COLOR_BLUE);
+    public static final DeferredBlock<StreetVendingBlock> STREET_VENDING_WHITE = vending("maquina_de_rua_branca", MapColor.SNOW);
+    public static final DeferredBlock<StreetVendingBlock> STREET_VENDING_RED = vending("maquina_de_rua_vermelha", MapColor.COLOR_RED);
+    public static final DeferredBlock<StreetVendingBlock> STREET_VENDING_BLACK = vending("maquina_de_rua_preta", MapColor.COLOR_BLACK);
+    public static final DeferredBlock<ThinPlantBlock> RED_LANTERN = post("lanterna_vermelha", MapColor.COLOR_RED, SoundType.WOOL, 13, Block.box(4, 0, 4, 12, 16, 12));
+
     // The families the Shibuya generator picks from by index (its WALL0..7, GLASS0..3, AWNING0..3, SIGN0..7, VEND0..3).
     public static final List<DeferredBlock<Block>> FACADES = List.of(FACADE_0, FACADE_1, FACADE_2, FACADE_3, FACADE_4, FACADE_5,
             FACADE_6, FACADE_7);
@@ -349,6 +360,12 @@ public final class JujutsuBlocks {
 
     private static DeferredBlock<LeavesBlock> leaves(String name) {
         return add(ModBlocks.BLOCKS.register(name, () -> new LeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES))));
+    }
+
+    private static DeferredBlock<StreetVendingBlock> vending(String name, MapColor color) {
+        return add(ModBlocks.BLOCKS.registerBlock(name, StreetVendingBlock::new, BlockBehaviour.Properties.of().mapColor(color)
+                .requiresCorrectToolForDrops().strength(1.5f, 6.0f).sound(SoundType.METAL)
+                .lightLevel(state -> state.getValue(StreetVendingBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER ? 11 : 0)));
     }
 
     // A thin solid thing (rebar, a cone, a fence post, a sign): its own box for the outline and the collision.

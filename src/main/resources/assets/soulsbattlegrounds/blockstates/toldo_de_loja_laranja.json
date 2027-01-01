@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/toldo_de_loja_laranja"}, "facing=east": {"model": "soulsbattlegrounds:block/toldo_de_loja_laranja", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/toldo_de_loja_laranja", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/toldo_de_loja_laranja", "y": 270}}}
