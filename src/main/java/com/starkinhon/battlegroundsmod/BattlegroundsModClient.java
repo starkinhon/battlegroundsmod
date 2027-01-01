@@ -81,11 +81,13 @@ public class BattlegroundsModClient {
         modEventBus.addListener(BattlegroundsModClient::onRegisterLayerDefinitions);
         modEventBus.addListener(FxShaders::onRegisterShaders);
         // the menu panoramas are looked up again after each resource reload
-        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) ->
-                e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> {
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) -> {
+            e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> {
                     com.starkinhon.battlegroundsmod.client.SoulsPanorama.reset();
                     com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.reload();
-                }));
+                });
+            e.registerReloadListener(new com.starkinhon.battlegroundsmod.client.fx.Preparo());
+        });
         modEventBus.addListener(BattlegroundsModClient::onRegisterClientExtensions);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.GameShuttingDownEvent e) -> com.starkinhon.battlegroundsmod.client.fx.Forno.fecha());
         modEventBus.addListener(com.starkinhon.battlegroundsmod.client.ArenaClient::onRegisterEffects);

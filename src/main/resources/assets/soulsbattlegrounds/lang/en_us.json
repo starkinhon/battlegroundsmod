@@ -5234,5 +5234,6 @@
   "screen.soulsbattlegrounds.diario.ganha": "You get",
   "screen.soulsbattlegrounds.diario.longe": "Not found yet",
   "screen.soulsbattlegrounds.diario.todo_dia": "Every day",
-  "screen.soulsbattlegrounds.diario.volta_min": "Back in %s min"
+  "screen.soulsbattlegrounds.diario.volta_min": "Back in %s min",
+  "loading.soulsbattlegrounds.efeitos": "Preparing attack effects"
 }

@@ -15,6 +15,11 @@ public final class JwWarm {
         JwGl.shaders();
     }
 
+    // Whether they were all asked for, or never will be.
+    public static boolean pedidos() {
+        return JwGl.asked();
+    }
+
     public static void start() {
         Warm.add(() -> {
             if (!JwGl.ready()) {

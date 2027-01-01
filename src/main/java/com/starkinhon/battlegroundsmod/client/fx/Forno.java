@@ -31,6 +31,7 @@ public final class Forno {
     private static final List<Thread> FIOS = new ArrayList<>();
     private static final List<Long> JANELAS = new ArrayList<>();
     private static boolean aberto;
+    private static long marca;
     private static volatile boolean fim;
 
     private Forno() {
@@ -105,9 +106,15 @@ public final class Forno {
         }
     }
 
+    // What was asked for so far, in a number, whatever the order.
+    static String marca() {
+        return Long.toHexString(marca);
+    }
+
     // antes: what has to be said to the program before it is linked (the places of its attributes).
     public static Pedido pede(String vert, String frag, IntConsumer antes) {
         Pedido p = new Pedido(vert, frag, antes);
+        marca += (long) vert.hashCode() * 31 + frag.hashCode() * 0x9E3779B97F4A7C15L + frag.length();
         if (abre()) {
             FILA.add(p);
         } else {

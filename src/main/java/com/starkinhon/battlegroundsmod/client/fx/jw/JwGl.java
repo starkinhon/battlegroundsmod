@@ -470,6 +470,11 @@ final class JwGl {
         return mats[i];
     }
 
+    // The shader of one of the preview's pieces, whose mesh may not be here yet.
+    static Mat mat(String piece) {
+        return mats[base().o().getAsJsonObject("nomes").getAsJsonObject(piece).get("mat").getAsInt()];
+    }
+
     static Geo geo(int i) {
         return geos[i];
     }
@@ -523,15 +528,40 @@ final class JwGl {
             if (b != null) {
                 Minecraft.getInstance().execute(() -> {
                     mats = b.mats();
+                    // (the ones made here and not in the preview)
+                    JwParts.warm();
+                    JwCapa.warm();
+                    JwAlma.warm();
+                    JwBody.warm();
                     List<Mat> all = todos();
                     all.forEach(JwGl::begin);
+                    all.forEach(JwGl::collect);
+                    asked = true;
                     BattlegroundsMod.LOGGER.info("{} of Jinwoo's shaders asked for early", all.size());
                 });
+            } else {
+                asked = true;
             }
         });
     }
 
     private static boolean pedidos;
+    private static volatile boolean asked;
+
+    static boolean asked() {
+        return asked || !pedidos;
+    }
+
+    // Takes it when it is built, in some frame.
+    private static void collect(Mat m) {
+        Warm.add(() -> {
+            if (m.program == 0 && m.linking != null && !m.linking.pronto()) {
+                return false;
+            }
+            link(m);
+            return true;
+        });
+    }
 
     private static List<Mat> todos() {
         for (int i : BLOWS) {
@@ -550,13 +580,7 @@ final class JwGl {
                 begin(m);
                 return true;
             });
-            Warm.add(() -> {
-                if (m.program == 0 && m.linking != null && !m.linking.pronto()) {
-                    return false;
-                }
-                link(m);
-                return true;
-            });
+            collect(m);
         }
         for (Geo g : geos) {
             Warm.add(() -> {

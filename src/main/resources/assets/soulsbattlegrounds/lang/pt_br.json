@@ -5234,5 +5234,6 @@
   "screen.soulsbattlegrounds.diario.ganha": "Você ganha",
   "screen.soulsbattlegrounds.diario.longe": "Ainda não achado",
   "screen.soulsbattlegrounds.diario.todo_dia": "Todo dia",
-  "screen.soulsbattlegrounds.diario.volta_min": "Volta em %s min"
+  "screen.soulsbattlegrounds.diario.volta_min": "Volta em %s min",
+  "loading.soulsbattlegrounds.efeitos": "Preparando os efeitos dos golpes"
 }
