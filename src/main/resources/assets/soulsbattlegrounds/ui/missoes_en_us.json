@@ -613,5 +613,217 @@
    ],
    "dica": "Talking toads guard a mountain full of needles..."
   }
+ ],
+ "jujutsu": [
+  {
+   "id": "tumbas",
+   "lugar": "Tombs of the Star Corridor",
+   "npc": null,
+   "mob": "gojo",
+   "quem": "",
+   "tipo": "DAILY",
+   "nome": "All the Way Down",
+   "fala": "A huge well with an empty town around it and a tree at the bottom. Someone has looked after this place for a thousand years.",
+   "passos": [
+    [
+     "Go down to the tree",
+     0,
+     1
+    ],
+    [
+     "Get past whoever is in the way",
+     0,
+     1
+    ],
+    [
+     "Reach the heart of the tree",
+     0,
+     1
+    ]
+   ],
+   "rec": [
+    [
+     "__poder",
+     1
+    ]
+   ],
+   "dica": "A bottomless well in the Ancient Temples, far from the school.",
+   "mais": "Falling down the well hurts, so take the stairs. If you die or leave, just come back and start again."
+  },
+  {
+   "id": "portas",
+   "lugar": "Storehouse of a Thousand Doors",
+   "npc": null,
+   "mob": "miwa",
+   "quem": "",
+   "tipo": "DAILY",
+   "nome": "A Thousand Doors",
+   "fala": "A storehouse full of doors, and someone came through before you. The trail is still on the floor.",
+   "passos": [
+    [
+     "Follow the trail to the right doors",
+     0,
+     3
+    ],
+    [
+     "Enter the vault at the bottom",
+     0,
+     1
+    ],
+    [
+     "Take the scroll",
+     0,
+     1
+    ]
+   ],
+   "rec": [
+    [
+     "__poder",
+     1
+    ]
+   ],
+   "dica": "A small shrine at the foot of a hill in the Ancient Temples.",
+   "mais": "The purple trail starts at your feet and ends at the door. There is no need to open the others."
+  },
+  {
+   "id": "zenin",
+   "lugar": "House of the Zenin Clan",
+   "npc": null,
+   "mob": "npc_maki",
+   "quem": "",
+   "tipo": "DAILY",
+   "nome": "The Punishment",
+   "fala": "The house is empty, but the stairs in the storehouse are still open. The clan used to send people down there.",
+   "passos": [
+    [
+     "Take the storehouse stairs down to the pit",
+     0,
+     1
+    ],
+    [
+     "Hold on until the door opens",
+     0,
+     80
+    ],
+    [
+     "Go to the altar in the gallery",
+     0,
+     1
+    ]
+   ],
+   "rec": [
+    [
+     "__poder",
+     1
+    ]
+   ],
+   "dica": "A big, silent house in Kyoto with a storehouse at the back.",
+   "mais": "Jumping into the pit does not hurt. Leaving it early makes you start over."
+  },
+  {
+   "id": "yasohachi",
+   "lugar": "Yasohachi Bridge",
+   "npc": null,
+   "mob": "nobara",
+   "quem": "",
+   "tipo": "DAILY",
+   "nome": "Under the Bridge",
+   "fala": "They say whoever crosses here at night never comes back. The noise comes from below, by the river.",
+   "passos": [
+    [
+     "Find the burrow by the river",
+     0,
+     1
+    ],
+    [
+     "Hit the heads before they hide",
+     0,
+     12
+    ],
+    [
+     "Finish off the rest",
+     0,
+     1
+    ]
+   ],
+   "rec": [
+    [
+     "__poder",
+     1
+    ]
+   ],
+   "dica": "A tall bridge over a gorge in the Black Forest.",
+   "mais": "The bridge tower has stairs down to the river. One blow is enough for each head, whatever it is."
+  },
+  {
+   "id": "detencao",
+   "lugar": "Detention Center",
+   "npc": null,
+   "mob": "itadori",
+   "quem": "",
+   "tipo": "DAILY",
+   "nome": "Nobody Got Out",
+   "fala": "The building was evacuated, but the count is off: there are still people inside. Or there were.",
+   "passos": [
+    [
+     "Search the cells on the upper floors",
+     0,
+     3
+    ],
+    [
+     "Go down to the pipes",
+     0,
+     1
+    ],
+    [
+     "Defeat whatever is there",
+     0,
+     1
+    ]
+   ],
+   "rec": [
+    [
+     "__poder",
+     1
+    ]
+   ],
+   "dica": "A grey, walled building far from the middle of Shibuya.",
+   "mais": "Go into the open cells and take a good look at the walls. Listen, too."
+  },
+  {
+   "id": "escola",
+   "lugar": "Abandoned School",
+   "npc": null,
+   "mob": "maldicao_menor_0",
+   "quem": "",
+   "tipo": "DAILY",
+   "nome": "After Class",
+   "fala": "The school closed years ago. All that is left in the yard is a white box, the kind used for thermometers.",
+   "passos": [
+    [
+     "Open the white box in the yard",
+     0,
+     1
+    ],
+    [
+     "Climb to the roof",
+     0,
+     1
+    ],
+    [
+     "Win the last fight",
+     0,
+     1
+    ]
+   ],
+   "rec": [
+    [
+     "__poder",
+     1
+    ]
+   ],
+   "dica": "An empty school with a gym in the Cursed Village.",
+   "mais": "The stairs are inside the building. You can run all the way up without fighting."
+  }
  ]
 }

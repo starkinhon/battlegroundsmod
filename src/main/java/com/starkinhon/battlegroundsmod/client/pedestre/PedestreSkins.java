@@ -45,7 +45,7 @@ public final class PedestreSkins {
 
     // All the skins of a place made from zero, 8 to a row (tools/mundo/lugar/exporta.py).
     public static NativeImage sheet(int biome) {
-        String name = com.starkinhon.battlegroundsmod.world.Lugar.of(biome).name;
+        String name = com.starkinhon.battlegroundsmod.world.Lugar.byId(biome).name;
         try (java.io.InputStream in = Minecraft.getInstance().getResourceManager()
                 .open(ResourceLocation.fromNamespaceAndPath("soulsbattlegrounds", "textures/lugares/" + name + "_gente.png"))) {
             return NativeImage.read(in);

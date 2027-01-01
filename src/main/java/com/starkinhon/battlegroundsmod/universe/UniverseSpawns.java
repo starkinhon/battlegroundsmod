@@ -495,7 +495,8 @@ public final class UniverseSpawns {
                 }
             }
         }
-        return com.starkinhon.battlegroundsmod.world.NarutoSites.near(level, null, new BlockPos(x, 0, z), 80) != null;
+        return com.starkinhon.battlegroundsmod.world.NarutoSites.near(level, null, new BlockPos(x, 0, z), 80) != null
+                || JujutsuActivities.site(level, new BlockPos(x, 0, z)) != null;
     }
 
     // How far around a Dragon Ball place nothing spawns: its footprint and a margin. Korin's tower is thin (Bora guards

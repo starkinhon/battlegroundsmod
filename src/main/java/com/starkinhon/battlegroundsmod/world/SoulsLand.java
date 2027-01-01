@@ -6,6 +6,7 @@ import static com.starkinhon.battlegroundsmod.world.LandNoise.h32;
 import static com.starkinhon.battlegroundsmod.world.LandNoise.smooth;
 import static com.starkinhon.battlegroundsmod.world.LandNoise.wave;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -205,6 +206,77 @@ public final class SoulsLand {
     }
 
     private final Map<Long, int[]> middles = new ConcurrentHashMap<>();
+
+    // The same for a place: one that stands aside is as near to the great one as the two grounds allow, on the side where the biome goes on
+    // the furthest (or any side with room enough, by the world's number), and the second of a biome keeps away from the first.
+    int[] middle(int x, int z, Lugar place) {
+        int[] m = middle(x, z, place.biome);
+        if (m == null || !place.side()) {
+            return m;
+        }
+        long key = ((long) m[0] << 32 | m[1] & 0xffffffffL) * 31 + place.id;
+        int[] known = asides.get(key);
+        if (known == null) {
+            asides.put(key, known = aside(m, place));
+        }
+        return known;
+    }
+
+    private final Map<Long, int[]> asides = new ConcurrentHashMap<>();
+    // CITY: ShibuyaCity's own radius (not asked from it: its blocks are not read for this)
+    private static final int TURNS = 32, ROOM = 40, CITY = 328;
+
+    private int[] aside(int[] m, Lugar place) {
+        Lugar great = Lugar.of(place.biome);
+        // the city of Shibuya is no Lugar, and its skirt (CitySkirt.MAX) is shorter than a place's edge
+        int gap = (great == null ? CITY + CitySkirt.MAX + 12 : great.radius + Lugar.EDGE) + place.radius;
+        List<int[]> others = new ArrayList<>();
+        for (Lugar p : Lugar.ALL) {
+            if (p == place) {
+                break;
+            }
+            if (p.side() && p.biome == place.biome) {
+                int[] o = middle(m[0], m[1], p);
+                others.add(new int[] {o[0], o[1], p.radius});
+            }
+        }
+        double[] d = new double[COUNT];
+        int[] best = null;
+        double most = -1e18, start = h32(m[0], m[1], world * 7 + place.id);
+        for (int t = 0; t < TURNS; t++) {
+            double a = (start + t / (double) TURNS) * 2 * Math.PI, cos = Math.cos(a), sin = Math.sin(a);
+            double far = gap / Math.max(Math.abs(cos), Math.abs(sin));
+            int x = (int) Math.round((m[0] + cos * far) / 16) * 16, z = (int) Math.round((m[1] + sin * far) / 16) * 16;
+            // (the corner of a chunk may have come nearer)
+            x += Math.abs(cos) >= Math.abs(sin) && Math.abs(x - m[0]) < gap ? cos > 0 ? 16 : -16 : 0;
+            z += Math.abs(sin) > Math.abs(cos) && Math.abs(z - m[1]) < gap ? sin > 0 ? 16 : -16 : 0;
+            double room = 1e18;
+            for (int k = 0; k < 16; k++) {
+                // round the square, a little out of it
+                int q = k / 4, r = place.radius + 20, s = -r + (k % 4) * r / 2;
+                int px = x + (q == 0 ? s : q == 1 ? r : q == 2 ? -s : -r), pz = z + (q == 0 ? -r : q == 1 ? s : q == 2 ? r : -s);
+                near(px, pz, d);
+                double other = 1e18;
+                for (int b = 0; b < COUNT; b++) {
+                    other = b == place.biome ? other : Math.min(other, d[b]);
+                }
+                room = Math.min(room, (other - d[place.biome]) / 2);
+            }
+            for (int[] o : others) {
+                int apart = Math.max(Math.abs(x - o[0]), Math.abs(z - o[1])) - place.radius - o[2];
+                room = Math.min(room, (apart - Lugar.EDGE - ROOM) * 4);
+            }
+            if (room > most) {
+                most = room;
+                best = new int[] {x, z};
+            }
+            if (room > ROOM) {
+                break;
+            }
+        }
+        return best;
+    }
+
 
     private int[] keepMiddle(long at, int biome) {
         int i = (int) (at >> 32), j = (int) at, k = (biome - FIRST[country(i, j)]) * 3;
@@ -414,14 +486,14 @@ public final class SoulsLand {
 
     // ---- the places made from zero (Lugar), one in the middle of each biome that has one
 
-    // A place and where its middle is.
-    record Near(Lugar place, int x, int z) {
+    // A place and where its middle is. other: one more whose edge reaches the same chunk (one that stands aside and the great one), or null.
+    record Near(Lugar place, int x, int z, Near other) {
     }
 
-    private static final Near NOWHERE = new Near(null, 0, 0);
+    private static final Near NOWHERE = new Near(null, 0, 0, null);
     private final Map<Long, Near> nears = new ConcurrentHashMap<>();
 
-    // The place whose ground reaches a chunk, or null. Two are never that near one another (the middles of two biomes are ~1000 blocks apart).
+    // The place whose ground reaches a chunk, the nearest if two do, or null.
     Near place(int cx, int cz) {
         long key = (long) cx << 32 | cz & 0xffffffffL;
         Near n = nears.get(key);
@@ -438,21 +510,28 @@ public final class SoulsLand {
         int x = (cx << 4) + 8, z = (cz << 4) + 8;
         double[] d = new double[COUNT];
         near(x, z, d);
-        Near best = NOWHERE;
-        double least = Lugar.EDGE + 12;
+        Near best = NOWHERE, next = null;
+        double least = Lugar.EDGE + 12, after = least;
         for (Lugar p : Lugar.ALL) {
             // (the map is bent: a generous first look)
-            if (d[p.biome] > 900) {
+            if (d[p.biome] > (p.side() ? 1300 : 900)) {
                 continue;
             }
-            int[] m = middle(x, z, p.biome);
+            int[] m = middle(x, z, p);
             double far = m == null ? 1e9 : p.out(x - m[0], z - m[1]);
             if (far < least) {
+                if (best != NOWHERE) {
+                    after = least;
+                    next = best;
+                }
                 least = far;
-                best = new Near(p, m[0], m[1]);
+                best = new Near(p, m[0], m[1], null);
+            } else if (far < after) {
+                after = far;
+                next = new Near(p, m[0], m[1], null);
             }
         }
-        return best;
+        return next == null ? best : new Near(best.place, best.x, best.z, next);
     }
 
     // Whether a column is within a place, or within more blocks of it: nothing of the biome's own grows there.
@@ -487,7 +566,7 @@ public final class SoulsLand {
         for (Lugar p : Lugar.LOOSE) {
             int[] m = d[p.biome] > 1000 ? null : loose(p, x, z);
             if (m != null && p.out(x - m[0], z - m[1]) < p.edge + 12) {
-                return new Near(p, m[0], m[1]);
+                return new Near(p, m[0], m[1], null);
             }
         }
         return NOWHERE;
@@ -552,6 +631,12 @@ public final class SoulsLand {
 
     // The height where a place's ground melts into the land's.
     private static double melted(Near n, int x, int z, double h) {
+        if (n.other != null) {
+            // always in the same order, whichever is nearer: no step where they change places
+            boolean first = n.place.id < n.other.place.id;
+            Near one = new Near(n.place, n.x, n.z, null);
+            return melted(first ? n.other : one, x, z, melted(first ? one : n.other, x, z, h));
+        }
         double out = n.place.out(x - n.x, z - n.z);
         if (out >= n.place.edge) {
             return h;
