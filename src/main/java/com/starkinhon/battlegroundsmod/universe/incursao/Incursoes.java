@@ -71,7 +71,7 @@ public final class Incursoes {
         NADA, CENA, LUTA, FIM
     }
 
-    public static final List<Capitulo> TODAS = List.of(new MedoTemNome(), new UltimaEstacao());
+    public static final List<Capitulo> TODAS = List.of(new MedoTemNome(), new UltimaEstacao(), new OrgulhoDoPrincipe());
 
     private static final double ENTRA = 60, TURMA = 90;
     private static final int FIM_TICKS = 150;

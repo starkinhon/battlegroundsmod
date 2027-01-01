@@ -64,6 +64,7 @@ public final class IncursoesCena {
         Palco p = c.palco(s.onde(), s.giro());
         return switch (c.id) {
             case "estacao" -> new CenaEstacao(p, level, c.segundos);
+            case "principe" -> new CenaPrincipe(p, level, c.segundos);
             case "medo" -> new CenaMedo(p, level, c.segundos);
             default -> null;
         };

@@ -140,6 +140,27 @@ abstract class Cena implements AutoCloseable {
         return Math.atan2(para.x - de.x, para.z - de.z);
     }
 
+    // A body standing at a spot, turned to corpo, with the head on what it looks at.
+    static Corpo olhando(com.starkinhon.battlegroundsmod.client.fx.nk.NkPose pose, Vec3 at, Vec3 alvo, double corpo) {
+        double yaw = rumo(at, alvo), d = Math.hypot(alvo.x - at.x, alvo.z - at.z);
+        return NkArte.corpo(pose, at.x, at.y, at.z, corpo, 0, net.minecraft.util.Mth.clamp(NkArte.dg(yaw, corpo), -1.1, 1.1),
+                net.minecraft.util.Mth.clamp(-Math.atan2(alvo.y - at.y, d) * .7, -.6, .45));
+    }
+
+    // Where a body at a spot is turned when what it looks at changes at each of those seconds: it turns in half a second, never at once.
+    static double vira(Vec3 at, double t, java.util.function.DoubleFunction<Vec3> foco, double... trocas) {
+        double q = -9;
+        for (double v : trocas) {
+            q = t >= v ? v : q;
+        }
+        double b = rumo(at, foco.apply(t));
+        if (q < 0 || t > q + .6) {
+            return b;
+        }
+        double a = rumo(at, foco.apply(q - .01));
+        return a + NkArte.dg(b, a) * NkArte.lento((t - q) / .55);
+    }
+
     // one of the mod's own characters, only for the scene
     LivingEntity boneco(String nome, Supplier<? extends EntityType<? extends LivingEntity>> tipo) {
         return bonecos.computeIfAbsent(nome, n -> {

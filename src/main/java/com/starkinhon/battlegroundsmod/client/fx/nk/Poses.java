@@ -25,6 +25,9 @@ final class Poses {
     static final NkPose SEGURA = NkPose.de(0, 11.4, 0, -2.9, 0, 2.2, 2.9, 0, -2.4, -2, 4, -14, -78, 3, -12, 0).com(.15, 0, 1.06),
             TOCA = NkPose.de(0, 11.3, 0, -2.6, 0, 2.6, 2.6, 0, -2, 4, -12, -12, -76, 8, -14, 10).com(.1, 0, 1.06);
 
+    // hung by the wrists: arms open and up
+    static final NkPose CRUCIFICA = NkPose.de(0, 11.6, -.6, -1.6, .6, -.6, 1.6, .2, -.9, 86, 22, -86, 22, 9, 0, 16);
+
     // Walking: f goes round once every two steps.
     static NkPose anda(double f, double passo) {
         double s = Math.sin(f * 6.2832), c = Math.cos(f * 6.2832);

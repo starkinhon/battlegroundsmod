@@ -103,7 +103,7 @@ final class CenaMedo extends Cena {
         return t < TELHADO - .5 ? em(-11, 9, -14) : t < OUTRO ? telhado : t < BECO ? outro : t < CERCO ? beco : t < NOME ? roda : roda;
     }
 
-    private Corpo olhando(NkPose pose, Vec3 at, Vec3 alvo, double corpo) {
+    private Corpo mirando(NkPose pose, Vec3 at, Vec3 alvo, double corpo) {
         double yaw = rumo(at, alvo), d = Math.hypot(alvo.x - at.x, alvo.z - at.z);
         return corpo(pose, at.x, at.y, at.z, corpo, 0, Mth.clamp(dg(yaw, corpo), -1.1, 1.1), Mth.clamp(-Math.atan2(alvo.y - at.y, d) * .85, -.8, .5));
     }
@@ -118,7 +118,7 @@ final class CenaMedo extends Cena {
             double fora = Math.atan2(l[0] + .8, l[1] + 3.8) + (i == 0 ? Math.PI : 0);
             yaw = yaw + Math.toRadians(Mth.wrapDegrees(Math.toDegrees(fora - yaw))) * (i == 0 ? 0 : lento((t - MISTURA) / .6));
         }
-        Corpo c = olhando(q, at, f0, yaw);
+        Corpo c = mirando(q, at, f0, yaw);
         c.hy = (float) Mth.clamp(c.hy, -.8, .8);
         return c;
     }
@@ -135,7 +135,7 @@ final class CenaMedo extends Cena {
         Vec3 at = piccolo(), f = foco(t), a = foco(t - .45);
         double b0 = rumo(at, a), yaw = b0 + Math.toRadians(Mth.wrapDegrees(Math.toDegrees(rumo(at, f) - b0))) * lento((t - troca(t)) / .45);
         NkPose q = NkPose.mescla(CRUZA, LUTA, su((t - CERCO - .3) / .5));
-        return olhando(q, at, f, yaw);
+        return mirando(q, at, f, yaw);
     }
 
     // The six come down into the ring; the first is the one that talks, and he is not Freeza.
@@ -151,13 +151,13 @@ final class CenaMedo extends Cena {
         }
         NkPose q = NkPose.mescla(VOO, IMPERA, su((t - pousa(k) + .1) / .3));
         q = u <= 0 ? CRUZA : NkPose.mescla(q, APONTA, su((t - pousa(5) - .5 - (k % 3) * .12) / .35));
-        return olhando(q, at, eu().add(0, .2, 0), rumo(at, eu()));
+        return mirando(q, at, eu().add(0, .2, 0), rumo(at, eu()));
     }
 
     private Corpo aizen(double t) {
         Vec3 at = pe(RODA[0][0], RODA[0][1]);
         NkPose q = NkPose.mescla(CALMO, ESPADA, lento((t - NOME + .3) / .7));
-        Corpo c = olhando(q, at, eu().add(0, .1, 0), rumo(at, eu()));
+        Corpo c = mirando(q, at, eu().add(0, .1, 0), rumo(at, eu()));
         c.arma = true;
         return c;
     }

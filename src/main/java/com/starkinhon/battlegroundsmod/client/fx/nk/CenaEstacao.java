@@ -104,7 +104,7 @@ final class CenaEstacao extends Cena {
         return b0 + dg(b1, b0) * lento((t - q) / .5);
     }
 
-    private Corpo olhando(NkPose pose, Vec3 at, Vec3 alvo, double corpo) {
+    private Corpo mirando(NkPose pose, Vec3 at, Vec3 alvo, double corpo) {
         double yaw = rumo(at, alvo), d = Math.hypot(alvo.x - at.x, alvo.z - at.z);
         return corpo(pose, at.x, at.y, at.z, corpo, 0, Mth.clamp(dg(yaw, corpo), -1.1, 1.1), Mth.clamp(-Math.atan2(alvo.y - at.y, d) * .6, -.42, .4));
     }
@@ -112,7 +112,7 @@ final class CenaEstacao extends Cena {
     private Corpo jogador(double t, int i) {
         double[] l = TURMA[i % TURMA.length];
         Vec3 at = pe(l[0], l[1]);
-        return olhando(NkPose.mescla(PE, LUTA, su((t - 15.6 - i * .1) / .5)), at, foco(t), vira(at, t));
+        return mirando(NkPose.mescla(PE, LUTA, su((t - 15.6 - i * .1) / .5)), at, foco(t), vira(at, t));
     }
 
     private Corpo gojoC(double t) {
@@ -122,7 +122,7 @@ final class CenaEstacao extends Cena {
         q = NkPose.mescla(q, SEGURA, su((t - 17.6) / .45));
         Vec3 alvo = t < CEU ? pe(TURMA[0][0], TURMA[0][1]) : t < 9.4 ? em(-40, 5.4, -3) : pe(-62, -4.5);
         double corpo = t < CEU ? rumo(at, alvo) : rumo(at, pe(-62, -4.5));
-        return olhando(q, at, alvo, corpo);
+        return mirando(q, at, alvo, corpo);
     }
 
     private Corpo shigaC(double t) {
@@ -135,11 +135,11 @@ final class CenaEstacao extends Cena {
             double u = (t - CHEGA) / 2.5, k = su((t - MAO) / .6);
             NkPose q = NkPose.mescla(u < 1 ? anda(t * .85, 3) : PE, TOCA, k);
             Vec3 alvo = k > 0 ? em(-62.6, 1.3, -6.4) : em(-58, .3, -6);
-            return olhando(q, at, alvo, ang(rumo(at, em(-58, 0, -6)), rumo(at, em(-62.6, 0, -6.6)), k));
+            return mirando(q, at, alvo, ang(rumo(at, em(-58, 0, -6)), rumo(at, em(-62.6, 0, -6.6)), k));
         }
         double u = (t - SAI + .3) / 3;
         NkPose q = NkPose.mescla(u < 1 ? anda(t * .85, 3) : IMPERA, LUTA, su((t - TITULO) / .5));
-        return olhando(q, at, gojo(t), rumo(at, gojo(t)));
+        return mirando(q, at, gojo(t), rumo(at, gojo(t)));
     }
 
     // The station was emptied before: the city draws its crowd by itself (client/fx/cidade, from its own pull request), so each one is told
@@ -235,9 +235,11 @@ final class CenaEstacao extends Cena {
         }
         poeira(vivas, cam, t, .25, ESC, CLA);
         // where it is stopped: the blue that leaks around his hand
-        double p = .8 + .2 * Math.sin(t * 5);
-        brilho(em(f + 1.7, 1.45, -3.6), .9, cam, .10 * k * p, .30 * k * p, .62 * k * p, 2.2);
-        brilho(em(f + 1.9, 1.45, -3.6), .22, cam, .5 * k, .8 * k, k, 1.4);
+        boolean cena = fase() == com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.Fase.CENA;
+        k *= cena ? su((t - 17.7) / .4) : 1;
+        double perto = cena && t > GOJO && t < SAI ? .5 : 1, p = .8 + .2 * Math.sin(t * 5);
+        brilho(em(f + 1.7, 1.45, -3.6), .9 * perto, cam, .10 * k * p, .30 * k * p, .62 * k * p, 2.2);
+        brilho(em(f + 1.9, 1.45, -3.6), .22 * perto, cam, .5 * k, .8 * k, k, 1.4);
     }
 
     @Override
@@ -245,7 +247,7 @@ final class CenaEstacao extends Cena {
         poeira(teto, cam, t, .2, ESC, CLA);
         double chega = cl((t - UltimaEstacao.TOQUE) / 4.4);
         if (t > UltimaEstacao.TOQUE) {
-            muro(mx(UltimaEstacao.RABO + 1, UltimaEstacao.FRENTE[0], chega) - 6 * (1 - su((t - 17.6) / .5)), t, su((t - UltimaEstacao.TOQUE - .3) / 1));
+            muro(mx(UltimaEstacao.RABO + 1, UltimaEstacao.FRENTE[0], chega) - 13 * (1 - su((t - 17.5) / .6)), t, su((t - PO + .1) / .8));
         }
         double w = t - 18;
         if (w > 0 && w < 1.2) {

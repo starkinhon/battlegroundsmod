@@ -1,0 +1,21 @@
+# A incursão "A última estação" (Shigaraki e Gojo no trem parado embaixo de Shibuya), o vídeo (30 quadros por segundo).
+# gradlew runClient -Pmundo=Shib -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-estacao-video
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+gamemode creative
+tp @s 2816 72 -1408
+espera 160
+soul escolher goku
+soul tier 6
+gamemode survival
+effect give @s minecraft:slow_falling 20 0 true
+devc fechar
+espera 60
+tick rate 3
+devc gravar estvideo 30fps
+soul incursao estacao
+espera 700
+devc gravar parar
+sair
