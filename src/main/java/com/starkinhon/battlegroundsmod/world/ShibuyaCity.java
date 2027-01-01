@@ -231,7 +231,7 @@ public final class ShibuyaCity {
                 double a = LandNoise.h32(i, k, 8810), b = LandNoise.h32(i, k, 8811), kind = LandNoise.h32(i, k, 8812);
                 int x = i * 10 + (int) (a * 7), z = k * 10 + (int) (b * 7);
                 double far = Math.max(Math.abs(x - ox), Math.abs(z - oz)) - r;
-                if (far < 11 || !s.near(x, z, 11) || !ours(land, x, z)) {
+                if (far < 11 || !s.near(x, z, 11) || !ours(land, x, z) || land.placed(x, z, 9)) {
                     continue;
                 }
                 int y = top(land, x, z, cityY, ox, oz, r) - SoulsLand.SEA;
@@ -258,7 +258,7 @@ public final class ShibuyaCity {
         for (int x = s.x0; x < s.x0 + 16; x++) {
             for (int z = s.z0; z < s.z0 + 16; z++) {
                 double q = LandNoise.h32(x, z, 8850);
-                if (q > .30 || Math.max(Math.abs(x - ox), Math.abs(z - oz)) <= r || !ours(land, x, z)) {
+                if (q > .30 || Math.max(Math.abs(x - ox), Math.abs(z - oz)) <= r || !ours(land, x, z) || land.placed(x, z, 0)) {
                     continue;
                 }
                 int y = top(land, x, z, cityY, ox, oz, r);

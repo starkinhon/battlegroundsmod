@@ -450,7 +450,8 @@ public final class UniverseSpawns {
                 }
             }
         }
-        return com.starkinhon.battlegroundsmod.world.NarutoSites.near(level, null, new BlockPos(x, 0, z), 80) != null;
+        return com.starkinhon.battlegroundsmod.world.NarutoSites.near(level, null, new BlockPos(x, 0, z), 80) != null
+                || JujutsuActivities.site(level, new BlockPos(x, 0, z)) != null;
     }
 
     // The places made from zero in the middle of each biome (Lugar): the ones people live in have no enemies at all; these are wild

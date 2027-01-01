@@ -1,0 +1,12 @@
+const L={titulo:'Covil da Cobra',busca:'x',
+horas:{dia:{n:'Dia fechado',luz:[.80,.92,.76],fog:[.34,.44,.34],a:[.22,.34,.34],b:[.42,.54,.42],c:[.62,.70,.58],s:[.36,.44,.36],est:0,noite:.35,fr:[40,190],m1:[.24,.34,.26],m2:[.16,.24,.19],chao:[.16,.22,.15]},tarde:{n:'Fim de tarde',luz:[.94,.72,.50],fog:[.44,.34,.22],a:[.30,.26,.26],b:[.62,.46,.28],c:[.8,.6,.4],s:[.44,.32,.24],est:0,noite:.55,fr:[40,190],m1:[.30,.24,.18],m2:[.20,.17,.13],chao:[.18,.16,.10]},noite:{n:'Noite',luz:[.20,.28,.36],fog:[.04,.09,.09],a:[.01,.03,.05],b:[.05,.11,.13],c:[.12,.20,.22],s:[.04,.08,.09],est:.6,noite:1,fr:[36,180],m1:[.03,.07,.07],m2:[.02,.05,.05],chao:[.02,.05,.04]}},
+nuvens:.8,grama:[.46,.70,.34],folha:[.40,.66,.34],agua:[.62,.74,.42],clima:[{n:260,cor:[.70,.95,.55],vel:[.3,.25,.2],tam:.05,danca:1.6,alfa:.8},{n:120,cor:[.56,.68,.54],vel:[.6,.02,.3],tam:3.2,danca:1.2,alfa:.05,redondo:1,caixa:[80,14,80]}],
+horizonte:'a1=.10+.03*abs(sin(an*23.))+.03*abs(sin(an*9.+1.));a2=.05+.03*abs(sin(an*31.+2.));',
+cams:[['Do alto',[34,46,34],[0,-4,-12],'O ninho fica num buraco aberto pro céu, fechado pelas raízes do toco.'],
+['Entrada',[-3,3.4,91],[3,8,70],'A entrada é uma árvore colossal caída e oca.'],
+['Dentro da árvore',[7,3.4,66],[3,5,36],'O caminho até o ninho passa por dentro do tronco.',1],
+['Chegada no ninho',[2,2.8,28],[0,-5,-14],'O baú fica no meio dos ovos. A cobra acorda quando tu chega perto, igual a hoje.',1],
+['Ninho',[4.5,-1.6,-2],[-1,-6.5,-11],'O baú do ninho, com os ovos em volta.',1],
+['Toca',[-6,-2.6,-13.5],[0,-2.5,-34],'A cobra dorme neste buraco, embaixo do toco.',1],
+['Pele trocada',[4,-3.4,7],[17,-4,-2],'A pele que ela deixou pra trás.',1]],
+monta(){},move(T){}};

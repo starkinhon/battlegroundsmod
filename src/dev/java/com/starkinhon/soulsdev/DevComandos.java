@@ -362,6 +362,14 @@ public final class DevComandos {
             SoulsDev.log("lugar " + v[0] + ": meio em " + o[0] + " " + o[1] + " " + o[2]);
             return 1;
         })));
+        root.then(Commands.literal("jjolha").executes(c -> ProvaJj.olha(c.getSource().getPlayerOrException())));
+        root.then(Commands.literal("jjprova").then(Commands.argument("nomes", StringArgumentType.greedyString())
+                .executes(c -> ProvaJj.comeca(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "nomes")))));
+        // /dev missao <tipo>: as marcas, os baús e os mobs da estrutura de Naruto mais perto; "<tipo> usa|quebra <marca> [n]" mexe no bloco da marca como o jogador; "<tipo> prova" diz se dá pra completar a pé (DevCaminho)
+        root.then(Commands.literal("missao").then(Commands.argument("o", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(c -> {
+            missao(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "o").trim().split(" +"));
+            return 1;
+        })));
         root.then(Commands.literal("irbioma")
                 .then(Commands.argument("bioma", net.minecraft.commands.arguments.ResourceLocationArgument.id())
                         .executes(c -> irBioma(c.getSource(), net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "bioma"), 0))
@@ -369,6 +377,74 @@ public final class DevComandos {
                                 .executes(c -> irBioma(c.getSource(), net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "bioma"),
                                         IntegerArgumentType.getInteger(c, "vez"))))));
         dispatcher.register(root);
+    }
+
+    private static void missao(ServerPlayer p, String[] v) {
+        var level = p.serverLevel();
+        var site = com.starkinhon.battlegroundsmod.world.NarutoSites.near(level, v[0], p.blockPosition(), 400);
+        if (site == null) {
+            SoulsDev.log("missao " + v[0] + ": NAO ACHADA");
+            return;
+        }
+        String[] todas = {"center", "bell", "loot", "target", "wall", "glyph", "altar", "chest", "pit", "flower", "nest", "mouth", "hall", "boulder", "boulder_seal", "seal",
+                "grave", "blade", "hunter", "stone", "top", "senju", "uchiha", "roots"};
+        if (v.length == 2) {
+            switch (v[1]) {
+                case "prova" -> DevCaminho.prova(level, site, true, todas);
+                // sem contar como aberto o que a missão ainda não abriu
+                case "agora" -> DevCaminho.prova(level, site, false, todas);
+                // a tecla M segurada e solta
+                case "medita", "solta" -> p.getData(ModAttachments.POWER).meditateHeld = v[1].equals("medita");
+                default -> SoulsDev.log("missao: prova, agora, medita ou solta");
+            }
+            return;
+        }
+        if (v.length > 2) {
+            var marks = site.mark(v[2]);
+            int n = v.length > 3 ? Integer.parseInt(v[3]) : 0;
+            if (n >= marks.size()) {
+                SoulsDev.log("missao " + v[0] + ": sem a marca " + v[2] + " " + n);
+                return;
+            }
+            net.minecraft.core.BlockPos at = marks.get(n);
+            String was = level.getBlockState(at).toString();
+            if (v[1].equals("usa")) {
+                p.gameMode.useItemOn(p, level, p.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.phys.BlockHitResult(at.getCenter(), net.minecraft.core.Direction.UP, at, false));
+            } else {
+                p.gameMode.destroyBlock(at);
+            }
+            SoulsDev.log("missao " + v[0] + " " + v[1] + " " + v[2] + " " + n + ": " + was + " > " + level.getBlockState(at));
+            return;
+        }
+        StringBuilder t = new StringBuilder("missao " + v[0] + " " + site + "\n");
+        for (String m : todas) {
+            var marks = site.mark(m);
+            for (int i = 0; i < Math.min(marks.size(), 5); i++) {
+                var at = marks.get(i);
+                t.append("  ").append(m).append(' ').append(i).append('/').append(marks.size()).append(' ').append(at.toShortString()).append(' ').append(level.getBlockState(at));
+                // o baú do covil fica em cima da marca do ninho
+                if (level.getBlockEntity(m.equals("nest") ? at.above() : at) instanceof net.minecraft.world.Container box) {
+                    for (int k = 0; k < box.getContainerSize(); k++) {
+                        if (!box.getItem(k).isEmpty()) {
+                            t.append(" | ").append(box.getItem(k));
+                        }
+                    }
+                }
+                t.append('\n');
+            }
+        }
+        t.append("  mobs:");
+        for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(70), e -> e.isAlive())) {
+            t.append(' ').append(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath()).append('@').append(e.blockPosition().subtract(site.pos()).toShortString().replace(" ", ""));
+        }
+        t.append("\n  bolsa:");
+        for (var i : p.getInventory().items) {
+            if (!i.isEmpty()) {
+                t.append(' ').append(i);
+            }
+        }
+        SoulsDev.log(t.toString());
     }
 
     // Técnicas de universo (ModAttachments.TECHNIQUES) sem precisar achar o NPC que ensina.
@@ -837,6 +913,7 @@ public final class DevComandos {
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
+        ProvaJj.tick(event);
         if (AGENDA.isEmpty()) {
             return;
         }

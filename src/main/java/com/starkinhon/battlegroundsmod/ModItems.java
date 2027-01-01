@@ -395,6 +395,17 @@ public final class ModItems {
             com.starkinhon.battlegroundsmod.item.PlayfulCloudItem::new, new Item.Properties().rarity(Rarity.EPIC));
     public static final DeferredItem<com.starkinhon.battlegroundsmod.item.InvertedSpearItem> INVERTED_SPEAR = BattlegroundsMod.ITEMS.registerItem("lanca_invertida",
             com.starkinhon.battlegroundsmod.item.InvertedSpearItem::new, new Item.Properties().rarity(Rarity.EPIC));
+    // The Jujutsu structures' items (Stark 2027-01-01, universe/JujutsuMissoes): each one only from its own mission.
+    public static final DeferredItem<com.starkinhon.battlegroundsmod.item.JujutsuLootItems.BarrierSeal> BARRIER_SEAL = BattlegroundsMod.ITEMS.registerItem("selo_barreira",
+            com.starkinhon.battlegroundsmod.item.JujutsuLootItems.BarrierSeal::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    public static final DeferredItem<com.starkinhon.battlegroundsmod.item.JujutsuLootItems.BlackRope> BLACK_ROPE = BattlegroundsMod.ITEMS.registerItem("corda_negra",
+            com.starkinhon.battlegroundsmod.item.JujutsuLootItems.BlackRope::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    public static final DeferredItem<com.starkinhon.battlegroundsmod.item.JujutsuLootItems.SplitSoulKatana> SPLIT_SOUL_KATANA = BattlegroundsMod.ITEMS.registerItem("katana_alma_partida",
+            com.starkinhon.battlegroundsmod.item.JujutsuLootItems.SplitSoulKatana::new, new Item.Properties().rarity(Rarity.EPIC));
+    public static final DeferredItem<com.starkinhon.battlegroundsmod.item.JujutsuLootItems.StorageWorm> STORAGE_WORM = BattlegroundsMod.ITEMS.registerItem("verme_armazenamento",
+            com.starkinhon.battlegroundsmod.item.JujutsuLootItems.StorageWorm::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    public static final DeferredItem<com.starkinhon.battlegroundsmod.item.JujutsuLootItems.PrisonRealm> PRISON_REALM = BattlegroundsMod.ITEMS.registerItem("reino_prisao",
+            com.starkinhon.battlegroundsmod.item.JujutsuLootItems.PrisonRealm::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
     // Bleach and Demon Slayer items still in use: the Pílula de Alma (Rukia's and Byakuya's challenges give it) and the
     // Nichirin (universe/NichirinWounds).
     public static final DeferredItem<com.starkinhon.battlegroundsmod.item.SoulCandyItem> SOUL_CANDY = BattlegroundsMod.ITEMS.registerItem("pilula_alma",

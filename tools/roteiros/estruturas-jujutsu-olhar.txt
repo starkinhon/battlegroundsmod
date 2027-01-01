@@ -1,0 +1,160 @@
+# As seis estruturas de Jujutsu por fora e por dentro, os itens delas na mão e em uso, e o mapa do Diário, num mundo novo (runClient -PmundoTipo=soulsbattlegrounds:souls). Prints em jj/.
+espera 40
+soul intro pular
+devc fechar
+dev preparar
+gamemode creative @s
+devc tecla j
+espera 30
+devc diario 3 1 0 0 jujutsu cheio
+espera 30
+devc alvo ab_mapa
+devc clique
+espera 14
+devc alvo mu_2
+devc clique
+espera 40
+devc print jj/00-mapa
+devc alvo pin_zenin
+devc clique
+espera 30
+devc print jj/01-mapa-zenin
+devc alvo mx
+devc clique
+espera 14
+devc alvo pin_portas
+devc clique
+espera 30
+devc print jj/02-mapa-portas
+devc tecla escape
+espera 10
+devc fechar
+gamemode spectator @s
+devc hud off
+dev lugar tumbas 0 60 215 180 25
+espera 300
+devc print jj/10-tumbas-fora
+dev lugar tumbas 0 3 130 180 -5
+espera 60
+devc print jj/11-tumbas-porta
+dev lugar tumbas 0 -50 70 180 15
+espera 80
+devc print jj/12-tumbas-dentro
+dev lugar portas 0 50 130 180 25
+espera 300
+devc print jj/20-portas-fora
+dev lugar portas 0 4 30 180 20
+espera 80
+devc print jj/21-portas-dentro
+dev lugar zenin 0 50 130 180 25
+espera 300
+devc print jj/30-zenin-fora
+dev lugar zenin 0 -10 -26 180 40
+espera 80
+devc print jj/31-zenin-poco
+dev lugar yasohachi 50 40 100 150 25
+espera 300
+devc print jj/40-yasohachi-fora
+dev lugar yasohachi 20 -30 50 150 -20
+espera 80
+devc print jj/41-yasohachi-baixo
+dev lugar yasohachi -34 -38 14 90 5
+espera 60
+devc print jj/42-yasohachi-toca
+dev lugar detencao 0 45 110 180 25
+espera 300
+devc print jj/50-detencao-fora
+dev lugar detencao 0 3 -23 90 0
+espera 80
+devc print jj/51-detencao-celas
+dev lugar detencao 0 -20 28 180 5
+espera 60
+devc print jj/52-detencao-porao
+dev lugar escola 0 45 110 180 25
+espera 300
+devc print jj/60-escola-fora
+dev lugar escola 26 3 -10 150 5
+espera 80
+devc print jj/61-escola-dentro
+dev lugar escola 12 24 2 180 20
+espera 60
+devc print jj/62-escola-telhado
+# os itens, no pátio da escola
+dev lugar escola 0 2 40 180 0
+espera 40
+gamemode creative @s
+clear @s
+time set 6000
+give @s soulsbattlegrounds:katana_alma_partida
+devc vista terceira
+devc camera frente 3 1.4
+espera 20
+devc print jj/70-katana
+clear @s
+give @s soulsbattlegrounds:corda_negra
+espera 20
+devc print jj/71-corda
+clear @s
+give @s soulsbattlegrounds:verme_armazenamento
+espera 20
+devc print jj/72-verme
+clear @s
+give @s soulsbattlegrounds:reino_prisao
+espera 20
+devc print jj/73-reino
+clear @s
+give @s soulsbattlegrounds:selo_barreira
+espera 20
+devc print jj/74-selo
+devc camera jogador
+devc tecla usar
+espera 30
+devc camera lado 14 5
+espera 4
+devc print jj/80-barreira
+espera 30
+devc vista primeira
+devc camera jogador
+devc print jj/81-barreira-dentro
+devc hud on
+clear @s
+give @s soulsbattlegrounds:verme_armazenamento
+espera 5
+devc tecla usar
+espera 15
+devc print jj/82-mochila
+devc tecla escape
+espera 400
+devc hud off
+summon minecraft:zombie ~ ~ ~-5 {NoAI:1b,Rotation:[0f,0f]}
+clear @s
+give @s soulsbattlegrounds:reino_prisao
+espera 5
+devc mirar
+devc tecla usar
+espera 8
+devc print jj/83-reino-a
+espera 12
+devc print jj/84-reino-b
+espera 30
+devc camera lado 7 2
+espera 2
+devc print jj/85-reino-c
+kill @e[type=zombie]
+devc camera jogador
+espera 200
+summon minecraft:zombie ~ ~ ~-7 {NoAI:1b,Rotation:[0f,0f]}
+clear @s
+give @s soulsbattlegrounds:corda_negra
+espera 5
+devc mirar
+devc tecla usar
+espera 4
+devc camera lado 7 2
+devc print jj/86-corda-a
+espera 4
+devc print jj/87-corda-b
+espera 6
+devc print jj/88-corda-c
+kill @e[type=zombie]
+sair

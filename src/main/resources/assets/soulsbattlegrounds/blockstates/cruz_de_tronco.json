@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/cruz_de_tronco"}, "facing=east": {"model": "soulsbattlegrounds:block/cruz_de_tronco", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/cruz_de_tronco", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/cruz_de_tronco", "y": 270}}}

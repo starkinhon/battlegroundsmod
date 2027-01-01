@@ -47,7 +47,7 @@ public final class DeathForestFx {
     private static float strength;
     private static float lastStrength;
     // the ground under the fog: the top of the dirt, mud or water per grid point, around where it was measured
-    private static final int[][] GROUND = new int[CELLS + 1][CELLS + 1];
+    private static final float[][] GROUND = new float[CELLS + 1][CELLS + 1];
     private static int groundX = Integer.MIN_VALUE, groundZ, groundY;
     private static long groundAt;
 
@@ -133,7 +133,7 @@ public final class DeathForestFx {
                         break;
                     }
                 }
-                GROUND[i][j] = found;
+                GROUND[i][j] = found == Integer.MIN_VALUE ? Float.NaN : found;
             }
         }
         groundX = bx;
@@ -258,8 +258,8 @@ public final class DeathForestFx {
         for (int layer = 0; layer < LAYERS.length; layer++) {
             for (int i = 0; i <= CELLS; i++) {
                 for (int j = 0; j <= CELLS; j++) {
-                    int gy = GROUND[i][j];
-                    if (gy == Integer.MIN_VALUE) {
+                    float gy = GROUND[i][j];
+                    if (Float.isNaN(gy)) {
                         alpha[i][j] = 0;
                         ys[i][j] = 0;
                         continue;
@@ -273,14 +273,14 @@ public final class DeathForestFx {
                     float far = (float) Mth.clamp((half - Math.sqrt(dx * dx + dz * dz)) / (half * 0.35), 0, 1);
                     float k = (float) Mth.clamp((m - 0.25) / 0.5, 0, 1);
                     k = k * k * (3 - 2 * k);
-                    alpha[i][j] = LAYERS[layer][1] * k * near * far * fade;
+                    alpha[i][j] = LAYERS[layer][1] * k * near * far * fade * Even.at(GROUND, i, j);
                     ys[i][j] = (float) (y - camera.y);
                 }
             }
             for (int i = 0; i < CELLS; i++) {
                 for (int j = 0; j < CELLS; j++) {
-                    if (GROUND[i][j] == Integer.MIN_VALUE || GROUND[i + 1][j] == Integer.MIN_VALUE || GROUND[i][j + 1] == Integer.MIN_VALUE
-                            || GROUND[i + 1][j + 1] == Integer.MIN_VALUE) {
+                    if (Float.isNaN(GROUND[i][j]) || Float.isNaN(GROUND[i + 1][j]) || Float.isNaN(GROUND[i][j + 1])
+                            || Float.isNaN(GROUND[i + 1][j + 1])) {
                         continue;
                     }
                     if (alpha[i][j] + alpha[i + 1][j] + alpha[i + 1][j + 1] + alpha[i][j + 1] < 0.004f) {

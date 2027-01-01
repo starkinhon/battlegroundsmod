@@ -20,7 +20,13 @@ public final class LugarFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         SoulsLand land = SoulsWorld.land(context.level().getLevel());
         ChunkPos chunk = new ChunkPos(context.origin());
-        SoulsLand.Near near = land == null ? null : land.place(chunk.x, chunk.z);
+        if (land == null) {
+            return false;
+        }
+        return put(context, chunk, land.place(chunk.x, chunk.z)) | put(context, chunk, land.loose(chunk.x, chunk.z));
+    }
+
+    private static boolean put(FeaturePlaceContext<NoneFeatureConfiguration> context, ChunkPos chunk, SoulsLand.Near near) {
         if (near == null || near.place().out(chunk.getMiddleBlockX() - near.x(), chunk.getMiddleBlockZ() - near.z()) > 12) {
             return false;
         }

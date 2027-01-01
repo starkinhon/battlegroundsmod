@@ -60,6 +60,7 @@ public final class SuperJump {
     private static final int CHARGE_TIMEOUT = 400;
     // A launch tick still reads as "on the ground", so the landing only counts after this.
     private static final int LANDING_DELAY = 4;
+    private static final int FALL_GRACE = 20;
     // The shaft: how many layers above the head are carved ahead of the body each tick, its radius (Tier 10 1.4 blocks,
     // +0.12 a tier: Tier 0 2.6, a hole 5 wide), the blocks one player and all of them together may break a tick, and one
     // block in FLY_EVERY flies as a real block (soulsBlocosVoando).
@@ -248,6 +249,7 @@ public final class SuperJump {
         }
         if (since >= LANDING_DELAY && player.onGround()) {
             data.superJumpAirborne = false;
+            data.superJumpFallUntil = now + FALL_GRACE;
             land(player, data.superJumpPeak - player.getY());
         }
     }
@@ -363,7 +365,17 @@ public final class SuperJump {
 
     // LivingFallEvent: a super jump in the air lands with no damage.
     public static boolean ignoresFall(Player player) {
-        return Movement.data(player).superJumpAirborne;
+        MovementData data = Movement.data(player);
+        if (data.superJumpAirborne) {
+            return true;
+        }
+        // The server guesses the player's next step by itself and can see the ground a tick before the client's landing
+        // (the one that carries the fall) arrives: that one fall is still the super jump's.
+        if (player.level().getGameTime() <= data.superJumpFallUntil) {
+            data.superJumpFallUntil = -1;
+            return true;
+        }
+        return false;
     }
 
     private static int soulColor(Player player) {
