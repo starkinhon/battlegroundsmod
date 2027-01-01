@@ -1,0 +1,92 @@
+# Completa as missões de Naruto do começo ao fim (os inimigos caem por dano do jogador) e confere o prêmio na bolsa e se o lugar se refaz dias depois.
+espera 40
+soul intro pular
+devc fechar
+gamerule doDaylightCycle false
+gamerule keepInventory true
+gamerule doImmediateRespawn true
+gamerule doMobSpawning false
+time set 6000
+gamemode creative @s
+dev imortal @s
+effect give @s minecraft:resistance infinite 4 true
+soul estrutura folha
+espera 600
+soul estrutura folha center
+espera 40
+gamemode survival @s
+dev missao folha usa bell 0
+espera 10
+execute as @e[tag=souls_naruto_run] run damage @s 9000 minecraft:player_attack by @p
+espera 1220
+dev missao folha
+gamemode creative @s
+soul estrutura morte
+espera 600
+soul estrutura morte altar
+espera 40
+give @s soulsbattlegrounds:pergaminho_ceu
+give @s soulsbattlegrounds:pergaminho_terra
+gamemode survival @s
+dev missao morte usa altar 0
+espera 20
+execute as @e[tag=souls_naruto_run] run damage @s 9000 minecraft:player_attack by @p
+espera 60
+dev missao morte
+gamemode creative @s
+soul estrutura nevoa
+espera 600
+soul estrutura nevoa blade
+espera 40
+gamemode survival @s
+dev missao nevoa usa blade 0
+espera 30
+execute as @e[tag=souls_naruto_run] run damage @s 9000 minecraft:player_attack by @p
+espera 40
+execute as @e[tag=souls_naruto_run] run damage @s 9000 minecraft:player_attack by @p
+espera 40
+execute as @e[tag=souls_naruto_run] run damage @s 9000 minecraft:player_attack by @p
+espera 60
+dev missao nevoa
+gamemode creative @s
+soul estrutura vale
+espera 600
+time set 12500
+soul estrutura vale senju
+espera 40
+gamemode survival @s
+dev missao vale usa senju 0
+espera 30
+execute as @e[tag=souls_naruto_run] run damage @s 9000 minecraft:player_attack by @p
+espera 60
+dev missao vale
+gamemode creative @s
+time set 6000
+soul estrutura myoboku
+espera 600
+soul estrutura myoboku stone
+espera 60
+gamemode survival @s
+espera 20
+dev missao myoboku medita
+espera 160
+dev missao myoboku solta
+espera 10
+data get entity @s active_effects
+gamemode creative @s
+soul estrutura pico
+espera 600
+soul estrutura pico top
+espera 40
+gamemode survival @s
+espera 60
+execute as @e[tag=souls_naruto_pico] run damage @s 9000 minecraft:player_attack by @p
+espera 60
+dev missao pico
+gamemode creative @s
+# dias depois a Torre do Exame fecha de novo
+time add 5d
+soul estrutura morte
+espera 600
+dev missao morte
+sair

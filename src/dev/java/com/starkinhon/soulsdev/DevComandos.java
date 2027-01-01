@@ -358,7 +358,7 @@ public final class DevComandos {
             SoulsDev.log("lugar " + v[0] + ": meio em " + o[0] + " " + o[1] + " " + o[2]);
             return 1;
         })));
-        // /dev missao <tipo>: as marcas, os baús e os mobs da estrutura de Naruto mais perto; "<tipo> usa|quebra <marca> [n]" mexe no bloco da marca como o jogador
+        // /dev missao <tipo>: as marcas, os baús e os mobs da estrutura de Naruto mais perto; "<tipo> usa|quebra <marca> [n]" mexe no bloco da marca como o jogador; "<tipo> prova" diz se dá pra completar a pé (DevCaminho)
         root.then(Commands.literal("missao").then(Commands.argument("o", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(c -> {
             missao(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "o").trim().split(" +"));
             return 1;
@@ -377,6 +377,19 @@ public final class DevComandos {
         var site = com.starkinhon.battlegroundsmod.world.NarutoSites.near(level, v[0], p.blockPosition(), 400);
         if (site == null) {
             SoulsDev.log("missao " + v[0] + ": NAO ACHADA");
+            return;
+        }
+        String[] todas = {"center", "bell", "loot", "target", "wall", "glyph", "altar", "chest", "pit", "flower", "nest", "mouth", "hall", "boulder", "boulder_seal", "seal",
+                "grave", "blade", "hunter", "stone", "top", "senju", "uchiha", "roots"};
+        if (v.length == 2) {
+            switch (v[1]) {
+                case "prova" -> DevCaminho.prova(level, site, true, todas);
+                // sem contar como aberto o que a missão ainda não abriu
+                case "agora" -> DevCaminho.prova(level, site, false, todas);
+                // a tecla M segurada e solta
+                case "medita", "solta" -> p.getData(ModAttachments.POWER).meditateHeld = v[1].equals("medita");
+                default -> SoulsDev.log("missao: prova, agora, medita ou solta");
+            }
             return;
         }
         if (v.length > 2) {
@@ -398,13 +411,13 @@ public final class DevComandos {
             return;
         }
         StringBuilder t = new StringBuilder("missao " + v[0] + " " + site + "\n");
-        for (String m : new String[] {"center", "bell", "loot", "target", "wall", "glyph", "altar", "chest", "pit", "flower", "nest", "mouth", "hall", "boulder", "boulder_seal", "seal",
-                "grave", "blade", "hunter", "stone", "top", "senju", "uchiha", "roots"}) {
+        for (String m : todas) {
             var marks = site.mark(m);
             for (int i = 0; i < Math.min(marks.size(), 5); i++) {
                 var at = marks.get(i);
                 t.append("  ").append(m).append(' ').append(i).append('/').append(marks.size()).append(' ').append(at.toShortString()).append(' ').append(level.getBlockState(at));
-                if (level.getBlockEntity(at) instanceof net.minecraft.world.Container box) {
+                // o baú do covil fica em cima da marca do ninho
+                if (level.getBlockEntity(m.equals("nest") ? at.above() : at) instanceof net.minecraft.world.Container box) {
                     for (int k = 0; k < box.getContainerSize(); k++) {
                         if (!box.getItem(k).isEmpty()) {
                             t.append(" | ").append(box.getItem(k));

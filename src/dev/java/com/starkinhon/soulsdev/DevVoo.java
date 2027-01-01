@@ -290,7 +290,16 @@ public final class DevVoo {
             }
         }
         long fora = quer.entrySet().stream().filter(e -> !level.getBlockState(e.getKey()).equals(e.getValue())).count();
-        return fora + " blocos diferentes da planta em " + quer.size();
+        Map<String, Integer> quais = new java.util.TreeMap<>();
+        Map<String, Integer> onde = new java.util.TreeMap<>();
+        quer.forEach((p, b) -> {
+            var tem = level.getBlockState(p);
+            if (!tem.equals(b)) {
+                onde.merge((p.getX() >> 4) + "," + (p.getY() >> 2) * 4 + "," + (p.getZ() >> 4), 1, Integer::sum);
+                quais.merge((b.is(tem.getBlock()) ? "estado de " : "") + b.getBlock().getDescriptionId() + (b.is(tem.getBlock()) ? "" : ">" + tem.getBlock().getDescriptionId()), 1, Integer::sum);
+            }
+        });
+        return fora + " blocos diferentes da planta em " + quer.size() + " " + quais + onde;
     }
 
     private static void fecha() {
