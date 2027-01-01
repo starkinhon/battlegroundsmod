@@ -237,7 +237,7 @@ public final class PedestreCrowd {
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
-        if (level.getGameTime() % 10 == 0 && !com.starkinhon.battlegroundsmod.world.ShibuyaCity.in(level)) {
+        if (level.getGameTime() % 10 == 0) {
             spawnAround(level);
         }
         List<Pedestre> all = CROWDS.get(level);
@@ -893,6 +893,9 @@ public final class PedestreCrowd {
             BlockPos at = pl.blockPosition();
             if (!level.getBiome(at).is(ModWorldgen.SHIBUYA)) {
                 continue;
+            }
+            if (!com.starkinhon.battlegroundsmod.world.ShibuyaCity.old(level, at.getX(), at.getZ())) {
+                continue; // the new city has its own people (CityCrowd)
             }
             if (seed == -1) {
                 seed = seed(level);

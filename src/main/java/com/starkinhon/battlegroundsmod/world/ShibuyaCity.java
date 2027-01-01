@@ -8,6 +8,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.IntBinaryOperator;
 import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
@@ -17,13 +19,21 @@ import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.RandomState;
 
 // Shibuya made anew (Stark 2026-12-31: "refizesse ela do zero, melhor, com mais coisa, mais viva"; the preview got "OLHA ISSO!!!!! Que
@@ -90,11 +100,81 @@ public final class ShibuyaCity {
         return SoulsWorld.land(level) != null;
     }
 
-    // The scramble's middle for the city nearest to (x, z), {x, street y, z}, or null: a world of before, another dimension, no city near.
+    // The scramble's middle for the city nearest to (x, z), {x, street y, z}, or null: a world or a city of before, another dimension, no
+    // city near.
     public static int[] origin(ServerLevel level, int x, int z) {
+        int[] m = middle(level, x, z);
+        return m == null || ofBefore(level, m) ? null : new int[] {m[0], ShibuyaFeature.cityY(level.getChunkSource().getGenerator()), m[1]};
+    }
+
+    // The Shibuya at (x, z) was already standing when this city came (PR #1080): its streets are ShibuyaGen's, and so is its crowd.
+    public static boolean old(ServerLevel level, int x, int z) {
+        int[] m = middle(level, x, z);
+        return m == null ? !in(level) : ofBefore(level, m);
+    }
+
+    private static int[] middle(ServerLevel level, int x, int z) {
         SoulsLand land = SoulsWorld.land(level);
-        int[] m = land == null ? null : land.middle(x, z, SoulsLand.SHIBUYA);
-        return m == null ? null : new int[] {m[0], ShibuyaFeature.cityY(level.getChunkSource().getGenerator()), m[1]};
+        return land == null ? null : land.middle(x, z, SoulsLand.SHIBUYA);
+    }
+
+    // Which making stands in the middle of each Shibuya asked about since the server started. Only this city has the props of CenaBlocks;
+    // a middle nobody has been to yet will be made with it. Read once, from the chunks in memory or from the world's file (nothing is
+    // made for it).
+    private static final Map<GlobalPos, Boolean> BEFORE = new ConcurrentHashMap<>();
+
+    public static void forget() {
+        BEFORE.clear();
+    }
+
+    private static boolean ofBefore(ServerLevel level, int[] middle) {
+        GlobalPos key = GlobalPos.of(level.dimension(), new BlockPos(middle[0], 0, middle[1]));
+        Boolean known = BEFORE.get(key);
+        if (known == null) {
+            known = true;
+            for (int i = 0; i < 9 && known; i++) {
+                // the middle one first: it alone settles a city nobody has been to
+                int k = (i + 4) % 9;
+                Boolean props = props(level, new ChunkPos((middle[0] >> 4) + k % 3 - 1, (middle[1] >> 4) + k / 3 - 1));
+                known = props == null ? i > 0 : !props;
+            }
+            BEFORE.put(key, known);
+        }
+        return known;
+    }
+
+    // Whether the chunk has any prop of CenaBlocks, or null for a chunk whose blocks are still to be made.
+    private static Boolean props(ServerLevel level, ChunkPos at) {
+        LevelChunk loaded = level.getChunkSource().getChunkNow(at.x, at.z);
+        if (loaded != null) {
+            for (LevelChunkSection s : loaded.getSections()) {
+                if (s.maybeHas(b -> PecaBlock.is(b.getBlock()))) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        CompoundTag tag;
+        try {
+            tag = level.getChunkSource().chunkMap.read(at).join().orElse(null);
+        } catch (CompletionException e) {
+            BattlegroundsMod.LOGGER.warn("[shibuya] pedaço {} do mundo não abriu", at, e);
+            return false;
+        }
+        if (tag == null || ChunkStatus.byName(tag.getString("Status")).isBefore(ChunkStatus.FEATURES)) {
+            return null;
+        }
+        ListTag sections = tag.getList("sections", Tag.TAG_COMPOUND);
+        for (int i = 0; i < sections.size(); i++) {
+            ListTag palette = sections.getCompound(i).getCompound("block_states").getList("palette", Tag.TAG_COMPOUND);
+            for (int k = 0; k < palette.size(); k++) {
+                ResourceLocation name = ResourceLocation.tryParse(palette.getCompound(k).getString("Name"));
+                if (name != null && PecaBlock.is(BuiltInRegistries.BLOCK.get(name))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     // One chunk of the city (a feature of the Shibuya biome: a chunk with none of it is never asked, and the city ends there).

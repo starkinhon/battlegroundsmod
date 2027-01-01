@@ -24,6 +24,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 // The four ways a piece of the remade places can stand (CenaBlocks registers them, tools/mundo/blocos/faz_blocos.py draws them).
 public final class PecaBlock {
+    // whether a block is one of the props of CenaBlocks
+    static boolean is(Block block) {
+        return block.getClass().getEnclosingClass() == PecaBlock.class;
+    }
+
     private PecaBlock() {
     }
 
