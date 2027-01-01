@@ -69,6 +69,7 @@ L = dict(
     morte=lambda: do_mod('naruto/ninja_som_*.png')[:3] + povo(40, lambda a: ninja(a, (84, 112, 70))) + povo(21, lambda a: ninja(a, rnd.choice(((150, 130, 92), (110, 120, 130), (128, 96, 82))))),
     vento=lambda: povo(40, areia) + povo(24, lambda a: ninja(a, (176, 150, 104), (88, 70, 58), (70, 54, 48))),
     templos=lambda: povo(40, lambda a: uniforme(a, (32, 34, 52), (214, 180, 90))) + povo(24, lambda a: hakama(a, (238, 234, 226), rnd.choice(((196, 44, 44), (52, 60, 96), (70, 70, 78))))),
+    negra=lambda: povo(64, lambda a: uniforme(a, (32, 34, 52), (214, 180, 90))),
     kyoto=lambda: povo(56, aldeia) + povo(8, lambda a: hakama(a, (240, 236, 228), (196, 44, 44))),
     colonia=lambda: [b.copy() for b in B[:36]] + povo(28, sorte(lambda a: uniforme(a, (32, 34, 52), (214, 180, 90)), lambda a: trabalho(a, t(), (44, 46, 56)))),
     atual=lambda: [b.copy() for b in B])
