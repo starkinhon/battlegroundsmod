@@ -149,6 +149,8 @@ public final class QuestHud {
 
     // Where the corner ends this frame, in its own units (FirstTips sits right under it).
     static float bottom = 10;
+    // Where the missions in the corner end to the right, 0 without any: the bosses' bars step out from under them.
+    static float direita;
     // how far the corner is out of the way (0 = in place, 1 = gone): hidden with the key, or while a place or a mission done
     // takes the screen
     private static float fora;
@@ -157,6 +159,7 @@ public final class QuestHud {
     public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         bottom = 10;
+        direita = 0;
         if (minecraft.player == null || minecraft.options.hideGui || CutsceneHud.hidden() || minecraft.screen != null || IntroHud.active() || IntroHud.running()) {
             // held at their start while something covers the HUD (the talk scene, a menu): seen when it closes
             // (only until it starts: one already on screen runs out, it does not play again after the next talk)
@@ -189,6 +192,7 @@ public final class QuestHud {
             corner(minecraft, l, -fora * fora * 260);
             tracked(l, -fora * fora * 300);
             bottom = l.isEmpty() ? 10 : Beira.tiras(graphics, l, 10, fora > 0 ? "" : tr("ocultar", keyName()), .85f) - 4;
+            direita = Beira.direita(l);
         } else if (toggledAt >= 0) {
             hiddenHint(graphics);
         }

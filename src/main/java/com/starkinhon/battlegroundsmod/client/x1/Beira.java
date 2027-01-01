@@ -90,6 +90,15 @@ public final class Beira {
     }
 
     // Answers where the last one ends, in the corner's own units.
+    // Where the widest of the missions in the corner ends, in the screen's own units.
+    public static float direita(List<Tira> l) {
+        float w = 0;
+        for (Tira q : l) {
+            w = Math.max(w, q.x + q.w + 20);
+        }
+        return canto == null ? 0 : w * canto.a.k();
+    }
+
     public static float tiras(GuiGraphics g, List<Tira> l, float y0, String dica, float alfa) {
         float[] fim = {y0};
         com(g, true, c -> {

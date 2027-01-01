@@ -31,6 +31,9 @@ public final class StatusBars {
     private static final int OVERLAY_MESSAGE_TOP = 72;
     private static boolean overlayLifted;
     private static boolean effectsMoved;
+    private static boolean bossMoved;
+    // Vanilla's boss bars are this wide; at the right the soul's name takes the first lines and the attacks the edge.
+    private static final int BOSS_W = 182, NAME_H = 22, ATTACKS_W = 60;
 
     private StatusBars() {
     }
@@ -52,6 +55,20 @@ public final class StatusBars {
                 graphics.pose().pushPose();
                 graphics.pose().translate(0, -lift, 0);
                 overlayLifted = true;
+            }
+            return;
+        }
+        if (name.equals(VanillaGuiLayers.BOSS_OVERLAY)) {
+            // a small window: the mission in the corner would cover them, so they go between it and the attacks
+            GuiGraphics graphics = event.getGuiGraphics();
+            float left = QuestHud.direita + 5, w = graphics.guiWidth();
+            if (QuestHud.direita > 0 && left > (w - BOSS_W) / 2f) {
+                float right = w - ATTACKS_W, k = Mth.clamp((right - left) / BOSS_W, .5f, 1);
+                graphics.pose().pushPose();
+                graphics.pose().translate(Math.max(left + BOSS_W * k / 2, (left + right) / 2), NAME_H, 0);
+                graphics.pose().scale(k, k, 1);
+                graphics.pose().translate(-w / 2, 0, 0);
+                bossMoved = true;
             }
             return;
         }
@@ -108,6 +125,10 @@ public final class StatusBars {
     public static void onRenderLayerPost(RenderGuiLayerEvent.Post event) {
         if (overlayLifted && event.getName().equals(VanillaGuiLayers.OVERLAY_MESSAGE)) {
             overlayLifted = false;
+            event.getGuiGraphics().pose().popPose();
+        }
+        if (bossMoved && event.getName().equals(VanillaGuiLayers.BOSS_OVERLAY)) {
+            bossMoved = false;
             event.getGuiGraphics().pose().popPose();
         }
         if (effectsMoved && event.getName().equals(VanillaGuiLayers.EFFECTS)) {

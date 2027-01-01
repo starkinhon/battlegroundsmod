@@ -1,6 +1,6 @@
 # Uma incursão com dois jogadores num servidor dedicado. Par: incursao-grupo-a (Dev) e incursao-grupo-b (Rival).
 # A mesma cena pros dois, um voto não pula, dois pulam; o Rival cai na luta e o Dev vence pelos dois; depois perdem de propósito e tentam de novo.
-espera gente 2 6000
+espera gente 2 9000
 espera 100
 devc fechar
 devc janela 960 540
@@ -9,7 +9,9 @@ gamerule sendCommandFeedback false
 soul escolher goku
 soul tier 8
 soul desafios convidar Rival
-espera 300
+espera 60
+soul desafios convidar Rival
+espera 240
 gamemode survival
 soul incursao freeza
 espera 320
