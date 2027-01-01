@@ -40,10 +40,12 @@ final class CenaJogo extends Cena {
             po.add(new double[] {at.x + Math.cos(a) * .5, at.y + .2, at.z + Math.sin(a) * .5, .3 + r(q) * .6, Math.cos(a) * v, .5 + r(q), Math.sin(a) * v, POUSA, .9 + r(q) * .8, r(q), 2.2, 0});
         }
         // the fire goes out of his mouth and opens over the crater
-        for (int i = 0; i < 620; i++) {
-            double quando = FOGO + 1.1 + r(q) * 2.1, lado = (r(q) - .5) * 1.5, v = 11 + r(q) * 11;
+        for (int i = 0; i < 760; i++) {
+            // (each puff starts where the front of the fire is when it gets there: thin at his mouth, a wall over the floor)
+            double longe = 1 + 30 * Math.pow(r(q), .8), lado = (r(q) - .5) * 1.25, u = longe / 31, quando = FOGO + 1.05 + longe / 24 + r(q) * 1.7;
             Vec3 b = beira();
-            fogo.add(new double[] {b.x, b.y + 1.55, b.z + .7, .35 + r(q) * .5, lado * v, -3.2 - r(q) * 2.2, v, quando, 1 + r(q) * .7, r(q), 3.2, 0});
+            double chao = mx(b.y + 1.5, p.o.getY() + .6 + r(q) * 3.4, Math.min(1, u * 1.7));
+            fogo.add(new double[] {b.x + lado * longe, chao, b.z + .6 + longe * (1 - lado * lado * .3), .3 + 2.1 * u + r(q) * .5, lado * 7, .4 + r(q) * 1.6, 9, quando, .7 + r(q) * .6, r(q), 2.2, 0});
         }
     }
 
@@ -112,10 +114,10 @@ final class CenaJogo extends Cena {
 
     private Corpo makiC(double t) {
         Vec3 at = maki();
-        java.util.function.DoubleFunction<Vec3> f = q -> q < RASGA - .4 || q > MAKI && q < CEM - .3 ? eu().add(0, 1.4, 0) : foco(Math.max(q, RASGA));
+        java.util.function.DoubleFunction<Vec3> f = q -> q < RASGA - .4 || q > MAKI && q < CEM ? eu().add(0, 1.4, 0) : foco(Math.max(q, RASGA));
         NkPose q = NkPose.mescla(CRUZA, LUTA, su((t - FOGO - 1.1) / .4) * (1 - su((t - MAKI + .2) / .5)));
         q = NkPose.mescla(q, LUTA, su((t - CEM + .4) / .5));
-        return olhando(q, at, f.apply(t), vira(at, t, f, RASGA - .4, MAKI, CEM - .3));
+        return olhando(q, at, f.apply(t), vira(at, t, f, RASGA - .4, MAKI, CEM));
     }
 
     private Corpo jiraiyaC(double t) {
@@ -139,7 +141,7 @@ final class CenaJogo extends Cena {
         turma(i -> jogador(t, i));
         desenha(boneco("maki", ModEntities.NPC_MAKI), makiC(t));
         desenha(boneco("jiraiya", ModEntities.NPC_JIRAIYA), jiraiyaC(t));
-        for (int i = 0; i < BICHOS.length && t < FOGO + 2.2 + i * .12; i++) {
+        for (int i = 0; i < BICHOS.length && t < FOGO + 1.8 + i * .1; i++) {
             Vec3 a = pe(BICHOS[i][0], BICHOS[i][1]), at = a.add(0, 0, cl((t - 3) / 12) * 3.5);
             desenha(boneco("bicho" + i, i == 1 ? ModEntities.MALDICAO_GRAU2 : ModEntities.MALDICAO_MENOR), olhando(anda(t * .9 + i * .3, 1.8), at, eu().add(0, .8, 0), rumo(at, eu())));
         }
@@ -172,12 +174,12 @@ final class CenaJogo extends Cena {
             return entre(j.add(1.7, 1.1, -3), j.add(1.2, 1.4, -2.2), j.add(0, 1.4, 0), j.add(0, 1.58, 0), lento((t - JIRA) / 3.5), 48, 41);
         }
         if (t < CEM) {
-            return entre(k.add(2.2, 1, 2.9), k.add(1.5, 1.35, 2.2), k.add(0, 1.4, 0), k.add(0, 1.55, 0), lento((t - MAKI) / 3.2), 48, 41);
+            return entre(k.add(-1.9, 1, 2.9), k.add(-1.3, 1.35, 2.2), k.add(0, 1.4, 0), k.add(0, 1.55, 0), lento((t - MAKI) / 3.2), 48, 41);
         }
         if (t < TITULO) {
             return entre(m.add(1.8, .3, 3.8), m.add(1.1, .9, 2.8), m.add(0, 1.3, 0), m.add(0, 1.5, 0), lento((t - CEM) / 3.5), 50, 43);
         }
-        return entre(em(3, 1.9, 13.6), em(5, 5.4, 19), em(.5, 4, -18), em(.5, 4, -22), lento((t - TITULO) / 3.5), 62, 76);
+        return entre(m.add(1.3, 2.1, -3), m.add(1.9, 3.1, -4.6), em(.5, 1.5, 4), em(.5, 2.4, 2), lento((t - TITULO) / 3.5), 50, 58);
     }
 
     // ---------------------------------------------------------------- fire, spear, oil

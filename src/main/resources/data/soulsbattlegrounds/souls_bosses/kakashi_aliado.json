@@ -155,19 +155,6 @@
       "avisoCor": "#8a2a2a",
       "avisoSom": "minecraft:entity.wolf.growl"
     },
-    "susanoo": {
-      "slot": 3,
-      "tipo": "ult",
-      "peso": 0.8,
-      "recargaTicks": 1400,
-      "recargaMaxTicks": 1900,
-      "avisoTicks": 8,
-      "distanciaMin": 6,
-      "distanciaMax": 30,
-      "giroGrausPorTick": 14,
-      "avisoCor": "#4a8fff",
-      "avisoSom": "minecraft:entity.warden.sonic_charge"
-    },
     "sennen": {
       "slot": 11,
       "tipo": "controle",
@@ -201,7 +188,6 @@
         "kamui",
         "copia",
         "ninken",
-        "susanoo",
         "sennen"
       ],
       "combos": [

@@ -227,12 +227,15 @@ final class CenaFreeza extends Cena {
             return entre(g.add(1.7, .8, 2.9), g.add(1.2, 1.1, 2.1), g.add(0, 1.3, 0), g.add(0, 1.45, 0), lento((t - GOHAN) / 3.4), 50, 43);
         }
         if (t < PULA) {
-            return entre(k.add(-2.4, 1.2, 1.8), k.add(-1.8, 1.45, 1.3), k.add(.3, 1.4, -.2), k.add(.2, 1.55, -.2), lento((t - KAKA) / 3.6), 52, 46);
+            return entre(k.add(2.1, 1, -1.7), k.add(1.7, 1.35, -1.4), k.add(-.1, 1.35, 0), k.add(0, 1.52, 0), lento((t - KAKA) / 3.6), 52, 46);
         }
         if (t < CHEGA - .3) {
             return entre(em(7, CHAO + 1.4, 18), em(8, CHAO + 4, 22), k.add(1, 1.5, 0), k.add(1, 1.5, 0), lento((t - PULA) / 2), 66, 60);
         }
         if (t < TITULO) {
+            if (t > CHEGA + 1.5) {
+                return entre(f.add(-2.9, .7, 2), f.add(-2.2, 1, 1.5), f.add(0, 1.15, 0), f.add(0, 1.3, 0), lento((t - CHEGA - 1.5) / 2.6), 50, 43);
+            }
             Vec3 c = casco(-9, 24);
             return entre(c.add(-4.4, 2.6, 3.4), c.add(-3.6, 2.2, 2.6), c.add(9, 1.2, -.6), c.add(12, 1.3, -.4), lento((t - CHEGA + .3) / 4), 58, 46);
         }
