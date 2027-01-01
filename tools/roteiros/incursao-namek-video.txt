@@ -1,0 +1,21 @@
+# A cena da incursão em Namek em vídeo liso (30 quadros por segundo de jogo).
+# gradlew runClient -Pmundo=NamekVideo -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-namek-video
+espera 40
+devc janela 1280 720
+dev preparar
+gamemode creative
+execute in soulsbattlegrounds:namek run tp @s -20 118 60 135 0
+espera 300
+soul escolher goku
+soul tier 8
+devc aparencia
+espera 240
+devc fechar
+gamemode survival
+tp @s -58 110 9 135 0
+tick rate 3
+devc gravar nkvideo 30fps
+soul incursao
+espera 716
+devc gravar parar
+sair

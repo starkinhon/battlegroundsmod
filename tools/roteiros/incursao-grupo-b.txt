@@ -1,0 +1,28 @@
+# O segundo jogador da incursão em grupo: ver incursao-grupo-a.
+espera gente 2 9000
+espera 100
+devc fechar
+devc janela 960 540
+soul escolher vegeta
+soul tier 8
+espera 200
+soul desafios aceitar Dev
+espera 60
+soul desafios aceitar Dev
+espera 360
+devc print grupo/b0-cena
+espera 120
+devc print grupo/b1-um-voto
+devc tecla espaco 4
+espera 80
+devc print grupo/b2-luta
+espera 240
+devc print grupo/b3-caiu
+espera 160
+devc print grupo/b4
+espera 160
+devc print grupo/b5
+espera 200
+devc print grupo/b6
+espera 900
+sair

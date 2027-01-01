@@ -210,6 +210,10 @@ final class GilgameshTactics extends TacticsBase {
 
     // The wave and the Porta share the key: the wave's recharge doesn't hold the Treasury back.
     private boolean treasury(SoulBossAI ai) {
+        // (the king of an incursion may come without it)
+        if (!ai.has("porta")) {
+            return false;
+        }
         int[] cooldowns = boss.powerData().cooldowns;
         int slot = boss.spec().skills().get("porta").slot(), was = cooldowns[slot];
         cooldowns[slot] = 0;

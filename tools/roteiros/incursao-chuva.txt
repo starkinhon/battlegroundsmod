@@ -1,0 +1,110 @@
+# A incursão "A chuva que enxerga": a cena, um print a cada 0,8 s.
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-chuva
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+time set 5000
+soul escolher goku
+soul tier 5
+gamemode creative
+dev lugar chuva 6 25 20 180 20
+espera 1500
+gamemode survival
+espera 20
+soul incursao chuva
+espera 20
+tick rate 8
+espera 10
+devc print chuva/c00
+espera 16
+devc print chuva/c01
+espera 16
+devc print chuva/c02
+espera 16
+devc print chuva/c03
+espera 16
+devc print chuva/c04
+espera 16
+devc print chuva/c05
+espera 16
+devc print chuva/c06
+espera 16
+devc print chuva/c07
+espera 16
+devc print chuva/c08
+espera 16
+devc print chuva/c09
+espera 16
+devc print chuva/c10
+espera 16
+devc print chuva/c11
+espera 16
+devc print chuva/c12
+espera 16
+devc print chuva/c13
+espera 16
+devc print chuva/c14
+espera 16
+devc print chuva/c15
+espera 16
+devc print chuva/c16
+espera 16
+devc print chuva/c17
+espera 16
+devc print chuva/c18
+espera 16
+devc print chuva/c19
+espera 16
+devc print chuva/c20
+espera 16
+devc print chuva/c21
+espera 16
+devc print chuva/c22
+espera 16
+devc print chuva/c23
+espera 16
+devc print chuva/c24
+espera 16
+devc print chuva/c25
+espera 16
+devc print chuva/c26
+espera 16
+devc print chuva/c27
+espera 16
+devc print chuva/c28
+espera 16
+devc print chuva/c29
+espera 16
+devc print chuva/c30
+espera 16
+devc print chuva/c31
+espera 16
+devc print chuva/c32
+espera 16
+devc print chuva/c33
+espera 16
+devc print chuva/c34
+espera 16
+devc print chuva/c35
+espera 16
+devc print chuva/c36
+espera 16
+devc print chuva/c37
+espera 16
+devc print chuva/c38
+espera 16
+devc print chuva/c39
+espera 16
+devc print chuva/c40
+espera 16
+devc print chuva/c41
+espera 16
+devc print chuva/c42
+espera 16
+devc print chuva/c43
+espera 16
+tick rate 20
+espera 30
+devc print chuva/d0
+sair

@@ -854,7 +854,8 @@ public final class CityClient {
     }
 
     private static void person(ClientLevel level, Frustum f, int i, CityLife.Spot s, double cx, double cz, double reach) {
-        if ((s.x - cx) * (s.x - cx) + (s.z - cz) * (s.z - cz) > reach * reach || !sees(f, s.x, s.y, s.z, 1, 2.2)) {
+        if ((s.x - cx) * (s.x - cx) + (s.z - cz) * (s.z - cz) > reach * reach || !sees(f, s.x, s.y, s.z, 1, 2.2)
+                || com.starkinhon.battlegroundsmod.client.fx.nk.IncursoesCena.vazio(at.getX() + s.x, at.getZ() + s.z)) {
             return;
         }
         // the ground and the light there, a few times a second for each

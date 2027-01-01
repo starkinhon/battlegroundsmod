@@ -172,6 +172,8 @@ public class BattlegroundsModClient {
             com.starkinhon.battlegroundsmod.client.fx.ScreenFx.clear();
             com.starkinhon.battlegroundsmod.client.ScreenShake.clear();
             com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.clear();
+            com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene.clear();
+            com.starkinhon.battlegroundsmod.client.fx.nk.IncursoesCena.clear();
             com.starkinhon.battlegroundsmod.power.SkillSwap.clearClient();
             com.starkinhon.battlegroundsmod.power.PressAgain.clearClient();
             com.starkinhon.battlegroundsmod.challenge.ArenaParty.clearClient();
@@ -403,6 +405,21 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class,
                 com.starkinhon.battlegroundsmod.client.AirFightClient::onFrame);
         NeoForge.EVENT_BUS.addListener(BattlegroundsModClient::onClientTick);
+        // The incursion in Namek (the crack in the sky, the cutscene, the rain that stays).
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene::onRenderLevel));
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.nk.IncursoesCena::onRenderLevel));
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene::onComputeFov);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.nk.IncursoesCena::onComputeFov);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene::onFogColor);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.nk.IncursoesCena::onFogColor);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, true, net.neoforged.neoforge.client.event.ViewportEvent.RenderFog.class,
+                com.starkinhon.battlegroundsmod.client.fx.nk.IncursoesCena::onFog);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.nk.NkArte::onNameTag);
+        NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene::onMovementInput);
+        NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, com.starkinhon.battlegroundsmod.client.fx.nk.IncursoesCena::onMovementInput);
+        NeoForge.EVENT_BUS.addListener(RenderPlayerEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene::onRenderPlayer);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> e) -> com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene.onRenderLiving(e));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> e) -> com.starkinhon.battlegroundsmod.client.fx.nk.IncursoesCena.onRenderLiving(e));
         // Shenlong's summoning (the world dims, the dragon rises, the wish menu).
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.ShenlongScene::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ShenlongScene::onComputeFov);
@@ -813,6 +830,8 @@ public class BattlegroundsModClient {
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "clash_bar"),
                 com.starkinhon.battlegroundsmod.client.fx.ClashFx::renderGui);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "bop_cutscene"), BopCutscene::renderGui);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "incursao_namek"), com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene::renderGui);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "incursoes_historia"), com.starkinhon.battlegroundsmod.client.fx.nk.IncursoesCena::renderGui);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "shenlong"),
                 com.starkinhon.battlegroundsmod.client.fx.ShenlongScene::renderGui);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "hakai_cutscene"), HakaiCutscene::renderGui);
@@ -1007,6 +1026,8 @@ public class BattlegroundsModClient {
         com.starkinhon.battlegroundsmod.client.LimpBody.tick();
         FaceCutscene.tick();
         com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.tick();
+        com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene.tick();
+        com.starkinhon.battlegroundsmod.client.fx.nk.IncursoesCena.tick();
         ShoulderCutscene.tick();
         com.starkinhon.battlegroundsmod.client.fx.FugaCinema.tick();
         com.starkinhon.battlegroundsmod.client.fx.ult.LuaCinema.tick();

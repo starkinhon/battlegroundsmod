@@ -946,6 +946,16 @@ public final class WorldSites {
         return (site != null ? site : new Site(KARIN, karin.getX(), 0, karin.getZ(), 2)).chamberPad();
     }
 
+    // The pad to Namek of the nearest Capsule Corp, for the path's arrow (null: none within cells).
+    public static BlockPos namekPad(ServerLevel level, BlockPos from, int cells) {
+        BlockPos at = locate(level, CAPSULE, from, cells);
+        if (at == null) {
+            return null;
+        }
+        Site site = near(level, CAPSULE, at, 8);
+        return at.offset(0, 0, site != null && !site.remade() ? NAMEK_PAD : NEW_NAMEK_PAD);
+    }
+
     // The pad in front of the Time Chamber's door of a lookout near this spot (world/TimeChamber), or null.
     public static BlockPos doorPadNear(ServerLevel level, BlockPos from) {
         Site karin = near(level, KARIN, from.offset(0, 0, LOOKOUT_OFFSET), 140);

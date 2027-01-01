@@ -28,7 +28,7 @@ public final class CutsceneHud {
         return com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene.hidesHud() || com.starkinhon.battlegroundsmod.client.fx.ShrineOpenScene.cutscene() || GrabCutscene.active() || BopCutscene.active() || HakaiCutscene.active() || EsferaCutscene.active()
                 || FaceCutscene.hidesHud() || CutscenePlayer.hidesHud()
                 || com.starkinhon.battlegroundsmod.client.fx.SoulCeremonyFx.hidesHud() || com.starkinhon.battlegroundsmod.client.fx.DuelScene.cutscene()
-                || com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.cutscene() || com.starkinhon.battlegroundsmod.client.fx.ClashFx.cutscene();
+                || com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.cutscene() || com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene.cutscene() || com.starkinhon.battlegroundsmod.client.fx.ClashFx.cutscene();
     }
 
     public static void onRenderLayer(RenderGuiLayerEvent.Pre event) {

@@ -1,0 +1,80 @@
+# A incursão "Os dois reis": a luta inteira.
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-reis-luta
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+time set 5000
+soul escolher goku
+soul tier 6
+gamemode creative
+dev lugar jogo 6 25 20 180 20
+espera 1500
+gamemode survival
+espera 20
+soul incursao reis
+espera 20
+soul incursao luta
+effect give @s minecraft:resistance 600 3 true
+espera 50
+devc print reisl/a00
+espera 50
+devc print reisl/a01
+espera 50
+devc print reisl/a02
+espera 50
+devc print reisl/a03
+espera 50
+devc print reisl/a04
+espera 50
+devc print reisl/a05
+espera 50
+devc print reisl/a06
+espera 50
+devc print reisl/a07
+soul incursao terco
+espera 50
+devc print reisl/a08
+espera 50
+devc print reisl/a09
+espera 50
+devc print reisl/a10
+espera 50
+devc print reisl/a11
+espera 50
+devc print reisl/a12
+espera 50
+devc print reisl/a13
+soul incursao terco
+espera 50
+devc print reisl/a14
+espera 50
+devc print reisl/a15
+espera 50
+devc print reisl/a16
+espera 50
+devc print reisl/a17
+espera 50
+devc print reisl/a18
+soul incursao terco
+espera 50
+devc print reisl/a19
+espera 50
+devc print reisl/a20
+espera 50
+devc print reisl/a21
+espera 50
+devc print reisl/a22
+espera 50
+devc print reisl/a23
+espera 50
+devc print reisl/a24
+soul incursao parte
+espera 50
+devc print reisl/a25
+espera 50
+devc print reisl/a26
+espera 50
+devc print reisl/a27
+espera 100
+sair

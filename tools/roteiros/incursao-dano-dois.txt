@@ -1,0 +1,107 @@
+# Quanto o medo (Namek) e a última estação batem em quem fica parado (/dev dano), nos tiers 9 e 5.
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-dano-dois
+espera 40
+dev preparar
+soul intro pular
+soul escolher goku
+gamemode survival
+effect clear @s
+soul tier 9
+espera 30
+soul incursao medo
+espera 900
+soul incursao luta
+espera 60
+dev dano comeca
+espera 400
+dev dano fim medo_p0_t9
+soul incursao certo
+espera 100
+dev dano comeca
+espera 400
+dev dano fim medo_p1_t9
+soul incursao certo
+espera 100
+dev dano comeca
+espera 400
+dev dano fim medo_p2_t9
+soul incursao certo
+espera 100
+dev dano comeca
+espera 400
+dev dano fim medo_p3_t9
+soul incursao certo
+espera 100
+soul incursao desistir
+espera 300
+gamemode survival
+effect clear @s
+soul tier 5
+espera 30
+soul incursao medo
+espera 120
+soul incursao luta
+espera 60
+dev dano comeca
+espera 400
+dev dano fim medo_p0_t5
+soul incursao certo
+espera 100
+dev dano comeca
+espera 400
+dev dano fim medo_p1_t5
+soul incursao certo
+espera 100
+dev dano comeca
+espera 400
+dev dano fim medo_p2_t5
+soul incursao certo
+espera 100
+dev dano comeca
+espera 400
+dev dano fim medo_p3_t5
+soul incursao certo
+espera 100
+soul incursao desistir
+espera 300
+gamemode survival
+effect clear @s
+soul tier 9
+espera 30
+soul incursao estacao
+espera 900
+soul incursao luta
+espera 60
+dev dano comeca
+espera 400
+dev dano fim estacao_p0_t9
+soul incursao parte
+espera 100
+dev dano comeca
+espera 400
+dev dano fim estacao_p1_t9
+soul incursao parte
+espera 100
+soul incursao desistir
+espera 300
+gamemode survival
+effect clear @s
+soul tier 5
+espera 30
+soul incursao estacao
+espera 120
+soul incursao luta
+espera 60
+dev dano comeca
+espera 400
+dev dano fim estacao_p0_t5
+soul incursao parte
+espera 100
+dev dano comeca
+espera 400
+dev dano fim estacao_p1_t5
+soul incursao parte
+espera 100
+soul incursao desistir
+espera 300
+sair

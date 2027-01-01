@@ -387,6 +387,42 @@
     ]
    ],
    "dica": "Em Namek, casas redondas perto da água..."
+  },
+  {
+   "id": "incursao",
+   "lugar": "Nave do Imperador, em Namek",
+   "npc": null,
+   "mob": "freeza",
+   "quem": "Imperador do Universo",
+   "tipo": "ÚNICA",
+   "nome": "A Chuva sobre Namek",
+   "fala": "As sete esferas chamaram o Imperador e, do outro lado do céu, chamaram mais alguém. A Rachadura abriu sobre a nave e a Vila da Chuva apareceu do avesso. O dono da Dor queria um desejo só: que o mundo conhecesse a dor dele.",
+   "passos": [
+    [
+     "Chegue na nave do Imperador, em Namek",
+     0,
+     1
+    ],
+    [
+     "Segure o invasor até a Rachadura fechar",
+     0,
+     1
+    ],
+    [
+     "Vença o Imperador",
+     0,
+     1
+    ]
+   ],
+   "rec": [
+    [
+     "__poder",
+     1,
+     "Fim do Caminho",
+     "Fecha o Caminho de Dragon Ball"
+    ]
+   ],
+   "dica": "Em Namek, na frente da nave do Imperador..."
   }
  ],
  "naruto": [

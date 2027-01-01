@@ -1,0 +1,106 @@
+# A incursão "A ponte na névoa": a cena, um print a cada 0,8 s.
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-nevoa
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+time set 5000
+soul escolher goku
+soul tier 4
+gamemode creative
+dev lugar nevoa 6 25 20 180 20
+espera 1500
+gamemode survival
+espera 20
+soul incursao nevoa
+espera 20
+tick rate 8
+espera 10
+devc print nevoa/c00
+espera 16
+devc print nevoa/c01
+espera 16
+devc print nevoa/c02
+espera 16
+devc print nevoa/c03
+espera 16
+devc print nevoa/c04
+espera 16
+devc print nevoa/c05
+espera 16
+devc print nevoa/c06
+espera 16
+devc print nevoa/c07
+espera 16
+devc print nevoa/c08
+espera 16
+devc print nevoa/c09
+espera 16
+devc print nevoa/c10
+espera 16
+devc print nevoa/c11
+espera 16
+devc print nevoa/c12
+espera 16
+devc print nevoa/c13
+espera 16
+devc print nevoa/c14
+espera 16
+devc print nevoa/c15
+espera 16
+devc print nevoa/c16
+espera 16
+devc print nevoa/c17
+espera 16
+devc print nevoa/c18
+espera 16
+devc print nevoa/c19
+espera 16
+devc print nevoa/c20
+espera 16
+devc print nevoa/c21
+espera 16
+devc print nevoa/c22
+espera 16
+devc print nevoa/c23
+espera 16
+devc print nevoa/c24
+espera 16
+devc print nevoa/c25
+espera 16
+devc print nevoa/c26
+espera 16
+devc print nevoa/c27
+espera 16
+devc print nevoa/c28
+espera 16
+devc print nevoa/c29
+espera 16
+devc print nevoa/c30
+espera 16
+devc print nevoa/c31
+espera 16
+devc print nevoa/c32
+espera 16
+devc print nevoa/c33
+espera 16
+devc print nevoa/c34
+espera 16
+devc print nevoa/c35
+espera 16
+devc print nevoa/c36
+espera 16
+devc print nevoa/c37
+espera 16
+devc print nevoa/c38
+espera 16
+devc print nevoa/c39
+espera 16
+devc print nevoa/c40
+espera 16
+devc print nevoa/c41
+espera 16
+tick rate 20
+espera 30
+devc print nevoa/d0
+sair

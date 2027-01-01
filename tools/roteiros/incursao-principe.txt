@@ -1,0 +1,110 @@
+# A incursão "O orgulho do príncipe": a cena, um print a cada 0,8 s.
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-principe
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+time set 5000
+soul escolher goku
+soul tier 6
+gamemode creative
+dev lugar deserto 6 25 75 180 20
+espera 1500
+gamemode survival
+espera 20
+soul incursao principe
+espera 20
+tick rate 8
+espera 10
+devc print principe/c00
+espera 16
+devc print principe/c01
+espera 16
+devc print principe/c02
+espera 16
+devc print principe/c03
+espera 16
+devc print principe/c04
+espera 16
+devc print principe/c05
+espera 16
+devc print principe/c06
+espera 16
+devc print principe/c07
+espera 16
+devc print principe/c08
+espera 16
+devc print principe/c09
+espera 16
+devc print principe/c10
+espera 16
+devc print principe/c11
+espera 16
+devc print principe/c12
+espera 16
+devc print principe/c13
+espera 16
+devc print principe/c14
+espera 16
+devc print principe/c15
+espera 16
+devc print principe/c16
+espera 16
+devc print principe/c17
+espera 16
+devc print principe/c18
+espera 16
+devc print principe/c19
+espera 16
+devc print principe/c20
+espera 16
+devc print principe/c21
+espera 16
+devc print principe/c22
+espera 16
+devc print principe/c23
+espera 16
+devc print principe/c24
+espera 16
+devc print principe/c25
+espera 16
+devc print principe/c26
+espera 16
+devc print principe/c27
+espera 16
+devc print principe/c28
+espera 16
+devc print principe/c29
+espera 16
+devc print principe/c30
+espera 16
+devc print principe/c31
+espera 16
+devc print principe/c32
+espera 16
+devc print principe/c33
+espera 16
+devc print principe/c34
+espera 16
+devc print principe/c35
+espera 16
+devc print principe/c36
+espera 16
+devc print principe/c37
+espera 16
+devc print principe/c38
+espera 16
+devc print principe/c39
+espera 16
+devc print principe/c40
+espera 16
+devc print principe/c41
+espera 16
+devc print principe/c42
+espera 16
+devc print principe/c43
+espera 16
+tick rate 20
+espera 30
+devc print principe/d0
+sair

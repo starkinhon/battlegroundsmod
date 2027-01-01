@@ -1,0 +1,116 @@
+# O Aizen de "O medo tem nome" contra quem fica parado, com fotos de onde ele está (/dev dano).
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-dano-aizen
+espera 40
+dev preparar
+soul intro pular
+soul escolher goku
+gamemode survival
+soul tier 9
+espera 30
+soul incursao medo
+espera 400
+soul incursao luta
+espera 60
+soul incursao certo
+espera 70
+soul incursao certo
+espera 70
+soul incursao certo
+espera 70
+dev dano comeca
+espera 100
+devc print aiz/t9_00
+espera 100
+devc print aiz/t9_01
+espera 100
+devc print aiz/t9_02
+espera 100
+devc print aiz/t9_03
+dev dano fim aizen_0_t9
+dev dano comeca
+espera 100
+devc print aiz/t9_10
+espera 100
+devc print aiz/t9_11
+espera 100
+devc print aiz/t9_12
+espera 100
+devc print aiz/t9_13
+dev dano fim aizen_1_t9
+dev dano comeca
+espera 100
+devc print aiz/t9_20
+espera 100
+devc print aiz/t9_21
+espera 100
+devc print aiz/t9_22
+espera 100
+devc print aiz/t9_23
+dev dano fim aizen_2_t9
+dev dano comeca
+espera 100
+devc print aiz/t9_30
+espera 100
+devc print aiz/t9_31
+espera 100
+devc print aiz/t9_32
+espera 100
+devc print aiz/t9_33
+dev dano fim aizen_3_t9
+soul incursao desistir
+espera 200
+soul tier 5
+espera 30
+soul incursao medo
+espera 120
+soul incursao luta
+espera 60
+soul incursao certo
+espera 70
+soul incursao certo
+espera 70
+soul incursao certo
+espera 70
+dev dano comeca
+espera 100
+devc print aiz/t5_00
+espera 100
+devc print aiz/t5_01
+espera 100
+devc print aiz/t5_02
+espera 100
+devc print aiz/t5_03
+dev dano fim aizen_0_t5
+dev dano comeca
+espera 100
+devc print aiz/t5_10
+espera 100
+devc print aiz/t5_11
+espera 100
+devc print aiz/t5_12
+espera 100
+devc print aiz/t5_13
+dev dano fim aizen_1_t5
+dev dano comeca
+espera 100
+devc print aiz/t5_20
+espera 100
+devc print aiz/t5_21
+espera 100
+devc print aiz/t5_22
+espera 100
+devc print aiz/t5_23
+dev dano fim aizen_2_t5
+dev dano comeca
+espera 100
+devc print aiz/t5_30
+espera 100
+devc print aiz/t5_31
+espera 100
+devc print aiz/t5_32
+espera 100
+devc print aiz/t5_33
+dev dano fim aizen_3_t5
+soul incursao desistir
+espera 200
+sair

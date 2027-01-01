@@ -1,0 +1,85 @@
+# A incursão "Cinco dias na floresta": a luta inteira.
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-floresta-luta
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+time set 5000
+soul escolher goku
+soul tier 3
+gamemode creative
+dev lugar morte 6 25 20 180 20
+espera 1500
+gamemode survival
+espera 20
+soul incursao floresta
+espera 20
+soul incursao luta
+effect give @s minecraft:resistance 600 3 true
+espera 50
+devc print florestal/a00
+espera 50
+devc print florestal/a01
+espera 50
+devc print florestal/a02
+espera 50
+devc print florestal/a03
+espera 50
+devc print florestal/a04
+espera 50
+devc print florestal/a05
+espera 50
+devc print florestal/a06
+espera 50
+devc print florestal/a07
+espera 50
+devc print florestal/a08
+espera 50
+devc print florestal/a09
+soul incursao terco
+espera 50
+devc print florestal/a10
+espera 50
+devc print florestal/a11
+espera 50
+devc print florestal/a12
+espera 50
+devc print florestal/a13
+espera 50
+devc print florestal/a14
+espera 50
+devc print florestal/a15
+soul incursao terco
+espera 50
+devc print florestal/a16
+espera 50
+devc print florestal/a17
+espera 50
+devc print florestal/a18
+espera 50
+devc print florestal/a19
+espera 50
+devc print florestal/a20
+espera 50
+devc print florestal/a21
+espera 50
+devc print florestal/a22
+espera 50
+devc print florestal/a23
+espera 50
+devc print florestal/a24
+espera 50
+devc print florestal/a25
+espera 50
+devc print florestal/a26
+espera 50
+devc print florestal/a27
+soul incursao parte
+espera 50
+devc print florestal/a28
+espera 50
+devc print florestal/a29
+espera 50
+devc print florestal/a30
+espera 100
+sair

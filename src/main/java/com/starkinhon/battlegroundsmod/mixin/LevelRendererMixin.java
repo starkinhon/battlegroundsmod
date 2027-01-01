@@ -64,7 +64,7 @@ public abstract class LevelRendererMixin {
     @Inject(method = "renderClouds", at = @At("HEAD"), cancellable = true, require = 0)
     private void soulsbattlegrounds$noCloudsInStorm(CallbackInfo ci) {
         // (and under the Colônia's barrier, which has its own smoky sky, and in the Gear 5 moonlit night, which has clouds of its own)
-        if (com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.stormNow() > 0.15 || com.starkinhon.battlegroundsmod.client.fx.ColoniaAirFx.hidesClouds()
+        if (com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.stormNow() > 0.15 || com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene.semNuvens() || com.starkinhon.battlegroundsmod.client.fx.ColoniaAirFx.hidesClouds()
                 || com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.noite() > .5f) {
             ci.cancel();
             return;

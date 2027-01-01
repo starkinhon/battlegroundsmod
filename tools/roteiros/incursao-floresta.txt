@@ -1,0 +1,106 @@
+# A incursão "Cinco dias na floresta": a cena, um print a cada 0,8 s.
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-floresta
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+time set 5000
+soul escolher goku
+soul tier 3
+gamemode creative
+dev lugar morte 6 25 20 180 20
+espera 1500
+gamemode survival
+espera 20
+soul incursao floresta
+espera 20
+tick rate 8
+espera 10
+devc print floresta/c00
+espera 16
+devc print floresta/c01
+espera 16
+devc print floresta/c02
+espera 16
+devc print floresta/c03
+espera 16
+devc print floresta/c04
+espera 16
+devc print floresta/c05
+espera 16
+devc print floresta/c06
+espera 16
+devc print floresta/c07
+espera 16
+devc print floresta/c08
+espera 16
+devc print floresta/c09
+espera 16
+devc print floresta/c10
+espera 16
+devc print floresta/c11
+espera 16
+devc print floresta/c12
+espera 16
+devc print floresta/c13
+espera 16
+devc print floresta/c14
+espera 16
+devc print floresta/c15
+espera 16
+devc print floresta/c16
+espera 16
+devc print floresta/c17
+espera 16
+devc print floresta/c18
+espera 16
+devc print floresta/c19
+espera 16
+devc print floresta/c20
+espera 16
+devc print floresta/c21
+espera 16
+devc print floresta/c22
+espera 16
+devc print floresta/c23
+espera 16
+devc print floresta/c24
+espera 16
+devc print floresta/c25
+espera 16
+devc print floresta/c26
+espera 16
+devc print floresta/c27
+espera 16
+devc print floresta/c28
+espera 16
+devc print floresta/c29
+espera 16
+devc print floresta/c30
+espera 16
+devc print floresta/c31
+espera 16
+devc print floresta/c32
+espera 16
+devc print floresta/c33
+espera 16
+devc print floresta/c34
+espera 16
+devc print floresta/c35
+espera 16
+devc print floresta/c36
+espera 16
+devc print floresta/c37
+espera 16
+devc print floresta/c38
+espera 16
+devc print floresta/c39
+espera 16
+devc print floresta/c40
+espera 16
+devc print floresta/c41
+espera 16
+tick rate 20
+espera 30
+devc print floresta/d0
+sair

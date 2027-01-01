@@ -12962,5 +12962,115 @@
     "sounds": [
       { "name": "soulsbattlegrounds:clash/ronco_alto", "attenuation_distance": 72 }
     ]
+  },
+  "incursao_i_olho": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/i_olho" }
+    ]
+  },
+  "incursao_j_arrasta": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_arrasta" }
+    ]
+  },
+  "incursao_j_buraco": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_buraco", "stream": true }
+    ]
+  },
+  "incursao_j_capsula": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_capsula" }
+    ]
+  },
+  "incursao_j_chuva": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_chuva", "stream": true }
+    ]
+  },
+  "incursao_j_desce": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_desce" }
+    ]
+  },
+  "incursao_j_esferas": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_esferas" }
+    ]
+  },
+  "incursao_j_explode": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_explode" }
+    ]
+  },
+  "incursao_j_flutua": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_flutua" }
+    ]
+  },
+  "incursao_j_mao": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_mao" }
+    ]
+  },
+  "incursao_j_nave": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_nave" }
+    ]
+  },
+  "incursao_j_pousa": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_pousa" }
+    ]
+  },
+  "incursao_j_racha": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_racha" }
+    ]
+  },
+  "incursao_j_shinra": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_shinra" }
+    ]
+  },
+  "incursao_j_torre": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_torre" }
+    ]
+  },
+  "incursao_j_torre_cai": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_torre_cai" }
+    ]
+  },
+  "incursao_j_trovao": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_trovao" }
+    ]
+  },
+  "incursao_j_trovao2": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_trovao2" }
+    ]
+  },
+  "incursao_j_vila": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_vila" }
+    ]
+  },
+  "incursao_j_voa": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/j_voa" }
+    ]
+  },
+  "incursao_n_apito": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/n_apito" }
+    ]
+  },
+  "incursao_n_vento": {
+    "sounds": [
+      { "name": "soulsbattlegrounds:incursao/n_vento", "stream": true }
+    ]
   }
 }

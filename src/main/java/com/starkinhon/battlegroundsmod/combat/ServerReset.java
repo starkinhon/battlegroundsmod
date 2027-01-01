@@ -54,6 +54,8 @@ public final class ServerReset {
         com.starkinhon.battlegroundsmod.universe.SkyPassers.resetStatics();
         com.starkinhon.battlegroundsmod.universe.StructureMissions.resetStatics();
         com.starkinhon.battlegroundsmod.universe.shenlong.ShenlongServer.resetStatics();
+        com.starkinhon.battlegroundsmod.universe.namek.Incursao.resetStatics();
+        com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.resetStatics();
         com.starkinhon.battlegroundsmod.universe.DbActivities.resetStatics();
         com.starkinhon.battlegroundsmod.universe.NarutoActivities.resetStatics();
         com.starkinhon.battlegroundsmod.universe.JujutsuActivities.resetStatics();

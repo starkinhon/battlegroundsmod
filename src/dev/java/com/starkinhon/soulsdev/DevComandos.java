@@ -358,6 +358,13 @@ public final class DevComandos {
             SoulsDev.log("lugar " + v[0] + ": meio em " + o[0] + " " + o[1] + " " + o[2]);
             return 1;
         })));
+        root.then(Commands.literal("dano").then(Commands.literal("comeca").executes(c -> {
+            DevDano.comeca(c.getSource().getPlayerOrException());
+            return 1;
+        })).then(Commands.literal("fim").then(Commands.argument("nome", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> {
+            DevDano.fim(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "nome"));
+            return 1;
+        }))));
         root.then(Commands.literal("jjolha").executes(c -> ProvaJj.olha(c.getSource().getPlayerOrException())));
         root.then(Commands.literal("jjprova").then(Commands.argument("nomes", StringArgumentType.greedyString())
                 .executes(c -> ProvaJj.comeca(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "nomes")))));

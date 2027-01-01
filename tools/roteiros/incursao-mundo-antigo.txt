@@ -1,0 +1,11 @@
+# Um mundo salvo com a dimensão de teste das incursões (que saiu do mod) ainda abre, e avisa quando o lugar novo não existe nele.
+# gradlew runClient -Pmundo=Palco -PmundoTipo=plano -Proteiro=incursao-mundo-antigo
+espera 60
+dev preparar
+soul intro pular
+espera 40
+devc print antigo/a0
+soul incursao nevoa
+espera 40
+devc print antigo/a1
+sair

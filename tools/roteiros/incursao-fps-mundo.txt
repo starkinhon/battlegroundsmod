@@ -1,0 +1,69 @@
+# FPS das incursões na placa de verdade: a cena inteira e depois a luta de cada uma, com o jogo solto.
+# gradlew runClient -Pmundo=IncFps -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-fps-mundo
+espera 40
+devc fechar
+dev preparar
+soul intro pular
+devc janela 1920 1080
+devc fps livre
+gamerule sendCommandFeedback false
+time set 5000
+soul escolher goku
+soul tier 7
+gamemode survival
+gamemode creative
+soul incursao estacao
+espera 400
+soul incursao desistir
+espera 60
+gamemode survival
+effect give @s minecraft:resistance 300 4 true
+soul incursao estacao
+espera 100
+devc fps estacao-cena
+espera 540
+devc print fps-inc/estacao-cena
+espera 60
+devc fps parar
+effect give @s minecraft:resistance 300 4 true
+espera 40
+devc fps estacao-luta
+espera 300
+devc print fps-inc/estacao-luta
+espera 60
+soul incursao parte
+espera 300
+devc fps parar
+soul incursao desistir
+espera 160
+effect give @s minecraft:resistance 300 4 true
+soul incursao irmao
+espera 100
+devc fps irmao-cena
+espera 80
+devc print fps-inc/irmao-cena
+devc fps parar
+espera 160
+execute in soulsbattlegrounds:namek run tp @s 105 150 -30 135 30
+effect give @s minecraft:slow_falling 30 0 true
+espera 300
+effect give @s minecraft:resistance 300 4 true
+soul incursao medo
+espera 100
+devc fps medo-cena
+espera 540
+devc print fps-inc/medo-cena
+espera 60
+devc fps parar
+effect give @s minecraft:resistance 300 4 true
+espera 40
+devc fps medo-luta
+espera 300
+devc print fps-inc/medo-luta
+espera 60
+soul incursao parte
+espera 300
+devc fps parar
+soul incursao desistir
+espera 160
+sair

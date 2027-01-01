@@ -16,6 +16,7 @@
     "FogRendererMixin",
     "EntityMotionMixin",
     "EntityRendererMixin",
+    "EntityRenderDispatcherMixin",
     "CreativeScreenAccessor",
     "CubeMapMixin",
     "CreativeScreenMixin",

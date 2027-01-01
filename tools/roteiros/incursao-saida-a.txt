@@ -1,0 +1,49 @@
+# A saída do Pain com dois jogadores num servidor dedicado. Par: incursao-saida-a (Dev) e incursao-saida-b (Rival).
+# Os dois veem a mesma cena com o próprio boneco, um voto não pula, dois pulam, e os dois começam a luta com o Freeza com a vida cheia.
+espera gente 2 9000
+espera 100
+devc fechar
+devc janela 960 540
+dev preparar
+gamerule sendCommandFeedback false
+gamemode creative
+execute in soulsbattlegrounds:namek run tp @s -58 112 9 135 0
+espera 300
+soul escolher goku
+soul tier 9
+soul desafios convidar Rival
+espera 60
+soul desafios convidar Rival
+espera 240
+gamemode survival
+soul incursao
+espera 80
+soul incursao segura
+espera 60
+soul incursao trai
+espera 20
+devc print saida/a0
+devc tecla espaco 4
+espera 60
+devc print saida/a1-um-voto
+espera 100
+devc print saida/a2-freeza
+espera 80
+devc print saida/a3-luta
+effect give @a minecraft:resistance 1000 4 true
+soul incursao parar
+espera 500
+soul incursao
+espera 80
+soul incursao segura
+espera 60
+soul incursao trai
+espera 60
+devc tecla espaco 4
+espera 60
+devc print saida/a4-pulou
+data get entity @s Health
+data get entity Rival Health
+espera 60
+devc print saida/a5
+sair

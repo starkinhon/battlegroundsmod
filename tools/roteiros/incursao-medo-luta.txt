@@ -1,0 +1,77 @@
+# A incursão "O medo tem nome" (Aizen na vila de Namek), a luta inteira, parte por parte.
+# gradlew runClient -Pmundo=NamekTeste -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-medo-luta
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+gamemode creative
+soul escolher goku
+soul tier 6
+execute in soulsbattlegrounds:namek run tp @s 105 150 -30 135 30
+espera 200
+soul escolher goku
+soul tier 6
+gamemode survival
+effect give @s minecraft:slow_falling 20 0 true
+espera 160
+soul incursao confere
+espera 20
+soul incursao medo
+espera 40
+soul incursao luta
+espera 30
+devc print medol/a0
+espera 60
+devc print medol/a1
+espera 60
+devc print medol/a2
+espera 60
+devc print medol/a3
+espera 60
+devc print medol/a4
+soul incursao certo
+espera 12
+devc print medol/b00
+espera 60
+devc print medol/b01
+espera 60
+soul incursao certo
+espera 12
+devc print medol/b10
+espera 60
+devc print medol/b11
+espera 60
+soul incursao certo
+espera 12
+devc print medol/b20
+espera 60
+devc print medol/b21
+espera 60
+devc print medol/c0
+espera 60
+devc print medol/c1
+espera 60
+devc print medol/c2
+espera 60
+devc print medol/c3
+espera 60
+devc print medol/c4
+espera 60
+devc print medol/c5
+espera 60
+devc print medol/c6
+espera 60
+devc print medol/c7
+espera 60
+soul incursao parte
+espera 30
+devc print medol/e0
+espera 50
+devc print medol/e1
+espera 120
+devc print medol/e2
+espera 100
+soul incursao confere
+espera 40
+devc print medol/e3
+sair

@@ -1,0 +1,37 @@
+# A virada da luta de Namek em vídeo liso (30 quadros por segundo de jogo).
+# gradlew runClient -Pmundo=NamekNova -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-namek-virada-video
+espera 40
+devc janela 1280 720
+dev preparar
+gamemode creative
+soul intro pular
+soul escolher goku
+soul tier 8
+execute in soulsbattlegrounds:namek run tp @s -20 118 60 135 0
+espera 300
+devc aparencia
+espera 200
+devc fechar
+gamemode survival
+effect give @s resistance 99999 4 true
+tp @s -58 110 9 135 0
+espera 40
+soul incursao
+espera 60
+devc print nkn/a0
+espera 300
+devc print nkn/a1
+soul incursao segura
+espera 240
+execute positioned -75 0 -4 run fill ~-6 95 ~-6 ~6 125 ~6 air
+execute positioned -58 0 8 run fill ~-5 95 ~-5 ~5 125 ~5 air
+devc print nkn/a2
+tick rate 3
+devc gravar nkvideo 30fps
+soul incursao trai
+espera 232
+devc gravar parar
+tick rate 20
+espera 60
+devc print nkn/a3
+sair

@@ -1,0 +1,54 @@
+# O segundo jogador da saída do Pain: ver incursao-saida-a.
+espera gente 2 9000
+espera 100
+devc fechar
+devc janela 960 540
+gamemode creative
+execute in soulsbattlegrounds:namek run tp @s -56 112 12 135 0
+espera 300
+soul escolher vegeta
+soul tier 9
+espera 40
+gamemode survival
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
+soul desafios aceitar Dev
+espera 40
+devc print saida/b0
+espera 60
+devc print saida/b1-um-voto
+espera 100
+devc print saida/b2-freeza
+espera 80
+devc print saida/b3-luta
+espera 500
+espera 200
+devc tecla espaco 4
+espera 20
+devc tecla espaco 4
+espera 20
+devc tecla espaco 4
+espera 20
+devc tecla espaco 4
+espera 20
+devc tecla espaco 4
+espera 20
+devc print saida/b4-pulou
+espera 100
+sair

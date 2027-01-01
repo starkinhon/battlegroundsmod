@@ -542,6 +542,11 @@ public final class SkillAnimations {
             SHIFTED.add(model);
             return;
         }
+        // the cutscene of the incursion in Namek poses its own bodies
+        if (com.starkinhon.battlegroundsmod.client.fx.nk.NkArte.posa(entity, model)) {
+            SHIFTED.add(model);
+            return;
+        }
         // Gear 5's own moves (and whoever they hold) are posed by their scene
         if (com.starkinhon.battlegroundsmod.client.fx.ult.G5Cena.posa(entity, model, () -> standStill(model))) {
             SHIFTED.add(model);

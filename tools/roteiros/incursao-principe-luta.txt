@@ -1,0 +1,60 @@
+# A incursão "O orgulho do príncipe": a luta inteira.
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-principe-luta
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+time set 5000
+soul escolher goku
+soul tier 6
+gamemode creative
+dev lugar deserto 6 25 75 180 20
+espera 1500
+gamemode survival
+espera 20
+soul incursao principe
+espera 20
+soul incursao luta
+effect give @s minecraft:resistance 600 3 true
+espera 50
+devc print principel/a00
+espera 50
+devc print principel/a01
+espera 50
+devc print principel/a02
+soul incursao terco
+espera 50
+devc print principel/a03
+espera 50
+devc print principel/a04
+espera 50
+devc print principel/a05
+soul incursao terco
+espera 50
+devc print principel/a06
+soul incursao parte
+espera 50
+devc print principel/a07
+espera 50
+devc print principel/a08
+espera 50
+devc print principel/a09
+espera 50
+devc print principel/a10
+soul incursao terco
+espera 50
+devc print principel/a11
+soul incursao terco
+espera 50
+devc print principel/a12
+espera 50
+devc print principel/a13
+espera 50
+devc print principel/a14
+soul incursao parte
+espera 50
+devc print principel/a15
+espera 50
+devc print principel/a16
+espera 100
+sair

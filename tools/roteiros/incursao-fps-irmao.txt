@@ -1,0 +1,23 @@
+# FPS das incursões na placa de verdade: a cena inteira e depois a luta de cada uma, com o jogo solto.
+# gradlew runClient -Pmundo=IncFps -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-fps-irmao
+espera 40
+devc fechar
+dev preparar
+soul intro pular
+devc janela 1920 1080
+devc fps livre
+gamerule sendCommandFeedback false
+time set 5000
+soul escolher goku
+soul tier 7
+gamemode survival
+effect give @s minecraft:resistance 300 4 true
+soul incursao irmao
+espera 20
+devc fps irmao-cena
+espera 110
+devc print fps-inc/irmao-meio
+espera 70
+devc fps parar
+espera 100
+sair

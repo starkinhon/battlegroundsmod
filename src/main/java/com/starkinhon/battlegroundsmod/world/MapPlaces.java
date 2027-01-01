@@ -671,6 +671,11 @@ public final class MapPlaces {
     }
 
     // Which places of this world are already built.
+    // A place (its id, without the version) is standing in this world.
+    public static boolean standing(ServerLevel level, String id) {
+        return data(level).built.stream().anyMatch(b -> b.startsWith(id + "@"));
+    }
+
     private static Data data(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load, null),
                 "soulsbattlegrounds_places");

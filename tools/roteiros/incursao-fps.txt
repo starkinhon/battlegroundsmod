@@ -1,0 +1,147 @@
+# FPS das incursões na placa de verdade: a cena inteira e depois a luta de cada uma, com o jogo solto.
+# gradlew runClient -Pmundo=Palco -PmundoTipo=plano -Proteiro=incursao-fps
+espera 40
+devc fechar
+dev preparar
+soul intro pular
+devc janela 1920 1080
+devc fps livre
+gamerule sendCommandFeedback false
+time set 5000
+soul escolher goku
+soul tier 7
+gamemode survival
+effect give @s minecraft:resistance 300 4 true
+soul incursao jogo
+espera 100
+devc fps jogo-cena
+espera 540
+devc print fps-inc/jogo-cena
+espera 60
+devc fps parar
+effect give @s minecraft:resistance 300 4 true
+espera 40
+devc fps jogo-luta
+espera 300
+devc print fps-inc/jogo-luta
+espera 60
+soul incursao parte
+espera 300
+devc fps parar
+soul incursao desistir
+espera 160
+effect give @s minecraft:resistance 300 4 true
+soul incursao reis
+espera 100
+devc fps reis-cena
+espera 540
+devc print fps-inc/reis-cena
+espera 60
+devc fps parar
+effect give @s minecraft:resistance 300 4 true
+espera 40
+devc fps reis-luta
+espera 300
+devc print fps-inc/reis-luta
+espera 60
+soul incursao parte
+espera 300
+devc fps parar
+soul incursao desistir
+espera 160
+effect give @s minecraft:resistance 300 4 true
+soul incursao nevoa
+espera 100
+devc fps nevoa-cena
+espera 540
+devc print fps-inc/nevoa-cena
+espera 60
+devc fps parar
+effect give @s minecraft:resistance 300 4 true
+espera 40
+devc fps nevoa-luta
+espera 300
+devc print fps-inc/nevoa-luta
+espera 60
+soul incursao parte
+espera 300
+devc fps parar
+soul incursao desistir
+espera 160
+effect give @s minecraft:resistance 300 4 true
+soul incursao freeza
+espera 100
+devc fps freeza-cena
+espera 540
+devc print fps-inc/freeza-cena
+espera 60
+devc fps parar
+effect give @s minecraft:resistance 300 4 true
+espera 40
+devc fps freeza-luta
+espera 300
+devc print fps-inc/freeza-luta
+espera 60
+soul incursao parte
+espera 300
+devc fps parar
+soul incursao desistir
+espera 160
+effect give @s minecraft:resistance 300 4 true
+soul incursao chuva
+espera 100
+devc fps chuva-cena
+espera 540
+devc print fps-inc/chuva-cena
+espera 60
+devc fps parar
+effect give @s minecraft:resistance 300 4 true
+espera 40
+devc fps chuva-luta
+espera 300
+devc print fps-inc/chuva-luta
+espera 60
+soul incursao parte
+espera 300
+devc fps parar
+soul incursao desistir
+espera 160
+effect give @s minecraft:resistance 300 4 true
+soul incursao floresta
+espera 100
+devc fps floresta-cena
+espera 540
+devc print fps-inc/floresta-cena
+espera 60
+devc fps parar
+effect give @s minecraft:resistance 300 4 true
+espera 40
+devc fps floresta-luta
+espera 300
+devc print fps-inc/floresta-luta
+espera 60
+soul incursao parte
+espera 300
+devc fps parar
+soul incursao desistir
+espera 160
+effect give @s minecraft:resistance 300 4 true
+soul incursao principe
+espera 100
+devc fps principe-cena
+espera 580
+devc print fps-inc/principe-cena
+espera 60
+devc fps parar
+effect give @s minecraft:resistance 300 4 true
+espera 40
+devc fps principe-luta
+espera 300
+devc print fps-inc/principe-luta
+espera 60
+soul incursao parte
+espera 300
+devc fps parar
+soul incursao desistir
+espera 160
+sair

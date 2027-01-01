@@ -1,0 +1,48 @@
+# Quanto os Freezas de ilusão batem em quem fica parado (/dev dano).
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-dano-ilusao
+espera 40
+dev preparar
+soul intro pular
+soul escolher goku
+gamemode survival
+soul tier 9
+espera 30
+soul incursao medo
+espera 400
+soul incursao luta
+espera 60
+dev dano comeca
+espera 400
+dev dano fim ilusao_0_t9
+dev dano comeca
+espera 400
+dev dano fim ilusao_1_t9
+dev dano comeca
+espera 400
+dev dano fim ilusao_2_t9
+dev dano comeca
+espera 400
+dev dano fim ilusao_3_t9
+soul incursao desistir
+espera 200
+soul tier 5
+espera 30
+soul incursao medo
+espera 120
+soul incursao luta
+espera 60
+dev dano comeca
+espera 400
+dev dano fim ilusao_0_t5
+dev dano comeca
+espera 400
+dev dano fim ilusao_1_t5
+dev dano comeca
+espera 400
+dev dano fim ilusao_2_t5
+dev dano comeca
+espera 400
+dev dano fim ilusao_3_t5
+soul incursao desistir
+espera 200
+sair

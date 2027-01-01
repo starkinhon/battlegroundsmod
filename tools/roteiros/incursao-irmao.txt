@@ -1,0 +1,57 @@
+# A incursão "O irmão": o sinal no céu sobre a cratera do Raditz, um print a cada 0,8 s.
+# gradlew runClient -Pmundo=Shib -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-irmao
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+time set 5000
+soul escolher goku
+soul tier 2
+gamemode creative
+execute in minecraft:overworld run tp @s 1466 90 360
+espera 200
+tick rate 8
+soul incursao irmao
+espera 14
+devc print irmao/c00
+espera 12
+devc print irmao/c01
+espera 12
+devc print irmao/c02
+espera 12
+devc print irmao/c03
+espera 12
+devc print irmao/c04
+espera 12
+devc print irmao/c05
+espera 12
+devc print irmao/c06
+espera 12
+devc print irmao/c07
+espera 12
+devc print irmao/c08
+espera 12
+devc print irmao/c09
+espera 12
+devc print irmao/c10
+espera 12
+devc print irmao/c11
+espera 12
+devc print irmao/c12
+espera 12
+devc print irmao/c13
+espera 12
+devc print irmao/c14
+espera 12
+devc print irmao/c15
+espera 12
+devc print irmao/c16
+espera 12
+devc print irmao/c17
+espera 12
+devc print irmao/c18
+espera 12
+devc print irmao/c19
+espera 12
+tick rate 20
+sair

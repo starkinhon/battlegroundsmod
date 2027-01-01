@@ -1,0 +1,25 @@
+# Cair na incursão em Namek: a pessoa sai de perto, e andar de volta até a nave começa tudo de novo.
+# gradlew runClient -Pmundo=NamekVolta -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-namek-volta
+espera 40
+dev preparar
+gamemode creative
+execute in soulsbattlegrounds:namek run tp @s -20 118 60 135 0
+espera 200
+soul escolher goku
+soul tier 8
+soul incursao passo
+gamemode survival
+tp @s -58 110 9 135 0
+espera 40
+devc tecla espaco 4
+espera 100
+kill @s
+espera 60
+dev info @s
+devc print nkv/a0-caiu
+espera 200
+devc print nkv/a1-chao
+tp @s -58 110 9 135 0
+espera 60
+devc print nkv/a2-de-novo
+sair

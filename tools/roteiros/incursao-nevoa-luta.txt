@@ -1,0 +1,69 @@
+# A incursão "A ponte na névoa": a luta inteira.
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-nevoa-luta
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+time set 5000
+soul escolher goku
+soul tier 4
+gamemode creative
+dev lugar nevoa 6 25 20 180 20
+espera 1500
+gamemode survival
+espera 20
+soul incursao nevoa
+espera 20
+soul incursao luta
+effect give @s minecraft:resistance 600 3 true
+espera 50
+devc print nevoal/a00
+espera 50
+devc print nevoal/a01
+espera 50
+devc print nevoal/a02
+espera 50
+devc print nevoal/a03
+soul incursao parte
+espera 50
+devc print nevoal/a04
+espera 50
+devc print nevoal/a05
+espera 50
+devc print nevoal/a06
+soul incursao parte
+espera 50
+devc print nevoal/a07
+espera 50
+devc print nevoal/a08
+espera 50
+devc print nevoal/a09
+soul incursao terco
+espera 50
+devc print nevoal/a10
+espera 50
+devc print nevoal/a11
+espera 50
+devc print nevoal/a12
+espera 50
+devc print nevoal/a13
+espera 50
+devc print nevoal/a14
+soul incursao terco
+espera 50
+devc print nevoal/a15
+espera 50
+devc print nevoal/a16
+espera 50
+devc print nevoal/a17
+espera 50
+devc print nevoal/a18
+soul incursao parte
+espera 50
+devc print nevoal/a19
+espera 50
+devc print nevoal/a20
+espera 50
+devc print nevoal/a21
+espera 100
+sair

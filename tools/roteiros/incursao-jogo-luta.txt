@@ -1,0 +1,76 @@
+# A incursão "O fantasma no jogo": a luta inteira.
+# gradlew runClient -Pmundo=SoulsLugares -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-jogo-luta
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+time set 5000
+soul escolher goku
+soul tier 7
+gamemode creative
+dev lugar colonia 6 25 20 180 20
+espera 1500
+gamemode survival
+espera 20
+soul incursao jogo
+espera 20
+soul incursao luta
+effect give @s minecraft:resistance 600 3 true
+espera 50
+devc print jogol/a00
+espera 50
+devc print jogol/a01
+espera 50
+devc print jogol/a02
+soul incursao parte
+espera 50
+devc print jogol/a03
+espera 50
+devc print jogol/a04
+espera 50
+devc print jogol/a05
+soul incursao parte
+espera 50
+devc print jogol/a06
+espera 50
+devc print jogol/a07
+espera 50
+devc print jogol/a08
+soul incursao parte
+espera 50
+devc print jogol/a09
+espera 50
+devc print jogol/a10
+espera 50
+devc print jogol/a11
+espera 50
+devc print jogol/a12
+soul incursao terco
+espera 50
+devc print jogol/a13
+espera 50
+devc print jogol/a14
+espera 50
+devc print jogol/a15
+espera 50
+devc print jogol/a16
+espera 50
+devc print jogol/a17
+soul incursao terco
+espera 50
+devc print jogol/a18
+espera 50
+devc print jogol/a19
+espera 50
+devc print jogol/a20
+espera 50
+devc print jogol/a21
+soul incursao parte
+espera 50
+devc print jogol/a22
+espera 50
+devc print jogol/a23
+espera 50
+devc print jogol/a24
+espera 100
+sair

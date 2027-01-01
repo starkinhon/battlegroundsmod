@@ -1,0 +1,100 @@
+# A incursão "O medo tem nome" (Aizen na vila de Namek), a cena: um print a cada 0,8 s.
+# gradlew runClient -Pmundo=NamekTeste -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-medo
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+gamemode creative
+soul escolher goku
+soul tier 6
+execute in soulsbattlegrounds:namek run tp @s 105 150 -30 135 30
+espera 200
+soul escolher goku
+soul tier 6
+gamemode survival
+effect give @s minecraft:slow_falling 20 0 true
+espera 160
+devc print medo/a0-antes
+tick rate 8
+soul incursao medo
+espera 20
+devc print medo/c00
+espera 16
+devc print medo/c01
+espera 16
+devc print medo/c02
+espera 16
+devc print medo/c03
+espera 16
+devc print medo/c04
+espera 16
+devc print medo/c05
+espera 16
+devc print medo/c06
+espera 16
+devc print medo/c07
+espera 16
+devc print medo/c08
+espera 16
+devc print medo/c09
+espera 16
+devc print medo/c10
+espera 16
+devc print medo/c11
+espera 16
+devc print medo/c12
+espera 16
+devc print medo/c13
+espera 16
+devc print medo/c14
+espera 16
+devc print medo/c15
+espera 16
+devc print medo/c16
+espera 16
+devc print medo/c17
+espera 16
+devc print medo/c18
+espera 16
+devc print medo/c19
+espera 16
+devc print medo/c20
+espera 16
+devc print medo/c21
+espera 16
+devc print medo/c22
+espera 16
+devc print medo/c23
+espera 16
+devc print medo/c24
+espera 16
+devc print medo/c25
+espera 16
+devc print medo/c26
+espera 16
+devc print medo/c27
+espera 16
+devc print medo/c28
+espera 16
+devc print medo/c29
+espera 16
+devc print medo/c30
+espera 16
+devc print medo/c31
+espera 16
+devc print medo/c32
+espera 16
+devc print medo/c33
+espera 16
+devc print medo/c34
+espera 16
+devc print medo/c35
+espera 16
+tick rate 20
+espera 30
+devc print medo/d0-luta
+espera 60
+devc print medo/d1-luta
+espera 60
+devc print medo/d2-luta
+sair

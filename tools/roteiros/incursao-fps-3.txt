@@ -1,0 +1,33 @@
+# FPS das incursões na placa de verdade: a cena inteira e depois a luta de cada uma, com o jogo solto.
+# gradlew runClient -Pmundo=Palco -PmundoTipo=plano -Proteiro=incursao-fps-3
+espera 40
+devc fechar
+dev preparar
+soul intro pular
+devc janela 1920 1080
+devc fps livre
+gamerule sendCommandFeedback false
+time set 5000
+soul escolher goku
+soul tier 7
+gamemode survival
+effect give @s minecraft:resistance 300 4 true
+soul incursao freeza
+espera 100
+devc fps freeza-cena
+espera 540
+devc print fps-inc/freeza-cena
+espera 60
+devc fps parar
+effect give @s minecraft:resistance 300 4 true
+espera 40
+devc fps freeza-luta
+espera 300
+devc print fps-inc/freeza-luta
+espera 60
+soul incursao parte
+espera 300
+devc fps parar
+soul incursao desistir
+espera 160
+sair

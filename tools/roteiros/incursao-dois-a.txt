@@ -1,0 +1,51 @@
+# A incursão em Namek com dois jogadores num servidor dedicado (ver README). Par: incursao-dois-a (Dev) e incursao-dois-b (Rival).
+# Os dois veem a mesma cena, um voto não pula, dois pulam; o Rival cai na luta e o Dev vence pelos dois.
+espera gente 2 6000
+espera 100
+devc fechar
+devc janela 960 540
+dev preparar
+gamerule sendCommandFeedback false
+gamemode creative
+execute in soulsbattlegrounds:namek run tp @s -20 118 60 135 0
+espera 300
+soul escolher goku
+soul tier 8
+soul desafios convidar Rival
+espera 300
+espera 100
+soul incursao passo
+gamemode survival
+tp @s -58 110 9 135 0
+espera 30
+devc print nk2/a0
+espera 90
+devc print nk2/a1
+devc tecla espaco 4
+espera 60
+devc print nk2/a2-um-voto
+espera 330
+devc print nk2/a3-shinra
+espera 70
+devc print nk2/a3-lado-a-lado
+espera 70
+devc print nk2/a3-torre
+espera 160
+devc print nk2/a4-luta
+effect give @s minecraft:resistance 1000 4 true
+dev info @e[distance=..60]
+espera 200
+devc print nk2/a5
+kill Rival
+espera 60
+devc print nk2/a6-rival-caiu
+soul incursao trai
+espera 200
+devc print nk2/a7
+dev info @s
+soul incursao fim
+espera 60
+devc print nk2/a8-fim
+espera 300
+devc print nk2/a9
+sair

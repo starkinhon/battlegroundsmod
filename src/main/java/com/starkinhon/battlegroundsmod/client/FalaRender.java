@@ -134,7 +134,8 @@ public final class FalaRender {
     // The screen layer (under the HUD, over the world and every effect).
     public static void renderGui(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
-        if (LINES.isEmpty() || mc.level == null || mc.player == null || !captured || mc.options.hideGui) {
+        if (LINES.isEmpty() || com.starkinhon.battlegroundsmod.client.fx.nk.IncursaoScene.cutscene()     // the scene has its own lines
+                || mc.level == null || mc.player == null || !captured || mc.options.hideGui) {
             return;
         }
         float partial = deltaTracker.getGameTimeDeltaPartialTick(false);

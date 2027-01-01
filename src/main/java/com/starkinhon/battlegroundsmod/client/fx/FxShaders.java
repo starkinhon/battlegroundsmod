@@ -117,7 +117,9 @@ public final class FxShaders {
     static ShaderInstance sdWave;
     static ShaderInstance sdPano;
     // The Esferas do Dragão (DragonBallRenderer), the ball of the Shenlong cutscene.
-    static ShaderInstance dball;
+    public static ShaderInstance dball;
+    // The incursion in Namek (client/fx/nk): the torn sky, the painted blocks and the dust.
+    public static ShaderInstance nkCeu, nkBloco, nkPo;
     // The Shenlong cutscene (ShenlongScene): the preview's shaders (forja/shenlong/glsl.js).
     static ShaderInstance shenBody;
     static ShaderInstance shenGlow;
@@ -313,6 +315,14 @@ public final class FxShaders {
             register(event, "souls_dball", DefaultVertexFormat.NEW_ENTITY, s -> dball = s);
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Could not load the Dragon Ball shader", e);
+        }
+        // On their own: without them the incursion in Namek has no crack and no dust.
+        try {
+            register(event, "souls_nk_ceu", DefaultVertexFormat.POSITION, s -> nkCeu = s);
+            register(event, "souls_nk_bloco", DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL, s -> nkBloco = s);
+            register(event, "souls_nk_po", DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL, s -> nkPo = s);
+        } catch (Exception e) {
+            BattlegroundsMod.LOGGER.error("Could not load the Namek incursion shaders", e);
         }
         // On their own: without them Shenlong's cutscene doesn't draw (the wish still happens, by the menu).
         try {
