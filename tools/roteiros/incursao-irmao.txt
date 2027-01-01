@@ -8,9 +8,11 @@ time set 5000
 soul escolher goku
 soul tier 2
 gamemode creative
-soul incursao irmao
-espera 40
+execute in minecraft:overworld run tp @s 1466 90 360
+espera 200
 tick rate 8
+soul incursao irmao
+espera 14
 devc print irmao/c00
 espera 12
 devc print irmao/c01
@@ -50,34 +52,6 @@ espera 12
 devc print irmao/c18
 espera 12
 devc print irmao/c19
-espera 12
-devc print irmao/c20
-espera 12
-devc print irmao/c21
-espera 12
-devc print irmao/c22
-espera 12
-devc print irmao/c23
-espera 12
-devc print irmao/c24
-espera 12
-devc print irmao/c25
-espera 12
-devc print irmao/c26
-espera 12
-devc print irmao/c27
-espera 12
-devc print irmao/c28
-espera 12
-devc print irmao/c29
-espera 12
-devc print irmao/c30
-espera 12
-devc print irmao/c31
-espera 12
-devc print irmao/c32
-espera 12
-devc print irmao/c33
 espera 12
 tick rate 20
 sair

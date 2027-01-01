@@ -39,7 +39,7 @@ public final class SinalNoCeu extends Capitulo {
 
     @Override
     protected double[][] lugares() {
-        return new double[][] {{.5, 7}, {2.3, 8.2}, {-1.5, 8}, {.9, 9.6}};
+        return new double[][] {{.5, 9.5}, {2.3, 10.4}, {-1.5, 10.2}, {.9, 11.8}};
     }
 
     @Override

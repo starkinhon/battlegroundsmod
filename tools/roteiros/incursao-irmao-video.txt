@@ -1,0 +1,22 @@
+# A incursão "O irmão": o sinal no céu sobre a cratera do Raditz, gravado a 30 quadros.
+# gradlew runClient -Pmundo=Shib -PmundoTipo=soulsbattlegrounds:souls -Proteiro=incursao-irmao-video
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+time set 5000
+soul escolher goku
+soul tier 2
+gamemode creative
+execute in minecraft:overworld run tp @s 1466 90 360
+espera 200
+gamemode survival
+effect give @s minecraft:slow_falling 60 0 true
+devc fechar
+espera 60
+tick rate 3
+devc gravar irmaovideo 30fps
+soul incursao irmao
+espera 260
+devc gravar parar
+sair

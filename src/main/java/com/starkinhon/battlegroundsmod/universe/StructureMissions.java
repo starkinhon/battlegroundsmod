@@ -196,7 +196,7 @@ public final class StructureMissions {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 7) {
             return;
         }
-        if (!Progression.on(player) || !player.isAlive()) {
+        if (!Progression.on(player) || !player.isAlive() || com.starkinhon.battlegroundsmod.universe.incursao.Incursoes.dentro(player)) {
             leave(player);
             return;
         }

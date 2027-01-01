@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 final class CenaSinal extends Cena {
     private static final double RASGA = 2, ABRE = 2.5, FECHA = 5.6, ROSTO = 6.2, PINGO = 7.4;
     private static final float[] TOM = {.74f, .80f, 1.3f};
-    private static final double[][] TURMA = {{.5, 7}, {2.3, 8.2}, {-1.5, 8}, {.9, 9.6}};
+    private static final double[][] TURMA = {{.5, 9.5}, {2.3, 10.4}, {-1.5, 10.2}, {.9, 11.8}};
     private final double[][] gotas = new double[170][];
 
     CenaSinal(Palco p, ClientLevel level, double fim) {
@@ -82,7 +82,7 @@ final class CenaSinal extends Cena {
         if (t < ROSTO) {
             return entre(e.add(1.9, .8, 4.6), e.add(1.5, .5, 3.9), e.add(0, 1.1, -5), e.add(0, 9, -11), lento((t - RASGA + .2) / 1.3), 62, 74);
         }
-        return entre(e.add(1.1, .9, -2.6), e.add(.8, 1.15, -2), e.add(0, 1.35, 0), e.add(0, 1.5, 0), lento((t - ROSTO) / 4.5), 48, 40);
+        return entre(e.add(1.6, .95, -1.9), e.add(1.3, 1.2, -1.5), e.add(0, 1.35, 0), e.add(0, 1.5, 0), lento((t - ROSTO) / 4.5), 48, 40);
     }
 
     @Override
