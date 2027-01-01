@@ -6,23 +6,35 @@ import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-// The four ways a piece of the remade places can stand (CenaBlocks registers them, tools/mundo/blocos/faz_blocos.py draws them).
+// The five ways a piece of the remade places can stand (CenaBlocks registers them, tools/mundo/blocos/faz_blocos.py draws them).
 public final class PecaBlock {
     // whether a block is one of the props of CenaBlocks
     static boolean is(Block block) {
@@ -90,6 +102,89 @@ public final class PecaBlock {
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
             return shapes[state.getValue(FACING).get2DDataValue()];
+        }
+    }
+
+    // Two blocks tall: wardrobes and the fridge. Two side by side are a pair, with the handles in the middle.
+    public static class Alto extends HorizontalDirectionalBlock {
+        public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
+        public static final EnumProperty<DoorHingeSide> HINGE = BlockStateProperties.DOOR_HINGE;
+        private static final MapCodec<Alto> CODEC = simpleCodec(p -> new Alto(p, Shapes.block(), Shapes.block()));
+        private final VoxelShape[] shapes = new VoxelShape[8];
+
+        public Alto(Properties properties, VoxelShape lower, VoxelShape upper) {
+            super(properties.pushReaction(PushReaction.DESTROY));
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                int k = d.get2DDataValue();
+                shapes[k] = turned(lower, (k + 2) % 4);
+                shapes[k + 4] = turned(upper, (k + 2) % 4);
+            }
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(HALF, DoubleBlockHalf.LOWER).setValue(HINGE, DoorHingeSide.LEFT));
+        }
+
+        @Override
+        protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+            return CODEC;
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING, HALF, HINGE);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            BlockPos pos = context.getClickedPos();
+            Level level = context.getLevel();
+            if (pos.getY() >= level.getMaxBuildHeight() - 1 || !level.getBlockState(pos.above()).canBeReplaced(context)) {
+                return null;
+            }
+            BlockState state = defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+            BlockState first = level.getBlockState(pos.relative(state.getValue(FACING).getCounterClockWise()));
+            return first == state ? state.setValue(HINGE, DoorHingeSide.RIGHT) : state;
+        }
+
+        @Override
+        public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+            level.setBlock(pos.above(), state.setValue(HALF, DoubleBlockHalf.UPPER), 3);
+        }
+
+        private static Direction other(BlockState state) {
+            return state.getValue(HALF) == DoubleBlockHalf.LOWER ? Direction.UP : Direction.DOWN;
+        }
+
+        private boolean pair(BlockState state, BlockState at) {
+            return at.is(this) && at.getValue(HALF) != state.getValue(HALF);
+        }
+
+        @Override
+        protected BlockState updateShape(BlockState state, Direction direction, BlockState to, LevelAccessor level, BlockPos pos, BlockPos at) {
+            return direction == other(state) && !pair(state, to) ? Blocks.AIR.defaultBlockState() : state;
+        }
+
+        @Override
+        protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+            return state.getValue(HALF) == DoubleBlockHalf.LOWER || pair(state, level.getBlockState(pos.below()));
+        }
+
+        // In creative the half below goes without dropping the item.
+        @Override
+        public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+            BlockPos below = pos.below();
+            if (!level.isClientSide && player.isCreative() && state.getValue(HALF) == DoubleBlockHalf.UPPER && pair(state, level.getBlockState(below))) {
+                level.setBlock(below, Blocks.AIR.defaultBlockState(), 35);
+            }
+            return super.playerWillDestroy(level, pos, state, player);
+        }
+
+        @Override
+        protected BlockState mirror(BlockState state, Mirror mirror) {
+            return mirror == Mirror.NONE ? state : super.mirror(state, mirror).cycle(HINGE);
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return shapes[state.getValue(FACING).get2DDataValue() + (state.getValue(HALF) == DoubleBlockHalf.UPPER ? 4 : 0)];
         }
     }
 
