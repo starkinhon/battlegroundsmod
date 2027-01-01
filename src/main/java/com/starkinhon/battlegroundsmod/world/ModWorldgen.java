@@ -162,6 +162,7 @@ public final class ModWorldgen {
     public static final Supplier<SoulsWoodsFeature> SOULS_WOODS = FEATURES.register("souls_woods",
             () -> new SoulsWoodsFeature(NoneFeatureConfiguration.CODEC));
     // what stands, lies and grows in the biomes made anew
+    public static final Supplier<LugarFeature> LUGAR = FEATURES.register("lugar", () -> new LugarFeature(NoneFeatureConfiguration.CODEC));
     public static final Supplier<SoulsLooksFeature> SOULS_LOOKS = FEATURES.register("souls_looks",
             () -> new SoulsLooksFeature(NoneFeatureConfiguration.CODEC));
 

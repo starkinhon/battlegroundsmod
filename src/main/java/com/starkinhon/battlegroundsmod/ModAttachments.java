@@ -44,6 +44,15 @@ public final class ModAttachments {
     // Dedos do Sukuna the player has eaten; the 20th wakes his soul (item/SukunaFingerItem, Stark 2026-11-19).
     public static final Supplier<AttachmentType<Integer>> SUKUNA_FINGERS = ATTACHMENT_TYPES.register("sukuna_fingers",
             () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).copyOnDeath().build());
+    // On a chunk: a place made from zero (world/Lugar) was put there when it was made. A world explored before the places came keeps what it had,
+    // and its people and signs must not show over it.
+    public static final Supplier<AttachmentType<Boolean>> LUGAR = ATTACHMENT_TYPES.register("lugar",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).build());
+
+    public static void mark(net.minecraft.world.level.chunk.ChunkAccess chunk) {
+        chunk.setData(LUGAR, true);
+    }
+
     public static final Supplier<AttachmentType<Boolean>> SOUL_FED = ATTACHMENT_TYPES.register("soul_fed",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
 

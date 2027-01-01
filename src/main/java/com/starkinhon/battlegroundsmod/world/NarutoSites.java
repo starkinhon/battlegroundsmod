@@ -164,6 +164,10 @@ public final class NarutoSites {
 
     // The structure of a spot's biome, or none; the whole footprint has to be in that biome (no tower half in a plain).
     private static String kindAt(ServerLevel level, int x, int z, int roll) {
+        SoulsLand land = SoulsWorld.land(level);
+        if (land != null && land.placed(x, z, 60)) {
+            return null;
+        }
         Holder<Biome> biome = biomeAt(level, x, z);
         String kind;
         int reach;
@@ -579,6 +583,17 @@ public final class NarutoSites {
 
     private static void valleys(ServerLevel level, Data data, ServerPlayer player) {
         int px = player.getBlockX(), pz = player.getBlockZ();
+        SoulsLand land = SoulsWorld.land(level);
+        SoulsLand.Near place = land == null ? null : land.place(px >> 4, pz >> 4);
+        if (place != null && VALE.equals(place.place().name)) {
+            // the valley made from zero, with its own two
+            int mx = place.x(), mz = place.z() + HEADS_Z;
+            if (Math.hypot(px - mx, pz - mz) < 140 && !data.cells.contains("vale:" + mx + "," + mz) && Lugar.here(level, mx, mz)) {
+                data.cells.add("vale:" + mx + "," + mz);
+                data.setDirty();
+                MapPlaces.startAt(level, place(level, new Site(VALE, mx, place.place().base, mz, 0, mx * 31 + mz, new LinkedHashMap<>())));
+            }
+        }
         for (ValeGen.Frame F : EndValleyFeature.knownFramesNear(level, px - 200, pz - 200, px + 200, pz + 200)) {
             if (F.statues.size() < 2) {
                 continue;
@@ -600,6 +615,11 @@ public final class NarutoSites {
         }
     }
 
+    // Where the heads are in the valley made from zero (tools/mundo/lugar/Vale.java), from its middle: Hashirama's to the east, Madara's to the
+    // west; and the dry shore before them where the roots come out.
+    private static final int HEADS_X = 34, HEADS_Z = -47;
+    private static final int[][] SHORE = {{-25, 66}, {20, 68}, {-27, 78}, {27, 76}};
+
     // On each head, a stone seal with the clan's crest, facing the other statue: the Uchiha fan on Madara, the Senju
     // crest on Hashirama; white roots on the shores, where the Zetsu come out of the ground at night.
     private static Build valeBuild(ServerLevel level, Site s) {
@@ -613,9 +633,13 @@ public final class NarutoSites {
                 F = f;
             }
         }
-        if (F != null) {
+        SoulsLand land = SoulsWorld.land(level);
+        boolean own = F == null && land != null && land.placed(s.x(), s.z(), 0);
+        if (F != null || own) {
+            ValeGen.Statue[] two = own ? new ValeGen.Statue[] {new ValeGen.Statue(0, 0, s.x() + HEADS_X, s.z(), 0, 0, 0, 0, 0),
+                    new ValeGen.Statue(0, 0, s.x() - HEADS_X, s.z(), 1, 0, 0, 0, 0)} : new ValeGen.Statue[] {F.statues.get(0), F.statues.get(1)};
             for (int i = 0; i < 2; i++) {
-                ValeGen.Statue st = F.statues.get(i), other = F.statues.get(1 - i);
+                ValeGen.Statue st = two[i], other = two[1 - i];
                 int cx = (int) Math.floor(st.ox()), cz = (int) Math.floor(st.oz());
                 BlockPos top = null;
                 for (int x = cx - 6; x <= cx + 6; x++) {
@@ -631,6 +655,11 @@ public final class NarutoSites {
                 }
                 double ddx = other.ox() - st.ox(), ddz = other.oz() - st.oz();
                 int fx = Math.abs(ddx) > Math.abs(ddz) ? (int) Math.signum(ddx) : 0, fz = fx != 0 ? 0 : (int) Math.signum(ddz);
+                if (own) {
+                    // both look at the arena
+                    fx = 0;
+                    fz = 1;
+                }
                 int sx = -fz, sz = fx;
                 int y = top.getY() + 1;
                 for (int u = -2; u <= 2; u++) {
@@ -662,13 +691,17 @@ public final class NarutoSites {
             }
             // the white roots, on both shores between the statues
             RandomSource r = RandomSource.create(s.seed());
-            ValeGen.Statue a = F.statues.get(0), c = F.statues.get(1);
+            ValeGen.Statue a = two[0], c = two[1];
             double ax = c.ox() - a.ox(), az = c.oz() - a.oz(), len = Math.max(1, Math.sqrt(ax * ax + az * az));
             double px = -az / len, pz = ax / len;
             for (int k = 0; k < 4; k++) {
                 double side = k % 2 == 0 ? 1 : -1, along = (r.nextDouble() - 0.5) * 0.5;
                 int rx = (int) Math.round(s.x() + ax * along + px * side * (22 + r.nextInt(10)));
                 int rz = (int) Math.round(s.z() + az * along + pz * side * (22 + r.nextInt(10)));
+                if (own) {
+                    rx = s.x() + SHORE[k][0];
+                    rz = s.z() - HEADS_Z + SHORE[k][1];
+                }
                 int gy = level.getHeight(Heightmap.Types.OCEAN_FLOOR, rx, rz);
                 for (int i = 0; i < 6; i++) {
                     double ang = r.nextDouble() * Math.PI * 2, l = 3 + r.nextDouble() * 4, rise = 0.5 + r.nextDouble() * 3.5;
@@ -717,6 +750,11 @@ public final class NarutoSites {
     public static BlockPos locate(ServerLevel level, String kind, BlockPos from, int cells) {
         BlockPos best = null;
         double bestD = Double.MAX_VALUE;
+        if (VALE.equals(kind)) {
+            Lugar place = Lugar.named(VALE);
+            int[] m = place == null ? null : place.find(level, from.getX(), from.getZ());
+            return m == null || !Lugar.here(level, m[0], m[2] + HEADS_Z) ? null : new BlockPos(m[0], 0, m[2] + HEADS_Z);
+        }
         int pcx = Math.floorDiv(from.getX(), CELL), pcz = Math.floorDiv(from.getZ(), CELL);
         for (int cx = pcx - cells; cx <= pcx + cells; cx++) {
             for (int cz = pcz - cells; cz <= pcz + cells; cz++) {

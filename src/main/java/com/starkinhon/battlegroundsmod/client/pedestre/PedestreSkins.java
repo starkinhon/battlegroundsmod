@@ -31,7 +31,7 @@ public final class PedestreSkins {
         if (loc != null) {
             return loc;
         }
-        NativeImage img = paint(PedestreLook.of(look));
+        NativeImage img = PedestreLook.isPlace(look) ? ofPlace(look) : paint(PedestreLook.of(look));
         loc = Minecraft.getInstance().getTextureManager().register("soulsbattlegrounds_pedestre_" + next++, new DynamicTexture(img));
         SKINS.put(look, loc);
         if (SKINS.size() > KEEP) {
@@ -41,6 +41,30 @@ public final class PedestreSkins {
             Minecraft.getInstance().getTextureManager().release(old);
         }
         return loc;
+    }
+
+    // All the skins of a place made from zero, 8 to a row (tools/mundo/lugar/exporta.py).
+    public static NativeImage sheet(int biome) {
+        String name = com.starkinhon.battlegroundsmod.world.Lugar.of(biome).name;
+        try (java.io.InputStream in = Minecraft.getInstance().getResourceManager()
+                .open(ResourceLocation.fromNamespaceAndPath("soulsbattlegrounds", "textures/lugares/" + name + "_gente.png"))) {
+            return NativeImage.read(in);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    private static NativeImage ofPlace(int look) {
+        NativeImage one = new NativeImage(64, 64, true);
+        try (NativeImage all = sheet(look >> 8 & 0xFFFF)) {
+            int k = look & 255;
+            for (int x = 0; x < 64; x++) {
+                for (int y = 0; y < 64; y++) {
+                    one.setPixelRGBA(x, y, all.getPixelRGBA(k % 8 * 64 + x, k / 8 * 64 + y));
+                }
+            }
+        }
+        return one;
     }
 
     // ------------------------------------------------------------ the player's layout

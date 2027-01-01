@@ -96,6 +96,8 @@
       "soulsbattlegrounds:floresta_negra",
       "soulsbattlegrounds:souls_looks"
     ],
-    []
+    [
+      "soulsbattlegrounds:lugar"
+    ]
   ]
 }

@@ -133,7 +133,7 @@ public final class PedestreLook {
 
     private PedestreLook(int look) {
         this.look = look;
-        this.type = Math.floorMod(look >>> 24, TYPES);
+        this.type = isPlace(look) ? SALARYMAN : Math.floorMod(look >>> 24, TYPES);
         Rand r = new Rand(look * 0x9E3779B1 ^ 0x51ED27);
         switch (type) {
             case SALARYMAN -> salaryman(r);
@@ -146,6 +146,10 @@ public final class PedestreLook {
             case OBRA -> obra(r);
             default -> gyaru(r);
         }
+        if (isPlace(look)) {
+            held = back = hat = null;
+            elder = false;
+        }
     }
 
     private static final java.util.Map<Integer, PedestreLook> CACHE = java.util.Collections.synchronizedMap(
@@ -155,6 +159,17 @@ public final class PedestreLook {
                     return size() > 512;
                 }
             });
+
+    // The people of the places made from zero (world/Lugar): the place's biome and which of its skins (textures/lugares), nothing else worn.
+    public static final int PLACE = 0x40000000, PLACE_LOOKS = 24;
+
+    public static int ofPlace(int biome, int skin) {
+        return PLACE | biome << 8 | skin;
+    }
+
+    public static boolean isPlace(int look) {
+        return look >= PLACE;
+    }
 
     public static PedestreLook of(int look) {
         return CACHE.computeIfAbsent(look, PedestreLook::new);
