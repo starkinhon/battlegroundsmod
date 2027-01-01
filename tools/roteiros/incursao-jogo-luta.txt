@@ -1,0 +1,102 @@
+# A incursão "O fantasma no jogo": a luta inteira.
+# gradlew runClient -Pmundo=Palco -PmundoTipo=plano -Proteiro=incursao-jogo-luta
+espera 40
+devc janela 1280 720
+dev preparar
+soul intro pular
+time set 5000
+soul escolher goku
+soul tier 7
+gamemode survival
+espera 20
+soul incursao jogo
+espera 170
+soul incursao luta
+effect give @s minecraft:resistance 600 3 true
+espera 50
+devc print jogol/a00
+espera 50
+devc print jogol/a01
+espera 50
+devc print jogol/a02
+espera 50
+devc print jogol/a03
+espera 50
+devc print jogol/a04
+espera 50
+devc print jogol/a05
+espera 50
+devc print jogol/a06
+espera 50
+devc print jogol/a07
+soul incursao parte
+espera 50
+devc print jogol/a08
+espera 50
+devc print jogol/a09
+espera 50
+devc print jogol/a10
+espera 50
+devc print jogol/a11
+espera 50
+devc print jogol/a12
+soul incursao parte
+espera 50
+devc print jogol/a13
+espera 50
+devc print jogol/a14
+espera 50
+devc print jogol/a15
+espera 50
+devc print jogol/a16
+espera 50
+devc print jogol/a17
+soul incursao parte
+espera 50
+devc print jogol/a18
+espera 50
+devc print jogol/a19
+espera 50
+devc print jogol/a20
+espera 50
+devc print jogol/a21
+espera 50
+devc print jogol/a22
+soul incursao parte
+espera 50
+devc print jogol/a23
+espera 50
+devc print jogol/a24
+espera 50
+devc print jogol/a25
+espera 50
+devc print jogol/a26
+soul incursao terco
+espera 50
+devc print jogol/a27
+espera 50
+devc print jogol/a28
+espera 50
+devc print jogol/a29
+espera 50
+devc print jogol/a30
+espera 50
+devc print jogol/a31
+soul incursao terco
+espera 50
+devc print jogol/a32
+espera 50
+devc print jogol/a33
+espera 50
+devc print jogol/a34
+espera 50
+devc print jogol/a35
+soul incursao parte
+espera 50
+devc print jogol/a36
+espera 50
+devc print jogol/a37
+espera 50
+devc print jogol/a38
+espera 100
+sair

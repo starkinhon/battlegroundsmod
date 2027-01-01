@@ -59,13 +59,18 @@ final class GuardaChuva {
     }
 
     private static void vara(BufferBuilder b, double x0, double y0, double z0, double x1, double y1, double z1, double e) {
+        vara(b, x0, y0, z0, x1, y1, z1, e, MADEIRA);
+    }
+
+    // A rod between two places (from the camera), e thick to each side.
+    static void vara(BufferBuilder b, double x0, double y0, double z0, double x1, double y1, double z1, double e, float[] c) {
         Vec3 d = new Vec3(x1 - x0, y1 - y0, z1 - z0).normalize(), l = new Vec3(0, 1, 0).cross(d).normalize().scale(e), h = d.cross(l);
         Vec3[] o = {l.add(h), l.subtract(h), l.scale(-1).subtract(h), h.subtract(l)};
         for (int i = 0; i < 4; i++) {
-            Vec3 a = o[i], c = o[(i + 1) % 4], n = a.add(c).normalize();
-            double[][] q = {{x0 + a.x, y0 + a.y, z0 + a.z}, {x0 + c.x, y0 + c.y, z0 + c.z}, {x1 + c.x, y1 + c.y, z1 + c.z}, {x1 + a.x, y1 + a.y, z1 + a.z}};
+            Vec3 a = o[i], d1 = o[(i + 1) % 4], n = a.add(d1).normalize();
+            double[][] q = {{x0 + a.x, y0 + a.y, z0 + a.z}, {x0 + d1.x, y0 + d1.y, z0 + d1.z}, {x1 + d1.x, y1 + d1.y, z1 + d1.z}, {x1 + a.x, y1 + a.y, z1 + a.z}};
             for (double[] v : q) {
-                b.addVertex((float) v[0], (float) v[1], (float) v[2]).setUv(.4f, .4f).setColor(MADEIRA[0], MADEIRA[1], MADEIRA[2], .5f).setNormal((float) n.x, (float) n.y, (float) n.z);
+                b.addVertex((float) v[0], (float) v[1], (float) v[2]).setUv(.4f, .4f).setColor(c[0], c[1], c[2], .5f).setNormal((float) n.x, (float) n.y, (float) n.z);
             }
         }
     }

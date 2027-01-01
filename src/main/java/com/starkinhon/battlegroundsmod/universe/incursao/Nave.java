@@ -2,6 +2,7 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.universe.incursao;
 
+import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -9,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.pacote.Pacote;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,7 +40,7 @@ public final class Nave {
 
     private static Map<BlockPos, BlockState> le() {
         try (InputStream f = Nave.class.getResourceAsStream("/data/" + BattlegroundsMod.MODID + "/structure/dragonball/namek_ship.nbt")) {
-            CompoundTag t = NbtIo.readCompressed(f, NbtAccounter.unlimitedHeap());
+            CompoundTag t = NbtIo.read(new DataInputStream(Pacote.stream(f)), NbtAccounter.unlimitedHeap());
             ListTag p = t.getList("palette", Tag.TAG_COMPOUND), b = t.getList("blocks", Tag.TAG_COMPOUND);
             BlockState[] de = new BlockState[p.size()];
             for (int i = 0; i < de.length; i++) {
