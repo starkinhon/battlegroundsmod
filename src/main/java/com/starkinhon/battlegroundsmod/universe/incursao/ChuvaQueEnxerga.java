@@ -109,6 +109,18 @@ public final class ChuvaQueEnxerga extends Capitulo {
         Lutador p = s.l("pain");
         // the one who is most in the open decides
         boolean fora = false;
+        // the square is an island: who is thrown into the canals around it is brought back up
+        for (ServerPlayer g : s.dePe()) {
+            String k = "canal" + g.getId();
+            if (g.getY() > s.palco.o.getY() - 1.5) {
+                s.conta.remove(k);
+            } else if (s.conta.merge(k, 1.0, Double::sum) > 50) {
+                s.conta.remove(k);
+                Vec3 at = s.palco.pe(s.level, .5, 7.5);
+                g.teleportTo(at.x, at.y + .1, at.z);
+                g.fallDistance = 0;
+            }
+        }
         for (ServerPlayer g : s.dePe()) {
             fora |= !seco(s, g);
         }

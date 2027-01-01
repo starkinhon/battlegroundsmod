@@ -33,7 +33,7 @@ public final class StatusBars {
     private static boolean effectsMoved;
     private static boolean bossMoved;
     // Vanilla's boss bars are this wide; at the right the soul's name takes the first lines and the attacks the edge.
-    private static final int BOSS_W = 182, NAME_H = 22, ATTACKS_W = 60;
+    private static final int BOSS_W = 182, NAME_H = 30, ATTACKS_W = 60;
 
     private StatusBars() {
     }
