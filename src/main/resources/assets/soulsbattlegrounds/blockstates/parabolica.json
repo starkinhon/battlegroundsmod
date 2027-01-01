@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/parabolica"}, "facing=east": {"model": "soulsbattlegrounds:block/parabolica", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/parabolica", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/parabolica", "y": 270}}}

@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/poste_com_braco"}, "facing=east": {"model": "soulsbattlegrounds:block/poste_com_braco", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/poste_com_braco", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/poste_com_braco", "y": 270}}}

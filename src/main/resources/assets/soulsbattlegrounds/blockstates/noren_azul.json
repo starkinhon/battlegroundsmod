@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/noren_azul"}, "facing=east": {"model": "soulsbattlegrounds:block/noren_azul", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/noren_azul", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/noren_azul", "y": 270}}}

@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/fliperama"}, "facing=east": {"model": "soulsbattlegrounds:block/fliperama", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/fliperama", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/fliperama", "y": 270}}}

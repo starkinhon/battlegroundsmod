@@ -2,7 +2,7 @@
 writes the files of its new blocks. The preview and the game come out of the same generator, so they are the same city. MC_ASSETS as monta.py."""
 import json, os, shutil, struct, subprocess, sys, zlib
 import numpy as np
-A = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [A + '/../../arenas', A + '/../../structures', A]
+A = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [A + '/../../arenas', A + '/../../structures', A + '/../blocos', A]
 import mesher
 sb = sys.argv[1]; RAIO = 328; RES = A + '/../../../src/main/resources/'; NS = 'soulsbattlegrounds'; tmp = sb + '/jogo'; os.makedirs(tmp, exist_ok=True)
 env = {k: v for k, v in os.environ.items() if k not in ('JAVA_TOOL_OPTIONS', '_JAVA_OPTIONS')}
@@ -18,8 +18,9 @@ vidro = np.array(['glass' in s for s in pal]); folha = np.array(['leaves' in s o
 def novo(s):
     if s not in id_: id_[s] = len(pal); pal.append(s)
     return id_[s]
-liga = (cheio | vidro) & ~folha
-for s in [p for p in pal if nome(p) in ('iron_bars', 'spruce_fence')]:
+import faz_blocos
+NOVOS = {NS + ':' + n: b['tipo'] for n, b in faz_blocos.C.items()}; cheio &= np.array([nome(s) not in NOVOS for s in pal]); liga = (cheio | vidro) & ~folha
+for s in [p for p in pal if nome(p) in ('iron_bars', 'spruce_fence') or NOVOS.get(nome(p)) == 'junta']:
     k = id_[s]; x, z, y = np.nonzero(v == k); m = np.zeros(len(x), int)
     for b, (dx, dz) in enumerate(((0, -1), (1, 0), (0, 1), (-1, 0))):
         X, Z = x + dx, z + dz; ok = (X >= 0) & (X < N) & (Z >= 0) & (Z < N); q = v[X.clip(0, N - 1), Z.clip(0, N - 1), y]; m |= (ok & (liga[q] | (q == k))).astype(int) << b
@@ -34,7 +35,7 @@ for e in (0, 1, 2):
 base = np.arange(H) + Y0
 v[(v == solo) & ~perto & (base < -3)] = KEEP; v[ar & (base > 0)] = KEEP
 # ---- the light of the signs and shops over the streets: the game's own unseen light, few and far apart
-brilho = np.array([any(k in s for k in ('sea_lantern', 'froglight', 'lantern', 'letreiro', 'lanterna', 'maquina_nova')) for s in pal]); cel = {}
+brilho = np.array([any(k in s for k in ('sea_lantern', 'froglight', 'lantern', 'letreiro', 'lanterna', 'maquina_nova', 'luz_de_teto', 'luminaria', 'globo_de_rua', 'pendente', 'fliperama')) for s in pal]); cel = {}
 for x, y, z, r, g, b in luzes:
     X, Y, Z = x + R, y - Y0, z + R
     if not (0 <= X < N and 0 <= Z < N and 0 <= Y < H) or v[X, Z, Y] not in (0, KEEP) or base[Y] <= 0 and v[X, Z, Y] == KEEP: continue

@@ -29,14 +29,14 @@ def faces(s):
                 tx = mesher.resolve_tex(t, fd.get('texture', '#missing'))
                 if not tx: continue
                 uv = fd.get('uv') or mesher.default_uv(a, b, face); u0, v0, u1, v1 = uv; c = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]; k = (fd.get('rotation', 0) // 90) % 4; c = c[k:] + c[:k]; ps = [mesher.rot_block(mesher.rot_el(p, e.get('rotation')), xr, yr) for p in mesher.face_corners(a, b, face)]
-                cull = fd.get('cullface'); tint = (2 if fol else 1) if 'tintindex' in fd else 0; nd = DIR[mesher.rot_dir(face, xr, yr)] if e.get('shade', True) else 1; r.append((DIR[mesher.rot_dir(cull, xr, yr)] if cull else -1, nd, camada(tx), (8 if glow else 0) | tint << 4, ps, c))
+                cull = fd.get('cullface'); tint = (2 if fol else 1) if 'tintindex' in fd else 0; nd = DIR[mesher.rot_dir(face, xr, yr)] if e.get('shade', True) else 1; r.append((DIR[mesher.rot_dir(cull, xr, yr)] if cull else -1, nd, camada(tx), (8 if glow or 'neoforge_data' in e else 0) | tint << 4, ps, c))
     return r
-def escreve(o, q): o.write(struct.pack('>i', len(q))); [o.write(struct.pack('>4i', *f[:4]) + b''.join(struct.pack('>5i', *(int(round(v)) for v in p), int(round(u[0])), int(round(u[1]))) for p, u in zip(f[4], f[5]))) for f in q]
+def escreve(o, q): o.write(struct.pack('>i', len(q))); [o.write(struct.pack('>4i', *f[:4]) + b''.join(struct.pack('>5i', *(int(round(v * 8)) for v in p), int(round(u[0] * 8)), int(round(u[1] * 8))) for p, u in zip(f[4], f[5]))) for f in q]
 with open(sb + '/estados.bin', 'wb') as o:
     o.write(struct.pack('>i', n))
     for s in pal:
         if s == 'air': o.write(bytes(3)); escreve(o, []); continue
-        nm = mesher.split_state(s)[0]; s = s if ':' in s else 'minecraft:' + s; full = not s.endswith('lanterna_vermelha') and ('vidro_aceso' in s or 'maquina_nova' in s or mesher.is_full(s)); j = 1 if nm.endswith('_pane') or nm == 'iron_bars' else 2 if nm.endswith('_fence') else 0; tr = 'vidro_aceso' not in s and (mesher.is_translucent(s) or 'glass' in nm); cubo = len(faces(s)) == 6 and not j
+        nm = mesher.split_state(s)[0]; s = s if ':' in s else 'minecraft:' + s; full = not s.endswith('lanterna_vermelha') and ('vidro_aceso' in s or 'maquina_nova' in s or mesher.is_full(s)); j = 1 if nm.endswith('_pane') or nm == 'iron_bars' else 2 if nm.endswith('_fence') else 3 if nm.startswith('guarda_corpo') else 4 if nm == 'alambrado' else 0; tr = 'vidro_aceso' not in s and (mesher.is_translucent(s) or 'glass' in nm); cubo = len(faces(s)) == 6 and not j
         if nm == 'glass': tr = True
         o.write(bytes([full, (2 if cubo else 1) if tr else 0, j]))
         if j:

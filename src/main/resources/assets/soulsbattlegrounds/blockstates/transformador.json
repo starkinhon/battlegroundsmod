@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/transformador"}, "facing=east": {"model": "soulsbattlegrounds:block/transformador", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/transformador", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/transformador", "y": 270}}}

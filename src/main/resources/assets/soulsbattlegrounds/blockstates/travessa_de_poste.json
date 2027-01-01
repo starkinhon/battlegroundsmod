@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "soulsbattlegrounds:block/travessa_de_poste"}, "facing=east": {"model": "soulsbattlegrounds:block/travessa_de_poste", "y": 90}, "facing=south": {"model": "soulsbattlegrounds:block/travessa_de_poste", "y": 180}, "facing=west": {"model": "soulsbattlegrounds:block/travessa_de_poste", "y": 270}}}

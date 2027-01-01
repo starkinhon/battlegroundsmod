@@ -12,7 +12,12 @@ def placa(nome, t, w, h, fundo, tinta, luz=(235, 200, 150), tam=None, borda=True
     S.append((im, w, h, luz, k, nome))
 MAD, TIN = (92, 62, 40), (246, 232, 200)
 def deserto(): placa('YAMCHA', '千錘百煉', 4, 16, (206, 212, 226), (168, 40, 34), borda=False, grosso=3); placa('POSTO', '給水所', 5, 2, (236, 220, 184), (40, 96, 150)); placa('OFICINA', '修理', 4, 2, (60, 66, 78), (255, 200, 50)); placa('POUSADA', '宿', 2, 2, (150, 46, 40), TIN); placa('COMIDA', '飯', 2, 2, (236, 220, 184), (190, 40, 34)); placa('ARMAZEM', '雑貨', 4, 2, (226, 176, 70), (70, 40, 24))
-dict(deserto=deserto).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
+def chuva():
+    N = [('ROSA', (255, 90, 170)), ('CIANO', (80, 220, 255)), ('AMBAR', (255, 190, 70)), ('VERDE', (110, 240, 150)), ('VERM', (255, 80, 70))]
+    for i, (t, w, h) in enumerate([('雨隠', 2, 5), ('鉄工', 2, 5), ('酒場', 2, 5), ('薬', 2, 2), ('宿', 2, 2), ('食堂', 2, 5), ('質屋', 2, 5), ('傘', 2, 2), ('茶', 2, 2), ('電気街', 2, 7)]): placa('N%d' % i, t, w, h, (20, 22, 32), N[i % 5][1], N[i % 5][1], k='n', grosso=1)
+    for n, t in (('LAMEN', 'らーめん'), ('FERRO', '金物店'), ('ARMAS', '武器'), ('GUARDA', '傘屋')): placa(n, t, 4, 2, (34, 38, 50), (236, 214, 170), grosso=1)
+    placa('AME', '雨', 5, 5, (46, 50, 62), (190, 60, 60), borda=True, grosso=3)
+dict(deserto=deserto, chuva=chuva).get(lugar, lambda: placa('X', 'X', 1, 1, MAD, TIN))()
 W = 512; x = y = al = 0; P = []
 for s in S:
     if x + s[0].width > W: x = 0; y += al; al = 0

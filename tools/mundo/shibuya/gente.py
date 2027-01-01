@@ -5,7 +5,7 @@ import numpy as np
 LIVRE = ('light', 'pressure_plate', 'carpet', 'piso_tatil_raso')
 def faz(v, pal, ruas, R, Y0):
     rnd = random.Random(11); N = v.shape[0]; H = v.shape[2]
-    livre = np.array([i == 0 or any(k in s for k in LIVRE) for i, s in enumerate(pal)]); chao = np.array([not any(k in s for k in ('stairs', 'slab', 'fence', 'bars', 'pane', 'lantern[')) for s in pal]) & ~livre
+    livre = np.array([i == 0 or any(k in s for k in LIVRE) for i, s in enumerate(pal)]); chao = np.array([not any(k in s for k in ('stairs', 'slab', 'fence', 'bars', 'pane', 'lantern[', 'mesa_', 'banqueta', 'cadeira_', 'sofa_', 'banco_de_praca', 'prateleira', 'fliperama', 'cabideiro', 'computador', 'pia_de', 'mastro', 'ar_condicionado', 'parabolica', 'antena', 'alambrado')) for s in pal]) & ~livre
     def cabe(x, y, z, r=.32):
         for a in (-r, r):
             for b in (-r, r):
