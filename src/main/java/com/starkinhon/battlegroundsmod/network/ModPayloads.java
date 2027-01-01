@@ -825,11 +825,12 @@ public final class ModPayloads {
         }
     }
 
-    // The new Shibuya nearest to the player (world/ShibuyaCity): the scramble's middle and the street's height; far false, none near.
-    public record CityAt(boolean near, net.minecraft.core.BlockPos pos) implements CustomPacketPayload {
+    // The place made from zero nearest to the player (the new Shibuya, world/ShibuyaCity, or another, world/Lugar): its name, its middle and the
+    // height of its own y 0; near false, none near.
+    public record CityAt(boolean near, net.minecraft.core.BlockPos pos, String name) implements CustomPacketPayload {
         public static final Type<CityAt> TYPE = payloadType("city_at");
         public static final StreamCodec<ByteBuf, CityAt> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, CityAt::near,
-                net.minecraft.core.BlockPos.STREAM_CODEC, CityAt::pos, CityAt::new);
+                net.minecraft.core.BlockPos.STREAM_CODEC, CityAt::pos, ByteBufCodecs.STRING_UTF8, CityAt::name, CityAt::new);
 
         @Override
         public Type<CityAt> type() {
@@ -3049,7 +3050,7 @@ public final class ModPayloads {
             }
         }));
         registrar.playToClient(CityAt.TYPE, CityAt.STREAM_CODEC, (payload, context) -> context.enqueueWork(
-                () -> com.starkinhon.battlegroundsmod.client.fx.cidade.CityClient.at(payload.near() ? payload.pos() : null)));
+                () -> com.starkinhon.battlegroundsmod.client.fx.cidade.CityClient.at(payload.near() ? payload.pos() : null, payload.name())));
         registrar.playToClient(CityFright.TYPE, CityFright.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> com.starkinhon.battlegroundsmod.client.fx.cidade.CityClient.fright(payload.pos())));
         registrar.playToClient(SyncArenaWins.TYPE, SyncArenaWins.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> payload.applyTo(context.player())));

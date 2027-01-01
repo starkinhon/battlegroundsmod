@@ -146,6 +146,7 @@ public final class CityMesh {
             GL15.glDeleteBuffers(vbo);
             GL15.glDeleteBuffers(ibo);
             vao = 0;
+            dirty = true;
         }
     }
 }

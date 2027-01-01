@@ -46,7 +46,7 @@ final class Aperta {
             tries.add(clip(file));
         } else {
             byte[] raw = old(file);
-            if (path.contains("/souls_arenas/") && ByteBuffer.wrap(raw).getInt() == ArenaCod.MAGIC) {
+            if ((path.contains("/souls_arenas/") || path.contains("/lugares/")) && ByteBuffer.wrap(raw).getInt() == ArenaCod.MAGIC) {
                 tries.add(tagged(Pacote.ARENA, ArenaCod.write(ArenaCod.parse(raw)), -1));
             } else if (path.endsWith(".json")) {
                 tries.add(tagged(Pacote.JSON, JsonCod.write(raw), raw.length));

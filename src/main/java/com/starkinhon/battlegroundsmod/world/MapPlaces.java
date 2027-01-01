@@ -533,6 +533,15 @@ public final class MapPlaces {
                 net.minecraft.world.entity.item.ItemEntity.class, box, e -> e.getOwner() == null && e.getAge() < 20 * 120)) {
             item.discard();
         }
+        // a cow or a sheep the land was born with (SoulsWorld.withAnimals) that the building came down on: in a wall or shut in a room
+        for (net.minecraft.world.entity.animal.Animal animal : level.getEntitiesOfClass(
+                net.minecraft.world.entity.animal.Animal.class, box, e -> SoulsWorld.farm(e.getType()) && !e.hasCustomName() && !e.isLeashed())) {
+            int over = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, animal.getBlockX(), animal.getBlockZ())
+                    - net.minecraft.util.Mth.ceil(animal.getY());
+            if (over > 0 && over < 40) {
+                animal.discard();
+            }
+        }
     }
 
     private static void finish(ServerLevel level, Job job) {

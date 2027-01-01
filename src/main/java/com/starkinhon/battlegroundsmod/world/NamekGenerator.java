@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import com.mojang.serialization.MapCodec;
+import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModBlocks;
 
 import net.minecraft.Util;
@@ -14,6 +15,8 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
@@ -148,6 +151,17 @@ public class NamekGenerator extends ChunkGenerator {
 
     @Override
     public void buildSurface(WorldGenRegion level, StructureManager structures, RandomState random, ChunkAccess chunk) {
+    }
+
+    // The village and the elder's house over the land (Lugar).
+    @Override
+    public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
+        super.applyBiomeDecoration(level, chunk, structures);
+        ChunkPos at = chunk.getPos();
+        if (Lugar.NAMEK.out(at.getMiddleBlockX(), at.getMiddleBlockZ()) < 12) {
+            Lugar.NAMEK.put(level, at, 0, 0);
+            ModAttachments.mark(chunk);
+        }
     }
 
     @Override

@@ -83,7 +83,7 @@ Peso de cada golpe: `/dev trecho goku.V` antes e `/dev trecho fim` depois escrev
 
 Peso dos biomas e das estruturas: `gradlew runServer -PnoDevMods -PsoDev -PservidorDir=<pasta> -Pgera=tudo -PgeraRaio=4
 -PgeraLugares=1` gera pedaços de cada bioma num mundo novo, escreve o tempo por chunk e o pior chunk em `soulsdev_gera.csv` e fecha
-(`-Pgera=shibuya,minecraft:forest` mede só esses). A pasta precisa de `eula.txt` e de um `server.properties` com o tipo de mundo
+(`-Pgera=shibuya,minecraft:forest` mede só esses). `inicio` na lista é o lugar onde o mundo começa. O log diz também que bichos nasceram com o chão. A pasta precisa de `eula.txt` e de um `server.properties` com o tipo de mundo
 (`level-type=soulsbattlegrounds\:souls` ou `minecraft\:normal`); apagar `world/` antes de cada vez. `-Pgera=prova` escreve no log a
 soma das alturas, das colunas inteiras e dos biomas: numa mudança só de velocidade têm que dar iguais antes e depois. A soma dos
 blocos de cada chunk (`soulsdev_gera_blocos.txt`) NÃO serve de prova: já varia sozinha, pela ordem em que os chunks são decorados.

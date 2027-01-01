@@ -15,7 +15,6 @@ import com.mojang.serialization.Codec;
 import com.starkinhon.battlegroundsmod.ModBlocks;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
@@ -76,7 +75,7 @@ public final class WindDesertFeature extends Feature<NoneFeatureConfiguration> {
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 int foot = height.applyAsInt(x, z), g = foot - 1;
-                if (!level.getBiome(pos.set(x, foot, z)).is(ModWorldgen.DESERTO_DO_VENTO)) {
+                if (!Looks.free(land, x, z) || !level.getBiome(pos.set(x, foot, z)).is(ModWorldgen.DESERTO_DO_VENTO)) {
                     continue;
                 }
                 inside[x - x0][z - z0] = true;
@@ -356,8 +355,7 @@ public final class WindDesertFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean biomeAt(ChunkGenerator generator, RandomState random, int x, int y, int z) {
-        return generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
-                random.sampler()).is(ModWorldgen.DESERTO_DO_VENTO);
+        return Looks.wild(generator, random, x, y, z, ModWorldgen.DESERTO_DO_VENTO);
     }
 
     // Is the spot good: dry land above the sea, the biome all around as far as the thing reaches and, under a mesa or an

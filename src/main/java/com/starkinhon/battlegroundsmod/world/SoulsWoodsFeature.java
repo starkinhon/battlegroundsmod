@@ -38,14 +38,15 @@ public final class SoulsWoodsFeature extends Feature<NoneFeatureConfiguration> {
             return false;
         }
         SoulsLand.Tile t = land.tile(context.origin().getX() >> 4, context.origin().getZ() >> 4);
-        boolean lands = false, karin = false, paozu = false, desert = false;
+        boolean lands = false, karin = false, paozu = false, desert = false, colony = false;
         for (byte k : t.skin) {
             lands |= k == SoulsLand.LANDS;
             karin |= k == SoulsLand.KARIN;
             paozu |= k == SoulsLand.PAOZU;
             desert |= k == SoulsLand.DESERT;
+            colony |= k == SoulsLand.COLONY;
         }
-        if (!lands && !karin && !paozu && !desert) {
+        if (!lands && !karin && !paozu && !desert && !colony) {
             return false;
         }
         Pen pen = new Pen(level, land, t);
@@ -60,6 +61,10 @@ public final class SoulsWoodsFeature extends Feature<NoneFeatureConfiguration> {
         }
         if (desert) {
             pen.grid(11, 8, 91, pen::desert);
+        }
+        int seed = (int) (level.getSeed() ^ (level.getSeed() >>> 32));
+        for (int b : new int[] {SoulsLand.LANDS, SoulsLand.KARIN, SoulsLand.PAOZU, SoulsLand.DESERT, SoulsLand.COLONY}) {
+            Stamps.grow(level, land, t.cx, t.cz, b, (x, z, r) -> b != SoulsLand.COLONY || !ColoniaFeature.ruins(context.chunkGenerator(), level, x, z, r + 8));
         }
         pen.plants();
         return true;
@@ -177,7 +182,7 @@ public final class SoulsWoodsFeature extends Feature<NoneFeatureConfiguration> {
         void plants() {
             for (int i = 0; i < 256; i++) {
                 int x = x0 + (i >> 4), z = z0 + (i & 15), y = t.top[i], k = t.skin[i];
-                if (y <= SoulsLand.SEA || k != SoulsLand.LANDS && k != SoulsLand.KARIN && k != SoulsLand.PAOZU && k != SoulsLand.DESERT) {
+                if (y <= SoulsLand.SEA || k != SoulsLand.LANDS && k != SoulsLand.KARIN && k != SoulsLand.PAOZU && k != SoulsLand.DESERT && k != SoulsLand.COLONY) {
                     continue;
                 }
                 Block plant = plant(x, z, k);
@@ -191,6 +196,11 @@ public final class SoulsWoodsFeature extends Feature<NoneFeatureConfiguration> {
         private static Block plant(int x, int z, int k) {
             if (k == SoulsLand.DESERT) {
                 return h32(x, z, 61) < .012 ? Blocks.DEAD_BUSH : null;
+            }
+            if (k == SoulsLand.COLONY && wave(x, z, 30, 2, 904) > -.1) {
+                // nobody has cut it since the barrier fell
+                double w = h32(x, z, 62);
+                return w < .30 ? Blocks.SHORT_GRASS : w < .38 ? Blocks.FERN : w > .985 ? Blocks.DEAD_BUSH : null;
             }
             boolean karin = k == SoulsLand.KARIN;
             double r = h32(x, z, 41);

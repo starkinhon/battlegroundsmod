@@ -83,7 +83,7 @@ public final class ColoniaFeature extends Feature<NoneFeatureConfiguration> {
             int qx = x >> 2, qz = z >> 2;
             long k = ((long) qx << 32) ^ (qz & 0xFFFFFFFFL) ^ ((long) worldKey * 0x9E3779B97F4A7C15L);
             try {
-                return QUARTS.get(k, () -> generator.getBiomeSource().getNoiseBiome(qx, qy, qz, random.sampler())
+                return QUARTS.get(k, () -> Looks.free(SoulsWorld.land(generator, random), (qx << 2) + 2, (qz << 2) + 2) && generator.getBiomeSource().getNoiseBiome(qx, qy, qz, random.sampler())
                         .is(ModWorldgen.COLONIA_DO_JOGO_DO_ABATE));
             } catch (ExecutionException e) {
                 return false;
@@ -103,6 +103,10 @@ public final class ColoniaFeature extends Feature<NoneFeatureConfiguration> {
             if (in == null) {
                 in = true;
                 int[] off = {-12, 10, 32, B + ROAD + 12};
+                // in the new land the city stands whole only in the middle of the biome (Lugar); out of it, the quarters the grass left
+                if (SoulsWorld.land(generator, random) != null && LandNoise.wave(bx * B, bz * B, 190, 2, 5501) < .12) {
+                    in = false;
+                }
                 for (int a = 0; a < 4 && in; a++) {
                     for (int b = 0; b < 4 && in; b++) {
                         in = biome(bx * B + off[a], bz * B + off[b]);
@@ -453,6 +457,20 @@ public final class ColoniaFeature extends Feature<NoneFeatureConfiguration> {
             j[0] += 4;
         }
         return by;
+    }
+
+    // Whether the city has a block within so many of a column.
+    static boolean ruins(ChunkGenerator generator, WorldGenLevel level, int x, int z, int reach) {
+        long worldSeed = level.getSeed();
+        Mask mask = new Mask(generator, ((ServerLevel) level.getLevel()).getChunkSource().randomState(), (int) (worldSeed ^ (worldSeed >>> 32)));
+        for (int dx = -reach; dx <= reach; dx += 6) {
+            for (int dz = -reach; dz <= reach; dz += 6) {
+                if (mask.at(x + dx, z + dz)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     // Whether a column is on the city or its skirt, give or take a margin. Other features ask this so they never put

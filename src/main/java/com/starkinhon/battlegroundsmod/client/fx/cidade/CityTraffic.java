@@ -47,6 +47,9 @@ final class CityTraffic {
 
     static void build(CityLife life) {
         WAYS.clear();
+        if (life.place != null) {
+            return;
+        }
         JsonArray a = life.json.getAsJsonArray("ruas");
         double[][] s = new double[a.size()][];
         for (int i = 0; i < s.length; i++) {
@@ -192,6 +195,9 @@ final class CityTraffic {
 
     static List<double[]> parked(CityLife life) {
         List<double[]> l = new ArrayList<>();
+        if (life.place != null) {
+            return l;
+        }
         for (JsonElement e : life.json.getAsJsonArray("carros")) {
             JsonArray a = e.getAsJsonArray();
             l.add(new double[] {a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble(), a.get(3).getAsDouble(),

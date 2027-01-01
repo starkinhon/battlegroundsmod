@@ -119,7 +119,8 @@
       "soulsbattlegrounds:souls_looks"
     ],
     [
-      "minecraft:freeze_top_layer"
+      "minecraft:freeze_top_layer",
+      "soulsbattlegrounds:lugar"
     ]
   ]
 }

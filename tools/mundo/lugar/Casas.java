@@ -13,20 +13,22 @@ public class Casas extends Mundo {
     static int[] andares(int ate, int passo) { int n = Math.max(1, ate / passo); int[] q = new int[n]; for (int i = 0; i < n; i++) q[i] = i * passo; return q; }
     static In quadro(double hx, double hz, double chanfro, int top) { return (x, y, z) -> Math.abs(x) <= hx && Math.abs(z) <= hz && Math.abs(x) + Math.abs(z) <= hx + hz - chanfro && y <= top; }
     static In cilindro(double r, int top) { return (x, y, z) -> Math.hypot(x, z) < r && y <= top; }
-    static void ergue(P b) {
+    /** The walls that stand: a neighbour built later, its rooms or the way to its door, never opens them. */
+    static final Set<Long> PAREDE = new HashSet<>(); static long ch(int x, int y, int z) { return ((long) (x + 4096) << 40) | ((long) (y + 4096) << 20) | (z + 4096); }
+    static void ergue(P b) { List<Long> minhas = new ArrayList<>();
         PREDIOS.add(b); Set<Integer> F = new HashSet<>(); for (int f : b.floors) F.add(f); int ult = b.floors.length == 0 ? -9 : b.floors[b.floors.length - 1]; boolean oco = b.floors.length > 0;
         for (int x = -b.r; x <= b.r; x++) for (int z = -b.r; z <= b.r; z++) for (int y = 0; y <= b.top; y++) { if (!b.f.in(x, y, z)) continue; int X = b.cx + x, Z = b.cz + z, Y = b.y0 + y; boolean lado = false; for (int d = 0; d < 4; d++) lado |= !b.f.in(x + DX[d], y, z + DZ[d]); boolean casca = lado || !b.f.in(x, y + 1, z);
-            if (!casca) { if (y == 0) set(X, Y, Z, b.piso); else if (oco && y <= ult + 4) set(X, Y, Z, F.contains(y) ? b.piso : 0); else if (oco && b.teto != 0 && y == ult + 5) set(X, Y, Z, b.teto); else if (oco) set(X, Y, Z, (short) 0); else set(X, Y, Z, b.miolo); continue; }
-            int k = Math.abs(x) * 1. / Math.max(1, b.r) > Math.abs(z) * 1. / Math.max(1, b.r) ? z + 200 : x + 100; set(X, Y, Z, b.pele.de(x, y, z, k, oco && y <= ult + 4)); }
+            if (!casca) { if (y > 0 && PAREDE.contains(ch(X, Y, Z))) continue; if (y == 0) set(X, Y, Z, b.piso); else if (oco && y <= ult + 4) set(X, Y, Z, F.contains(y) ? b.piso : 0); else if (oco && b.teto != 0 && y == ult + 5) set(X, Y, Z, b.teto); else if (oco) set(X, Y, Z, (short) 0); else set(X, Y, Z, b.miolo); continue; }
+            int k = Math.abs(x) * 1. / Math.max(1, b.r) > Math.abs(z) * 1. / Math.max(1, b.r) ? z + 200 : x + 100; set(X, Y, Z, b.pele.de(x, y, z, k, oco && y <= ult + 4)); minhas.add(ch(X, Y, Z)); }
         if (oco) { if (b.floors.length > 1) escada(b); porta(b); for (int i = 0; i < b.floors.length; i++) mobilia(b, b.floors[i], i); }
-        guarda(b.cx, b.cz, b.r + 1);
+        PAREDE.addAll(minhas); guarda(b.cx, b.cz, b.r + 1);
     }
     static final int[] EX = {-1, 0, 1, 1, 1, 0, -1, -1}, EZ = {-1, -1, -1, 0, 1, 1, 1, 0}; // the winding stair's eight steps
     static void escada(P b) { int ult = b.floors[b.floors.length - 1]; short w = b.moldura; String st = b.degrau + "[facing=%s,half=bottom,shape=straight,waterlogged=false]"; int cx = b.cx, cz = b.cz, y0 = b.y0;
         for (int y = 1; y <= ult + 4; y++) for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) { int q = Math.max(Math.abs(x), Math.abs(z)); set(cx + x, y0 + y, cz + z, q == 1 ? y == ult + 4 ? w : 0 : q == 0 && y % 6 == 4 ? p("ochre_froglight[axis=y]") : w); }
         for (int i = 0; i < ult; i++) { int c = i % 8, a = (i + 7) % 8, dx = EX[c] - EX[a], dz = EZ[c] - EZ[a]; String f = dx > 0 ? "east" : dx < 0 ? "west" : dz > 0 ? "south" : "north"; set(cx + EX[c], y0 + 1 + i, cz + EZ[c], p(st.formatted(f))); if (i % 4 == 3) light(cx + EX[c], y0 + 3 + i, cz + EZ[c], 14, 12, 8); }
         for (int y = 1; y < 4; y++) set(cx - 2, y0 + y, cz, (short) 0); for (int f : b.floors) if (f > 0) { int c = (f - 1) % 8; int ox = EX[c] != 0 ? EX[c] * 2 : 0, oz = EX[c] != 0 ? EZ[c] : EZ[c] * 2; for (int y = 1; y < 4; y++) set(cx + ox, y0 + f + y, cz + oz, (short) 0); } }
-    static void porta(P b) { int d = b.dir, ux = ux(d), uz = uz(d), sai = 0; for (int k = 0; k <= b.r + 1; k++) if (b.f.in(DX[d] * k, 2, DZ[d] * k)) sai = k; for (int k = b.floors.length > 1 ? 3 : 1; k <= sai + 2; k++) for (int i = -2; i <= 2; i++) for (int y = 1; y <= 4; y++) { int x = DX[d] * k + ux * i, z = DZ[d] * k + uz * i; boolean vao = Math.abs(i) < 2 && y < 4; if (vao) set(b.cx + x, b.y0 + y, b.cz + z, (short) 0); else if (k == sai || k == sai + 1 && y == 4) set(b.cx + x, b.y0 + y, b.cz + z, b.moldura); }
+    static void porta(P b) { int d = b.dir, ux = ux(d), uz = uz(d), sai = 0; for (int k = 0; k <= b.r + 1; k++) if (b.f.in(DX[d] * k, 2, DZ[d] * k)) sai = k; for (int k = b.floors.length > 1 ? 3 : 1; k <= sai + 2; k++) for (int i = -2; i <= 2; i++) for (int y = 1; y <= 4; y++) { int x = DX[d] * k + ux * i, z = DZ[d] * k + uz * i; boolean vao = Math.abs(i) < 2 && y < 4; if (vao) { if (!PAREDE.contains(ch(b.cx + x, b.y0 + y, b.cz + z))) set(b.cx + x, b.y0 + y, b.cz + z, (short) 0); } else if (k == sai || k == sai + 1 && y == 4) set(b.cx + x, b.y0 + y, b.cz + z, b.moldura); }
         for (int i = -1; i <= 1; i++) for (int k = 1; k <= 2; k++) set(b.cx + DX[d] * (sai + k) + ux * i, b.y0, b.cz + DZ[d] * (sai + k) + uz * i, b.moldura); light(b.cx + DX[d] * sai, b.y0 + 3, b.cz + DZ[d] * sai, 14, 12, 8); set(b.cx + DX[d] * sai, b.y0 + 4, b.cz + DZ[d] * sai, p("ochre_froglight[axis=y]")); b.px = b.cx + DX[d] * (sai + 2); b.pz = b.cz + DZ[d] * (sai + 2);
         if (b.placa != null) placa(b.placa, b.cx + DX[d] * (sai + 1), b.y0 + 5, b.cz + DZ[d] * (sai + 1), d, b.moldura); }
     /** A sign centred at x z, on its own board. */
