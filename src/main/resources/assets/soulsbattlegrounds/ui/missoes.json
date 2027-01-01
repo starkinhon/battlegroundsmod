@@ -500,7 +500,7 @@
    "quem": "Torre do Anjo",
    "tipo": "DIÁRIA",
    "nome": "A flor de papel",
-   "fala": "Pegue a flor de papel na língua da estátua e desça com ela em 90 s.",
+   "fala": "Pegue a flor de papel no alto da torre e desça com ela em 90 s.",
    "passos": [
     [
      "Pegue a flor",
@@ -576,6 +576,218 @@
     ]
    ],
    "dica": "Sapos falantes guardam uma montanha cheia de agulhas..."
+  }
+ ],
+ "jujutsu": [
+  {
+   "id": "tumbas",
+   "lugar": "Tumbas do Corredor Estelar",
+   "npc": null,
+   "mob": "gojo",
+   "quem": "",
+   "tipo": "DIÁRIA",
+   "nome": "Lá no fundo",
+   "fala": "Um poço imenso, com uma cidade vazia em volta e uma árvore lá embaixo. Alguém cuida desse lugar há mil anos.",
+   "passos": [
+    [
+     "Desça até a árvore",
+     0,
+     1
+    ],
+    [
+     "Passe por quem estiver no caminho",
+     0,
+     1
+    ],
+    [
+     "Chegue ao coração da árvore",
+     0,
+     1
+    ]
+   ],
+   "rec": [
+    [
+     "__poder",
+     1
+    ]
+   ],
+   "dica": "Um poço sem fundo nos Templos Antigos, longe da escola.",
+   "mais": "Cair no poço machuca: desça pelas escadas. Se você morrer ou sair, é só voltar e começar de novo."
+  },
+  {
+   "id": "portas",
+   "lugar": "Depósito das Mil Portas",
+   "npc": null,
+   "mob": "miwa",
+   "quem": "",
+   "tipo": "DIÁRIA",
+   "nome": "Mil Portas",
+   "fala": "Um depósito cheio de portas, e alguém passou por aqui antes de você. O rastro ainda está no chão.",
+   "passos": [
+    [
+     "Siga o rastro até as portas certas",
+     0,
+     3
+    ],
+    [
+     "Entre no cofre do fundo",
+     0,
+     1
+    ],
+    [
+     "Pegue o pergaminho",
+     0,
+     1
+    ]
+   ],
+   "rec": [
+    [
+     "__poder",
+     1
+    ]
+   ],
+   "dica": "Um santuário pequeno no pé de um morro, nos Templos Antigos.",
+   "mais": "O rastro roxo sai do seu pé e vai até a porta. Não precisa sair abrindo as outras."
+  },
+  {
+   "id": "zenin",
+   "lugar": "Casa do Clã Zenin",
+   "npc": null,
+   "mob": "npc_maki",
+   "quem": "",
+   "tipo": "DIÁRIA",
+   "nome": "O Castigo",
+   "fala": "A casa está vazia, mas a escada do depósito continua aberta. O clã mandava gente lá pra baixo.",
+   "passos": [
+    [
+     "Desça pela escada do depósito até o poço",
+     0,
+     1
+    ],
+    [
+     "Aguente até a porta abrir",
+     0,
+     80
+    ],
+    [
+     "Vá até o altar da galeria",
+     0,
+     1
+    ]
+   ],
+   "rec": [
+    [
+     "__poder",
+     1
+    ]
+   ],
+   "dica": "Uma casa grande e silenciosa em Kyoto, com um depósito nos fundos.",
+   "mais": "Pular no poço não machuca. Sair dele antes da hora faz você recomeçar."
+  },
+  {
+   "id": "yasohachi",
+   "lugar": "Ponte Yasohachi",
+   "npc": null,
+   "mob": "nobara",
+   "quem": "",
+   "tipo": "DIÁRIA",
+   "nome": "Embaixo da Ponte",
+   "fala": "Dizem que quem passa aqui de noite não volta. O barulho vem de baixo, da beira do rio.",
+   "passos": [
+    [
+     "Ache a toca na beira do rio",
+     0,
+     1
+    ],
+    [
+     "Acerte as cabeças antes que elas se escondam",
+     0,
+     12
+    ],
+    [
+     "Acabe com o resto",
+     0,
+     1
+    ]
+   ],
+   "rec": [
+    [
+     "__poder",
+     1
+    ]
+   ],
+   "dica": "Uma ponte alta em cima de um vale, na Floresta Negra.",
+   "mais": "A torre da ponte tem escada até o rio. Um golpe já basta em cada cabeça, de qualquer tipo."
+  },
+  {
+   "id": "detencao",
+   "lugar": "Centro de Detenção",
+   "npc": null,
+   "mob": "itadori",
+   "quem": "",
+   "tipo": "DIÁRIA",
+   "nome": "Ninguém Saiu",
+   "fala": "O prédio foi evacuado, mas a conta não bate: ainda tem gente lá dentro. Ou tinha.",
+   "passos": [
+    [
+     "Procure nas celas dos andares de cima",
+     0,
+     3
+    ],
+    [
+     "Desça até os canos",
+     0,
+     1
+    ],
+    [
+     "Derrote o que estiver lá",
+     0,
+     1
+    ]
+   ],
+   "rec": [
+    [
+     "__poder",
+     1
+    ]
+   ],
+   "dica": "Um prédio cinza e murado, longe do centro de Shibuya.",
+   "mais": "Entre nas celas abertas e olhe bem as paredes. Escute também."
+  },
+  {
+   "id": "escola",
+   "lugar": "Escola Abandonada",
+   "npc": null,
+   "mob": "maldicao_menor_0",
+   "quem": "",
+   "tipo": "DIÁRIA",
+   "nome": "Depois da Aula",
+   "fala": "A escola fechou faz anos. No pátio sobrou uma caixa branca, daquelas de guardar termômetro.",
+   "passos": [
+    [
+     "Abra a caixa branca do pátio",
+     0,
+     1
+    ],
+    [
+     "Suba até o telhado",
+     0,
+     1
+    ],
+    [
+     "Vença a última luta",
+     0,
+     1
+    ]
+   ],
+   "rec": [
+    [
+     "__poder",
+     1
+    ]
+   ],
+   "dica": "Um colégio vazio com ginásio, na Aldeia Amaldiçoada.",
+   "mais": "As escadas ficam dentro do prédio. Dá pra correr sem lutar até lá em cima."
   }
  ]
 }

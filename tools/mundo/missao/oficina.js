@@ -1,0 +1,13 @@
+const L={titulo:'Esconderijo Selado',busca:'x',
+horas:{dia:{n:'Dia',luz:[1.06,1.01,.94],fog:[.95,.80,.62],a:[.16,.46,.80],b:[.93,.84,.68],c:[1,.98,.94],s:[.80,.74,.72],est:0,noite:0,fr:[120,460],m1:[.86,.62,.48],m2:[.80,.48,.32],chao:[.78,.44,.24]},tarde:{n:'Fim de tarde',luz:[1.0,.74,.54],fog:[.98,.66,.34],a:[.86,.50,.14],b:[1,.76,.34],c:[1,.92,.74],s:[.92,.60,.30],est:.02,noite:.5,fr:[110,420],m1:[.84,.50,.26],m2:[.62,.32,.20],chao:[.66,.34,.16]},noite:{n:'Noite',luz:[.25,.27,.44],fog:[.10,.10,.22],a:[.02,.03,.11],b:[.13,.13,.30],c:[.22,.22,.40],s:[.07,.08,.19],est:1,noite:1,fr:[100,400],m1:[.08,.08,.18],m2:[.06,.05,.12],chao:[.07,.05,.10]}},
+nuvens:.45,grama:[.74,.98,.40],folha:[.62,.94,.34],agua:[.92,1.06,.98],clima:{n:360,cor:[1,.82,.6],vel:[4.5,-.25,1.6],tam:.07,danca:1.2,alfa:.5},
+horizonte:'a1=.05+.03*smoothstep(.1,.25,sin(an*5.+1.))+.05*smoothstep(.45,.55,sin(an*9.+2.))+.03*smoothstep(.6,.68,sin(an*23.))+.004*sin(an*90.);a2=.016+.03*smoothstep(.3,.42,sin(an*7.+4.))+.022*smoothstep(.5,.6,sin(an*17.+1.))+.003*sin(an*70.);',
+cams:[['Do alto',[30,50,62],[0,4,-16],'O pátio no meio dos paredões, com os cinco selos em volta.'],
+['Pedra selada',[7,5,-3],[0,7,-28],'A pedra redonda fecha a entrada, com o torii na frente, como no anime.'],
+['Um dos selos',[-16,3.4,-4],[-22,4,-9],'Cada selo fica numa pedra alta. Arrancar os cinco abre a entrada.',1],
+['Pátio',[2,2.8,34],[0,7,-20],'O chão aberto pra luta.',1],
+['Oficina',[0,3.2,-48],[0,5.5,-72],'Atrás da pedra fica a oficina do Sasori, com as marionetes no teto.',1],
+['Bancadas',[2,2.8,-71],[9,2.5,-56],'Peças de marionete, pergaminhos e bancadas.',1],
+['Baú',[3,3.6,-70],[0,3,-79],'O baú do fim, no fundo da oficina.',1],
+['Chegada',[3,4,90],[-2,8,40],'O caminho pelo cânion.',1]],
+monta(){},move(T){}};

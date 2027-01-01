@@ -246,7 +246,7 @@ public final class CityLife {
 
     public int lookOf(int k) {
         if (place != null) {
-            return PedestreLook.ofPlace(place.biome, k);
+            return PedestreLook.ofPlace(place.id, k);
         }
         Random r = new Random(k * 7919L + 5);
         return PedestreLook.make(k < PedestreLook.TYPES ? k : PedestreLook.pickType(r, k % 2 == 0), r.nextInt() & 0xFFFFFF);

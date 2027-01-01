@@ -63,6 +63,8 @@ public final class UniverseItems {
             Map.entry("fio_de_chakra", "naruto"),
             Map.entry("dedo_sukuna", "jujutsu"), Map.entry("venda_gojo", "jujutsu"), Map.entry("boneco_palha", "jujutsu"),
             Map.entry("boneco_amaldicoado", "jujutsu"), Map.entry("nuvem_brincalhona", "jujutsu"), Map.entry("lanca_invertida", "jujutsu"),
+            Map.entry("selo_barreira", "jujutsu"), Map.entry("corda_negra", "jujutsu"), Map.entry("katana_alma_partida", "jujutsu"),
+            Map.entry("verme_armazenamento", "jujutsu"), Map.entry("reino_prisao", "jujutsu"),
             Map.entry("nanami_blade", "jujutsu"), Map.entry("miwa_sword", "jujutsu"), Map.entry("nobara_hammer", "jujutsu"),
             Map.entry("aizen_sword", "bleach"), Map.entry("pilula_alma", "bleach"),
             Map.entry("sode_no_shirayuki", "bleach"), Map.entry("senbonzakura", "bleach"),

@@ -1,0 +1,111 @@
+# Voo livre com as animações novas (client/FlightMotion, aprovadas pelo Stark 2027-01-01): decola, para, cruza os braços no
+# ar, arranca, curva, mergulha e sobe no impulso (não pode frear no meio), freia, meia-volta, desce em pé e pousa.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=voo-novo
+/devc fechar
+/dev soltar
+/kill @e[type=!player]
+/time set day
+/weather clear
+/gamemode survival
+/effect give @s resistance 99999 3 true
+/effect give @s saturation 99999 0 true
+/soul escolher goku
+/soul tier 6
+/soul semcooldown
+/dev tecnica voo
+/gamerule sendCommandFeedback false
+/gamerule doMobSpawning false
+/tp @s 2600 -60 -2600 0 0
+/devc janela 640 480
+/devc chat off
+/devc hud off
+/devc camera lado 5 1
+espera 40
+/tick rate 4
+/devc gravar voo-novo/a 30fps
+/devc marca decola
+/devc tecla espaco 2
+espera 4
+/devc tecla espaco 2
+espera 4
+/devc tecla espaco 16
+espera 34
+/devc marca arranca
+/devc tecla frente 60
+espera 24
+/devc marca curva
+/devc olhar 5 0
+espera 1
+/devc olhar 10 0
+espera 1
+/devc olhar 15 0
+espera 1
+/devc olhar 20 0
+espera 1
+/devc olhar 25 0
+espera 1
+/devc olhar 30 0
+espera 1
+/devc olhar 35 0
+espera 1
+/devc olhar 40 0
+espera 1
+/devc olhar 45 0
+espera 1
+/devc olhar 50 0
+espera 1
+/devc olhar 55 0
+espera 1
+/devc olhar 60 0
+espera 1
+/devc olhar 65 0
+espera 1
+/devc olhar 70 0
+espera 1
+/devc olhar 75 0
+espera 1
+/devc olhar 80 0
+espera 1
+/devc olhar 85 0
+espera 1
+/devc olhar 90 0
+espera 1
+/devc olhar 95 0
+espera 1
+/devc olhar 100 0
+espera 1
+espera 6
+/devc marca impulso
+/devc tecla frente 90
+/devc tecla ctrl 2
+espera 14
+/devc marca olha 50
+/devc olhar 100 50
+espera 10
+/devc marca olha -60
+/devc olhar 100 -60
+espera 10
+/devc marca olha 50
+/devc olhar 100 50
+espera 10
+/devc marca olha -60
+/devc olhar 100 -60
+espera 10
+/devc olhar 100 0
+espera 32
+/devc marca freada
+espera 30
+/devc marca cruza o ar
+/devc tecla frente 20
+espera 20
+/devc marca meia-volta
+/devc tecla tras 20
+espera 44
+/devc marca desce
+/devc tecla shift 60
+espera 75
+/devc gravar parar
+/devc marca fim
+/tick rate 20
+espera 5
+sair

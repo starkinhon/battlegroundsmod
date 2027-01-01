@@ -365,6 +365,17 @@ public final class AuraNova {
                     .set("uPt", PT).set("uLg", LG);
         }
         v.set("uTam", tam).set("uLim", raio, y0, y1);
+        // ponta: how much the comet is seen along its length (1 = right from behind or ahead). It is short on the screen and deep
+        // along the line of sight then, so the small picture needs more points and more steps. tras: seen from behind (the
+        // eye is inside the tail) or from ahead, the crown takes the volume's place (au_coroa).
+        float ponta = 0, tras = 0;
+        if (voo) {
+            float o = -new Vector3f(px, py, pz).dot(new Vector3f(c.eixo).normalize()) / (float) Math.max(.01, c.longe), q;
+            ponta = Math.min(1, Math.abs(o));
+            q = Mth.clamp((ponta - .5f) / .22f, 0, 1);
+            tras = q * q * (3 - 2 * q);
+            v.set("uTras", tras).set("uPas", Math.round((FxConfig.effectQuality() > 1 ? 10 : 8) + 4 * ponta * ponta));
+        }
 
         if (c.corpo != null && !c.minha && c.longe < PERTO_CORPO && c.noCorpo > .02f) {
             CORPO.desenha(c, comum, cam);
@@ -377,10 +388,13 @@ public final class AuraNova {
         if (c.minha) {
             return;
         }
-        boolean feito = guia(voo ? "au_voo_guia" : "au_guia", v, c, (y1 - y0) * tam);
+        boolean feito = tras < .98f && guia(voo ? "au_voo_guia" : "au_guia", v, c, (y1 - y0) * tam * (1 - ponta) + 4.5f * ponta);
         String tinta = voo ? "au_voo" : "au_chama";
         if (feito) {
             UltGl.mesh(tinta, CAIXA, 0, UltGl.VERSO, v, new Vals().set("uFr", 0));
+        }
+        if (tras > .02f) {
+            UltGl.mesh("au_coroa", CAIXA, 0, UltGl.VERSO, v, null);
         }
         if (voo) {
             UltGl.mesh("au_lingua", CONES_VOO, 84 / parte, UltGl.ANVERSO, v, new Vals().set("uVoo", 1));
@@ -405,7 +419,7 @@ public final class AuraNova {
     private static boolean guia(String shader, Vals v, Chama c, float altura) {
         RenderTarget tela = saida;
         int w = tela.width, h = tela.height;
-        float px = h * altura * PROJ.m11() / (2 * (float) Math.max(1, c.longe)), pontos = FxConfig.effectQuality() > 1 ? 130 : 100;
+        float px = h * altura * PROJ.m11() / (2 * (float) Math.max(1, c.longe)), pontos = (FxConfig.effectQuality() > 1 ? 130 : 100) * (c.tipo == null ? 1.6f : 1);
         float k = Math.min(Math.min(1, pontos / px), Math.min(LARG / (float) w, ALT / (float) h));
         int gw = Math.max(2, Mth.ceil(w * k)), gh = Math.max(2, Mth.ceil(h * k));
         gw = Math.min(gw, LARG);

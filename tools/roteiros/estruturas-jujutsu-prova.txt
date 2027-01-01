@@ -1,0 +1,10 @@
+# As seis missões das estruturas de Jujutsu, jogadas a pé do começo ao fim num mundo novo (runClient -PmundoTipo=soulsbattlegrounds:souls). No log: "jjprova <nome>: COMPLETA" ou "TRAVOU".
+espera 40
+soul intro pular
+devc fechar
+dev preparar
+gamemode survival @s
+espera 60
+dev jjprova yasohachi zenin portas tumbas detencao escola
+espera 40000
+sair

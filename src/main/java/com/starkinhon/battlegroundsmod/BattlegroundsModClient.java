@@ -935,6 +935,8 @@ public class BattlegroundsModClient {
         event.registerEntityRenderer(ModEntities.FEITICEIRO_RENEGADO.get(), context -> new SoulBossRenderer<>(context, "feiticeiro_renegado", false));
         event.registerEntityRenderer(ModEntities.NPC_SHOKO.get(), context -> new com.starkinhon.battlegroundsmod.client.NpcRenderer(context, "npc_shoko", true));
         event.registerEntityRenderer(ModEntities.NPC_YAGA.get(), context -> new com.starkinhon.battlegroundsmod.client.NpcRenderer(context, "npc_yaga"));
+        event.registerEntityRenderer(ModEntities.JJ_ALVO.get(), com.starkinhon.battlegroundsmod.client.JjAlvoRenderer::new);
+        event.registerEntityRenderer(ModEntities.JJ_ITEM_FX.get(), com.starkinhon.battlegroundsmod.client.JjItemFxRenderer::new);
         event.registerEntityRenderer(ModEntities.NPC_KAKASHI.get(), context -> new com.starkinhon.battlegroundsmod.client.NpcRenderer(context, "npc_kakashi", true));   // same skin as the soul mob (slim arms), Stark 2026-11-22
         event.registerEntityRenderer(ModEntities.NPC_MAKI.get(), context -> new com.starkinhon.battlegroundsmod.client.NpcRenderer(context, "npc_maki", true));
         event.registerEntityRenderer(ModEntities.NPC_KAIOH.get(), context -> new com.starkinhon.battlegroundsmod.client.NpcRenderer(context, "npc_kaioh"));
