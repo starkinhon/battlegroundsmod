@@ -1097,7 +1097,7 @@ public final class Incursoes {
     private static boolean pronto(ServerLevel level, Palco palco) {
         for (int x = -48; x <= 48; x += 16) {
             for (int z = -48; z <= 48; z += 16) {
-                if (!Loaded.at(level, palco.o.offset(x, 0, z))) {
+                if (!com.starkinhon.battlegroundsmod.world.Loaded.at(level, palco.o.offset(x, 0, z))) {
                     return false;
                 }
             }
