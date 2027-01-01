@@ -40,22 +40,30 @@ public final class Lugar {
     private static final String FOLDER = "/data/soulsbattlegrounds/lugares/";
     private static final Lugar[] OF = new Lugar[SoulsLand.COUNT];
     public static final List<Lugar> ALL;
+    // the one on the planet Namek, which has no biomes: its village, always round the world's own (0, 0) (NamekGenerator)
+    public static final Lugar NAMEK;
 
     static {
         List<Lugar> all = new ArrayList<>();
+        Lugar namek = null;
         try (BufferedReader r = new BufferedReader(new InputStreamReader(Lugar.class.getResourceAsStream(FOLDER + "indice.txt"), StandardCharsets.UTF_8))) {
             for (String line; (line = r.readLine()) != null; ) {
                 String[] q = line.split(" ");
                 if (q.length == 6) {
                     Lugar p = new Lugar(Integer.parseInt(q[0]), q[1], Integer.parseInt(q[2]), Integer.parseInt(q[3]), Integer.parseInt(q[4]), Integer.parseInt(q[5]));
-                    all.add(p);
-                    OF[p.biome] = p;
+                    if (p.biome < 0) {
+                        namek = p;
+                    } else {
+                        all.add(p);
+                        OF[p.biome] = p;
+                    }
                 }
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
         ALL = List.copyOf(all);
+        NAMEK = namek;
     }
 
     public final int biome;
@@ -87,7 +95,7 @@ public final class Lugar {
                 return p;
             }
         }
-        return null;
+        return NAMEK.name.equals(name) ? NAMEK : null;
     }
 
     // The same for the one of the country around (x, z), or null: cheap, for every player every second.
@@ -97,8 +105,34 @@ public final class Lugar {
         return m == null ? null : new int[] {m[0], base, m[1]};
     }
 
+    // The place a spot is in, or null: only where it was really made (a world explored before the places came keeps what it had). Cheap enough
+    // for every try of a spawn.
+    public static Lugar at(ServerLevel level, int x, int z) {
+        if (level.dimension() == NamekWorld.LEVEL) {
+            return NAMEK.out(x, z) == 0 && here(level, VILLAGE_X, VILLAGE_Z) ? NAMEK : null;
+        }
+        SoulsLand land = SoulsWorld.land(level);
+        SoulsLand.Near near = land == null ? null : land.place(x >> 4, z >> 4);
+        return near != null && near.place().out(x - near.x(), z - near.z()) == 0 && here(level, near.x(), near.z()) ? near.place() : null;
+    }
+
+    private static final int VILLAGE_X = 85, VILLAGE_Z = -50;
+
+    // The same, but only its level ground for a fight, this far round its middle.
+    public static boolean arena(ServerLevel level, int x, int z, double r) {
+        Lugar place = at(level, x, z);
+        if (place == null) {
+            return false;
+        }
+        int[] m = place == NAMEK ? new int[] {VILLAGE_X, 0, VILLAGE_Z} : place.middle(level, x, z);
+        return m != null && Math.hypot(x - m[0], z - m[2]) < r;
+    }
+
     // Where this place stands nearest to (x, z): {x, the height of its y 0, z}, or null in a world without the new land.
     public int[] find(ServerLevel level, int x, int z) {
+        if (this == NAMEK) {
+            return level.dimension() == NamekWorld.LEVEL ? new int[] {0, base, 0} : null;
+        }
         SoulsLand land = SoulsWorld.land(level);
         int[] best = null;
         double least = 1e18;
@@ -243,12 +277,15 @@ public final class Lugar {
             if (Math.abs(dx) > radius || Math.abs(dz) > radius) {
                 continue;
             }
+            int mine = d.column[(dx + radius) * side + dz + radius];
+            if (this == NAMEK && d.blocks.runStart[mine] == d.blocks.runStart[mine + 1]) {
+                continue;
+            }
             int top = SoulsLand.SEA + (int) Math.floor(height(dx, dz)), deep = Math.max(top - 24, bottom);
             // near the edge the place's ground gives way to the biome's in spots, so no line shows
             boolean mixed = radius - Math.max(Math.abs(dx), Math.abs(dz)) < 14 * (.5 + .5 * LandNoise.wave(x, z, 9, 2, 3301));
             java.util.Arrays.fill(column, 0);
-            int at = d.column[(dx + radius) * side + dz + radius];
-            for (int r = d.blocks.runStart[at]; r < d.blocks.runStart[at + 1]; r++) {
+            for (int r = d.blocks.runStart[mine]; r < d.blocks.runStart[mine + 1]; r++) {
                 int from = d.blocks.runY[r] - low;
                 java.util.Arrays.fill(column, from, from + d.blocks.runLen[r], d.blocks.runBlock[r] + 1);
             }

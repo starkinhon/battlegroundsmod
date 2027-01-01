@@ -201,7 +201,7 @@ public final class SoulsLooksFeature extends Feature<NoneFeatureConfiguration> {
             return switch (biome) {
                 case SoulsLand.LEAF -> LeafForestFeature.clear(land, level.getSeed(), x, z, r);
                 case SoulsLand.DEATH -> DeathForestFeature.clear(land, level.getSeed(), x, z, 9 + r);
-                default -> clear(x, z, r - 12);
+                default -> clear(x, z, r - 7);
             };
         }
 

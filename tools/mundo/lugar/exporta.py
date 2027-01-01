@@ -9,7 +9,7 @@ import mesher, faz_blocos
 NS = 'soulsbattlegrounds'; RES = A + '/../../../src/main/resources/'; GENTE = 24
 # place: its biome's number (world/SoulsLand) and the world's height of the page's y 0: the open water of each lies on the sea's own level (top block 62)
 LUGARES = dict(terras=(0, 64), norte=(1, 66), picos=(2, 67), deserto=(3, 66), sul=(4, 63), karin=(5, 65), paozu=(6, 65), folha=(7, 64), chuva=(8, 65), nevoa=(10, 72), vento=(11, 66), morte=(12, 65), vale=(13, 63),
-               templos=(15, 64), kyoto=(16, 63), aldeia=(17, 64), dagon=(18, 63), jogo=(19, 66), hanami=(20, 64), colonia=(21, 64), negra=(22, 64))
+               templos=(15, 64), kyoto=(16, 63), aldeia=(17, 64), dagon=(18, 63), jogo=(19, 66), hanami=(20, 64), colonia=(21, 64), negra=(22, 64), namek=(-1, 63))
 nome = lambda s: s.split('[')[0]; VIZ = ((0, -1), (1, 0), (0, 1), (-1, 0)); BRILHA = ('sea_lantern', 'froglight', 'lantern', 'letreiro', 'lanterna', 'maquina_', 'luz_de_teto', 'luminaria', 'globo_de_rua', 'pendente', 'fliperama', 'campfire', 'torch', 'glowstone', 'lava', 'shroomlight', 'end_rod', 'tocha', 'candle', 'vidro_aceso')
 NOVOS = {NS + ':' + n: b['tipo'] for n, b in faz_blocos.C.items()}
 def jogo(s):
@@ -39,6 +39,8 @@ def faz(k, sb):
         for _ in range(2):
             a = np.moveaxis(dentro, e, 0); q = a.copy(); q[1:] &= a[:-1]; q[:-1] &= a[1:]; dentro = np.moveaxis(q, 0, e)
     guarda = (dentro & (y < topo - 1)) | (ar & (y > np.maximum(topo, mar))) | (agua & (y > topo) & (y <= mar)); q = v.copy(); q[guarda] = KEEP
+    if k == 'namek': # a planet of its own, whose land the game makes already (NamekTerrain): only the village with its fields and the elder's house; the ships stay the game's (NamekWorld)
+        x, z = np.mgrid[-R:R + 1, -R:R + 1]; q[(np.hypot(x - 85, z + 50) > 96) & (np.hypot(x + 105, z - 90) > 20)] = KEEP
     # the lights of the preview: the game's own unseen light, few and apart, where nothing already shines
     brilho = lambda a: any(any(t in pal[i] for t in BRILHA) for i in np.unique(a)); cel = {}; feitas = 0; luz = 6 if nl < 1500 else 12
     for x, yy, z, r, g, bl in luzes:
@@ -61,7 +63,8 @@ def faz(k, sb):
     if k == 'estampas': # the loose trees, rocks and little buildings (Estampas.java, world/Stamps.java): blocks and which is where
         open(D + '.txt', 'w').write(open(sb + '/vox.bin.estampas').read()); print(k, len(nomes), 'estados', len(z) >> 10, 'KB'); return
     open(D + '.chao', 'wb').write(za); json.dump([R, base, Y0, H], open(sb + '/medida.json', 'w'))
-    vida(k, sb, R, base); print(k, 'R', R, 'base', base, len(nomes), 'estados', feitas, 'luzes', 'alt', len(za) >> 10, 'KB, blocos', len(z) >> 10, 'KB', flush=True)
+    if k != 'namek': vida(k, sb, R, base)
+    print(k, 'R', R, 'base', base, len(nomes), 'estados', feitas, 'luzes', 'alt', len(za) >> 10, 'KB, blocos', len(z) >> 10, 'KB', flush=True)
 def vida(k, sb, R, base):
     J = json.load(open(sb + '/vox.bin.json')); J['raio'] = R; J['voltas'] = [v if len(v) % 3 == 1 and k != 'terras' else [v[0], *(w for i in range(1, len(v), 2) for w in (v[i], 1, v[i + 1]))] for v in J['voltas']]; J['placas'] = [list(map(int, l.split()[1:3] + l.split()[7:9])) for l in open(sb + '/placas.txt')] if os.path.exists(sb + '/placas.txt') else []
     D = RES + 'assets/%s/' % NS; os.makedirs(D + 'lugares', exist_ok=True); os.makedirs(D + 'textures/lugares', exist_ok=True); json.dump(J, open(D + 'lugares/%s.json' % k, 'w'), separators=(',', ':'))
