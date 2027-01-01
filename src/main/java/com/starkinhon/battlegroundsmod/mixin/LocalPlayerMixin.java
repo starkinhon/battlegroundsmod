@@ -29,4 +29,9 @@ public abstract class LocalPlayerMixin {
             self.hurtTime = souls$hurtTime;
         }
     }
+
+    @Inject(method = "sendPosition", at = @At("HEAD"))
+    private void souls$faceRival(CallbackInfo ci) {
+        com.starkinhon.battlegroundsmod.client.AirFightClient.beforeSend((LocalPlayer) (Object) this);
+    }
 }

@@ -109,6 +109,12 @@ public final class Defense {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, new ModPayloads.GuardPose(entity.getId(), true));
     }
 
+    // A soul's guard for a moment (boss/AirCombat takes it down itself), with a parry window or not.
+    public static void brace(LivingEntity entity, boolean parry) {
+        CombatMode.enter(entity);
+        raise(entity, parry);
+    }
+
     public static void stop(LivingEntity entity) {
         if (GUARDING.remove(entity) == null) {
             return;

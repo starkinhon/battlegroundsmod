@@ -4,11 +4,14 @@ package com.starkinhon.battlegroundsmod.boss;
 
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.combat.AirDuel;
 import com.starkinhon.battlegroundsmod.combat.AirFight;
+import com.starkinhon.battlegroundsmod.combat.AirPath;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Defense;
 import com.starkinhon.battlegroundsmod.combat.Intangible;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
+import com.starkinhon.battlegroundsmod.combat.Hurl;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
@@ -38,11 +41,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // always (SoulBossAI); once their target has been flying for 0.35 s they charge up and take off after it, and once it
 // has been back on the ground for 0.45 s they dive after it and land in a burst of dust. In the air they face the target
 // circling it slowly, then pick a move:
-// - Investida: the boost straight at where the target is going to be, 3 blows stuck to it, the last one throws it far
-//   (and, with the target high up and still stunned, often the Martelo next);
-// - Martelo: a Zanzoken over the target, both fists down, it is slammed into the ground (crater, shake) and stops flying;
+// - Investida: the boost straight at where the target is going to be, then its combo (combat/AirDuel, the same blows the
+//   players throw): the arm pulled back first, to be seen coming, 3 hits (5 the strong ones), the last one throws it;
+// - Martelo: over the target, both fists down, it is slammed into the ground (crater, shake) and stops flying;
+// - Agarra: in close, spins the target round by the ankles and throws it (whoever only guards gets it more);
 // - Rajada: circling sideways while firing 5 ki balls aimed ahead of the target;
-// - Sumico: gone, and a kick from behind;
+// - Sumico: round the target's back and the long kick, through the guard;
 // - Perseguicao: too far (over 26 blocks), the boost after it, faster than anyone's boost;
 // - Choque: the target comes at it on the boost: it goes the same way and the fists meet (a flash, an impact frame, both
 //   thrown back, no damage).
@@ -54,19 +58,37 @@ public final class AirCombat {
     // Bills too (Stark 2026-11-13: "o Bills também faz isso"), the only boss among them.
     public static final Set<String> FLIERS = Set.of("goku", "vegeta", "piccolo", "kuririn", "freeza", "bills");
     private static final double DT = 0.05;
+    // how fast a throw dies out, per second (FlightClient's too)
+    public static final float DRAG = 2.2f;
+
+    // How it fights up there (the page's levels; Stark 2026-12-31: "só n deixa o mob mt dificil no ar"). warn: ticks with
+    // the arm pulled back before the first blow; most: hits in a combo; rest: seconds between attacks.
+    private record Skill(int warn, int most, float force, double rest, double guard, double dodge, double parry) {
+    }
+
+    private static final Skill NORMAL = new Skill(10, 3, 0.5f, 1.3, 0.16, 0.08, 0.04);
+    private static final Skill HARD = new Skill(7, 5, 0.8f, 0.6, 0.34, 0.2, 0.2);
+
+    // Bills and the top tiers
+    public boolean hard() {
+        return boss.isBoss() || com.starkinhon.battlegroundsmod.power.Tiers.of(boss) <= 3;
+    }
+
+    private Skill skill() {
+        return hard() ? HARD : NORMAL;
+    }
 
     enum St { CHAO, DECOLA, AR, MERGULHO }
 
     // RECUA: off to a distance, then the long-range beam (the combat flight's prévia v2: Vegeta backs off for the Final Flash)
-    enum Act { NONE, INVESTIDA, MARTELO, RAJADA, SUMICO, PERSEGUE, CHOQUE, RECUA }
+    enum Act { NONE, INVESTIDA, MARTELO, RAJADA, SUMICO, PERSEGUE, CHOQUE, RECUA, AGARRA }
 
     private final SoulBoss boss;
     St st = St.CHAO;
     private Act act = Act.NONE;
     private int phase;
     private double t, at, cd = 1.2, airT, gndT, orbit;
-    private int hits, shots;
-    private boolean hitDone;
+    private int hits, shots, waited;
     // its own speed in blocks per second, and whether it is on the boost
     Vec3 vel = Vec3.ZERO;
     boolean boost;
@@ -74,9 +96,12 @@ public final class AirCombat {
     private Vec3 lastSet;
     // thrown by a hit: gliding without control
     private int knocked;
-    // a blow on its way (lands after `pendT` ticks if the target is still in reach)
-    private Hit pending;
-    private int pendT;
+    // how fast that throw dies out (per second)
+    private float drag = DRAG;
+    // its answer to a blow coming (one roll per blow): what, with a parry or not, and when
+    private int react;
+    private boolean reactParry;
+    private int reactAt;
     // the target's speed in blocks per second (from how it moved: the server doesn't move a flying player)
     private LivingEntity trackedTarget;
     private Vec3 tPrev;
@@ -218,7 +243,6 @@ public final class AirCombat {
         }
         act = Act.NONE;
         phase = 0;
-        pending = null;
         boss.getNavigation().stop();
         if (!Freeze.isFrozen(boss)) {
             boss.setNoGravity(true);
@@ -242,9 +266,6 @@ public final class AirCombat {
         beamAt = boss.level().getGameTime();
     }
 
-    private record Hit(boolean big, boolean slam, double knock, double reach, boolean finisher, float damage) {
-    }
-
     private AirCombat(SoulBoss boss) {
         this.boss = boss;
         this.orbit = boss.getRandom().nextDouble() * 6;
@@ -265,17 +286,31 @@ public final class AirCombat {
                                     builder.suggest(a.name().toLowerCase(java.util.Locale.ROOT));
                                 }
                             }
+                            builder.suggest("parado");
+                            builder.suggest("luta");
                             return builder.buildFuture();
                         }).executes(context -> {
                             String name = com.mojang.brigadier.arguments.StringArgumentType.getString(context, "golpe").toUpperCase(java.util.Locale.ROOT);
                             Act act;
+                            if ("PARADO".equals(name) || "LUTA".equals(name)) {
+                                // hangs in the air doing only what is asked for, or back to fighting by itself
+                                boolean still = "PARADO".equals(name);
+                                Vec3 near = context.getSource().getPosition();
+                                for (SoulBoss b : context.getSource().getLevel().getEntitiesOfClass(SoulBoss.class, new net.minecraft.world.phys.AABB(near, near).inflate(64))) {
+                                    if (flier(b)) {
+                                        b.introHold = still;
+                                    }
+                                }
+                                context.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(still ? "Só faz o que você pedir." : "Voltou a lutar sozinho."), false);
+                                return 1;
+                            }
                             try {
                                 act = Act.valueOf(name);
                             } catch (IllegalArgumentException e) {
                                 act = Act.NONE;
                             }
                             if (act == Act.NONE) {
-                                context.getSource().sendFailure(net.minecraft.network.chat.Component.literal("Golpes: investida, martelo, rajada, sumico, persegue, choque, recua"));
+                                context.getSource().sendFailure(net.minecraft.network.chat.Component.literal("Golpes: investida, martelo, rajada, sumico, persegue, choque, recua, agarra, parado, luta"));
                                 return 0;
                             }
                             Vec3 at = context.getSource().getPosition();
@@ -355,6 +390,10 @@ public final class AirCombat {
             send();
             return;
         }
+        if (guided()) {
+            send();
+            return;
+        }
         LivingEntity target = boss.getTarget();
         // In the air it keeps after whoever it fights even past its sight (the target goals let go at 32-48 blocks, and
         // it landed far off instead of catching a player fleeing on the boost, in the second test).
@@ -401,7 +440,7 @@ public final class AirCombat {
         // Its own techniques only between its moves: a technique fired mid-run wiped the run (and the CHOQUE that
         // answers the player's dash), so the punch exchange in the sky almost never happened (Stark 2026-12-02).
         boolean free = act == Act.NONE && knocked <= 0 && !AirFight.exchanging(boss);
-        if (!falling && (held() || st == St.AR && free && !grounded && kit(target))) {
+        if (!falling && !AirDuel.busy(boss) && (held() || st == St.AR && free && !grounded && kit(target))) {
             hoverCasting(target);
             send();
             return;
@@ -429,10 +468,10 @@ public final class AirCombat {
             Defense.stop(boss);
         }
         if (wasPushed || knocked > 0 || Stun.is(boss)) {
-            // thrown or stunned: no control, the speed dies out (the page's 2.5)
+            // thrown or stunned: no control, the speed dies out
             knocked = Math.max(0, knocked - 1);
             if (st == St.AR || st == St.MERGULHO) {
-                vel = vel.scale(1 - damp(2.5));
+                vel = vel.scale(1 - damp(knocked > 0 ? drag : DRAG));
                 boost = false;
             }
             move();
@@ -473,11 +512,48 @@ public final class AirCombat {
             default -> {
             }
         }
-        resolveHit(level, target);
         if (st != St.CHAO) {
             move();
         }
         send();
+    }
+
+    // In the middle of a blow, a grab or the exchange (combat/AirDuel): it goes exactly where that says.
+    private boolean guided() {
+        Vec3 at = st == St.CHAO || st == St.DECOLA || falling ? null : AirDuel.guide(boss);
+        if (at == null) {
+            return false;
+        }
+        Vec3 d = at.subtract(boss.position());
+        if (d.length() > 5) {
+            d = d.normalize().scale(5);
+        }
+        trackTarget(boss.getTarget());
+        boss.getNavigation().stop();
+        boss.setNoGravity(true);
+        boss.fallDistance = 0;
+        boost = false;
+        knocked = 0;
+        t += DT;
+        vel = d.scale(20);
+        lastSet = d;
+        boss.setDeltaMovement(d);
+        LivingEntity who = boss.getTarget();
+        if (who != null && !AirDuel.holding(boss) && !AirDuel.grabbed(boss)) {
+            face(who);
+        }
+        return true;
+    }
+
+    private void face(LivingEntity who) {
+        Vec3 to = who.position().subtract(boss.position());
+        if (to.horizontalDistanceSqr() < 0.01) {
+            return;
+        }
+        float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+        boss.setYRot(yaw);
+        boss.yBodyRot = yaw;
+        boss.setYHeadRot(yaw);
     }
 
     private void takeOffStart() {
@@ -598,10 +674,12 @@ public final class AirCombat {
         Vec3 expected = new Vec3(lastSet.x * 0.91, lastSet.y * 0.98, lastSet.z * 0.91);
         if (dm.subtract(expected).length() > 0.15 && dm.length() > expected.length() + 0.1) {
             vel = dm.scale(20);
-            knocked = 10;
+            if (knocked <= 0) {
+                knocked = 10;
+                drag = DRAG;
+            }
             act = Act.NONE;
-            pending = null;
-            boss.setInvisible(false);
+                boss.setInvisible(false);
             return true;
         }
         return false;
@@ -620,7 +698,10 @@ public final class AirCombat {
                 if (ang > 1.0E-4) {
                     vd = vd.lerp(td, Math.min(1, turn / ang)).normalize();
                 }
-                vel = vd.scale(Mth.lerp(damp(k), cur, top * Math.min(1, wl)));
+                // A run turns first and shoots after: at 46 b/s the curve is 15 blocks wide, so from the side of its circle
+                // it flew off and never reached the target.
+                double aim = top > 30 && st == St.AR && !passer ? Mth.clamp(1.25 - ang, 0.2, 1) : 1;
+                vel = vd.scale(Mth.lerp(damp(k), cur, top * aim * Math.min(1, wl)));
                 return;
             }
         }
@@ -643,16 +724,16 @@ public final class AirCombat {
         }
         lastSet = vel.scale(DT);
         boss.setDeltaMovement(lastSet);
+        if (st == St.AR && !passer && knocked <= 0 && vel.lengthSqr() > 64 && boss.level() instanceof ServerLevel level) {
+            // through whatever is in the way, breaking it (a thrown body is combat/Hurl's)
+            Hurl.tunnel(level, boss, lastSet, 3, false);
+        }
         double h = vel.horizontalDistance();
         boolean stance = facing != null && facing.isAlive() && st == St.AR && !passer && act != Act.PERSEGUE
                 && !(act == Act.RECUA && phase == 0);
         if (stance) {
             // the fighting stance: always facing the target (it circles round it, it guards facing it)
-            Vec3 to = facing.position().subtract(boss.position());
-            float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
-            boss.setYRot(yaw);
-            boss.yBodyRot = yaw;
-            boss.setYHeadRot(yaw);
+            face(facing);
         } else if (h > 1.5) {
             float yaw = (float) Math.toDegrees(Math.atan2(-vel.x, vel.z));
             boss.setYRot(yaw);
@@ -691,7 +772,7 @@ public final class AirCombat {
         phase = 0;
         hits = 0;
         shots = 0;
-        hitDone = false;
+        waited = 0;
     }
 
     private void endAct(double cooldown) {
@@ -710,7 +791,7 @@ public final class AirCombat {
         at += DT;
         Vec3 pc = center(target), mc = center(boss);
         beamCd -= DT;
-        // (the page's mob never guards the dash: removed, Stark asked for the page exactly, 2026-11-13)
+        answer(target);
         if (act == Act.NONE && guardT > 0) {
             vel = vel.scale(1 - damp(6));
             return;
@@ -742,7 +823,9 @@ public final class AirCombat {
                     start(Act.INVESTIDA);           // the introduction's free fight: blows, no ki, no beam
                 } else if (cd <= 0) {
                     double r = boss.getRandom().nextDouble();
-                    start(r < 0.3 ? Act.INVESTIDA : r < 0.5 ? Act.RAJADA : r < 0.64 ? Act.SUMICO : Act.RECUA);
+                    // whoever only guards gets grabbed
+                    boolean shut = Defense.heldTicks(target) > 20;
+                    start(r < (shut ? 0.45 : 0.06) ? Act.AGARRA : r < 0.48 ? Act.INVESTIDA : r < 0.68 ? Act.RAJADA : r < 0.8 ? Act.SUMICO : Act.RECUA);
                 }
             }
         }
@@ -754,9 +837,8 @@ public final class AirCombat {
         }
         switch (act) {
             case INVESTIDA, PERSEGUE, CHOQUE -> rush(level, target, toP, dist, pc, mc);
-            case MARTELO -> hammer(level, target, pc);
+            case MARTELO, SUMICO, AGARRA -> single(target, toP, dist, pc, mc);
             case RAJADA -> volley(level, target, toP, dist, pc, mc);
-            case SUMICO -> vanishKick(level, target);
             case RECUA -> beam(level, target, toP, dist, pc, mc);
             default -> {
             }
@@ -781,18 +863,32 @@ public final class AirCombat {
                 vel = pc.subtract(mc).normalize().scale(46);
             }
             if (act == Act.PERSEGUE && dist < 9) {
-                start(Act.INVESTIDA);
+                // only the strong ones hit as they arrive: the others let whoever was thrown get up first
+                if (hard() && !boss.introHold) {
+                    start(Act.INVESTIDA);
+                } else {
+                    vel = vel.scale(0.15);      // brakes: at 62 b/s it would fly past and chase again, for ever
+                    endAct(skill().rest());
+                }
                 return;
             }
             if (act == Act.CHOQUE && dist < 2.6 + vel.subtract(tVel).length() * DT * 1.5) {
                 clash(level, target);
                 return;
             }
-            if (act == Act.INVESTIDA && dist < 1.8 + vel.subtract(tVel).length() * DT) {
-                phase = 1;
-                at = 0;
-                hits = 0;
+            if (act == Act.INVESTIDA && dist < 7.5) {
+                // the rest of the way is the blow's own path, with the arm pulled back
+                Skill k = skill();
+                if (AirDuel.opener(boss, target, k.warn(), k.force())) {
+                    phase = 1;
+                    at = 0;
+                    hits = 1;
+                    waited = 0;
+                } else {
+                    endAct(0.5);
+                }
                 boost = false;
+                return;
             }
             // the page: it went straight past (dodged): brakes and faces again, no flying on to the ground
             if (at < DT * 1.5) {
@@ -810,53 +906,103 @@ public final class AirCombat {
             }
             return;
         }
-        // 3 blows stuck to it; the last one throws it far
-        Vec3 hold = pc.subtract(toP.normalize().scale(1.3)).subtract(0, 0.9, 0);
-        vel = tVel.add(hold.subtract(boss.position()).scale(damp(8) / DT));
-        double[] times = {0, 0.2, 0.42};
-        String[] anims = {"soco.combo1", "soco.combo2", "soco.combo4"};
-        if (hits < 3 && at >= times[hits]) {
-            SubCommon.pose(boss, anims[hits]);
-            boolean last = hits == 2;
-            hitLater(new Hit(last, false, last ? 26 : 3, 2.8, last, last ? 20 : 9), 2);
-            hits++;
-        }
-        if (at > 0.75) {
-            double above = target.getY() - DbCommon.groundY(level, target.position());
-            if (above > 5 && boss.getRandom().nextDouble() < 0.7 && Stun.is(target)) {
-                start(Act.MARTELO);
-            } else {
-                endAct(1.3);
-            }
-        }
+        combo(level, target, dist);
     }
 
-    // Zanzoken over where the target is going to be, the hammer with both fists down.
-    private void hammer(ServerLevel level, LivingEntity target, Vec3 pc) {
-        Vec3 ahead = flat(tVel);
-        if (phase == 0) {
-            if (at < DT * 1.5) {
-                vanish(level, boss.position());
-            }
-            if (at > 0.2) {
-                Vec3 spot = pc.add(tVel.scale(0.28)).add(0, 1.4, 0).add(ahead.scale(0.9)).subtract(0, 0.9, 0);
-                appear(level, spot);
-                vel = tVel;
-                phase = 1;
-                at = 0;
-                SubCommon.pose(boss, "soco.forte_golpe");
+    // The combo after the run: one more hit while the last one connected, the last of them throws the target.
+    private void combo(ServerLevel level, LivingEntity target, double dist) {
+        vel = tVel.scale(0.9);
+        if (!AirDuel.ready(boss)) {
+            waited = 0;
+            return;
+        }
+        Skill k = skill();
+        boolean open = AirDuel.open(target) && !AirDuel.thrown(target) && dist < 6;
+        if (!open || hits >= k.most()) {
+            double above = target.getY() - DbCommon.groundY(level, target.position());
+            if (hard() && !AirDuel.busy(boss) && above > 5 && AirDuel.thrown(target) && dist < 12 && boss.getRandom().nextDouble() < 0.3) {
+                start(Act.MARTELO);
+            } else {
+                endAct(k.rest());
             }
             return;
         }
-        Vec3 over = pc.add(0, 1.3, 0).add(ahead.scale(0.8)).subtract(0, 0.9, 0);
-        vel = tVel.add(over.subtract(boss.position()).scale(damp(18) / DT));
-        if (at > 0.27 && !hitDone) {
-            hitDone = true;
-            hitLater(new Hit(true, true, 0, 3.4, true, 26), 0);
+        // a breath between the blows
+        if (++waited < (hard() ? 1 : 2)) {
+            return;
         }
-        if (at > 0.6) {
-            endAct(1.0);
+        waited = 0;
+        hits++;
+        AirPath.Move move = AirPath.Move.CORPO;
+        if (hits >= k.most()) {
+            double r = boss.getRandom().nextDouble();
+            move = !hard() ? AirPath.Move.EMPURRA : r < 0.4 ? AirPath.Move.CHUTAO : r < 0.7 ? AirPath.Move.GANCHO : AirPath.Move.MARTELO;
+        } else if (hits % 2 == 0) {
+            move = AirPath.Move.JAB;
         }
+        AirDuel.attack(boss, target, move, new AirDuel.How(true, false, false, false, 0, 0, k.force()));
+    }
+
+    // One blow by itself: the hammer from above, the kick from behind, the grab. In reach first, then AirDuel's path.
+    private void single(LivingEntity target, Vec3 toP, double dist, Vec3 pc, Vec3 mc) {
+        Skill k = skill();
+        if (phase == 0) {
+            double reach = act == Act.AGARRA ? 8 : 12;
+            if (dist > reach && at < 1.5) {
+                boost = true;
+                steer(pc.subtract(mc).normalize(), 40, 7);
+                return;
+            }
+            boost = false;
+            boolean on = dist <= reach + 2 && !com.starkinhon.battlegroundsmod.combat.UltPrep.blocks(boss, target) && switch (act) {
+                case MARTELO -> AirDuel.attack(boss, target, AirPath.Move.MARTELO, new AirDuel.How(true, false, false, false, 4, k.warn(), k.force() * 1.4f));
+                case SUMICO -> AirDuel.around(boss, target, k.warn(), k.force());
+                default -> AirDuel.grab(boss, target, k.warn(), k.force());
+            };
+            if (!on) {
+                endAct(0.5);
+                return;
+            }
+            phase = 1;
+            at = 0;
+            return;
+        }
+        vel = tVel.scale(0.5);
+        if (!AirDuel.busy(boss)) {
+            endAct(k.rest());
+        }
+    }
+
+    // A blow of `from` lands on it in `ticks`: one roll for what it does about it, the guard (rarely the parry) or a step
+    // aside. The first blow of a combo only; the introduction's never does.
+    public void attacked(LivingEntity from, int ticks) {
+        if (st != St.AR || falling || held() || AirDuel.open(boss) || AirDuel.busy(boss) || boss.introHold || boss.introMoves != null || reactAt > boss.tickCount) {
+            return;
+        }
+        Skill k = skill();
+        double r = boss.getRandom().nextDouble();
+        react = r < k.guard() ? 1 : r < k.guard() + k.dodge() ? 2 : 0;
+        reactParry = boss.getRandom().nextDouble() < k.parry() / Math.max(0.01, k.guard());
+        reactAt = react == 0 ? 0 : boss.tickCount + Math.max(1, ticks - 3 - boss.getRandom().nextInt(2));
+    }
+
+    private void answer(LivingEntity target) {
+        if (reactAt == 0 || boss.tickCount < reactAt) {
+            return;
+        }
+        boolean late = boss.tickCount > reactAt + 3;
+        reactAt = 0;
+        if (late || AirDuel.busy(boss)) {
+            return;
+        }
+        if (react == 2) {
+            zanzoken(target);
+            return;
+        }
+        endAct(0.4);
+        boss.powerData().busyTicks = 0;
+        Defense.brace(boss, reactParry);
+        guardT = 9;
     }
 
     // Circling sideways, 5 ki balls aimed ahead of the target, hands taking turns.
@@ -883,56 +1029,6 @@ public final class AirCombat {
         if (at > 1.6) {
             endAct(1.1);
         }
-    }
-
-    // Gone, and a kick from behind.
-    private void vanishKick(ServerLevel level, LivingEntity target) {
-        Vec3 back = flatLook(target).scale(-1.5);
-        if (phase == 0) {
-            if (com.starkinhon.battlegroundsmod.combat.UltPrep.blocks(boss, target)) {
-                boss.setInvisible(false);
-                endAct(0.4);
-                return;
-            }
-            if (at < DT * 1.5) {
-                vanish(level, boss.position());
-            }
-            if (at > 0.22) {
-                appear(level, target.position().add(back));
-                vel = tVel;
-                phase = 1;
-                at = 0;
-                SubCommon.pose(boss, "soco.combo4");
-                hitLater(new Hit(true, false, 20, 2.8, false, 18), 2);
-            }
-            return;
-        }
-        vel = tVel;
-        if (at < 0.14) {
-            Vec3 spot = target.position().add(flatLook(target).scale(-1.4));
-            vel = tVel.add(spot.subtract(boss.position()).scale(damp(16) / DT));
-        }
-        if (at > 0.5) {
-            endAct(1.2);
-        }
-    }
-
-    private static Vec3 flatLook(LivingEntity e) {
-        return flat(e.getLookAngle());
-    }
-
-    private void vanish(ServerLevel level, Vec3 at) {
-        SubNet.send(level, SubNet.VANISH, 0, at.add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
-        SubCommon.sound(level, at, SoundEvents.ENDERMAN_TELEPORT, 0.5f, 1.8f);
-        boss.setInvisible(true);
-    }
-
-    private void appear(ServerLevel level, Vec3 spot) {
-        if (level.noCollision(boss, boss.getBoundingBox().move(spot.subtract(boss.position())))) {
-            boss.teleportTo(spot.x, spot.y, spot.z);
-        }
-        boss.setInvisible(false);
-        SubNet.send(level, SubNet.VANISH, 0, boss.position().add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
     }
 
     // Both on the boost into each other: the fists meet.
@@ -963,68 +1059,19 @@ public final class AirCombat {
 
     // ------------------------------------------------------------------ hitting
 
-    private void hitLater(Hit hit, int ticks) {
-        pending = hit;
-        pendT = ticks;
-    }
-
-    private void resolveHit(ServerLevel level, LivingEntity target) {
-        if (pending == null) {
-            return;
-        }
-        if (pendT-- > 0) {
-            return;
-        }
-        Hit h = pending;
-        pending = null;
-        if (center(boss).distanceTo(center(target)) < h.reach()) {
-            hurt(level, target, h);
-        }
-    }
-
-    private void hurt(ServerLevel level, LivingEntity target, Hit h) {
-        if (AirFight.dodging(target) || Intangible.untouchableBy(target, boss)) {
-            // dodged (the combat flight's iframes): the blow goes through air
-            return;
-        }
-        if ((act == Act.INVESTIDA || act == Act.MARTELO || h.slam()) && AirFight.guardPunish(level, target, boss, h.slam() ? "martelo" : "investida")) {
-            // guarded: it is left open (stunned and pushed back)
-            Combat.hurtBasic(boss, target, h.damage() * 0.15f);
-            pending = null;
-            endAct(1.0);
-            return;
-        }
-        Vec3 away = target.position().subtract(boss.position());
-        away = away.lengthSqr() < 0.01 ? flat(boss.getLookAngle()) : away.normalize();
-        Vec3 c = center(target).subtract(away.scale(0.4));
-        DbCommon.hit(level, c, h.big() ? 0.85f : 0.45f, color());
-        SubCommon.sound(level, c, h.big() ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_WEAK, 1f, h.big() ? 0.8f : 1.2f);
-        Combat.hurtBasic(boss, target, h.damage());
-        if (h.slam()) {
-            DbCommon.screen(level, c, 1);
-            AirFight.slam(level, boss, target);
-            return;
-        }
-        if (airborne(target)) {
-            knock(target, away.scale(h.knock()).add(0, h.knock() * 0.15, 0), h.finisher() || h.knock() > 10 ? 12 : 4, false);
-            Stun.apply(target, h.finisher() || h.knock() > 10 ? 12 : 4);
-            if (h.knock() > 10) {
-                DbCommon.screen(level, c, 1);
-            }
-        } else {
-            Combat.push(target, away, h.knock() * 0.6 / 20, h.knock() > 8 ? 0.25 : 0);
-            Stun.apply(target, h.knock() > 8 ? 10 : 3);
-        }
-    }
-
     // Throws the target at `velocity` (blocks per second). A flying player's own client moves them (FlightClient), so
     // they are told to fly off at that speed without control for `ticks`; anyone else is pushed.
     public static void knock(LivingEntity target, Vec3 velocity, int ticks, boolean slam) {
+        knock(target, velocity, ticks, slam, DRAG);
+    }
+
+    // drag: how fast it dies out (per second).
+    public static void knock(LivingEntity target, Vec3 velocity, int ticks, boolean slam, float drag) {
         if (target instanceof ServerPlayer player && Flight.flying(player)) {
-            PacketDistributor.sendToPlayer(player, new ModPayloads.FlightKnock(velocity, ticks, slam));
+            PacketDistributor.sendToPlayer(player, new ModPayloads.FlightKnock(velocity, ticks, slam, drag));
             if (!slam) {
                 // thrown hard, the flier breaks the blocks in the way too (the ground players do it through their speed)
-                com.starkinhon.battlegroundsmod.combat.Hurl.onFlightKnock(player, velocity.scale(DT));
+                com.starkinhon.battlegroundsmod.combat.Hurl.onFlightKnock(player, velocity.scale(DT), drag);
             }
             return;
         }
@@ -1037,7 +1084,7 @@ public final class AirCombat {
         LivingEntity target = boss.getTarget();
         if (target != null) {
             // homing a little (dodgeable), and the guard sends it up, or back on a parry (AirFight.kiBall)
-            AirFight.kiBall(level, boss, from, to.subtract(from), target, color(), 42, 0, 7, false); // the page: straight, aimed ahead
+            AirFight.kiBall(level, boss, from, to.subtract(from), target, color(), 42, 0, hard() ? 7 : 5, false); // the page: straight, aimed ahead
             return;
         }
         Vec3 dir = to.subtract(from);
@@ -1211,7 +1258,7 @@ public final class AirCombat {
                     AirFight.throwAway(e, dir.scale(16), 8);
                     DbCommon.hit(level, c, 1.0f, color);
                 } else {
-                    Combat.hurtMagic(boss, e, 24);
+                    Combat.hurtMagic(boss, e, hard() ? 24 : 16);
                     AirFight.throwAway(e, dir.scale(30).add(0, 3, 0), 14);
                     Stun.apply(e, 14);
                     DbCommon.hit(level, c, 1.6f, color);
@@ -1315,31 +1362,18 @@ public final class AirCombat {
                 && (act == Act.INVESTIDA || act == Act.PERSEGUE || act == Act.CHOQUE);
     }
 
-    // Zanzoken away from `from` (a dash about to land, a long combo): gone, and back aside and above. False when it can't.
+    // Aside from `from` in a dash (a blow about to land), nothing touching it meanwhile. False when it can't.
     public boolean zanzoken(LivingEntity from) {
-        if (st != St.AR || Stun.real(boss) || !(boss.level() instanceof ServerLevel level)) {
+        if (st != St.AR || Stun.is(boss) || AirDuel.busy(boss) || !(boss.level() instanceof ServerLevel level)) {
             return false;
         }
-        Vec3 to = boss.position().subtract(from.position());
-        Vec3 f = flat(to);
+        Vec3 f = flat(boss.position().subtract(from.position()));
         Vec3 side = new Vec3(-f.z, 0, f.x).scale(boss.getRandom().nextBoolean() ? 1 : -1);
-        vanish(level, boss.position());
-        appear(level, boss.position().add(side.scale(4.5)).add(f.scale(1.5)).add(0, 1.5, 0));
-        act = Act.NONE;
-        pending = null;
-        knocked = 0;
+        thrown(side.add(f.scale(0.3)).add(0, 0.25, 0).normalize().scale(38), 6, 1.5f);
+        Intangible.shield(boss, 7);
+        SubCommon.sound(level, boss.position(), com.starkinhon.battlegroundsmod.ModSounds.VOO_ESQUIVA.get(), 1f, 1f);
         cd = 0.6;
         return true;
-    }
-
-    // How many air combo hits in a row it has taken: a long combo, it slips out (Zanzoken) instead of eating all of it.
-    public void comboTaken(int hits) {
-        if (hits >= 8) {
-            LivingEntity target = boss.getTarget();
-            if (target != null && zanzoken(target)) {
-                cd = 0.3;
-            }
-        }
     }
 
     // Slammed down (the Martelo, a grab): straight into the ground, it lands there (AirFight.slam opens the crater).
@@ -1347,7 +1381,6 @@ public final class AirCombat {
         falling = true;
         knocked = 60;
         act = Act.NONE;
-        pending = null;
         boost = false;
         boss.setInvisible(false);
     }
@@ -1357,12 +1390,19 @@ public final class AirCombat {
         thrown(Vec3.ZERO, ticks);
     }
 
-    // Thrown at `velocity` without control for `ticks`.
+    // Thrown at `velocity` without control for `ticks`, the speed dying out at `drag` per second.
     public void thrown(Vec3 velocity, int ticks) {
+        thrown(velocity, ticks, DRAG);
+    }
+
+    public void thrown(Vec3 velocity, int ticks, float drag) {
+        if (falling) {
+            return;
+        }
+        this.drag = drag;
         vel = velocity;
-        knocked = Math.max(knocked, ticks);
+        knocked = ticks;
         act = Act.NONE;
-        pending = null;
         boost = false;
         lastSet = vel.scale(DT);
         boss.setDeltaMovement(lastSet);

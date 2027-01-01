@@ -1,0 +1,95 @@
+# Combate aéreo refeito: combo parte 2: os golpes do mob e a troca de socos.
+# Mundo SoulsAereo (técnica voo aprendida). gradlew runClient -Pmundo=SoulsAereo -Proteiro=combate-aereo-v2-mob
+/devc fechar
+/dev soltar
+/kill @e[type=!player]
+/time set day
+/weather clear
+/gamemode survival
+/effect give @s resistance 99999 3 true
+/effect give @s saturation 99999 0 true
+/soul escolher goku
+/soul tier 6
+/soul semcooldown
+/dev tecnica voo
+/gamerule sendCommandFeedback false
+/gamerule soulsDesativarCombateAereo false
+/tp @s 2300 -50 -1400 0 0
+/devc vista terceira
+/devc janela 854 480
+/devc chat off
+espera 60
+/devc tecla espaco 2
+espera 4
+/devc tecla espaco 2
+espera 4
+/devc tecla espaco 30
+espera 32
+/execute at @s run summon soulsbattlegrounds:vegeta ~ ~ ~8
+/dev imortal @e[type=soulsbattlegrounds:vegeta]
+espera 6
+/soul aereo parado
+espera 30
+/devc tecla k
+espera 10
+
+# Mob: chute por trás, agarrão, defesa contra a investida, troca de socos e, por último, o martelo
+/soul aereo sumico
+/devc gravar v2/05-mob-sumico 4
+espera 70
+/devc gravar parar
+/soul aereo agarra
+/devc gravar v2/06-mob-agarra 4
+espera 90
+/devc gravar parar
+/soul aereo investida
+/devc gravar v2/07-defesa-investida 4
+/devc tecla f 40
+espera 70
+/devc gravar parar
+/soul aereo investida
+/devc gravar v2/08-mob-investida 4
+espera 60
+/devc gravar parar
+/soul aereo choque
+/devc gravar v2/09-troca 4
+/devc tecla 1
+espera 12
+/devc tecla ataque
+espera 4
+/devc tecla ataque
+espera 4
+/devc tecla ataque
+espera 4
+/devc tecla ataque
+espera 4
+/devc tecla ataque
+espera 4
+/devc tecla ataque
+espera 4
+/devc tecla ataque
+espera 4
+/devc tecla ataque
+espera 4
+/devc tecla ataque
+espera 4
+/devc tecla ataque
+espera 4
+/devc tecla ataque
+espera 4
+/devc tecla ataque
+espera 4
+/devc tecla ataque
+espera 4
+/devc tecla ataque
+espera 4
+espera 50
+/devc gravar parar
+/soul aereo martelo
+/devc gravar v2/10-mob-martelo 4
+espera 80
+/devc gravar parar
+/dev soltar
+/kill @e[type=soulsbattlegrounds:vegeta]
+espera 10
+sair

@@ -104,6 +104,10 @@ public final class Melee {
         com.starkinhon.battlegroundsmod.animal.luta.Lutas.clicou(attacker);
         PowerData data = attacker.getData(ModAttachments.POWER);
         ComboSpec spec = ComboSpec.get();
+        if (AirFight.active(attacker) && bareFists(attacker)) {
+            // the combat flight has its own combo and grab
+            return AirDuel.click(attacker, AirFight.target(attacker));
+        }
         // Attack with the guard up: the Agarrão (Grab), the fighting game throw.
         if (Defense.isGuarding(attacker)) {
             return Grab.start(attacker);
@@ -136,6 +140,11 @@ public final class Melee {
         }
         swing(attacker, target, spec);
         return true;
+    }
+
+    private static boolean bareFists(LivingEntity e) {
+        return !SwordArts.held(e) && !com.starkinhon.battlegroundsmod.power.powers.jinwoo.Adagas.held(e)
+                && !com.starkinhon.battlegroundsmod.item.PlayfulCloudItem.held(e);
     }
 
     // Runs at the target for up to ticksMax ticks, then throws the punch.
@@ -269,7 +278,6 @@ public final class Melee {
         Stamina.gain(attacker, StaminaSpec.get().ganhoAcertoPct());
         LivingEntity hit = target;
         markHit(attacker, hit);
-        AirFight.onMeleeHit(attacker, hit);
         com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon.onPunchLanded(attacker, hit);
         // Guarded: the defense already played its effects; no stun, no hitstop.
         if (Defense.blockedThisTick(hit)) {
