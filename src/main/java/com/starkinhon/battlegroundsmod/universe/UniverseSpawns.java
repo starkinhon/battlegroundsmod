@@ -378,9 +378,10 @@ public final class UniverseSpawns {
     // Korin's tower spawned up on Kami's lookout, the heightmap's top there): the first standing spot near the terrain's
     // own height (from the noise), so a platform, roof or bridge above never counts.
     static BlockPos landGround(ServerLevel level, int x, int z) {
-        if (!Loaded.at(level, x, z) || inStructure(level, x, z)) {
-            return null;
-        }
+        return !Loaded.at(level, x, z) || inStructure(level, x, z) ? null : landSpot(level, x, z);
+    }
+
+    private static BlockPos landSpot(ServerLevel level, int x, int z) {
         var source = level.getChunkSource();
         long seed = level.getSeed();
         int land = com.starkinhon.battlegroundsmod.world.TerrainHeight.at(source.getGenerator(), level, source.randomState(),
@@ -399,6 +400,26 @@ public final class UniverseSpawns {
             }
         }
         return null;
+    }
+
+    // A spot for a SubAlma out in the world: also in the streets of a biome's great place, which the enemies leave alone (Stark
+    // 2027-01-02), but not where a mission is, nor in a house or on a roof. Null when there is none here.
+    static BlockPos soulGround(ServerLevel level, int x, int z) {
+        if (!Loaded.at(level, x, z)) {
+            return null;
+        }
+        // in Shibuya the top of a column is often a roof
+        int[] o = com.starkinhon.battlegroundsmod.world.ShibuyaCity.origin(level, x, z);
+        if (o != null && Math.abs(x - o[0]) < 335 && Math.abs(z - o[2]) < 335) {
+            BlockPos street = ground(level, x, z);
+            return street != null && street.getY() < o[1] + 7 ? street : null;
+        }
+        com.starkinhon.battlegroundsmod.world.Lugar place = com.starkinhon.battlegroundsmod.world.Lugar.at(level, x, z);
+        if (place == null || place.side() || place.loose() || !quiet(level, x, z)) {
+            return ground(level, x, z);
+        }
+        BlockPos pos = onSite(level, x, z) ? null : landSpot(level, x, z);
+        return pos != null && level.canSeeSky(pos) ? pos : null;
     }
 
     // For a master by his place (MasterTraining): the nearest column around x, z whose ground at the terrain's own height
@@ -438,9 +459,10 @@ public final class UniverseSpawns {
     // Inside a mission's or a special place (Stark 2026-11-13: pirates in the Kame House, dinosaurs in Goku's house, a
     // crowd in the bell test): no creature of the world comes in there. The missions bring their own enemies.
     public static boolean inStructure(ServerLevel level, int x, int z) {
-        if (quiet(level, x, z)) {
-            return true;
-        }
+        return quiet(level, x, z) || onSite(level, x, z);
+    }
+
+    private static boolean onSite(ServerLevel level, int x, int z) {
         if (level.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
             for (com.starkinhon.battlegroundsmod.world.WorldSites.Site s : com.starkinhon.battlegroundsmod.world.WorldSites.known(level)) {
                 int r = structureRadius(s.kind());
