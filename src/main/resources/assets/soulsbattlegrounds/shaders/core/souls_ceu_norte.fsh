@@ -4,6 +4,8 @@
 // Made by tools/arenas/ceus.py from tools/mundo/ceus/norte.glsl: change it there.
 uniform float Time;
 uniform vec4 Veil;
+// where the game's sun is, for the skies whose sun goes with it (w 0: each sky's own place for it)
+uniform vec4 Sun;
 // the same sky drawn first in a smaller picture (ArenaSky); SmallSize 0: this is that drawing
 uniform sampler2D Small;
 uniform vec2 SmallSize;
@@ -28,7 +30,7 @@ vec4 puffs(vec3 d, float scale, float cover, vec2 wind, vec2 sun, vec3 lit, vec3
 }
 // The Norte Gelado: the short clear day of the far north, a low pale sun, ice-blue air and curtains of green light that never quite go out
 vec3 sky(vec3 d, float t) {
-    const vec3 SOL = vec3(-.5657, .4695, .6780); float y = max(d.y, 0.), s = max(dot(d, SOL), 0.); vec3 c = mix(vec3(.88, .94, .98), vec3(.46, .68, .90), smoothstep(.0, .30, y)); c = mix(c, vec3(.13, .28, .60), smoothstep(.24, .95, y));
+    vec3 SOL = Sun.w > 0. ? Sun.xyz : vec3(-.5657, .4695, .6780); float y = max(d.y, 0.), s = max(dot(d, SOL), 0.); vec3 c = mix(vec3(.88, .94, .98), vec3(.46, .68, .90), smoothstep(.0, .30, y)); c = mix(c, vec3(.13, .28, .60), smoothstep(.24, .95, y));
     vec2 p = d.xz / (y + .22); float n = fb(vec3(p * .7 + 3., t * .010)), f = 0.;
     for (int i = 0; i < 2; i++) { float F = float(i), l = p.y * (.9 + .3 * F) + 1.7 * n + .5 * sin(p.x * 1.4 + F * 2.4 + t * .03) - .9 + 1.7 * F; float raio = .65 + .35 * vn(vec3(p.x * 9., F * 4., t * .12)); f += exp(-max(l, 0.) * 2.6) * smoothstep(-.10, .04, l) * raio; }
     f *= smoothstep(.10, .34, y); c = mix(c, mix(vec3(.42, .98, .78), vec3(.52, .66, 1.), smoothstep(.3, .9, y)), clamp(f * .50, 0., .62));

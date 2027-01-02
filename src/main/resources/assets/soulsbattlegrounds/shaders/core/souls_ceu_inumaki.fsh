@@ -4,6 +4,8 @@
 // Made by tools/arenas/ceus.py from tools/arenas/ceus/inumaki.glsl: change it there.
 uniform float Time;
 uniform vec4 Veil;
+// where the game's sun is, for the skies whose sun goes with it (w 0: each sky's own place for it)
+uniform vec4 Sun;
 // the same sky drawn first in a smaller picture (ArenaSky); SmallSize 0: this is that drawing
 uniform sampler2D Small;
 uniform vec2 SmallSize;

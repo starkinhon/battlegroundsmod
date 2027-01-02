@@ -33,6 +33,18 @@ public abstract class LevelRendererMixin {
         return mc.level != null && mc.level.dimension() == NamekWorld.LEVEL ? BATTLEGROUNDSMOD$NO_SUN : texture;
     }
 
+    // Under the painted skies of the biomes the game's sun goes out (LandSkies.gameSun); the moon, drawn next, is left as it was.
+    @WrapOperation(method = "renderSky", require = 0, at = @At(value = "INVOKE",
+            target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/MeshData;)V", ordinal = 1))
+    private void soulsbattlegrounds$oneSun(com.mojang.blaze3d.vertex.MeshData sun, Operation<Void> draw) {
+        float left = com.starkinhon.battlegroundsmod.client.fx.LandSkies.gameSun();
+        float[] c = com.mojang.blaze3d.systems.RenderSystem.getShaderColor();
+        float r = c[0], g = c[1], b = c[2], a = c[3];
+        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(r, g, b, a * left);
+        draw.call(sun);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(r, g, b, a);
+    }
+
     // The light of the blocks that changed is shared out among the frames (LightPace).
     @WrapOperation(method = "renderLevel", require = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/lighting/LevelLightEngine;runLightUpdates()I"))
