@@ -256,6 +256,10 @@ final class Stamps {
                 }
                 for (int y = oy + s.y[r]; y < oy + s.y[r] + s.length[r] && y < top; y++) {
                     BlockState there = level.getBlockState(pos.set(x, y, z));
+                    if (state.is(Blocks.CACTUS) && !state.canSurvive(level, pos)) {
+                        // off the sand, or against a block: it would break and drop at the first touch
+                        break;
+                    }
                     // leaves and plants only into the air; the rooms of a building are kept open over its own floor
                     if (solid && !leaves || !state.getFluidState().isEmpty() || there.isAir() || there.canBeReplaced() && there.getFluidState().isEmpty() || state.isAir()) {
                         if (there != state) {

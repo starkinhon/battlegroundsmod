@@ -67,7 +67,14 @@ public final class ModBlocks {
     // and the sandstone rock of its flats and towers, darker and lighter (tools/blocks/desert_blocks.py).
     public static final DeferredBlock<net.minecraft.world.level.block.ColoredFallingBlock> DESERT_SAND = BLOCKS.register("deserto_areia",
             () -> new net.minecraft.world.level.block.ColoredFallingBlock(new net.minecraft.util.ColorRGBA(0xE2AC62),
-                    BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.5f).sound(SoundType.SAND)));
+                    BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.5f).sound(SoundType.SAND)) {
+                // a cactus stands on it as on any sand
+                @Override
+                public net.neoforged.neoforge.common.util.TriState canSustainPlant(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level,
+                        net.minecraft.core.BlockPos pos, net.minecraft.core.Direction facing, net.minecraft.world.level.block.state.BlockState plant) {
+                    return plant.is(net.minecraft.world.level.block.Blocks.CACTUS) ? net.neoforged.neoforge.common.util.TriState.TRUE : super.canSustainPlant(state, level, pos, facing, plant);
+                }
+            });
     public static final DeferredBlock<Block> DESERT_ROCK = rock("deserto_rocha", MapColor.TERRACOTTA_ORANGE);
     public static final DeferredBlock<Block> DESERT_ROCK_LIGHT = rock("deserto_rocha_clara", MapColor.SAND);
 
