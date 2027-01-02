@@ -120,6 +120,14 @@ def dentro(v, y):
     bed(v, gx - 5, y, gz - 1, 'north', 'light_blue'); rug(v, gx - 1, gz - 1, gx + 3, gz + 2, y, 'red', 'yellow'); table(v, gx, gz, gx + 2, gz + 1, y); chair(v, gx + 1, y, gz + 2, 'north'); chair(v, gx + 1, y, gz - 1, 'south'); v.set(gx + 1, y + 1, gz, 'potted_dandelion'); v.set(gx + 5, y, gz - 3, 'chest[facing=west,type=single,waterlogged=false]'); wardrobe(v, gx + 5, y, gz + 1, 'west', 2, 'dark_oak'); door(v, gx - 1, y, gz + 6, 'south', 'warped_door'); door(v, gx, y, gz + 6, 'south', 'warped_door', 'right')
     v.box(gx - 5, y + 6, gz, gx + 5, y + 6, gz, 'dark_oak_log[axis=x]'); [hang(v, gx + a, y + 5, gz) for a in (-3, 3)]
 
+def inteira():
+    """Both houses, outside and inside, round 0, 0: what the places of the world take. The grid must hold all of it: until 2027-01-02 each place had
+    its own, too narrow, and Grandpa Gohan's house came out cut in half, with the wing open and the tower without its top (Stark's print)."""
+    from grid import Grid
+    lo, hi = (-44, -3, -34), (36, 40, 34); g = Grid(lo, hi, 15); casa(g, 0); v = g.to_vox(); dentro(v, 0)
+    fora = [k for k, s in v.b.items() if s and s != 'minecraft:air' and any(not lo[i] < k[i] < hi[i] for i in (0, 1, 2))]; assert not fora, fora[:5]
+    return v
+
 def monte(raio=170):
     L = Terra(raio, 128, 14, 78); g = L.g; X, Z = L.X, L.Z; h, ag, n1, n2, n3, w = chao(X, Z); H0 = 7; r = np.hypot(X, Z * 1.05) + n2 * 5; per = suave(50, 66, r); h = H0 + (h - H0) * per; alto = ag > 9; h = np.maximum(h, h * .5 + ag); h = np.floor(np.minimum(h, 112))
     q = np.pad(h, 1, mode='edge'); dv = np.maximum.reduce([np.abs(q[:-2, 1:-1] - h), np.abs(q[2:, 1:-1] - h), np.abs(q[1:-1, :-2] - h), np.abs(q[1:-1, 2:] - h)]); rocha = dv > 3; trilha = (np.abs(X - 1 - 7 * np.sin(np.maximum(0, Z - 18) * .06)) < 2.3 + n3 * .6) & (Z > 16) & (Z < 90)
