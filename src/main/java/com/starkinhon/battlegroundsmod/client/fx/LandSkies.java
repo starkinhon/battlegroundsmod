@@ -21,12 +21,13 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 // The Dragon Ball lands' other skies are in DragonWind.
 public final class LandSkies {
     // near, far: the haze in blocks; near 0: the distance stays as the biome's own class has it (the Mar da Névoa's mist opens and
-    // closes, the Norte's comes with the blizzard). wet: the sky stays under the rain, which never stops there.
+    // closes, the Norte's comes with the blizzard). wet: the sky stays under the rain, which never stops there. still: its sun is
+    // painted low and stays there, it does not go with the game's.
     private static final class Land {
         final String sky;
         final ResourceKey<Biome> biome;
         final float r, g, b, near, far;
-        final boolean wet;
+        final boolean wet, still;
         float now, last;
 
         Land(String sky, ResourceKey<Biome> biome, int haze, float near, float far, boolean wet) {
@@ -38,6 +39,7 @@ public final class LandSkies {
             this.near = near;
             this.far = far;
             this.wet = wet;
+            still = sky.equals("shibuya") || sky.equals("kyoto") || sky.equals("myoboku");
         }
     }
 
@@ -111,6 +113,20 @@ public final class LandSkies {
             k += shown(mc.level, l, partial);
         }
         return Math.min(1, k);
+    }
+
+    // How much of the game's own sun is left under them: the painted sky has the sun, and the game's square came through it (Stark
+    // 2027-01-02: "2 sols"). It comes back as the painted one goes out; where the painted sun stays low in its own place, only at the very end.
+    public static float gameSun() {
+        Minecraft mc = Minecraft.getInstance();
+        float hidden = painted() * 3;
+        if (hidden > 0) {
+            float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
+            for (Land l : LANDS) {
+                hidden += l.still ? shown(mc.level, l, partial) * 5 : 0;
+            }
+        }
+        return 1 - Math.min(1, hidden);
     }
 
     private static boolean dry() {

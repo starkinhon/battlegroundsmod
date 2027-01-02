@@ -146,6 +146,7 @@ public final class ArenaSky {
         if (sh == FxShaders.ioSky) {
             jupiter(sh);
         }
+        sh.safeGetUniform("Sun").set(0f, 0f, 0f, 0f);
         // an attack is taking the sky: this one goes out into the plain colour the game's sky would have, night and all
         // (ClientLevelSkyMixin), and nothing of it shows through what the attack paints
         float storm = GgFx.storm(), veil = Math.max(Math.max(GgFx.night(), JwDominio.dark()), Math.max(storm, UltCena.tomaCeu()));
@@ -167,6 +168,9 @@ public final class ArenaSky {
         float taken = Math.max(Math.max(GgFx.night(), JwDominio.dark()), Math.max(GgFx.storm(), UltCena.tomaCeu()));
         alpha *= 1 - Math.min(1, taken);
         if (sh != null && alpha > .004f) {
+            // its sun is the game's, not a second one (tools/arenas/ceus.py, FOLLOW)
+            float a = Minecraft.getInstance().level.getSunAngle(ticks - (int) ticks);
+            sh.safeGetUniform("Sun").set((float) -Math.sin(a), (float) Math.cos(a), 0f, 1f);
             draw(sh, ticks, view, projection, Vec3.ZERO, 0, alpha);
         }
     }
