@@ -378,15 +378,16 @@ public final class UniverseSpawns {
     // Korin's tower spawned up on Kami's lookout, the heightmap's top there): the first standing spot near the terrain's
     // own height (from the noise), so a platform, roof or bridge above never counts.
     static BlockPos landGround(ServerLevel level, int x, int z) {
-        return !Loaded.at(level, x, z) || inStructure(level, x, z) ? null : landSpot(level, x, z);
+        return !Loaded.at(level, x, z) || inStructure(level, x, z) ? null : landSpot(level, x, z, 8);
     }
 
-    private static BlockPos landSpot(ServerLevel level, int x, int z) {
+    // reach: how far over or under the terrain's own height
+    private static BlockPos landSpot(ServerLevel level, int x, int z, int reach) {
         var source = level.getChunkSource();
         long seed = level.getSeed();
         int land = com.starkinhon.battlegroundsmod.world.TerrainHeight.at(source.getGenerator(), level, source.randomState(),
                 (int) (seed ^ (seed >>> 32)), x, z);
-        for (int d = 0; d <= 8; d++) {
+        for (int d = 0; d <= reach; d++) {
             for (int y : d == 0 ? new int[] {land} : new int[] {land + d, land - d}) {
                 BlockPos pos = new BlockPos(x, y, z);
                 BlockPos below = pos.below();
@@ -418,7 +419,8 @@ public final class UniverseSpawns {
         if (place == null || place.side() || place.loose() || !quiet(level, x, z)) {
             return ground(level, x, z);
         }
-        BlockPos pos = onSite(level, x, z) ? null : landSpot(level, x, z);
+        // (near the ground itself: farther up is a low roof)
+        BlockPos pos = onSite(level, x, z) ? null : landSpot(level, x, z, 3);
         return pos != null && level.canSeeSky(pos) ? pos : null;
     }
 
