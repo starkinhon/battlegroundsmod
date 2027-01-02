@@ -41,6 +41,11 @@ final class InumakiPecas {
         return (float) (s - Math.floor(s));
     }
 
+    // The picture of the signs, read on another thread before his first word.
+    static void aquece() {
+        Minecraft.getInstance().getTextureManager().preload(LETRAS, net.minecraft.Util.backgroundExecutor());
+    }
+
     private static float letras() {
         AbstractTexture t = Minecraft.getInstance().getTextureManager().getTexture(LETRAS);
         t.setFilter(true, false);
