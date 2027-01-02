@@ -61,7 +61,7 @@ def nave():
 
 def pod():
     """The Saiyan pod: a white ball with its red window."""
-    g = Grid((-5, -3, -5), (5, 8, 5), 3); e = lambda X, Y, Z: np.sqrt((X - .5) ** 2 + (Y - 2) ** 2 + (Z - .5) ** 2)
+    g = Grid((-5, -3, -5), (5, 8, 8), 3); e = lambda X, Y, Z: np.sqrt((X - .5) ** 2 + (Y - 2) ** 2 + (Z - .5) ** 2)
     g.fill((-5, -3, -5), (5, 7, 5), lambda X, Y, Z: e(X, Y, Z) < 3.6, lambda X, Y, Z, ax: np.where((np.abs(X - .5) > 2.4) & (np.abs(Y - 2) < 1.2), g.id(LG), g.id(WH))); g.fill((-5, -3, -5), (5, 7, 5), lambda X, Y, Z: e(X, Y, Z) < 2.4, 'air')
     g.fill((-5, 0, 1), (5, 5, 5), lambda X, Y, Z: (np.hypot(X - .5, Y - 2.4) < 1.8) & (e(X, Y, Z) < 3.6), 'air'); g.fill((-5, 4, 0), (5, 7, 7), lambda X, Y, Z: (np.abs(X - .5) < 2) & (np.abs(Y - 5.5) < .6) & (Z > 2), WH); g.box(0, 5, 3, 0, 5, 5, 'red_stained_glass'); v = g.to_vox(); v.set(0, 0, 0, S + 'cadeira_de_metal[facing=south]'); v.set(-1, 0, -1, 'chest[facing=south,type=single,waterlogged=false]'); v.set(0, 3, -1, 'sea_lantern'); return v
 
