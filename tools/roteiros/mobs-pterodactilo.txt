@@ -1,0 +1,167 @@
+# Pterodáctilos entre os paredões dos Picos: nenhum pode ficar parado no ar. Cada um tem nome (p0 a p39) e a posição sai no log a cada 5 s.
+# gradlew runClient -Pmundo=Ptero -PmundoTipo=soulsbattlegrounds:souls -Proteiro=mobs-pterodactilo
+espera 40
+/soul intro pular
+/devc fechar
+/dev preparar
+/gamerule doMobSpawning false
+/gamemode creative
+/kill @e[type=soulsbattlegrounds:pterodactilo]
+/time set 6000
+/dev lugar picos 250 g1 60 0 0
+espera 400
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-36 ~8 ~-24 {CustomName:'"picos0"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-27 ~15 ~-24 {CustomName:'"picos1"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-18 ~22 ~-24 {CustomName:'"picos2"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-9 ~8 ~-24 {CustomName:'"picos3"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~0 ~15 ~-24 {CustomName:'"picos4"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~9 ~22 ~-24 {CustomName:'"picos5"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~18 ~8 ~-24 {CustomName:'"picos6"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~27 ~15 ~-24 {CustomName:'"picos7"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-36 ~22 ~-12 {CustomName:'"picos8"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-27 ~8 ~-12 {CustomName:'"picos9"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-18 ~15 ~-12 {CustomName:'"picos10"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-9 ~22 ~-12 {CustomName:'"picos11"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~0 ~8 ~-12 {CustomName:'"picos12"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~9 ~15 ~-12 {CustomName:'"picos13"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~18 ~22 ~-12 {CustomName:'"picos14"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~27 ~8 ~-12 {CustomName:'"picos15"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-36 ~15 ~0 {CustomName:'"picos16"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-27 ~22 ~0 {CustomName:'"picos17"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-18 ~8 ~0 {CustomName:'"picos18"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-9 ~15 ~0 {CustomName:'"picos19"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~0 ~22 ~0 {CustomName:'"picos20"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~9 ~8 ~0 {CustomName:'"picos21"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~18 ~15 ~0 {CustomName:'"picos22"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~27 ~22 ~0 {CustomName:'"picos23"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-36 ~8 ~12 {CustomName:'"picos24"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-27 ~15 ~12 {CustomName:'"picos25"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-18 ~22 ~12 {CustomName:'"picos26"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-9 ~8 ~12 {CustomName:'"picos27"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~0 ~15 ~12 {CustomName:'"picos28"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~9 ~22 ~12 {CustomName:'"picos29"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~18 ~8 ~12 {CustomName:'"picos30"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~27 ~15 ~12 {CustomName:'"picos31"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-36 ~22 ~24 {CustomName:'"picos32"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-27 ~8 ~24 {CustomName:'"picos33"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-18 ~15 ~24 {CustomName:'"picos34"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-9 ~22 ~24 {CustomName:'"picos35"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~0 ~8 ~24 {CustomName:'"picos36"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~9 ~15 ~24 {CustomName:'"picos37"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~18 ~22 ~24 {CustomName:'"picos38"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~27 ~8 ~24 {CustomName:'"picos39"',PersistenceRequired:1b}
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+/kill @e[type=soulsbattlegrounds:pterodactilo]
+espera 80
+/time set 6000
+/dev lugar paozu 250 g1 60 0 0
+espera 400
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-36 ~8 ~-24 {CustomName:'"paozu0"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-27 ~15 ~-24 {CustomName:'"paozu1"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-18 ~22 ~-24 {CustomName:'"paozu2"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-9 ~8 ~-24 {CustomName:'"paozu3"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~0 ~15 ~-24 {CustomName:'"paozu4"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~9 ~22 ~-24 {CustomName:'"paozu5"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~18 ~8 ~-24 {CustomName:'"paozu6"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~27 ~15 ~-24 {CustomName:'"paozu7"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-36 ~22 ~-12 {CustomName:'"paozu8"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-27 ~8 ~-12 {CustomName:'"paozu9"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-18 ~15 ~-12 {CustomName:'"paozu10"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-9 ~22 ~-12 {CustomName:'"paozu11"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~0 ~8 ~-12 {CustomName:'"paozu12"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~9 ~15 ~-12 {CustomName:'"paozu13"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~18 ~22 ~-12 {CustomName:'"paozu14"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~27 ~8 ~-12 {CustomName:'"paozu15"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-36 ~15 ~0 {CustomName:'"paozu16"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-27 ~22 ~0 {CustomName:'"paozu17"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-18 ~8 ~0 {CustomName:'"paozu18"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-9 ~15 ~0 {CustomName:'"paozu19"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~0 ~22 ~0 {CustomName:'"paozu20"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~9 ~8 ~0 {CustomName:'"paozu21"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~18 ~15 ~0 {CustomName:'"paozu22"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~27 ~22 ~0 {CustomName:'"paozu23"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-36 ~8 ~12 {CustomName:'"paozu24"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-27 ~15 ~12 {CustomName:'"paozu25"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-18 ~22 ~12 {CustomName:'"paozu26"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-9 ~8 ~12 {CustomName:'"paozu27"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~0 ~15 ~12 {CustomName:'"paozu28"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~9 ~22 ~12 {CustomName:'"paozu29"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~18 ~8 ~12 {CustomName:'"paozu30"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~27 ~15 ~12 {CustomName:'"paozu31"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-36 ~22 ~24 {CustomName:'"paozu32"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-27 ~8 ~24 {CustomName:'"paozu33"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-18 ~15 ~24 {CustomName:'"paozu34"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~-9 ~22 ~24 {CustomName:'"paozu35"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~0 ~8 ~24 {CustomName:'"paozu36"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~9 ~15 ~24 {CustomName:'"paozu37"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~18 ~22 ~24 {CustomName:'"paozu38"',PersistenceRequired:1b}
+/execute at @p run summon soulsbattlegrounds:pterodactilo ~27 ~8 ~24 {CustomName:'"paozu39"',PersistenceRequired:1b}
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+espera 100
+/execute as @e[type=soulsbattlegrounds:pterodactilo] run data get entity @s Pos
+/kill @e[type=soulsbattlegrounds:pterodactilo]
+espera 80
