@@ -83,11 +83,11 @@ public final class WorldSites {
 
     private static final Map<String, List<Inside>> INSIDE = Map.of(
             "terras", List.of(new Inside(CAPSULE, 0, 1, 0, 37, 12, 48), new Inside(CELL_RING, -126, 1, 126, 32, 2, 16), new Inside(BUU, 112, 1, 134, 30, 3, 26),
-                    new Inside(GOKU, 126, 1, -126, 32, 3, 24)),
+                    new Inside(GOKU, 126, 1, -126, 40, 3, 30)),
             "picos", List.of(new Inside(BUU, -130, 9, -4, 30, 3, 26)),
             "deserto", List.of(new Inside(BABIDI, 0, 13, 0, 27, 48, 26), new Inside(RADITZ, 84, 13, -92, 5, 6, 6), new Inside(WRECK, -112, 16, 112, 14, 4, 16)),
             "karin", List.of(new Inside(KARIN, 0, 1, -66, 18, 2, 150)),
-            "paozu", List.of(new Inside(GOKU, 0, 3, -72, 32, 3, 24)),
+            "paozu", List.of(new Inside(GOKU, 0, 3, -72, 40, 3, 30)),
             "sul", List.of(new Inside(KAME, 0, 1, -78, 20, 10, 40)));
     // the look (Site) of these
     private static final int OF_PLACE = 6;
