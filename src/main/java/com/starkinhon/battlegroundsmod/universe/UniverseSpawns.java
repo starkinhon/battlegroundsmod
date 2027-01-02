@@ -413,7 +413,7 @@ public final class UniverseSpawns {
         int[] o = com.starkinhon.battlegroundsmod.world.ShibuyaCity.origin(level, x, z);
         if (o != null && Math.abs(x - o[0]) < 335 && Math.abs(z - o[2]) < 335) {
             BlockPos street = ground(level, x, z);
-            return street != null && street.getY() < o[1] + 7 ? street : null;
+            return street != null && street.getY() < o[1] + 4 ? street : null;
         }
         com.starkinhon.battlegroundsmod.world.Lugar place = com.starkinhon.battlegroundsmod.world.Lugar.at(level, x, z);
         if (place == null || place.side() || place.loose() || !quiet(level, x, z)) {
