@@ -31,6 +31,9 @@ public final class Stamina {
     }
 
     public static boolean exhausted(LivingEntity entity) {
+        if (com.starkinhon.battlegroundsmod.convidado.Convidados.e(entity)) {
+            return com.starkinhon.battlegroundsmod.convidado.Convidados.mod().exausto(entity);
+        }
         return entity.getData(ModAttachments.POWER).exhaustedUntil > entity.level().getGameTime();
     }
 

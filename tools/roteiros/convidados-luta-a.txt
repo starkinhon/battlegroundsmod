@@ -1,0 +1,82 @@
+# Alma do Souls contra personagem do mod convidado (Souls: End), num servidor dedicado. Par: convidados-luta-b (o personagem).
+# Precisa do jar do Souls: End na pasta mods do servidor e dos dois clientes. Ver README, "Dois jogadores num servidor dedicado".
+espera gente 2 3000
+espera 100
+devc fechar
+devc janela 640 360
+dev preparar
+gamerule doImmediateRespawn true
+gamerule soulsProgressao false
+gamerule keepInventory true
+soul escolher goku
+soul tier 3
+gamemode survival
+tp @s 0 -60 0 0 0
+devc vista terceira
+espera 40
+# 1: o convidado acerta Z nele
+devc marca 1 antes
+dev info @a
+espera 80
+devc marca 1 depois
+dev info @a
+devc print luta/a1
+# 2: ele acerta Z no convidado
+devc olhar 0 0
+devc tecla z 20
+espera 80
+devc marca 2 depois
+dev info @a
+devc print luta/a2
+# 3: soco
+tp @s 0 -60 9 0 0
+espera 10
+devc tecla ataque 2
+espera 12
+devc tecla ataque 2
+espera 12
+devc tecla ataque 2
+espera 20
+devc marca 3 depois dos socos
+dev info @a
+devc print luta/a3
+# 4: o convidado defende (F) e leva soco
+espera 40
+tp @s 0 -60 9 0 0
+effect give @a minecraft:instant_health 1 10 true
+espera 20
+devc marca 4 antes
+dev info @a
+devc tecla ataque 2
+espera 12
+devc tecla ataque 2
+espera 16
+devc marca 4 depois dos socos na guarda
+dev info @a
+devc print luta/a4
+espera 60
+# 5: convidado atordoado pelo Souls tenta soltar Z: nada sai
+tp @s 0 -60 0 0 0
+effect give @a minecraft:instant_health 1 10 true
+dev atordoar Rival 80
+espera 10
+devc marca 5 antes
+dev info @a
+espera 50
+devc marca 5 depois
+dev info @a
+espera 60
+# 6: ele ataca o convidado, o convidado tem que ganhar a ult apanhando
+espera 120
+devc marca 6
+dev info @a
+devc print luta/a6
+espera 100
+# 7: o convidado virou alma (goku) e depois voltou
+devc marca 7 rival virou alma
+dev info @a
+espera 60
+devc marca 8 rival voltou a ser convidado
+dev info @a
+espera 40
+sair

@@ -1,0 +1,31 @@
+# Ult do personagem do mod convidado junto do Souls: a barra enche sozinha e o V sai; H abre a tela dele.
+# Precisa do jar do Souls: End em run/mods. gradlew runClient -Pmundo=Convidados -Proteiro=convidados-ult   (lang:pt_br)
+devc fechar
+dev preparar
+kill @e[type=!player]
+devc janela 854 480
+poderes escolher clarao
+soul tier 3
+gamemode survival
+tp @s 400 -60 0 0 0
+devc vista terceira
+espera 20
+devc tecla h 2
+espera 30
+devc print ult/a-tela
+devc tecla escape 2
+tick rate 100
+espera 800
+tick rate 20
+espera 20
+dev invocar minecraft:husk 7
+espera 20
+devc print ult/b-cheia
+devc tecla v 3
+espera 40
+devc print ult/c
+espera 60
+devc print ult/d
+espera 120
+devc print ult/e
+sair

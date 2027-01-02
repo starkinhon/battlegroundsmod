@@ -34,6 +34,10 @@ public final class Stun {
     // full: the whole length on bosses too (no boss resistance), for the stuns meant to land in full (Gojo's Expansão de
     // 0,2 s).
     public static void apply(LivingEntity target, int ticks, boolean full) {
+        if (com.starkinhon.battlegroundsmod.convidado.Convidados.e(target)) {
+            com.starkinhon.battlegroundsmod.convidado.Convidados.mod().atordoa(target, ticks, full);
+            return;
+        }
         // Kakashi up in his Susanoo (V), Luffy with the Kaminari's lightning in his hand: no stun cuts it
         if (com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon.stunProof(target)
                 || com.starkinhon.battlegroundsmod.power.powers.luffy.Kaminari.armored(target)
@@ -91,6 +95,10 @@ public final class Stun {
     }
 
     public static void cooldown(LivingEntity target, int ticks) {
+        if (com.starkinhon.battlegroundsmod.convidado.Convidados.e(target)) {
+            com.starkinhon.battlegroundsmod.convidado.Convidados.mod().esfria(target, ticks);
+            return;
+        }
         if (ticks > 0) {
             target.addEffect(new MobEffectInstance(ModEffects.COOLDOWN, ticks, 0, false, false, true));
         }
@@ -102,6 +110,9 @@ public final class Stun {
 
     // Stunned by a real stun (not the punches' short one), still going.
     public static boolean real(LivingEntity entity) {
+        if (com.starkinhon.battlegroundsmod.convidado.Convidados.e(entity)) {
+            return com.starkinhon.battlegroundsmod.convidado.Convidados.mod().atordoado(entity, true);
+        }
         if (entity.hasEffect(ModEffects.BRAIN_DAMAGE)) {
             return true;
         }
@@ -110,6 +121,9 @@ public final class Stun {
     }
 
     public static boolean is(Entity entity) {
+        if (com.starkinhon.battlegroundsmod.convidado.Convidados.e(entity)) {
+            return com.starkinhon.battlegroundsmod.convidado.Convidados.mod().atordoado((LivingEntity) entity, false);
+        }
         return entity instanceof LivingEntity living && (living.hasEffect(ModEffects.ATORDOADO) || living.hasEffect(ModEffects.BRAIN_DAMAGE));
     }
 }

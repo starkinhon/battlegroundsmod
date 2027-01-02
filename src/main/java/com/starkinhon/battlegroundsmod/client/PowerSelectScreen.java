@@ -20,6 +20,7 @@ import org.lwjgl.glfw.GLFW;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.client.convidado.Elenco;
 import com.starkinhon.battlegroundsmod.client.fx.DespertarFx;
 import com.starkinhon.battlegroundsmod.client.livro.Alma;
 import com.starkinhon.battlegroundsmod.client.livro.Janela;
@@ -31,6 +32,7 @@ import com.starkinhon.battlegroundsmod.client.livro.Pincel;
 import com.starkinhon.battlegroundsmod.client.livro.Sons;
 import com.starkinhon.battlegroundsmod.client.livro.Turma;
 import com.starkinhon.battlegroundsmod.client.outfit.Outfits;
+import com.starkinhon.battlegroundsmod.convidado.Convidados;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
@@ -133,6 +135,7 @@ public class PowerSelectScreen extends Screen {
 
     private List<Alma> almas = List.of();
     private final List<Capitulo> caps = new ArrayList<>();
+    private final Map<Integer, Elenco.Personagem> convidados = new HashMap<>();
     private int S = 3;
     private float OX, OY;
 
@@ -242,7 +245,11 @@ public class PowerSelectScreen extends Screen {
     // ---------------------------------------------------------------- what the player has
 
     private String current() {
-        return minecraft != null && minecraft.player != null ? minecraft.player.getData(ModAttachments.POWER).power : "";
+        if (minecraft == null || minecraft.player == null) {
+            return "";
+        }
+        String guest = Convidados.de(minecraft.player);
+        return guest.isEmpty() ? minecraft.player.getData(ModAttachments.POWER).power : Convidados.PREFIXO + guest;
     }
 
     private int indice(String id) {
@@ -285,6 +292,9 @@ public class PowerSelectScreen extends Screen {
     // The soul can be put on from here: outside progression all are free; with it, souls already worn (or creative).
     private boolean tem(int i) {
         Power p = almas.get(i).power();
+        if (convidado(i) != null) {
+            return true;
+        }
         if (p == Powers.INATA) {
             return SoulSync.innateAny(minecraft.player) || p.id().equals(current());
         }
@@ -300,7 +310,7 @@ public class PowerSelectScreen extends Screen {
 
     // Won and not yet seen in the book: its pages stay covered until the discovery ends.
     private boolean coberta(int i) {
-        return i != todas && !once && Progression.clientOn && !minecraft.player.isCreative() && !inata(i) && tem(i)
+        return i != todas && convidado(i) == null && !once && Progression.clientOn && !minecraft.player.isCreative() && !inata(i) && tem(i)
                 && minecraft.player.getData(ModAttachments.UNSEEN_SOULS).contains(almas.get(i).power().id());
     }
 
@@ -332,6 +342,9 @@ public class PowerSelectScreen extends Screen {
 
     private boolean desperta(int i, Alma.Skill k) {
         Power p = almas.get(i).power();
+        if (convidado(i) != null) {
+            return true;
+        }
         if (p == Powers.INATA) {
             return SoulSync.taughtKnown(minecraft.player, p, k.slot());
         }
@@ -349,7 +362,7 @@ public class PowerSelectScreen extends Screen {
 
     private boolean podeDespertar(int i, Alma.Skill k) {
         Power p = almas.get(i).power();
-        return Progression.clientOn && !once && p != Powers.INATA && p.id().equals(current()) && !desperta(i, k)
+        return Progression.clientOn && !once && convidado(i) == null && p != Powers.INATA && p.id().equals(current()) && !desperta(i, k)
                 && SoulSync.canAwaken(minecraft.player, p, k.slot());
     }
 
@@ -366,6 +379,11 @@ public class PowerSelectScreen extends Screen {
 
     private boolean inata(int i) {
         return almas.get(i).power() == Powers.INATA;
+    }
+
+    // The guest behind this page (another mod's character, convidado/Convidados), or null.
+    private Elenco.Personagem convidado(int i) {
+        return convidados.get(i);
     }
 
     private boolean divina(int i) {
@@ -396,6 +414,9 @@ public class PowerSelectScreen extends Screen {
     // The soul's skin; the player's own for the innate kit and for the worn soul with "Aparência da Alma" off.
     private Pele pele(int i) {
         String id = almas.get(i).power().id();
+        if (convidado(i) != null) {
+            return new Pele(convidado(i).pele(), convidado(i).fino());
+        }
         if (!inata(i) && SoulSkins.exists(id) && (i != vestida || once || abs >= 0 || SoulSkins.selfOn())) {
             return new Pele(SoulSkins.texture(id), SoulSkins.slim(id));
         }
@@ -471,6 +492,18 @@ public class PowerSelectScreen extends Screen {
             }
             caps.add(new Capitulo(nome, List.copyOf(n)));
         });
+        // another mod's characters, free for everyone (the one-use book is for souls, so they are not in it)
+        if (!once && Convidados.mod() != null) {
+            List<Integer> n = new ArrayList<>();
+            for (Elenco.Personagem q : Elenco.todos()) {
+                n.add(l.size());
+                convidados.put(l.size(), q);
+                l.add(Alma.convidado(l.size(), caps.size(), q));
+            }
+            if (!n.isEmpty()) {
+                caps.add(new Capitulo(Elenco.nome(), List.copyOf(n)));
+            }
+        }
         almas = l;
         todas = l.size();
         vestida = indice(current());
@@ -760,7 +793,7 @@ public class PowerSelectScreen extends Screen {
             abaS[i] = v;
         }
         // the figure makes the pose of the skill under the mouse
-        float[] parada = Boneco.pose(almas.get(cenaI).pose());
+        float[] parada = convidado(cenaI) != null ? convidado(cenaI).pose() : Boneco.pose(almas.get(cenaI).pose());
         if (poseDe != cenaI) {
             poseDe = cenaI;
             pose = parada;
@@ -947,7 +980,7 @@ public class PowerSelectScreen extends Screen {
         if (!inata(i)) {
             String id = almas.get(i).power().id();
             boolean bills = id.equals("destruction_god");
-            p.imagem(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/gui/livro/" + id + ".png"), x, y, PW, PH, 1);
+            p.imagem(convidado(i) != null ? convidado(i).fundo() : ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/gui/livro/" + id + ".png"), x, y, PW, PH, 1);
             int escuro = bills ? mist(r[0], r[1], .6f) : mist(r[0], TINTA, .5f);
             for (int k = 0; k < PH; k += 8) {
                 float q = k / (float) PH;
@@ -987,7 +1020,7 @@ public class PowerSelectScreen extends Screen {
         } else {
             p.texto(tr("subs"), x + M, y + 11, r[1], 7, -1, 1, true);
         }
-        long total = almas.stream().filter(s -> s.i() != todas && !inata(s.i()) && s.divina() == esquerda).count();
+        long total = almas.stream().filter(s -> s.i() != todas && !inata(s.i()) && convidado(s.i()) == null && s.divina() == esquerda).count();
         p.texto(tr("count", g.lugares().size(), total), x + PW - M, y + 16, letra, 4, 1, 1, false);
         if (g.lugares().isEmpty()) {
             p.texto(tr("none_1"), x + PW / 2f, y + PH / 2f - 8, letra, 4, 0, 1, false);
@@ -1012,7 +1045,7 @@ public class PowerSelectScreen extends Screen {
     private void arrumaTurma() {
         List<Integer> d = new ArrayList<>(), s = new ArrayList<>();
         for (Alma a : almas) {
-            if (a.i() != todas && !inata(a.i()) && (once ? jaTeve(a.i()) : tem(a.i()))) {
+            if (a.i() != todas && !inata(a.i()) && convidado(a.i()) == null && (once ? jaTeve(a.i()) : tem(a.i()))) {
                 (a.divina() ? d : s).add(a.i());
             }
         }
@@ -1128,7 +1161,7 @@ public class PowerSelectScreen extends Screen {
         Nome nm = nome(i);
         float passoN = nm.k * 3.1f;
         if (dv) {
-            p.texto(tr("divine"), x + M, y + 11, r[5], 4, -1, 1, true);
+            p.texto(convidado(i) != null ? Elenco.nome().toUpperCase(java.util.Locale.ROOT) : tr("divine"), x + M, y + 11, r[5], 4, -1, 1, true);
             for (int j = 0; j < nm.linhas.size(); j++) {
                 p.titulo(nm.linhas.get(j), x + M, y + 27 + j * passoN, nm.k, r[5], r[6], r[3], -1, 1);
             }
@@ -1205,7 +1238,7 @@ public class PowerSelectScreen extends Screen {
 
     private void sincronia(float x, float ys, int i, boolean vivo, int[] r, boolean dv, int t1, int t2, int t3) {
         SoulSync.Entry e = SoulSync.get(minecraft.player, almas.get(i).power().id());
-        String linha = inata(i) ? tr("line_inata") : once ? spent ? "" : tr("once") : !Progression.clientOn ? tr("line_free") : !tem(i) ? tr("line_beat") : null;
+        String linha = convidado(i) != null ? tr("line_guest") : inata(i) ? tr("line_inata") : once ? spent ? "" : tr("once") : !Progression.clientOn ? tr("line_free") : !tem(i) ? tr("line_beat") : null;
         if (linha != null) {
             p.texto(p.cabeLinha(linha, LT, 3, false), x + PW / 2f, ys + 5, t2, 3, 0, 1, false);
             return;
@@ -1287,7 +1320,7 @@ public class PowerSelectScreen extends Screen {
             p.texto(ns.get(j), X, ny + 8 + j * 15, f1, 5, -1, a, false);
         }
         float yy = ny + 10 + ns.size() * 15;
-        String cd = recarga(q, k.slot());
+        String cd = convidado(i) != null ? recarga(convidado(i).golpes().stream().filter(g -> g.slot() == k.slot()).mapToInt(Elenco.Golpe::recarga).findFirst().orElse(0)) : recarga(q, k.slot());
         float wc = p.larg(cd);
         if (!cd.isEmpty() || !k.tags().isEmpty()) {
             p.texto(p.cabeLinha(k.tags(), lt - wc - 8, 3, false), X, yy, f3, 3, -1, a, false);
@@ -1305,13 +1338,17 @@ public class PowerSelectScreen extends Screen {
 
     private static String recarga(Power q, int slot) {
         Ability ab = PowerLogic.ability(q, slot);
-        if (ab == null || ab.cooldown() <= 0) {
+        return ab == null ? "" : recarga(ab.cooldown());
+    }
+
+    private static String recarga(int ticks) {
+        if (ticks <= 0) {
             return "";
         }
-        if (ab.cooldown() >= PowerData.SPENT / 2) {
+        if (ticks >= PowerData.SPENT / 2) {
             return I18n.get("screen.soulsbattlegrounds.skills.once");
         }
-        float s = ab.cooldown() / 20f;
+        float s = ticks / 20f;
         return I18n.get("screen.soulsbattlegrounds.skills.cooldown", s == Math.floor(s) ? String.valueOf((int) s) : String.format("%.1f", s));
     }
 
@@ -1544,7 +1581,7 @@ public class PowerSelectScreen extends Screen {
 
     // Bookmarks hanging under the worn soul: long when on, short when off.
     private void etiquetas(float oy) {
-        if (vestida != sel || once || !folhas.isEmpty() || inata(sel) || coberta(sel)) {
+        if (vestida != sel || once || !folhas.isEmpty() || inata(sel) || convidado(sel) != null || coberta(sel)) {
             return;
         }
         String id = almas.get(sel).power().id();

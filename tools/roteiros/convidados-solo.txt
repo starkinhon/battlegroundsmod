@@ -1,0 +1,84 @@
+# Personagem do mod convidado sozinho num mundo com o Souls: golpes num alvo, atordoado, ult, morrer, janelas pequenas do livro.
+# Precisa do jar do Souls: End em run/mods. gradlew runClient -Pmundo=Convidados -Proteiro=convidados-solo   (lang:pt_br)
+devc fechar
+dev preparar
+gamerule doImmediateRespawn true
+kill @e[type=!player]
+devc janela 854 480
+poderes escolher clarao
+soul tier 3
+gamemode survival
+tp @s 200 -60 0 0 0
+devc vista terceira
+espera 30
+dev invocar minecraft:husk 7
+espera 10
+devc marca A antes
+dev info @e[type=husk]
+devc tecla z 3
+espera 50
+devc marca B depois do Z
+dev info @e[type=husk]
+devc print solo/b
+espera 160
+tp @s 260 -60 0 0 0
+effect give @e[type=husk] minecraft:instant_damage 1 1
+dev invocar minecraft:husk 7
+espera 20
+devc marca C atordoado, Z nao pode sair
+dev info @e[type=husk]
+dev atordoar @s 80
+espera 4
+devc tecla z 3
+espera 30
+devc print solo/c
+devc marca D depois
+dev info @e[type=husk]
+espera 70
+devc tecla z 3
+espera 40
+devc marca E solto de novo
+dev info @e[type=husk]
+devc print solo/e
+espera 10
+tp @s 320 -60 0 0 0
+poderes semrecarga true
+espera 20
+devc tecla v 3
+espera 50
+devc print solo/f-ult
+espera 160
+devc print solo/f-ult2
+devc marca G morre
+kill @s
+espera 50
+devc print solo/g-voltou
+devc tecla u 2
+espera 40
+devc alvo cap 5
+devc clique
+espera 40
+devc print solo/h-livro-854
+devc interface 4
+espera 20
+devc print solo/h-livro-854-i4
+devc janela 1024 768
+espera 30
+devc print solo/h-livro-4x3
+devc janela 1680 720
+espera 30
+devc print solo/h-livro-larga
+devc interface 2
+devc alvo botao
+devc segurar
+espera 30
+devc soltar
+espera 40
+devc print solo/i-soltou
+devc tecla escape 2
+espera 30
+devc print solo/j
+devc tecla h 2
+espera 40
+devc print solo/k-tela-do-end
+sair

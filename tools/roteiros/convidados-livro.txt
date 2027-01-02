@@ -1,0 +1,52 @@
+# Aba do mod convidado (Souls: End) no Livro das Almas: as páginas dos seis, vestir, largar e trocar por uma alma do Souls.
+# Precisa do jar do Souls: End em run/mods. gradlew runClient -Pmundo=Convidados -Proteiro=convidados-livro   (lang:pt_br)
+dev preparar
+gamemode creative
+devc janela 1280 720
+soul escolher goku
+espera 60
+devc tecla u 2
+espera 60
+devc print convidados/01-abas
+devc alvo cap 5
+devc clique
+espera 60
+devc print convidados/02-fim
+devc alvo skill 0
+espera 20
+devc print convidados/03-fim-golpe
+devc alvo alma convidado.clarao
+devc clique
+espera 50
+devc print convidados/04-clarao
+devc alvo alma convidado.vanguarda
+devc clique
+espera 50
+devc print convidados/05-vanguarda
+devc alvo alma convidado.mestre
+devc clique
+espera 50
+devc print convidados/06-mestre
+devc alvo alma convidado.trapaceiro
+devc clique
+espera 50
+devc print convidados/07-trapaceiro
+devc alvo alma convidado.dama
+devc clique
+espera 50
+devc print convidados/08-dama
+devc alvo alma convidado.clarao
+devc clique
+espera 50
+devc alvo botao
+devc segurar
+espera 28
+devc soltar
+espera 60
+devc print convidados/09-vestiu
+devc tecla escape 2
+espera 40
+devc vista terceira
+espera 10
+devc print convidados/10-no-jogo
+sair

@@ -153,10 +153,12 @@ public final class Keybinds {
     public static void tick() {
         Minecraft minecraft = Minecraft.getInstance();
         boolean ready = minecraft.player != null && minecraft.screen == null;
+        // a guest's skill and fighting keys are its own mod's (it reads these same keys, see convidado/Teclas)
+        boolean guest = minecraft.player != null && com.starkinhon.battlegroundsmod.convidado.Convidados.e(minecraft.player);
         // Down before the use, so a charged skill knows the key is held from its first tick.
         boolean shortcut = ready && zShortcut(minecraft);
         boolean useDown = shortcut && minecraft.options.keyUse.isDown();
-        boolean held = ready && (EXTRA_ABILITY.isDown() || ABILITIES.stream().anyMatch(KeyMapping::isDown) || useDown);
+        boolean held = ready && !guest && (EXTRA_ABILITY.isDown() || ABILITIES.stream().anyMatch(KeyMapping::isDown) || useDown);
         if (held != abilityHeld) {
             abilityHeld = held;
             PacketDistributor.sendToServer(new ModPayloads.AbilityHold(held));
@@ -187,7 +189,7 @@ public final class Keybinds {
         Power power = ready ? Powers.get(minecraft.player.getData(ModAttachments.POWER).power) : null;
         boolean shift = power != null && minecraft.options.keyShift.isDown()
                 && com.starkinhon.battlegroundsmod.client.fx.LuffyFx.shift(power, minecraft.player.getId());
-        for (int slot = 0; slot < ABILITIES.size(); slot++) {
+        for (int slot = 0; slot < ABILITIES.size() && !guest; slot++) {
             if (pressed(ABILITIES.get(slot), slot)) {
                 if (ready) {
                     lastAbility = ABILITIES.get(slot);
@@ -202,7 +204,7 @@ public final class Keybinds {
             PacketDistributor.sendToServer(new ModPayloads.ZShortcut());
         }
         useWasDown = useDown;
-        if (pressed(EXTRA_ABILITY, 4)) {
+        if (!guest && pressed(EXTRA_ABILITY, 4)) {
             if (ready) {
                 lastAbility = EXTRA_ABILITY;
                 PacketDistributor.sendToServer(new ModPayloads.UseAbility(kitShift(minecraft, PowerData.SLOT_EXTRA,
@@ -244,6 +246,11 @@ public final class Keybinds {
             if (tap && minecraft.screen == null) {
                 minecraft.setScreen(new com.starkinhon.battlegroundsmod.client.x1.Diario());
             }
+        }
+        if (guest) {
+            BaseAttacks.holdKey(false);
+            skipHeld = 0;
+            return;
         }
         if (pressed(TOGGLE_COMBAT, TOGGLE_INDEX) && hasPower) {
             PacketDistributor.sendToServer(new ModPayloads.ToggleCombat());

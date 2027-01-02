@@ -42,6 +42,11 @@ public final class Intangible {
         if (entity == null || entity.level().isClientSide()) {
             return false;
         }
+        return own(entity) || com.starkinhon.battlegroundsmod.convidado.Convidados.intocavel(entity, null);
+    }
+
+    // By a move of this mod (not of the guest one).
+    public static boolean own(Entity entity) {
         return HELD.containsKey(entity) || SHIELD.containsKey(entity);
     }
 
@@ -50,6 +55,10 @@ public final class Intangible {
         if (entity == null || entity.level().isClientSide()) {
             return false;
         }
+        return ownBy(entity, attacker) || com.starkinhon.battlegroundsmod.convidado.Convidados.intocavel(entity, attacker);
+    }
+
+    public static boolean ownBy(Entity entity, Entity attacker) {
         if (SHIELD.containsKey(entity)) {
             return true;
         }

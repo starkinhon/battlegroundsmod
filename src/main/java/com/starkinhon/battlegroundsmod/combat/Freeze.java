@@ -92,6 +92,11 @@ public final class Freeze {
         if (entity == null || entity.level().isClientSide()) {
             return false;
         }
+        return HELD.containsKey(entity) || com.starkinhon.battlegroundsmod.convidado.Convidados.preso(entity);
+    }
+
+    // Held by a move of this mod (not of the guest one).
+    public static boolean holds(Entity entity) {
         return HELD.containsKey(entity);
     }
 

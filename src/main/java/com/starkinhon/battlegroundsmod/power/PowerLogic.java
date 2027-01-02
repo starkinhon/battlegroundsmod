@@ -354,6 +354,9 @@ public final class PowerLogic {
 
     // No skills for ticks: every slot shows the lock as its cooldown, and whatever the fighter was doing stops.
     public static void seal(LivingEntity target, int ticks) {
+        if (com.starkinhon.battlegroundsmod.convidado.Convidados.e(target)) {
+            com.starkinhon.battlegroundsmod.convidado.Convidados.mod().sela(target, ticks);
+        }
         PowerData data = target.getData(ModAttachments.POWER);
         data.sealedUntil = Math.max(data.sealedUntil, target.level().getGameTime() + ticks);
         for (int i = 0; i < data.cooldowns.length; i++) {
@@ -368,6 +371,9 @@ public final class PowerLogic {
     // Cuts off the moves the fighter has going: wind-ups, fire still pouring out, a meteor not yet thrown, a counter
     // waiting, a queued punch, and the body animation that went with them.
     public static void interrupt(LivingEntity target) {
+        if (com.starkinhon.battlegroundsmod.convidado.Convidados.e(target)) {
+            com.starkinhon.battlegroundsmod.convidado.Convidados.mod().interrompe(target);
+        }
         PowerData data = target.getData(ModAttachments.POWER);
         data.interrupts++;
         data.busyTicks = 0;
@@ -438,6 +444,11 @@ public final class PowerLogic {
     }
 
     public static void selectFromBook(ServerPlayer player, String id) {
+        // a guest's page: open to everyone, the pick is the guest mod's
+        if (id.startsWith(com.starkinhon.battlegroundsmod.convidado.Convidados.PREFIXO)) {
+            com.starkinhon.battlegroundsmod.convidado.Convidados.escolhe(player, id.substring(com.starkinhon.battlegroundsmod.convidado.Convidados.PREFIXO.length()));
+            return;
+        }
         // The Livro das Almas also opens on U (it replaced the old constellation screen), so no book in hand is needed.
         // With universes and progression souls come only from beating their characters (creative still picks freely);
         // a soul already worn once can be put back on from the book, with its own Sincronia (SoulSync).
@@ -606,7 +617,7 @@ public final class PowerLogic {
         data.ult = Math.min(PowerData.MAX_ULT, data.ult + gain);
     }
 
-    static boolean chargesUlt(LivingEntity target) {
+    public static boolean chargesUlt(LivingEntity target) {
         return target instanceof Player || target instanceof net.minecraft.world.entity.monster.Enemy
                 || target instanceof com.starkinhon.battlegroundsmod.dummy.TrainingDummy;
     }
