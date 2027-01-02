@@ -107,9 +107,16 @@ def faz(k, sb):
     if m: open(D + '.marcas', 'w').write(''.join('%s %s\n' % (n, ' '.join(str(int(c)) for v in l for c in v)) for n, l in m.items()))
     if k != 'namek' and k not in SOLTOS: vida(k, sb, R, base)
     print(k, 'R', R, 'base', base, len(nomes), 'estados', feitas, 'luzes', 'alt', len(za) >> 10, 'KB, blocos', len(z) >> 10, 'KB', flush=True)
+# Passers-by only where people live: cities, villages, hamlets (Stark 2027-01-02, seeing them by the Kame House: "só nas cidades ou aldeias ou vilas msm"). A place here keeps only those within this circle,
+# its village (x, z, radius); None: nobody. The places not here are a city or a village all over
+POVOADO = dict(sul=(86, 103, 30), deserto=(105, 107, 35), karin=(78, 29, 15), norte=(74, 51, 28), picos=(98, 63, 12), **dict.fromkeys(('paozu', 'morte', 'vale', 'templos', 'dagon', 'hanami', 'negra')))
+def povoa(k, J):
+    if k not in POVOADO: return J
+    c = POVOADO[k]; perto = lambda x, z: c is not None and (x - c[0]) ** 2 + (z - c[1]) ** 2 <= c[2] ** 2
+    J['voltas'] = [v for v in J['voltas'] if all(perto(x, z) for x, z in zip(v[1::3], v[3::3]))]; J['parados'] = [q for q in J['parados'] if perto(q[0], q[2])]; return J
 def vida(k, sb, R, base):
     J = json.load(open(sb + '/vox.bin.json')); J = {n: l for n, l in J.items() if not n.startswith('m_')}; J['raio'] = R; J['voltas'] = [v if len(v) % 3 == 1 and k != 'terras' else [v[0], *(w for i in range(1, len(v), 2) for w in (v[i], 1, v[i + 1]))] for v in J['voltas']]; J['placas'] = [list(map(int, l.split()[1:3] + l.split()[7:9])) for l in open(sb + '/placas.txt')] if os.path.exists(sb + '/placas.txt') else []
-    D = RES + 'assets/%s/' % NS; os.makedirs(D + 'lugares', exist_ok=True); os.makedirs(D + 'textures/lugares', exist_ok=True); json.dump(J, open(D + 'lugares/%s.json' % k, 'w'), separators=(',', ':'))
+    D = RES + 'assets/%s/' % NS; os.makedirs(D + 'lugares', exist_ok=True); os.makedirs(D + 'textures/lugares', exist_ok=True); json.dump(povoa(k, J), open(D + 'lugares/%s.json' % k, 'w'), separators=(',', ':'))
     if J['paineis']: Image.open(sb + '/placas.png').save(D + 'textures/lugares/%s_placas.png' % k, optimize=True)
     g = Image.open(sb + '/gente.png').convert('RGBA'); o = Image.new('RGBA', (512, 64 * (GENTE // 8)))
     for i in range(GENTE): j = i * 64 // GENTE; o.paste(g.crop((j % 8 * 64, j // 8 * 64, j % 8 * 64 + 64, j // 8 * 64 + 64)), (i % 8 * 64, i // 8 * 64))
