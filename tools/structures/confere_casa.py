@@ -24,7 +24,7 @@ def _grade(mod, lo, hi, seed, *fs):
     return v
 _mod = lambda m, f: lambda: getattr(importlib.import_module(m), f)()
 CASAS = dict(
-    goku=lambda: _grade('paozu', (-44, -3, -34), (34, 40, 34), 15, ('casa', 0), ('dentro', 0)),
+    goku=_mod('paozu', 'inteira'),
     kame=lambda: _grade('kame', (-20, -12, -30), (22, 44, 20), 15, ('casca',), ('dentro',)),
     nave_freeza=lambda: _grade('planeta', (-44, -2, -44), (44, 42, 50), 77, ('nave', 0, 0, 0), ('nave_dentro', 0, 0, 0)),
     capsula_goku=lambda: _grade('planeta', (-20, -2, -20), (20, 32, 22), 77, ('capsula', 0, 0, 0), ('capsula_dentro', 0, 0, 0)),
