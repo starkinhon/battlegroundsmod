@@ -1,0 +1,234 @@
+# As SubAlmas que cruzam o céu (/soul passagem) pedidas em terra que ainda está carregando: ou não vêm, ou vêm e atravessam. Cada VEIO precisa do seu AINDA.
+# gradlew runClient -Pmundo=Passagem -PmundoTipo=soulsbattlegrounds:souls -Proteiro=passagem-carregando
+espera 40
+/soul intro pular
+/devc fechar
+/dev preparar
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 6000
+/gamemode creative
+/tp @s 400 130 300
+espera 10
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 0 10
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 0 10
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 0 10
+espera 60
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 0 60
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 0 60
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 0 60
+espera 300
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 0 300
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 0 300
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 0 300
+/tp @s 900 130 -100
+espera 10
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 1 10
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 1 10
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 1 10
+espera 60
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 1 60
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 1 60
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 1 60
+espera 300
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 1 300
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 1 300
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 1 300
+/tp @s 1400 130 -500
+espera 10
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 2 10
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 2 10
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 2 10
+espera 60
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 2 60
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 2 60
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 2 60
+espera 300
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 2 300
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 2 300
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 2 300
+/tp @s 1900 130 -900
+espera 10
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 3 10
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 3 10
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 3 10
+espera 60
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 3 60
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 3 60
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 3 60
+espera 300
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 3 300
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 3 300
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 3 300
+/tp @s 2400 130 -1300
+espera 10
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 4 10
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 4 10
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 4 10
+espera 60
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 4 60
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 4 60
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 4 60
+espera 300
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 4 300
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 4 300
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 4 300
+/tp @s 2900 130 -1700
+espera 10
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 5 10
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 5 10
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 5 10
+espera 60
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 5 60
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 5 60
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 5 60
+espera 300
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 5 300
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 5 300
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 5 300
+/tp @s 3400 130 -2100
+espera 10
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 6 10
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 6 10
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 6 10
+espera 60
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 6 60
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 6 60
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 6 60
+espera 300
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 6 300
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 6 300
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 6 300
+/tp @s 3900 130 -2500
+espera 10
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 7 10
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 7 10
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 7 10
+espera 60
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 7 60
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 7 60
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 7 60
+espera 300
+/kill @e[type=soulsbattlegrounds:goku]
+espera 22
+/say PEDE 7 300
+/soul passagem solo
+espera 6
+/execute if entity @e[type=soulsbattlegrounds:goku] run say VEIO 7 300
+espera 90
+/execute if entity @e[type=soulsbattlegrounds:goku] run say AINDA 7 300

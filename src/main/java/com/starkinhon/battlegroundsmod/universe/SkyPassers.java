@@ -67,6 +67,8 @@ public final class SkyPassers {
     private static final int CHECK = 20;
     private static final double NEAR = 24;
     private static final double GONE = 260;
+    // how far past the middle of its way the land has to be there
+    private static final double PAST = 40;
     private static final String[] KINDS = {"solo", "duelo", "cruzeiro", "rasante", "freeza"};
 
     private static final List<Event> EVENTS = new ArrayList<>();
@@ -128,8 +130,7 @@ public final class SkyPassers {
                         context.getSource().sendFailure(Component.literal("Tipos: solo, duelo, cruzeiro, rasante, freeza"));
                         return 0;
                     }
-                    spawn(player, kind);
-                    return 1;
+                    return spawn(player, kind) ? 1 : 0;
                 }));
     }
 
@@ -183,8 +184,10 @@ public final class SkyPassers {
                 || RoamingSouls.resting(player)) {
             return;
         }
-        NEXT.put(player.getUUID(), 3600.0 + RANDOM.nextInt(2400));
-        spawn(player, KINDS[RANDOM.nextInt(KINDS.length)]);
+        // over land still loading (someone travelling) it would be gone as soon as it was born, and the sky empty for 3 to 5 minutes
+        // more (2027-01-02): another try in a few seconds instead
+        boolean came = spawn(player, KINDS[RANDOM.nextInt(KINDS.length)]);
+        NEXT.put(player.getUUID(), came ? 3600.0 + RANDOM.nextInt(2400) : 0.0);
     }
 
     private static boolean busyNear(ServerPlayer player) {
@@ -208,7 +211,8 @@ public final class SkyPassers {
     }
 
     // A path crossing the sky in front of where the player looks: `lateral` blocks ahead, `h` up.
-    private static void spawn(ServerPlayer player, String kind) {
+    // False when the land on the way is not all there yet: nobody comes.
+    private static boolean spawn(ServerPlayer player, String kind) {
         ServerLevel level = player.serverLevel();
         Vec3 look = flat(player.getLookAngle());
         double ang = (RANDOM.nextBoolean() ? 1 : -1) * Math.PI / 2 + (RANDOM.nextDouble() - 0.5) * 0.8;
@@ -252,6 +256,11 @@ public final class SkyPassers {
             back -= 16;
             start = mid.subtract(dir.scale(back));
         }
+        for (double d = -back; d <= PAST; d += 8) {
+            if (!level.isPositionEntityTicking(BlockPos.containing(mid.add(dir.scale(d))))) {
+                return false;
+            }
+        }
         // never born inside a hill or a building
         double floor = clearAt(level, start, "rasante".equals(kind) ? 4.5 : CLEAR);
         if (start.y < floor) {
@@ -276,9 +285,11 @@ public final class SkyPassers {
             };
             add(e, name, start, dir.scale(speed), flags);
         }
-        if (!e.ents.isEmpty()) {
-            EVENTS.add(e);
+        if (e.ents.isEmpty()) {
+            return false;
         }
+        EVENTS.add(e);
+        return true;
     }
 
     private static void add(Event e, String name, Vec3 at, Vec3 velocity, int flags) {
