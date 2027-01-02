@@ -125,6 +125,11 @@ public final class Lugar {
         return id >= SIDES;
     }
 
+    // One that stands alone in a biome, with a mission of its own.
+    public boolean loose() {
+        return loose;
+    }
+
     public static Lugar named(String name) {
         for (List<Lugar> list : List.of(ALL, LOOSE)) {
             for (Lugar p : list) {

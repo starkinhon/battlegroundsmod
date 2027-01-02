@@ -377,6 +377,10 @@ public final class RoamingSouls {
             return false;
         }
         BlockPos at = spot(level, player, random);
+        // (a divine one stays out of the cities)
+        if (at != null && UniverseSpawns.inStructure(level, at.getX(), at.getZ())) {
+            return false;
+        }
         Entity god = spawn(level, gods.get(random.nextInt(gods.size())), at);
         if (god == null) {
             return false;
@@ -409,7 +413,8 @@ public final class RoamingSouls {
     }
 
     private static BlockPos spot(ServerLevel level, ServerPlayer player, RandomSource random) {
-        for (int i = 0; i < 6; i++) {
+        // (a city is mostly houses: more tries than the 6 the open land needs)
+        for (int i = 0; i < 24; i++) {
             double angle = random.nextDouble() * Math.PI * 2;
             int dist = MIN_DIST + random.nextInt(MAX_DIST - MIN_DIST + 1);
             BlockPos pos = ground(level, player.getBlockX() + (int) Math.round(Math.cos(angle) * dist),
@@ -424,6 +429,6 @@ public final class RoamingSouls {
     // Dry, solid ground with room to stand, in a loaded chunk; or null. The same test as the universe mobs (Stark
     // 2026-11-12: no SubAlma ever seen): its old copy asked for pure air, so grass, flowers and snow failed the spot.
     private static BlockPos ground(ServerLevel level, int x, int z) {
-        return UniverseSpawns.ground(level, x, z);
+        return UniverseSpawns.soulGround(level, x, z);
     }
 }
