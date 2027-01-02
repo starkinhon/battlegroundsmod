@@ -251,6 +251,7 @@ public final class PowerEvents {
             victimData.foughtAt = now;
             // Shigaraki's passive (Esfarelar) only crumbles the body: its blows never stun
             if (!com.starkinhon.battlegroundsmod.combat.Combat.quiet() && !Defense.blockedThisTick(event.getEntity())
+                    && !com.starkinhon.battlegroundsmod.convidado.Convidados.e(event.getEntity())
                     && !com.starkinhon.battlegroundsmod.power.powers.shigaraki.Esfarelar.passive()) {
                 Stun.cooldown(event.getEntity(), ComboSpec.get().cooldownAoApanharTicks());
             }

@@ -69,7 +69,7 @@ public final class KeyPriority {
                 return;
             }
         }
-        if (!CombatMode.fighter(minecraft.player)) {
+        if (!CombatMode.fighter(minecraft.player) && !com.starkinhon.battlegroundsmod.convidado.Convidados.e(minecraft.player)) {
             return;
         }
         for (KeyMapping key : Keybinds.ALL) {

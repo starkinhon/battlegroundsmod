@@ -202,6 +202,11 @@ public final class ArenaParty {
     // skips mates (AoE, pulls, stuns, expansions) and PowerEvents cancels any damage between them, punches included; to
     // fight a friend, leave the group in the book. Todo's Boogie Woogie still swaps a mate (Combat.withAllies).
     public static boolean friendly(net.minecraft.world.entity.Entity attacker, net.minecraft.world.entity.Entity victim) {
+        return friendlyHere(attacker, victim) || com.starkinhon.battlegroundsmod.convidado.Convidados.juntos(attacker, victim);
+    }
+
+    // Only this mod's groups and teams (the guest mod asks for them).
+    public static boolean friendlyHere(net.minecraft.world.entity.Entity attacker, net.minecraft.world.entity.Entity victim) {
         if (attacker != null && victim != null && X1.teams() && X1.mates(controller(attacker), controller(victim))) {
             return true;
         }

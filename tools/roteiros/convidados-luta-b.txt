@@ -1,0 +1,58 @@
+# O personagem do mod convidado contra a alma do Souls. Par: convidados-luta-a.
+espera gente 2 3000
+espera 100
+devc fechar
+devc janela 640 360
+poderes escolher clarao
+soul tier 3
+gamemode survival
+tp @s 0 -60 12 180 0
+devc vista terceira
+espera 50
+devc olhar 180 0
+devc tecla z 3
+espera 16
+devc print luta/b1
+espera 70
+espera 90
+tp @s 0 -60 12 180 0
+espera 60
+devc print luta/b3
+# 4: guarda
+espera 50
+tp @s 0 -60 12 180 0
+devc tecla f 90
+espera 40
+devc print luta/b4
+espera 70
+# 5: atordoado
+tp @s 0 -60 12 180 0
+espera 20
+devc tecla z 3
+espera 6
+devc tecla x 3
+espera 10
+devc print luta/b5
+espera 80
+# 6: solto de novo, bate de perto e usa o X
+tp @s 0 -60 4 180 0
+espera 10
+devc olhar 180 0
+devc tecla ataque 2
+espera 12
+devc tecla ataque 2
+espera 12
+devc print luta/b6
+devc tecla x 3
+espera 90
+devc print luta/b6x
+espera 20
+soul escolher goku
+espera 60
+devc print luta/b7
+espera 30
+poderes escolher fim
+espera 50
+devc print luta/b8
+espera 20
+sair

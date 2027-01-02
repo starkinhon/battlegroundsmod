@@ -9,6 +9,8 @@ import java.util.Map;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.client.SkillIcons;
 import com.starkinhon.battlegroundsmod.client.SoulColors;
+import com.starkinhon.battlegroundsmod.client.convidado.Elenco;
+import com.starkinhon.battlegroundsmod.convidado.Convidados;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.Powers;
 import com.starkinhon.battlegroundsmod.power.SoulSync;
@@ -56,6 +58,16 @@ public record Alma(int i, int cap, Power power, boolean divina, int[] r, String 
         float s = inata ? .34f : SAT.getOrDefault(p.id(), SoulColors.has(p.id()) ? SoulColors.sat(p.id()) : .55f);
         return new Alma(i, cap, p, !inata && !Powers.isSub(p.id()), rampa(h, s), limpa(p.name().getString()), uni, descricao(p), POSE.getOrDefault(p.id(), "guarda"),
                 ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, inata ? "textures/gui/skills/inata/0.png" : "textures/item/soul_" + p.id() + ".png"), List.copyOf(skills));
+    }
+
+    // Another mod's character (convidado/Convidados), on a page lit like a Divine Soul's.
+    public static Alma convidado(int i, int cap, Elenco.Personagem q) {
+        List<Skill> skills = new ArrayList<>();
+        for (Elenco.Golpe g : q.golpes()) {
+            skills.add(new Skill(SkillIcons.index(g.slot()), g.slot(), limpa(g.nome()), limpa(g.desc()), "", g.icone()));
+        }
+        return new Alma(i, cap, new Power(Convidados.PREFIXO + q.id(), 0, 1, List.of()), true, rampa(q.matiz(), q.cor()), limpa(q.nome()), "", limpa(q.desc()),
+                "guarda", q.cristal(), List.copyOf(skills));
     }
 
     // A final boss, who is nobody's soul: only its name and colors (hue and saturation).

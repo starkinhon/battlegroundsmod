@@ -3086,7 +3086,9 @@ public final class ModPayloads {
         }));
         registrar.playToServer(SelectPower.TYPE, SelectPower.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player && !com.starkinhon.battlegroundsmod.challenge.X1.lent(player)) {
-                if (payload.power().isEmpty()) {
+                if (payload.power().isEmpty() && com.starkinhon.battlegroundsmod.convidado.Convidados.e(player)) {
+                    com.starkinhon.battlegroundsmod.convidado.Convidados.escolhe(player, "");
+                } else if (payload.power().isEmpty()) {
                     // "Soltar a alma" in the Livro das Almas: no soul, only the base moves (dash, barrage...)
                     PowerLogic.clear(player);
                     player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.soulsbattlegrounds.soul_released"), false);

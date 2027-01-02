@@ -41,6 +41,10 @@ public final class CombatMode {
     // soul, and in a world with universes also the soulless human every player starts as (Stark, 2026-11-10: "vou nascer
     // com esses ataques básicos só").
     public static boolean fighter(LivingEntity entity) {
+        // a guest (convidado/Convidados) fights with its own mod's moves
+        if (com.starkinhon.battlegroundsmod.convidado.Convidados.e(entity)) {
+            return false;
+        }
         if (entity.getData(ModAttachments.POWER).hasPower()) {
             return true;
         }

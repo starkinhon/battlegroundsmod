@@ -34,6 +34,15 @@ public final class MovementInput {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         Options options = minecraft.options;
+        if (player != null && com.starkinhon.battlegroundsmod.convidado.Convidados.e(player)) {
+            // a guest's dashes and jumps are its own mod's, which needs these clicks
+            FlightClient.tick(false);
+            SuperJumpClient.reset();
+            jumpWasDown = options.keyJump.isDown();
+            sprintWasDown = options.keySprint.isDown();
+            dashWasDown = Keybinds.DASH.isDown();
+            return;
+        }
         boolean down = options.keyJump.isDown();
         boolean pressed = down && !jumpWasDown;
         jumpWasDown = down;
