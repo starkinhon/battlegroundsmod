@@ -323,6 +323,10 @@ public class NarutoMob extends DbCreature {
     // blocks away and high over the ground under it, flown to straight.
     private final class SoarGoal extends Goal {
         private Vec3 to;
+        // held by a cliff, a ledge or a crown (where it was and since when), and the way out it took, for so many ticks
+        private Vec3 was = Vec3.ZERO;
+        private int still, out;
+        private Vec3 way = Vec3.ZERO;
 
         SoarGoal() {
             setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
@@ -343,6 +347,21 @@ public class NarutoMob extends DbCreature {
             if (to == null || position().distanceToSqr(to) < 16 || horizontalCollision || getRandom().nextInt(300) == 0) {
                 pick();
             }
+            if (++still >= 10) {
+                still = 0;
+                if (out <= 0 && position().distanceToSqr(was) < 1) {
+                    wayOut();
+                }
+                was = position();
+            }
+            if (out > 0) {
+                out--;
+                steer(way);
+                return;
+            }
+            if (to == null) {
+                return;
+            }
             // glided straight: the flying move control crawled at ~1 block/s up there (2026-11-13 test), ~5 now
             Vec3 dir = to.subtract(position()).normalize();
             // never down in the trees, the hills or the water on the way: climb first (one got stuck in a crown,
@@ -351,6 +370,35 @@ public class NarutoMob extends DbCreature {
             if (getY() < under + 10 || horizontalCollision || isInWater()) {
                 dir = new Vec3(dir.x * 0.5, 0.9, dir.z * 0.5).normalize();
             }
+            steer(dir);
+        }
+
+        // Against a wall it only pushed up into the ledge over it and hung there for good (2027-01-02, among the
+        // peaks). The way its body can go the farthest, and that way for a while.
+        private void wayOut() {
+            double best = 0;
+            double turn = getRandom().nextDouble() * Math.PI / 6;
+            for (int i = 0; i < 36; i++) {
+                double a = turn + i % 12 * Math.PI / 6;
+                Vec3 d = new Vec3(Math.cos(a), (i / 12 - 1) * 0.6, Math.sin(a)).normalize();
+                int n = 0;
+                while (n < 16 && level().noCollision(NarutoMob.this, getBoundingBox().deflate(0.05).move(d.scale(n + 1)))) {
+                    n++;
+                }
+                // (up rather than level, level rather than down, when about as good)
+                double worth = n + i / 12 * 1.5;
+                if (n > 0 && worth > best) {
+                    best = worth;
+                    way = d;
+                    out = Math.max(8, n * 2);
+                }
+            }
+            if (out > 0) {
+                to = position().add(way.scale(24));
+            }
+        }
+
+        private void steer(Vec3 dir) {
             setDeltaMovement(getDeltaMovement().lerp(dir.scale(0.85), 0.12));
             Vec3 v = getDeltaMovement();
             float yaw = (float) (Mth.atan2(v.z, v.x) * Mth.RAD_TO_DEG) - 90f;
