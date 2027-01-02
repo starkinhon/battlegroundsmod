@@ -977,6 +977,7 @@ public final class UltCena {
                 ShigPecas.aquece();
             }
             case "gaara" -> GaaraPecas.aquece();
+            case "inumaki" -> InumakiPecas.aquece();
             case "uchiha_ghost" -> Rocha.prepara();
             case "toji" -> TojiPecas.VIDRO.aquece();
             default -> {
@@ -1010,6 +1011,28 @@ public final class UltCena {
             int parte = (main.height > 1200 ? 3 : 2) + (FxConfig.effectQuality() < 2 ? 1 : 0);
             FUMACAS.put(parte, UltGl.fit(FUMACAS.get(parte), main.width / parte, main.height / parte, false));
             return true;
+        });
+        // the height map is read whole when an attack begins, and the first time is the slow one: a few rows a frame, twice over.
+        // It belongs to nobody, so the attack that comes still reads its own.
+        int[] feitas = {0};
+        Warm.add(() -> {
+            var mc = Minecraft.getInstance();
+            if (mc.level == null || mc.player == null || alturasDe != null) {
+                return true;
+            }
+            if (alturas == 0) {
+                alturas = UltGl.floats(MAP);
+            }
+            int de = feitas[0] % MAP;
+            if (de == 0) {
+                mapaX = mc.player.getBlockX() - MAP / 2;
+                mapaZ = mc.player.getBlockZ() - MAP / 2;
+                mapaY = mc.player.getY();
+            }
+            faixa(mc.level, de, 16);
+            UltGl.rows(alturas, MAP, de, 16, ALTURA);
+            feitas[0] += 16;
+            return feitas[0] >= MAP * 2;
         });
     }
 
